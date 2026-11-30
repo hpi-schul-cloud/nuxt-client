@@ -938,6 +938,8 @@ export default {
 		"No se ha importado: {element} (sección: {section}, tarjeta: {card})",
 	"feature-board-import.dialog.notes.none": "No hay notas de importación.",
 	"feature-board-import.dialog.notes.other": "Otra nota de importación ({type})",
+	"feature-board-import.dialog.notes.textFormattingLost":
+		"Algunos textos tenían un formato que no se pudo importar. El texto está completo.",
 	"feature-board-import.dialog.notes.title": "Notas de importación",
 	"feature-board-import.dialog.notes.withoutTitle": "sin título",
 	"feature-board-import.dialog.progress": "{imported} de {total} secciones y tarjetas creadas",

@@ -55,13 +55,16 @@ describe("useBoardImportMessages", () => {
 		it("should return the text of a board note", () => {
 			const { getNoteMessage } = setup();
 
-			const messages = [BoardImportNoteType.BOARD_TITLE_SHORTENED, BoardImportNoteType.BOARD_DESCRIPTION_LEFT_OUT].map(
-				(type) => getNoteMessage({ type })
-			);
+			const messages = [
+				BoardImportNoteType.BOARD_TITLE_SHORTENED,
+				BoardImportNoteType.BOARD_DESCRIPTION_LEFT_OUT,
+				BoardImportNoteType.TEXT_FORMATTING_LOST,
+			].map((type) => getNoteMessage({ type }));
 
 			expect(messages).toEqual([
 				"feature-board-import.dialog.notes.boardTitleShortened",
 				"feature-board-import.dialog.notes.boardDescriptionLeftOut",
+				"feature-board-import.dialog.notes.textFormattingLost",
 			]);
 		});
 
