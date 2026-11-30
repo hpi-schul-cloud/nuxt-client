@@ -18,6 +18,7 @@ Dieses statische Hilfepaket basiert auf dem öffentlich sichtbaren SCDOK-Index. 
 - [Files](dateien.md)
 - [Media library](medienregal.md)
 - [Change language](sprache-aendern.md)
+- [Collabora: Office files in areas](collabora-office-dateien.md)
 
 Der Confluence-Bereich enthält weitere Artikel. Das [Verzeichnis des Hilfebereichs](hilfebereich.md) führt zum vollständigen Originalindex.
 

@@ -121,6 +121,8 @@ await rm(outputRoot, { recursive: true, force: true });
 await mkdir(outputRoot, { recursive: true });
 await cp(path.join(sourceRoot, "assets"), path.join(outputRoot, "assets"), { recursive: true });
 
+const confluencePages = JSON.parse(await readFile(path.join(sourceRoot, "confluence-pages.json"), "utf8"));
+
 const navigation = docs
 	.map(({ title, slug }) => `<a href="${slug}.html">${escapeHtml(title)}</a>`)
 	.join("\n");
@@ -141,3 +143,17 @@ for (const doc of docs) {
 	const page = `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(doc.title)} – dBildungscloud Hilfe</title><link rel="stylesheet" href="./styles.css"></head><body><div class="layout"><aside><a href="./index.html"><strong>dBildungscloud Hilfe</strong></a><label for="search">Dokumentation durchsuchen</label><input id="search" type="search" autocomplete="off"><div id="results" aria-live="polite"></div><nav>${navigation}</nav></aside><main>${doc.html}</main></div><script nonce="**CSP_NONCE**" src="./search.js" defer></script></body></html>`;
 	await writeFile(path.join(outputRoot, `${doc.slug}.html`), page);
 }
+
+for (const [pageId, slug] of Object.entries(confluencePages)) {
+	const aliasDir = path.join(outputRoot, "confluence", pageId);
+	await mkdir(aliasDir, { recursive: true });
+	const destination = `/help/${slug}.html`;
+	const alias = `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=${destination}"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dokumentation wird geöffnet</title></head><body><p><a href="${destination}">Dokumentation öffnen</a></p></body></html>`;
+	await writeFile(path.join(aliasDir, "index.html"), alias);
+}
+
+await mkdir(path.join(outputRoot, "confluence"), { recursive: true });
+await writeFile(
+	path.join(outputRoot, "confluence", "index.html"),
+	'<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hilfeartikel nicht gefunden</title><link rel="stylesheet" href="../styles.css"></head><body><main><h1>Hilfeartikel nicht gefunden</h1><p>Für diese Artikelnummer ist noch keine lokale Seite hinterlegt.</p><p><a href="../index.html">Zur Dokumentation und Suche</a></p></main></body></html>',
+);
