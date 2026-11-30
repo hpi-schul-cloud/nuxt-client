@@ -917,15 +917,13 @@ export default {
 	"feature-board-import.dialog.error": "Не вдалося почати імпорт або отримати його статус.",
 	"feature-board-import.dialog.failure.forbidden":
 		"Імпорт не вдався: Ви не маєте права створювати дошку в цій кімнаті або курсі.",
-	"feature-board-import.dialog.failure.maxDuration": "Імпорт не вдався: він тривав занадто довго.",
+	"feature-board-import.dialog.failure.maxDuration": "Імпорт не вдався: Він тривав занадто довго.",
 	"feature-board-import.dialog.failure.other": "Імпорт не вдався (причина: {reason}).",
 	"feature-board-import.dialog.failure.sourceBoardTypeNotSupported":
-		"Імпорт не вдався: цей тип дошки не підтримується.",
-	"feature-board-import.dialog.failure.sourceLinkRejected":
-		"Імпорт не вдався: посилання не можна використати. Перевірте посилання для спільного доступу.",
+		"Імпорт не вдався: Цей тип дошки не підтримується.",
 	"feature-board-import.dialog.failure.sourceNotReadable":
-		"Імпорт не вдався: не вдалося прочитати дошку за посиланням.",
-	"feature-board-import.dialog.failure.sourceTooLarge": "Імпорт не вдався: дошка занадто велика.",
+		"Імпорт не вдався: Не вдалося прочитати дошку за посиланням.",
+	"feature-board-import.dialog.failure.sourceTooLarge": "Імпорт не вдався: Дошка занадто велика.",
 	"feature-board-import.dialog.failure.unknown": "Імпорт не вдався.",
 	"feature-board-import.dialog.jobId": "ID завдання",
 	"feature-board-import.dialog.link": "Посилання для спільного доступу",
@@ -937,6 +935,7 @@ export default {
 	"feature-board-import.dialog.notes.other": "Інша примітка до імпорту ({type})",
 	"feature-board-import.dialog.notes.title": "Примітки до імпорту",
 	"feature-board-import.dialog.notes.withoutTitle": "без назви",
+	"feature-board-import.dialog.progress": "Створено {imported} з {total} розділів і карток",
 	"feature-board-import.title": "Імпортувати дошку",
 	"feature-loggedout.title": "Термін сеансу минув",
 	"feature-loggedout.message": "Термін дії сеансу минув з міркувань безпеки.",

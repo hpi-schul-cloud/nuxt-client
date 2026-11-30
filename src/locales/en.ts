@@ -905,8 +905,6 @@ export default {
 	"feature-board-import.dialog.failure.other": "The import failed (reason: {reason}).",
 	"feature-board-import.dialog.failure.sourceBoardTypeNotSupported":
 		"The import failed: This type of board is not supported.",
-	"feature-board-import.dialog.failure.sourceLinkRejected":
-		"The import failed: The link cannot be used. Check the share link.",
 	"feature-board-import.dialog.failure.sourceNotReadable":
 		"The import failed: The board could not be read through the link.",
 	"feature-board-import.dialog.failure.sourceTooLarge": "The import failed: The board is too large.",
@@ -921,6 +919,7 @@ export default {
 	"feature-board-import.dialog.notes.other": "Other import note ({type})",
 	"feature-board-import.dialog.notes.title": "Import notes",
 	"feature-board-import.dialog.notes.withoutTitle": "without title",
+	"feature-board-import.dialog.progress": "{imported} of {total} sections and cards created",
 	"feature-board-import.title": "Import board",
 	"feature-loggedout.title": "Session expired",
 	"feature-loggedout.message": "The session has expired for security reasons.",
