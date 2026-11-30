@@ -17,6 +17,7 @@
 
 export const BoardImportNoteType = {
     BOARD_TITLE_SHORTENED: 'board-title-shortened',
+    BOARD_TITLE_REPLACED: 'board-title-replaced',
     BOARD_DESCRIPTION_LEFT_OUT: 'board-description-left-out',
     ELEMENT_LEFT_OUT: 'element-left-out',
     TEXT_FORMATTING_LOST: 'text-formatting-lost',
