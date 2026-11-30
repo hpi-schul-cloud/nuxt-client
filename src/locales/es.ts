@@ -941,7 +941,7 @@ export default {
 	"feature-board-import.dialog.notes.none": "No hay notas de importación.",
 	"feature-board-import.dialog.notes.other": "Otra nota de importación ({type})",
 	"feature-board-import.dialog.notes.textFormattingLost":
-		"Algunos textos tenían un formato que no se pudo importar. El texto está completo.",
+		"Algunos textos tenían un formato que no se pudo importar. Los textos en sí están completos.",
 	"feature-board-import.dialog.notes.title": "Notas de importación",
 	"feature-board-import.dialog.notes.withoutTitle": "sin título",
 	"feature-board-import.dialog.progress": "{imported} de {total} secciones y tarjetas creadas",
