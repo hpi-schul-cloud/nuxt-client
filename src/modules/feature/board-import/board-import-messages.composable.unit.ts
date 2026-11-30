@@ -18,6 +18,7 @@ describe("useBoardImportMessages", () => {
 								"feature-board-import.dialog.notes.withoutTitle": "without title",
 								"feature-board-import.dialog.notes.other": "other note {type}",
 								"components.cardElement.LinkElement": "Link",
+								"components.cardElement.videoConferenceElement": "Video conference",
 							},
 						},
 					}),
@@ -84,12 +85,12 @@ describe("useBoardImportMessages", () => {
 
 			const message = getNoteMessage({
 				type: BoardImportNoteType.ELEMENT_SIMPLIFIED,
-				elementType: "link",
+				elementType: "video-conference",
 				sectionTitle: "Section",
 				cardTitle: "Card",
 			});
 
-			expect(message).toBe("Link simplified / Section / Card");
+			expect(message).toBe("Video conference simplified / Section / Card");
 		});
 
 		it("should use a placeholder for a missing section or card title", () => {
