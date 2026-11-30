@@ -932,14 +932,14 @@ export default {
 	"feature-board-import.dialog.failure.maxDuration": "Der Import ist fehlgeschlagen: Er hat zu lange gedauert.",
 	"feature-board-import.dialog.failure.other": "Der Import ist fehlgeschlagen (Grund: {reason}).",
 	"feature-board-import.dialog.failure.sourceBoardTypeNotSupported":
-		"Der Import ist fehlgeschlagen: Diese Art von Board wird nicht unterstützt.",
+		"Der Import ist fehlgeschlagen: Diese Art von Bereich wird nicht unterstützt.",
 	"feature-board-import.dialog.failure.sourceNotReadable":
-		"Der Import ist fehlgeschlagen: Das Board konnte über den Link nicht gelesen werden.",
-	"feature-board-import.dialog.failure.sourceTooLarge": "Der Import ist fehlgeschlagen: Das Board ist zu groß.",
+		"Der Import ist fehlgeschlagen: Der Bereich konnte über den Link nicht gelesen werden.",
+	"feature-board-import.dialog.failure.sourceTooLarge": "Der Import ist fehlgeschlagen: Der Bereich ist zu groß.",
 	"feature-board-import.dialog.failure.unknown": "Der Import ist fehlgeschlagen.",
 	"feature-board-import.dialog.jobId": "Job-ID",
 	"feature-board-import.dialog.link": "Freigabelink",
-	"feature-board-import.dialog.notes.boardDescriptionLeftOut": "Die Beschreibung des Boards wurde nicht übernommen.",
+	"feature-board-import.dialog.notes.boardDescriptionLeftOut": "Die Beschreibung des Bereichs wurde nicht übernommen.",
 	"feature-board-import.dialog.notes.boardTitleShortened": "Der Titel des Bereichs wurde gekürzt.",
 	"feature-board-import.dialog.notes.element.other": "Inhalt ({kind})",
 	"feature-board-import.dialog.notes.elementLeftOut":
