@@ -933,8 +933,6 @@ export default {
 	"feature-board-import.dialog.failure.other": "Der Import ist fehlgeschlagen (Grund: {reason}).",
 	"feature-board-import.dialog.failure.sourceBoardTypeNotSupported":
 		"Der Import ist fehlgeschlagen: Diese Art von Board wird nicht unterstützt.",
-	"feature-board-import.dialog.failure.sourceLinkRejected":
-		"Der Import ist fehlgeschlagen: Der Link kann nicht verwendet werden. Prüfe den Freigabelink.",
 	"feature-board-import.dialog.failure.sourceNotReadable":
 		"Der Import ist fehlgeschlagen: Das Board konnte über den Link nicht gelesen werden.",
 	"feature-board-import.dialog.failure.sourceTooLarge": "Der Import ist fehlgeschlagen: Das Board ist zu groß.",
@@ -950,6 +948,7 @@ export default {
 	"feature-board-import.dialog.notes.other": "Anderer Importhinweis ({type})",
 	"feature-board-import.dialog.notes.title": "Importhinweise",
 	"feature-board-import.dialog.notes.withoutTitle": "ohne Titel",
+	"feature-board-import.dialog.progress": "{imported} von {total} Abschnitten und Karten angelegt",
 	"feature-board-import.title": "Bereich importieren",
 	"feature-loggedout.title": "Sitzung abgelaufen",
 	"feature-loggedout.message": "Die Sitzung ist aus Sicherheitsgründen abgelaufen.",

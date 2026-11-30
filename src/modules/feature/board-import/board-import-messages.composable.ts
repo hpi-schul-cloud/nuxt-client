@@ -1,7 +1,7 @@
 import { BoardImportJobFailureReason, BoardImportNoteResponse, BoardImportNoteType } from "@api-board-import";
 import { useI18n } from "vue-i18n";
 
-// Reasons without a key get the general text with the reason code. The user cannot fix them.
+// Other reasons are internal and get the general text with the reason code.
 const failureReasonKeys: Partial<Record<BoardImportJobFailureReason, string>> = {
 	[BoardImportJobFailureReason.SOURCE_NOT_READABLE]: "feature-board-import.dialog.failure.sourceNotReadable",
 	[BoardImportJobFailureReason.SOURCE_BOARD_TYPE_NOT_SUPPORTED]:
@@ -9,12 +9,9 @@ const failureReasonKeys: Partial<Record<BoardImportJobFailureReason, string>> = 
 	[BoardImportJobFailureReason.SOURCE_RESPONSE_TOO_LARGE]: "feature-board-import.dialog.failure.sourceTooLarge",
 	[BoardImportJobFailureReason.BOARD_API_FORBIDDEN]: "feature-board-import.dialog.failure.forbidden",
 	[BoardImportJobFailureReason.MAX_DURATION]: "feature-board-import.dialog.failure.maxDuration",
-	[BoardImportJobFailureReason.SOURCE_LINK_REJECTED]: "feature-board-import.dialog.failure.sourceLinkRejected",
-	[BoardImportJobFailureReason.SOURCE_TOO_MANY_REDIRECTS]: "feature-board-import.dialog.failure.sourceLinkRejected",
 };
 
 const elementKeys: Record<string, string> = {
-	text: "components.cardElement.richTextElement",
 	link: "components.cardElement.LinkElement",
 	file: "components.cardElement.fileElement",
 	"video-conference": "components.cardElement.videoConferenceElement",

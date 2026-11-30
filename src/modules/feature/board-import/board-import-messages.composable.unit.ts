@@ -33,14 +33,6 @@ describe("useBoardImportMessages", () => {
 			expect(message).toBe("feature-board-import.dialog.failure.sourceNotReadable");
 		});
 
-		it("should return the link text for a rejected link", () => {
-			const { getFailureMessage } = setup();
-
-			const message = getFailureMessage(BoardImportJobFailureReason.SOURCE_LINK_REJECTED);
-
-			expect(message).toBe("feature-board-import.dialog.failure.sourceLinkRejected");
-		});
-
 		it("should return the general text with the reason for another reason", () => {
 			const { getFailureMessage } = setup();
 			const reason = BoardImportJobFailureReason.MAX_ATTEMPTS;

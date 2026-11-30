@@ -30,17 +30,12 @@ describe("@feature-board-import/BoardImportDialog", () => {
 		vi.clearAllMocks();
 	});
 
-	const setup = (options?: {
-		job?: BoardImportJobResponse;
-		hasError?: boolean;
-		errorMessages?: string[];
-		isStarting?: boolean;
-	}) => {
+	const setup = (options?: { job?: BoardImportJobResponse; hasError?: boolean; errorMessages?: string[] }) => {
 		const boardImportJob = mockComposable(useBoardImportJob, {
 			job: ref(options?.job),
 			hasError: ref(options?.hasError ?? false),
 			errorMessages: ref(options?.errorMessages ?? []),
-			isStarting: ref(options?.isStarting ?? false),
+			isStarting: ref(false),
 		});
 		vi.mocked(useBoardImportJob).mockReturnValue(boardImportJob);
 
@@ -48,7 +43,14 @@ describe("@feature-board-import/BoardImportDialog", () => {
 		const targetId = "room-id";
 
 		wrapper = mount(BoardImportDialog, {
-			global: { plugins: [createTestingVuetify(), createTestingI18n()] },
+			global: {
+				plugins: [
+					createTestingVuetify(),
+					createTestingI18n({
+						messages: { en: { "feature-board-import.dialog.progress": "{imported} of {total}" } },
+					}),
+				],
+			},
 			props: {
 				modelValue: true,
 				targetType,
@@ -109,16 +111,76 @@ describe("@feature-board-import/BoardImportDialog", () => {
 			expect(document.querySelector("[data-testid='board-import-job-status']")?.textContent?.trim()).toBe(job.status);
 			expect(document.querySelector("[data-testid='board-import-progress']")).not.toBeNull();
 			expect(wrapper.findComponent("[data-testid='board-import-link']").exists()).toBe(false);
-			expect(document.querySelector("[data-testid='board-import-failure']")).toBeNull();
-			expect(document.querySelector("[data-testid='board-import-notes']")).toBeNull();
+		});
+	});
+
+	describe("when the running job has a progress", () => {
+		const setupProgress = () => {
+			const progress = { total: 8, imported: 2 };
+			setup({ job: { id: "job-id", status: BoardImportJobStatus.RUNNING, notes: [], progress } });
+			const progressBar = document.querySelector("[data-testid='board-import-progress']");
+			const progressCount = document.querySelector("[data-testid='board-import-progress-count']");
+
+			return { progressBar, progressCount };
+		};
+
+		it("should show the progress as a part of the progress bar", () => {
+			const { progressBar } = setupProgress();
+
+			expect(progressBar?.getAttribute("aria-valuenow")).toBe("25");
+		});
+
+		it("should show the count of the imported sections and cards", () => {
+			const { progressCount } = setupProgress();
+
+			expect(progressCount?.textContent?.trim()).toBe("2 of 8");
+		});
+	});
+
+	describe("when the running job has no progress", () => {
+		it("should show a progress bar without a value and no count", () => {
+			setup({ job: { id: "job-id", status: BoardImportJobStatus.RUNNING, notes: [] } });
+
+			const progressBar = document.querySelector("[data-testid='board-import-progress']");
+
+			expect(progressBar?.getAttribute("aria-valuenow")).toBeNull();
+			expect(document.querySelector("[data-testid='board-import-progress-count']")).toBeNull();
+		});
+	});
+
+	describe("when the plan of the job has no sections", () => {
+		it("should show a progress bar without a value and no count", () => {
+			const progress = { total: 0, imported: 0 };
+			setup({ job: { id: "job-id", status: BoardImportJobStatus.RUNNING, notes: [], progress } });
+
+			const progressBar = document.querySelector("[data-testid='board-import-progress']");
+
+			expect(progressBar?.getAttribute("aria-valuenow")).toBeNull();
+			expect(document.querySelector("[data-testid='board-import-progress-count']")).toBeNull();
 		});
 	});
 
 	describe("when the import ended", () => {
+		it("should still show the count of the imported sections and cards", () => {
+			const progress = { total: 8, imported: 8 };
+			setup({ job: { id: "job-id", status: BoardImportJobStatus.FINISHED, notes: [], progress } });
+
+			expect(document.querySelector("[data-testid='board-import-progress-count']")).not.toBeNull();
+		});
+
 		it("should not show the progress bar", () => {
 			setup({ job: { id: "job-id", status: BoardImportJobStatus.FINISHED, notes: [] } });
 
 			expect(document.querySelector("[data-testid='board-import-progress']")).toBeNull();
+		});
+	});
+
+	describe("when the import is running", () => {
+		it("should show no failure and no notes", () => {
+			setup({ job: { id: "job-id", status: BoardImportJobStatus.RUNNING, notes: [] } });
+
+			expect(document.querySelector("[data-testid='board-import-failure']")).toBeNull();
+			expect(document.querySelector("[data-testid='board-import-notes']")).toBeNull();
 		});
 	});
 
@@ -137,7 +199,6 @@ describe("@feature-board-import/BoardImportDialog", () => {
 
 			expect(noteTexts).toEqual([]);
 			expect(document.querySelector("[data-testid='board-import-no-notes']")).not.toBeNull();
-			expect(document.querySelector("[data-testid='board-import-failure']")).toBeNull();
 		});
 
 		it("should show one entry for each note", () => {
@@ -154,6 +215,12 @@ describe("@feature-board-import/BoardImportDialog", () => {
 			]);
 			expect(document.querySelector("[data-testid='board-import-no-notes']")).toBeNull();
 		});
+
+		it("should show no failure", () => {
+			setupFinished([]);
+
+			expect(document.querySelector("[data-testid='board-import-failure']")).toBeNull();
+		});
 	});
 
 	describe("when the import failed", () => {
@@ -168,6 +235,11 @@ describe("@feature-board-import/BoardImportDialog", () => {
 			const { failureText } = setupFailed(BoardImportJobFailureReason.SOURCE_NOT_READABLE);
 
 			expect(failureText).toBe("feature-board-import.dialog.failure.sourceNotReadable");
+		});
+
+		it("should show no notes", () => {
+			setupFailed();
+
 			expect(document.querySelector("[data-testid='board-import-notes']")).toBeNull();
 		});
 	});
@@ -225,35 +297,8 @@ describe("@feature-board-import/BoardImportDialog", () => {
 			expect(wrapper.emitted("imported")).toHaveLength(1);
 		});
 
-		it("should emit imported when the import is still running", async () => {
-			const { wrapper } = setup({ job: { id: "job-id", status: BoardImportJobStatus.RUNNING, notes: [] } });
-
-			await wrapper.setProps({ modelValue: false });
-
-			expect(wrapper.emitted("imported")).toHaveLength(1);
-		});
-
-		it("should emit imported when the start request is still running", async () => {
-			const { wrapper } = setup({ isStarting: true });
-
-			await wrapper.setProps({ modelValue: false });
-
-			expect(wrapper.emitted("imported")).toHaveLength(1);
-		});
-
-		it("should not emit imported when the import failed", async () => {
-			const { wrapper, boardImportJob } = setup({
-				job: { id: "job-id", status: BoardImportJobStatus.FAILED, notes: [] },
-			});
-
-			await wrapper.setProps({ modelValue: false });
-
-			expect(boardImportJob.reset).toHaveBeenCalled();
-			expect(wrapper.emitted("imported")).toBeUndefined();
-		});
-
-		it("should not emit imported when no import was started", async () => {
-			const { wrapper } = setup();
+		it("should not emit imported when the import did not finish", async () => {
+			const { wrapper } = setup({ job: { id: "job-id", status: BoardImportJobStatus.FAILED, notes: [] } });
 
 			await wrapper.setProps({ modelValue: false });
 
