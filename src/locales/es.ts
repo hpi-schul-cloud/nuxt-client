@@ -933,6 +933,7 @@ export default {
 	"feature-board-import.dialog.failure.unknown": "La importación ha fallado.",
 	"feature-board-import.dialog.file": "Archivo de exportación de Edumaps",
 	"feature-board-import.dialog.fileTooLarge": "El archivo es demasiado grande. El tamaño máximo es 2 MB.",
+	"feature-board-import.dialog.fileUnreadable": "No se pudo leer el archivo.",
 	"feature-board-import.dialog.jobId": "ID del trabajo",
 	"feature-board-import.dialog.link": "Enlace para compartir",
 	"feature-board-import.dialog.notes.boardDescriptionLeftOut": "La descripción del tablero no se ha importado.",

@@ -164,6 +164,36 @@ describe("@feature-board-import/BoardImportDialog", () => {
 			expect(boardImportJob.startImport).not.toHaveBeenCalled();
 		});
 
+		it("should disable the start button for a file that is too large", async () => {
+			const { startButton } = await setupFile(MAX_FILE_SIZE_BYTES + 1);
+
+			expect(startButton.attributes("disabled")).toBeDefined();
+		});
+
+		it("should show an error and not start the import when the file cannot be read", async () => {
+			const { wrapper, boardImportJob, textSpy, startButton } = await setupFile();
+			textSpy.mockRejectedValueOnce(new DOMException("The file could not be read.", "NotReadableError"));
+
+			await startButton.trigger("click");
+			await flushPromises();
+
+			expect(wrapper.findComponent(VFileInput).text()).toContain("feature-board-import.dialog.fileUnreadable");
+			expect(boardImportJob.startFileImport).not.toHaveBeenCalled();
+		});
+
+		it("should not start the import when the dialog closes while the file is read", async () => {
+			const { wrapper, boardImportJob, content, textSpy, startButton } = await setupFile();
+			const { promise, resolve } = Promise.withResolvers<string>();
+			textSpy.mockReturnValueOnce(promise);
+
+			await startButton.trigger("click");
+			await wrapper.setProps({ modelValue: false });
+			resolve(content);
+			await flushPromises();
+
+			expect(boardImportJob.startFileImport).not.toHaveBeenCalled();
+		});
+
 		it("should remove the file when the dialog closes", async () => {
 			const { wrapper } = await setupFile();
 

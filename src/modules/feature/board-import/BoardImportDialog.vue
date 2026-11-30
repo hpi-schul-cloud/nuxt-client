@@ -6,9 +6,9 @@
 		confirm-btn-lang-key="common.actions.import"
 		cancel-btn-lang-key="common.labels.close"
 		is-open-state-managed-externally
-		:is-loading="isStarting"
+		:is-loading="isStarting || isReadingFile"
 		:no-confirm="!!job"
-		:confirm-btn-disabled="(!trimmedLink && !file) || isStarting"
+		:confirm-btn-disabled="(!trimmedLink && !file) || isFileTooLarge || isStarting || isReadingFile"
 		@confirm="onConfirm"
 		@cancel="isOpen = false"
 	>
@@ -23,7 +23,7 @@
 				<VFileInput
 					v-model="file"
 					:label="t('feature-board-import.dialog.file')"
-					:error-messages="isFileTooLarge ? t('feature-board-import.dialog.fileTooLarge') : []"
+					:error-messages="fileErrorMessages"
 					accept=".json,application/json"
 					data-testid="board-import-file"
 				/>
@@ -102,15 +102,42 @@ const trimmedLink = computed(() => link.value.trim());
 const MAX_FILE_SIZE_BYTES = 2 * 1024 * 1024;
 const file = ref<File | null>(null);
 const isFileTooLarge = computed(() => !!file.value && file.value.size > MAX_FILE_SIZE_BYTES);
+const isReadingFile = ref(false);
+const isFileUnreadable = ref(false);
 
-const onConfirm = async () => {
-	if (!file.value) {
+const fileErrorMessages = computed(() => {
+	if (isFileTooLarge.value) return [t("feature-board-import.dialog.fileTooLarge")];
+	if (isFileUnreadable.value) return [t("feature-board-import.dialog.fileUnreadable")];
+
+	return [];
+});
+
+watch(file, () => {
+	isFileUnreadable.value = false;
+});
+
+const onConfirm = async (): Promise<void> => {
+	const selectedFile = file.value;
+	if (!selectedFile) {
 		await startImport(trimmedLink.value, props.targetType, props.targetId);
 		return;
 	}
 	if (isFileTooLarge.value) return;
 
-	const content = await file.value.text();
+	isReadingFile.value = true;
+	let content: string;
+	try {
+		content = await selectedFile.text();
+	} catch {
+		isFileUnreadable.value = file.value === selectedFile;
+		return;
+	} finally {
+		isReadingFile.value = false;
+	}
+
+	// The dialog was closed or another file was selected while the file was read.
+	if (file.value !== selectedFile) return;
+
 	await startFileImport("edumaps", content, props.targetType, props.targetId);
 };
 
