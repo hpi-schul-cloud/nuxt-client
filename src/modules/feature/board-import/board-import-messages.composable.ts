@@ -49,6 +49,9 @@ export const useBoardImportMessages = () => {
 		if (note.type === BoardImportNoteType.BOARD_DESCRIPTION_LEFT_OUT) {
 			return t("feature-board-import.dialog.notes.boardDescriptionLeftOut");
 		}
+		if (note.type === BoardImportNoteType.TEXT_FORMATTING_LOST) {
+			return t("feature-board-import.dialog.notes.textFormattingLost");
+		}
 		const elementNoteKey = elementNoteKeys[note.type];
 		if (elementNoteKey) {
 			const withoutTitle = t("feature-board-import.dialog.notes.withoutTitle");
