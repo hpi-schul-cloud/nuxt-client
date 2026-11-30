@@ -4,6 +4,7 @@ import {
 	BoardImportJobResponse,
 	BoardImportJobStatus,
 	BoardImportTargetType,
+	CreateBoardImportJobBodyParams,
 } from "@api-board-import";
 import { isObject, tryOnScopeDispose, useTimeoutPoll } from "@vueuse/core";
 import { isAxiosError } from "axios";
@@ -84,13 +85,13 @@ export const useBoardImportJob = () => {
 
 	const { pause, resume } = useTimeoutPoll(fetchJob, POLL_INTERVAL_MS, { immediate: false });
 
-	const startImport = async (link: string, targetType: BoardImportTargetType, targetId: string): Promise<void> => {
+	const startJob = async (params: CreateBoardImportJobBodyParams): Promise<void> => {
 		clearError();
 		isStarting.value = true;
 
 		const requestGeneration = generation;
 		try {
-			const response = await boardImportApi.boardImportControllerStartImport({ link, targetType, targetId });
+			const response = await boardImportApi.boardImportControllerStartImport(params);
 			if (isOutdated(requestGeneration)) return;
 
 			job.value = response.data;
@@ -106,6 +107,16 @@ export const useBoardImportJob = () => {
 		}
 	};
 
+	const startImport = (link: string, targetType: BoardImportTargetType, targetId: string): Promise<void> =>
+		startJob({ link, targetType, targetId });
+
+	const startFileImport = (
+		sourceType: string,
+		content: string,
+		targetType: BoardImportTargetType,
+		targetId: string
+	): Promise<void> => startJob({ sourceType, content, targetType, targetId });
+
 	const reset = (): void => {
 		generation++;
 		pause();
@@ -118,5 +129,5 @@ export const useBoardImportJob = () => {
 		generation++;
 	});
 
-	return { job, hasError, errorMessages, isStarting, startImport, reset };
+	return { job, hasError, errorMessages, isStarting, startImport, startFileImport, reset };
 };

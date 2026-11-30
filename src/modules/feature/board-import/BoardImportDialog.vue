@@ -8,17 +8,26 @@
 		is-open-state-managed-externally
 		:is-loading="isStarting"
 		:no-confirm="!!job"
-		:confirm-btn-disabled="!trimmedLink || isStarting"
-		@confirm="startImport(trimmedLink, targetType, targetId)"
+		:confirm-btn-disabled="(!trimmedLink && !file) || isStarting"
+		@confirm="onConfirm"
 		@cancel="isOpen = false"
 	>
 		<template #content>
-			<VTextField
-				v-if="!job"
-				v-model="link"
-				:label="t('feature-board-import.dialog.link')"
-				data-testid="board-import-link"
-			/>
+			<template v-if="!job">
+				<VTextField
+					v-model="link"
+					:label="t('feature-board-import.dialog.link')"
+					:disabled="!!file"
+					data-testid="board-import-link"
+				/>
+				<VFileInput
+					v-model="file"
+					:label="t('feature-board-import.dialog.file')"
+					:error-messages="isFileTooLarge ? t('feature-board-import.dialog.fileTooLarge') : []"
+					accept=".json,application/json"
+					data-testid="board-import-file"
+				/>
+			</template>
 			<div v-else class="d-flex flex-column ga-4">
 				<div class="d-flex align-center ga-3">
 					<span>{{ t("common.labels.status") }}</span>
@@ -72,7 +81,7 @@ import { SvsDialog } from "@ui-dialog";
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
-defineProps<{
+const props = defineProps<{
 	targetType: BoardImportTargetType;
 	targetId: string;
 }>();
@@ -84,11 +93,26 @@ const emit = defineEmits<{
 const isOpen = defineModel({ type: Boolean, default: false });
 
 const { t } = useI18n();
-const { job, hasError, errorMessages, isStarting, startImport, reset } = useBoardImportJob();
+const { job, hasError, errorMessages, isStarting, startImport, startFileImport, reset } = useBoardImportJob();
 const { getFailureMessage, getNoteMessage } = useBoardImportMessages();
 
 const link = ref("");
 const trimmedLink = computed(() => link.value.trim());
+
+const MAX_FILE_SIZE_BYTES = 2 * 1024 * 1024;
+const file = ref<File | null>(null);
+const isFileTooLarge = computed(() => !!file.value && file.value.size > MAX_FILE_SIZE_BYTES);
+
+const onConfirm = async () => {
+	if (!file.value) {
+		await startImport(trimmedLink.value, props.targetType, props.targetId);
+		return;
+	}
+	if (isFileTooLarge.value) return;
+
+	const content = await file.value.text();
+	await startFileImport("edumaps", content, props.targetType, props.targetId);
+};
 
 const statusColors: Record<BoardImportJobStatus, string> = {
 	[BoardImportJobStatus.WAITING]: "info",
@@ -120,6 +144,7 @@ watch(isOpen, (open) => {
 	if (!open) {
 		const isImported = job.value?.status === BoardImportJobStatus.FINISHED;
 		link.value = "";
+		file.value = null;
 		reset();
 		if (isImported) emit("imported");
 	}

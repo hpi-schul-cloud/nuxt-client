@@ -939,6 +939,8 @@ export default {
 		"Der Import ist fehlgeschlagen: Der Bereich konnte über den Link nicht gelesen werden.",
 	"feature-board-import.dialog.failure.sourceTooLarge": "Der Import ist fehlgeschlagen: Der Bereich ist zu groß.",
 	"feature-board-import.dialog.failure.unknown": "Der Import ist fehlgeschlagen.",
+	"feature-board-import.dialog.file": "Exportdatei von Edumaps",
+	"feature-board-import.dialog.fileTooLarge": "Die Datei ist zu groß. Die maximale Größe ist 2 MB.",
 	"feature-board-import.dialog.jobId": "Job-ID",
 	"feature-board-import.dialog.link": "Freigabelink",
 	"feature-board-import.dialog.notes.boardDescriptionLeftOut": "Die Beschreibung des Bereichs wurde nicht übernommen.",

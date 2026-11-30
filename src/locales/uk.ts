@@ -926,6 +926,8 @@ export default {
 		"Імпорт не вдався: Не вдалося прочитати дошку за посиланням.",
 	"feature-board-import.dialog.failure.sourceTooLarge": "Імпорт не вдався: Дошка занадто велика.",
 	"feature-board-import.dialog.failure.unknown": "Імпорт не вдався.",
+	"feature-board-import.dialog.file": "Файл експорту з Edumaps",
+	"feature-board-import.dialog.fileTooLarge": "Файл занадто великий. Максимальний розмір — 2 МБ.",
 	"feature-board-import.dialog.jobId": "ID завдання",
 	"feature-board-import.dialog.link": "Посилання для спільного доступу",
 	"feature-board-import.dialog.notes.boardDescriptionLeftOut": "Опис дошки не імпортовано.",

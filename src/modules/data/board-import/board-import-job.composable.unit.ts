@@ -65,6 +65,23 @@ describe("useBoardImportJob", () => {
 		});
 	});
 
+	describe("startFileImport", () => {
+		it("should send the source type, the content and the target", async () => {
+			const { startFileImport } = setup();
+			const sourceType = "edumaps";
+			const content = '{"title":"Board"}';
+
+			await startFileImport(sourceType, content, targetType, targetId);
+
+			expect(boardImportApi.boardImportControllerStartImport).toHaveBeenCalledWith({
+				sourceType,
+				content,
+				targetType,
+				targetId,
+			});
+		});
+	});
+
 	describe("error messages", () => {
 		const rejectWithPayload = (data: unknown) => {
 			const error = axiosErrorFactory.build();

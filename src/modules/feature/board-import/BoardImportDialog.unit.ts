@@ -11,10 +11,10 @@ import {
 } from "@api-board-import";
 import { useBoardImportJob } from "@data-board-import";
 import { createTestingPinia } from "@pinia/testing";
-import { mount } from "@vue/test-utils";
+import { flushPromises, mount } from "@vue/test-utils";
 import { setActivePinia } from "pinia";
 import { ref } from "vue";
-import { VTextField } from "vuetify/components";
+import { VFileInput, VTextField } from "vuetify/components";
 
 vi.mock("@data-board-import");
 
@@ -99,6 +99,78 @@ describe("@feature-board-import/BoardImportDialog", () => {
 			const startButton = wrapper.findComponent("[data-testid='board-import-dialog-confirm']");
 
 			expect(startButton.attributes("disabled")).toBeDefined();
+		});
+	});
+
+	describe("when a file is selected", () => {
+		const MAX_FILE_SIZE_BYTES = 2 * 1024 * 1024;
+
+		const setupFile = async (size?: number) => {
+			const context = setup();
+			const content = '{"title":"Board"}';
+			const file = new File([content], "edumaps-testboard.json", { type: "application/json" });
+			if (size !== undefined) Object.defineProperty(file, "size", { value: size });
+			const textSpy = vi.spyOn(file, "text");
+
+			await context.wrapper.findComponent(VFileInput).setValue(file);
+			const startButton = context.wrapper.findComponent("[data-testid='board-import-dialog-confirm']");
+
+			return { ...context, content, textSpy, startButton };
+		};
+
+		it("should render the native file input below the test id", () => {
+			setup();
+
+			const input = document.querySelector<HTMLInputElement>('[data-testid="board-import-file"] input[type="file"]');
+
+			expect(input?.accept).toBe(".json,application/json");
+		});
+
+		it("should enable the start button and disable the link field", async () => {
+			const { wrapper, startButton } = await setupFile();
+
+			expect(startButton.attributes("disabled")).toBeUndefined();
+			expect(wrapper.findComponent(VTextField).props("disabled")).toBe(true);
+		});
+
+		it("should start the import with the content of the file and the target", async () => {
+			const { boardImportJob, content, startButton, targetType, targetId } = await setupFile();
+
+			await startButton.trigger("click");
+			await flushPromises();
+
+			expect(boardImportJob.startFileImport).toHaveBeenCalledWith("edumaps", content, targetType, targetId);
+			expect(boardImportJob.startImport).not.toHaveBeenCalled();
+		});
+
+		it("should start the import when the file has the maximum size", async () => {
+			const { boardImportJob, startButton } = await setupFile(MAX_FILE_SIZE_BYTES);
+
+			await startButton.trigger("click");
+			await flushPromises();
+
+			expect(boardImportJob.startFileImport).toHaveBeenCalled();
+		});
+
+		it("should show an error and not read or send a file that is too large", async () => {
+			const { wrapper, boardImportJob, textSpy, startButton } = await setupFile(MAX_FILE_SIZE_BYTES + 1);
+
+			await startButton.trigger("click");
+			await flushPromises();
+
+			expect(wrapper.findComponent(VFileInput).text()).toContain("feature-board-import.dialog.fileTooLarge");
+			expect(textSpy).not.toHaveBeenCalled();
+			expect(boardImportJob.startFileImport).not.toHaveBeenCalled();
+			expect(boardImportJob.startImport).not.toHaveBeenCalled();
+		});
+
+		it("should remove the file when the dialog closes", async () => {
+			const { wrapper } = await setupFile();
+
+			await wrapper.setProps({ modelValue: false });
+			await wrapper.setProps({ modelValue: true });
+
+			expect(wrapper.findComponent(VFileInput).props("modelValue")).toBeNull();
 		});
 	});
 

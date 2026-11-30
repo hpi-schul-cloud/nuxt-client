@@ -911,6 +911,8 @@ export default {
 		"The import failed: The board could not be read through the link.",
 	"feature-board-import.dialog.failure.sourceTooLarge": "The import failed: The board is too large.",
 	"feature-board-import.dialog.failure.unknown": "The import failed.",
+	"feature-board-import.dialog.file": "Export file from Edumaps",
+	"feature-board-import.dialog.fileTooLarge": "The file is too large. The maximum size is 2 MB.",
 	"feature-board-import.dialog.jobId": "Job ID",
 	"feature-board-import.dialog.link": "Share link",
 	"feature-board-import.dialog.notes.boardDescriptionLeftOut": "The description of the board was not imported.",
