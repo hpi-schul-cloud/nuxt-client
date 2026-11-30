@@ -17,8 +17,10 @@
 
 export const BoardImportNoteType = {
     BOARD_TITLE_SHORTENED: 'board-title-shortened',
+    BOARD_TITLE_REPLACED: 'board-title-replaced',
     BOARD_DESCRIPTION_LEFT_OUT: 'board-description-left-out',
     ELEMENT_LEFT_OUT: 'element-left-out',
+    ELEMENT_SIMPLIFIED: 'element-simplified',
 } as const;
 
 export type BoardImportNoteType = typeof BoardImportNoteType[keyof typeof BoardImportNoteType];

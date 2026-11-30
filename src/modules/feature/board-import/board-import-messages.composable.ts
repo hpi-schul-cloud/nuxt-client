@@ -17,6 +17,11 @@ const elementKeys: Record<string, string> = {
 	"video-conference": "components.cardElement.videoConferenceElement",
 };
 
+const elementNoteKeys: Partial<Record<BoardImportNoteType, string>> = {
+	[BoardImportNoteType.ELEMENT_LEFT_OUT]: "feature-board-import.dialog.notes.elementLeftOut",
+	[BoardImportNoteType.ELEMENT_SIMPLIFIED]: "feature-board-import.dialog.notes.elementSimplified",
+};
+
 export const useBoardImportMessages = () => {
 	const { t } = useI18n();
 
@@ -44,10 +49,11 @@ export const useBoardImportMessages = () => {
 		if (note.type === BoardImportNoteType.BOARD_DESCRIPTION_LEFT_OUT) {
 			return t("feature-board-import.dialog.notes.boardDescriptionLeftOut");
 		}
-		if (note.type === BoardImportNoteType.ELEMENT_LEFT_OUT) {
+		const elementNoteKey = elementNoteKeys[note.type];
+		if (elementNoteKey) {
 			const withoutTitle = t("feature-board-import.dialog.notes.withoutTitle");
 
-			return t("feature-board-import.dialog.notes.elementLeftOut", {
+			return t(elementNoteKey, {
 				element: getElementName(note),
 				section: note.sectionTitle || withoutTitle,
 				card: note.cardTitle || withoutTitle,

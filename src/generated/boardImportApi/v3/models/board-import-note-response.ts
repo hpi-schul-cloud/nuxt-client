@@ -28,7 +28,7 @@ export interface BoardImportNoteResponse {
      */
     'cardTitle'?: string;
     /**
-     * The type of the element in the source, for example link or file.
+     * The element type of the intermediate model, for example link or not-supported.
      */
     'elementType'?: string;
     /**

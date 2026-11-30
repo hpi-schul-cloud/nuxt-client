@@ -13,6 +13,7 @@ describe("useBoardImportMessages", () => {
 							en: {
 								"feature-board-import.dialog.failure.other": "other failure {reason}",
 								"feature-board-import.dialog.notes.elementLeftOut": "{element} / {section} / {card}",
+								"feature-board-import.dialog.notes.elementSimplified": "{element} simplified / {section} / {card}",
 								"feature-board-import.dialog.notes.element.other": "other element {kind}",
 								"feature-board-import.dialog.notes.withoutTitle": "without title",
 								"feature-board-import.dialog.notes.other": "other note {type}",
@@ -76,6 +77,19 @@ describe("useBoardImportMessages", () => {
 			});
 
 			expect(message).toBe("Link / Section / Card");
+		});
+
+		it("should return the element, the section and the card of an element that was simplified", () => {
+			const { getNoteMessage } = setup();
+
+			const message = getNoteMessage({
+				type: BoardImportNoteType.ELEMENT_SIMPLIFIED,
+				elementType: "link",
+				sectionTitle: "Section",
+				cardTitle: "Card",
+			});
+
+			expect(message).toBe("Link simplified / Section / Card");
 		});
 
 		it("should use a placeholder for a missing section or card title", () => {
