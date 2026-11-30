@@ -905,6 +905,8 @@ export default {
 	"feature-board-import.dialog.failure.other": "The import failed (reason: {reason}).",
 	"feature-board-import.dialog.failure.sourceBoardTypeNotSupported":
 		"The import failed: This type of board is not supported.",
+	"feature-board-import.dialog.failure.sourceFileNotReadable":
+		"The import failed: A file of the board could not be loaded.",
 	"feature-board-import.dialog.failure.sourceNotReadable":
 		"The import failed: The board could not be read through the link.",
 	"feature-board-import.dialog.failure.sourceTooLarge": "The import failed: The board is too large.",

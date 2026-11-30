@@ -27,12 +27,18 @@ describe("useBoardImportMessages", () => {
 		});
 
 	describe("getFailureMessage", () => {
-		it("should return the text of a reason that the user can understand", () => {
+		it.each([
+			[BoardImportJobFailureReason.SOURCE_NOT_READABLE, "feature-board-import.dialog.failure.sourceNotReadable"],
+			[
+				BoardImportJobFailureReason.SOURCE_FILE_NOT_READABLE,
+				"feature-board-import.dialog.failure.sourceFileNotReadable",
+			],
+		])("should return the text of the reason %s that the user can understand", (reason, expectedKey) => {
 			const { getFailureMessage } = setup();
 
-			const message = getFailureMessage(BoardImportJobFailureReason.SOURCE_NOT_READABLE);
+			const message = getFailureMessage(reason);
 
-			expect(message).toBe("feature-board-import.dialog.failure.sourceNotReadable");
+			expect(message).toBe(expectedKey);
 		});
 
 		it("should return the general text with the reason for another reason", () => {

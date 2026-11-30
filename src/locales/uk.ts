@@ -921,6 +921,7 @@ export default {
 	"feature-board-import.dialog.failure.other": "Імпорт не вдався (причина: {reason}).",
 	"feature-board-import.dialog.failure.sourceBoardTypeNotSupported":
 		"Імпорт не вдався: Цей тип дошки не підтримується.",
+	"feature-board-import.dialog.failure.sourceFileNotReadable": "Імпорт не вдався: Не вдалося завантажити файл дошки.",
 	"feature-board-import.dialog.failure.sourceNotReadable":
 		"Імпорт не вдався: Не вдалося прочитати дошку за посиланням.",
 	"feature-board-import.dialog.failure.sourceTooLarge": "Імпорт не вдався: Дошка занадто велика.",
