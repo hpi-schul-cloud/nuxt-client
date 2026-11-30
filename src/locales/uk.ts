@@ -934,7 +934,7 @@ export default {
 	"feature-board-import.dialog.notes.none": "Немає приміток до імпорту.",
 	"feature-board-import.dialog.notes.other": "Інша примітка до імпорту ({type})",
 	"feature-board-import.dialog.notes.textFormattingLost":
-		"Деякі тексти мали форматування, яке не вдалося імпортувати. Сам текст повний.",
+		"Деякі тексти мали форматування, яке не вдалося імпортувати. Самі тексти повні.",
 	"feature-board-import.dialog.notes.title": "Примітки до імпорту",
 	"feature-board-import.dialog.notes.withoutTitle": "без назви",
 	"feature-board-import.dialog.progress": "Створено {imported} з {total} розділів і карток",
