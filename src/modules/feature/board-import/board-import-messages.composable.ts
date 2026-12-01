@@ -1,5 +1,18 @@
+import { formatBytes } from "@/utils/fileSize";
 import { BoardImportJobFailureReason, BoardImportNoteResponse, BoardImportNoteType } from "@api-board-import";
 import { useI18n } from "vue-i18n";
+
+// Must match the limit of the Edumaps source in the server.
+export const MAX_FILE_SIZE_BYTES = 2 * 1024 * 1024;
+
+const FILE_TOO_LARGE_ERROR_TYPE = "BOARD_IMPORT_FILE_TOO_LARGE";
+
+const fileErrorKeys: Record<string, string> = {
+	BOARD_IMPORT_EDUMAPS_FILE_NOT_JSON: "feature-board-import.dialog.fileRejected.notJson",
+	BOARD_IMPORT_EDUMAPS_FORMAT_VERSION_NOT_SUPPORTED:
+		"feature-board-import.dialog.fileRejected.formatVersionNotSupported",
+	BOARD_IMPORT_EDUMAPS_MAP_TITLE_MISSING: "feature-board-import.dialog.fileRejected.mapTitleMissing",
+};
 
 // Other reasons are internal and get the general text with the reason code.
 const failureReasonKeys: Partial<Record<BoardImportJobFailureReason, string>> = {
@@ -32,6 +45,16 @@ export const useBoardImportMessages = () => {
 		if (reason) return t("feature-board-import.dialog.failure.other", { reason });
 
 		return t("feature-board-import.dialog.failure.unknown");
+	};
+
+	const getFileTooLargeMessage = (): string =>
+		t("feature-board-import.dialog.fileTooLarge", { maxSize: formatBytes(MAX_FILE_SIZE_BYTES) });
+
+	const getErrorMessage = (errorType?: string): string | undefined => {
+		if (errorType === FILE_TOO_LARGE_ERROR_TYPE) return getFileTooLargeMessage();
+		const key = errorType ? fileErrorKeys[errorType] : undefined;
+
+		return key ? t(key) : undefined;
 	};
 
 	const getElementName = (note: BoardImportNoteResponse): string => {
@@ -67,5 +90,5 @@ export const useBoardImportMessages = () => {
 		return t("feature-board-import.dialog.notes.other", { type: note.type });
 	};
 
-	return { getFailureMessage, getNoteMessage };
+	return { getFailureMessage, getNoteMessage, getErrorMessage, getFileTooLargeMessage };
 };

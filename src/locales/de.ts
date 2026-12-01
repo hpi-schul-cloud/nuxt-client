@@ -936,9 +936,17 @@ export default {
 	"feature-board-import.dialog.failure.sourceFileNotReadable":
 		"Der Import ist fehlgeschlagen: Eine Datei des Bereichs konnte nicht geladen werden.",
 	"feature-board-import.dialog.failure.sourceNotReadable":
-		"Der Import ist fehlgeschlagen: Der Bereich konnte über den Link nicht gelesen werden.",
+		"Der Import ist fehlgeschlagen: Der Bereich konnte nicht gelesen werden.",
 	"feature-board-import.dialog.failure.sourceTooLarge": "Der Import ist fehlgeschlagen: Der Bereich ist zu groß.",
 	"feature-board-import.dialog.failure.unknown": "Der Import ist fehlgeschlagen.",
+	"feature-board-import.dialog.file": "Exportdatei von Edumaps",
+	"feature-board-import.dialog.fileRejected.formatVersionNotSupported":
+		"Die Datei ist ein Export einer Edumaps-Version, die nicht unterstützt wird.",
+	"feature-board-import.dialog.fileRejected.mapTitleMissing": "Die Datei enthält keine Map mit einem Titel.",
+	"feature-board-import.dialog.fileRejected.notJson":
+		"Die Datei ist keine JSON-Datei. Bitte die Exportdatei von Edumaps auswählen.",
+	"feature-board-import.dialog.fileTooLarge": "Die Datei ist zu groß. Die maximale Größe ist {maxSize}.",
+	"feature-board-import.dialog.fileUnreadable": "Die Datei konnte nicht gelesen werden.",
 	"feature-board-import.dialog.jobId": "Job-ID",
 	"feature-board-import.dialog.link": "Freigabelink",
 	"feature-board-import.dialog.notes.boardDescriptionLeftOut": "Die Beschreibung des Bereichs wurde nicht übernommen.",

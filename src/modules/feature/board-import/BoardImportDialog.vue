@@ -6,19 +6,28 @@
 		confirm-btn-lang-key="common.actions.import"
 		cancel-btn-lang-key="common.labels.close"
 		is-open-state-managed-externally
-		:is-loading="isStarting"
+		:is-loading="isStarting || isReadingFile"
 		:no-confirm="!!job"
-		:confirm-btn-disabled="!trimmedLink || isStarting"
-		@confirm="startImport(trimmedLink, targetType, targetId)"
+		:confirm-btn-disabled="(!trimmedLink && !file) || isFileTooLarge || isStarting || isReadingFile"
+		@confirm="onConfirm"
 		@cancel="isOpen = false"
 	>
 		<template #content>
-			<VTextField
-				v-if="!job"
-				v-model="link"
-				:label="t('feature-board-import.dialog.link')"
-				data-testid="board-import-link"
-			/>
+			<template v-if="!job">
+				<VTextField
+					v-model="link"
+					:label="t('feature-board-import.dialog.link')"
+					:disabled="!!file"
+					data-testid="board-import-link"
+				/>
+				<VFileInput
+					v-model="file"
+					:label="t('feature-board-import.dialog.file')"
+					:error-messages="fileErrorMessages"
+					accept=".json,application/json"
+					data-testid="board-import-file"
+				/>
+			</template>
 			<div v-else class="d-flex flex-column ga-4">
 				<div class="d-flex align-center ga-3">
 					<span>{{ t("common.labels.status") }}</span>
@@ -54,8 +63,8 @@
 				</div>
 			</div>
 			<ErrorAlert v-if="hasError" class="mt-4" data-testid="board-import-error">
-				<template v-if="errorMessages.length">
-					<div v-for="(message, index) in errorMessages" :key="index">{{ message }}</div>
+				<template v-if="startErrorMessages.length">
+					<div v-for="(message, index) in startErrorMessages" :key="index">{{ message }}</div>
 				</template>
 				<template v-else>{{ t("feature-board-import.dialog.error") }}</template>
 			</ErrorAlert>
@@ -64,7 +73,7 @@
 </template>
 
 <script setup lang="ts">
-import { useBoardImportMessages } from "./board-import-messages.composable";
+import { MAX_FILE_SIZE_BYTES, useBoardImportMessages } from "./board-import-messages.composable";
 import { BoardImportJobStatus, BoardImportTargetType } from "@api-board-import";
 import { useBoardImportJob } from "@data-board-import";
 import { ErrorAlert } from "@ui-alert";
@@ -72,7 +81,7 @@ import { SvsDialog } from "@ui-dialog";
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
-defineProps<{
+const props = defineProps<{
 	targetType: BoardImportTargetType;
 	targetId: string;
 }>();
@@ -84,11 +93,61 @@ const emit = defineEmits<{
 const isOpen = defineModel({ type: Boolean, default: false });
 
 const { t } = useI18n();
-const { job, hasError, errorMessages, isStarting, startImport, reset } = useBoardImportJob();
-const { getFailureMessage, getNoteMessage } = useBoardImportMessages();
+const { job, hasError, errorMessages, errorType, isStarting, startImport, startFileImport, reset } =
+	useBoardImportJob();
+const { getFailureMessage, getNoteMessage, getErrorMessage, getFileTooLargeMessage } = useBoardImportMessages();
 
 const link = ref("");
 const trimmedLink = computed(() => link.value.trim());
+
+const file = ref<File | null>(null);
+const isFileTooLarge = computed(() => !!file.value && file.value.size > MAX_FILE_SIZE_BYTES);
+const isReadingFile = ref(false);
+const isFileUnreadable = ref(false);
+
+const fileErrorMessages = computed(() => {
+	if (isFileTooLarge.value) return [getFileTooLargeMessage()];
+	if (isFileUnreadable.value) return [t("feature-board-import.dialog.fileUnreadable")];
+
+	return [];
+});
+
+const startErrorMessages = computed(() => {
+	const message = getErrorMessage(errorType.value);
+
+	return message ? [message] : errorMessages.value;
+});
+
+// A read that never ends must not block the dialog after another file is selected or the dialog is closed.
+watch(file, () => {
+	isFileUnreadable.value = false;
+	isReadingFile.value = false;
+});
+
+const onConfirm = async (): Promise<void> => {
+	const selectedFile = file.value;
+	if (!selectedFile) {
+		await startImport(trimmedLink.value, props.targetType, props.targetId);
+		return;
+	}
+
+	isFileUnreadable.value = false;
+	isReadingFile.value = true;
+	let content: string;
+	try {
+		content = await selectedFile.text();
+	} catch {
+		isFileUnreadable.value = file.value === selectedFile;
+		return;
+	} finally {
+		if (file.value === selectedFile) isReadingFile.value = false;
+	}
+
+	// The dialog was closed or another file was selected while the file was read.
+	if (file.value !== selectedFile) return;
+
+	await startFileImport("edumaps", content, props.targetType, props.targetId);
+};
 
 const statusColors: Record<BoardImportJobStatus, string> = {
 	[BoardImportJobStatus.WAITING]: "info",
@@ -120,6 +179,7 @@ watch(isOpen, (open) => {
 	if (!open) {
 		const isImported = job.value?.status === BoardImportJobStatus.FINISHED;
 		link.value = "";
+		file.value = null;
 		reset();
 		if (isImported) emit("imported");
 	}

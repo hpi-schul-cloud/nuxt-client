@@ -72,7 +72,7 @@ export const BoardImportApiAxiosParamCreator = function (configuration?: Configu
         },
         /**
          * 
-         * @summary Start the import of a board from a share link.
+         * @summary Start the import of a board from a share link or from an export file.
          * @param {CreateBoardImportJobBodyParams} createBoardImportJobBodyParams 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -133,7 +133,7 @@ export const BoardImportApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
-         * @summary Start the import of a board from a share link.
+         * @summary Start the import of a board from a share link or from an export file.
          * @param {CreateBoardImportJobBodyParams} createBoardImportJobBodyParams 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -165,7 +165,7 @@ export const BoardImportApiFactory = function (configuration?: Configuration, ba
         },
         /**
          * 
-         * @summary Start the import of a board from a share link.
+         * @summary Start the import of a board from a share link or from an export file.
          * @param {CreateBoardImportJobBodyParams} createBoardImportJobBodyParams 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -191,7 +191,7 @@ export interface BoardImportApiInterface {
 
     /**
      * 
-     * @summary Start the import of a board from a share link.
+     * @summary Start the import of a board from a share link or from an export file.
      * @param {CreateBoardImportJobBodyParams} createBoardImportJobBodyParams 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -217,7 +217,7 @@ export class BoardImportApi extends BaseAPI implements BoardImportApiInterface {
 
     /**
      * 
-     * @summary Start the import of a board from a share link.
+     * @summary Start the import of a board from a share link or from an export file.
      * @param {CreateBoardImportJobBodyParams} createBoardImportJobBodyParams 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}

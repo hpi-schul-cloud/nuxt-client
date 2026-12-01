@@ -11,10 +11,10 @@ import {
 } from "@api-board-import";
 import { useBoardImportJob } from "@data-board-import";
 import { createTestingPinia } from "@pinia/testing";
-import { mount } from "@vue/test-utils";
+import { flushPromises, mount } from "@vue/test-utils";
 import { setActivePinia } from "pinia";
 import { ref } from "vue";
-import { VTextField } from "vuetify/components";
+import { VFileInput, VTextField } from "vuetify/components";
 
 vi.mock("@data-board-import");
 
@@ -30,11 +30,17 @@ describe("@feature-board-import/BoardImportDialog", () => {
 		vi.clearAllMocks();
 	});
 
-	const setup = (options?: { job?: BoardImportJobResponse; hasError?: boolean; errorMessages?: string[] }) => {
+	const setup = (options?: {
+		job?: BoardImportJobResponse;
+		hasError?: boolean;
+		errorMessages?: string[];
+		errorType?: string;
+	}) => {
 		const boardImportJob = mockComposable(useBoardImportJob, {
 			job: ref(options?.job),
 			hasError: ref(options?.hasError ?? false),
 			errorMessages: ref(options?.errorMessages ?? []),
+			errorType: ref(options?.errorType),
 			isStarting: ref(false),
 		});
 		vi.mocked(useBoardImportJob).mockReturnValue(boardImportJob);
@@ -99,6 +105,136 @@ describe("@feature-board-import/BoardImportDialog", () => {
 			const startButton = wrapper.findComponent("[data-testid='board-import-dialog-confirm']");
 
 			expect(startButton.attributes("disabled")).toBeDefined();
+		});
+	});
+
+	describe("when a file is selected", () => {
+		const MAX_FILE_SIZE_BYTES = 2 * 1024 * 1024;
+
+		const setupFile = async (size?: number) => {
+			const context = setup();
+			const content = '{"title":"Board"}';
+			const file = new File([content], "edumaps-testboard.json", { type: "application/json" });
+			if (size !== undefined) Object.defineProperty(file, "size", { value: size });
+			const textSpy = vi.spyOn(file, "text");
+
+			await context.wrapper.findComponent(VFileInput).setValue(file);
+			const startButton = context.wrapper.findComponent("[data-testid='board-import-dialog-confirm']");
+
+			return { ...context, content, textSpy, startButton };
+		};
+
+		it("should render the native file input below the test id", () => {
+			setup();
+
+			const input = document.querySelector<HTMLInputElement>('[data-testid="board-import-file"] input[type="file"]');
+
+			expect(input?.accept).toBe(".json,application/json");
+		});
+
+		it("should enable the start button and disable the link field", async () => {
+			const { wrapper, startButton } = await setupFile();
+
+			expect(startButton.attributes("disabled")).toBeUndefined();
+			expect(wrapper.findComponent(VTextField).props("disabled")).toBe(true);
+		});
+
+		it("should start the import with the content of the file and the target", async () => {
+			const { boardImportJob, content, startButton, targetType, targetId } = await setupFile();
+
+			await startButton.trigger("click");
+			await flushPromises();
+
+			expect(boardImportJob.startFileImport).toHaveBeenCalledWith("edumaps", content, targetType, targetId);
+			expect(boardImportJob.startImport).not.toHaveBeenCalled();
+		});
+
+		it("should start the import when the file has the maximum size", async () => {
+			const { boardImportJob, startButton } = await setupFile(MAX_FILE_SIZE_BYTES);
+
+			await startButton.trigger("click");
+			await flushPromises();
+
+			expect(boardImportJob.startFileImport).toHaveBeenCalled();
+		});
+
+		it("should show an error and disable the start button for a file that is too large", async () => {
+			const { wrapper, startButton } = await setupFile(MAX_FILE_SIZE_BYTES + 1);
+
+			expect(wrapper.findComponent(VFileInput).text()).toContain("feature-board-import.dialog.fileTooLarge");
+			expect(startButton.attributes("disabled")).toBeDefined();
+		});
+
+		it("should disable the start button while the file is read", async () => {
+			const { boardImportJob, textSpy, startButton } = await setupFile();
+			textSpy.mockReturnValueOnce(Promise.withResolvers<string>().promise);
+
+			await startButton.trigger("click");
+			await startButton.trigger("click");
+			await flushPromises();
+
+			expect(startButton.attributes("disabled")).toBeDefined();
+			expect(textSpy).toHaveBeenCalledTimes(1);
+			expect(boardImportJob.startFileImport).not.toHaveBeenCalled();
+		});
+
+		it("should enable the start button after the dialog closes while a read does not end", async () => {
+			const { wrapper, textSpy, startButton } = await setupFile();
+			textSpy.mockReturnValueOnce(Promise.withResolvers<string>().promise);
+
+			await startButton.trigger("click");
+			await wrapper.setProps({ modelValue: false });
+			await wrapper.setProps({ modelValue: true });
+			await wrapper.findComponent(VTextField).setValue("https://example.com/board");
+
+			const reopenedStartButton = wrapper.findComponent("[data-testid='board-import-dialog-confirm']");
+			expect(reopenedStartButton.attributes("disabled")).toBeUndefined();
+		});
+
+		it("should show an error and not start the import when the file cannot be read", async () => {
+			const { wrapper, boardImportJob, textSpy, startButton } = await setupFile();
+			textSpy.mockRejectedValueOnce(new DOMException("The file could not be read.", "NotReadableError"));
+
+			await startButton.trigger("click");
+			await flushPromises();
+
+			expect(wrapper.findComponent(VFileInput).text()).toContain("feature-board-import.dialog.fileUnreadable");
+			expect(boardImportJob.startFileImport).not.toHaveBeenCalled();
+		});
+
+		it("should remove the read error when the same file can be read on the next try", async () => {
+			const { wrapper, boardImportJob, textSpy, startButton } = await setupFile();
+			textSpy.mockRejectedValueOnce(new DOMException("The file could not be read.", "NotReadableError"));
+			await startButton.trigger("click");
+			await flushPromises();
+
+			await startButton.trigger("click");
+			await flushPromises();
+
+			expect(wrapper.findComponent(VFileInput).text()).not.toContain("feature-board-import.dialog.fileUnreadable");
+			expect(boardImportJob.startFileImport).toHaveBeenCalledTimes(1);
+		});
+
+		it("should not start the import when the dialog closes while the file is read", async () => {
+			const { wrapper, boardImportJob, content, textSpy, startButton } = await setupFile();
+			const { promise, resolve } = Promise.withResolvers<string>();
+			textSpy.mockReturnValueOnce(promise);
+
+			await startButton.trigger("click");
+			await wrapper.setProps({ modelValue: false });
+			resolve(content);
+			await flushPromises();
+
+			expect(boardImportJob.startFileImport).not.toHaveBeenCalled();
+		});
+
+		it("should remove the file when the dialog closes", async () => {
+			const { wrapper } = await setupFile();
+
+			await wrapper.setProps({ modelValue: false });
+			await wrapper.setProps({ modelValue: true });
+
+			expect(wrapper.findComponent(VFileInput).props("modelValue")).toBeNull();
 		});
 	});
 
@@ -262,6 +398,16 @@ describe("@feature-board-import/BoardImportDialog", () => {
 			expect(alert.text()).toContain(errorMessages[0]);
 			expect(alert.text()).toContain(errorMessages[1]);
 			expect(alert.text()).not.toContain("feature-board-import.dialog.error");
+		});
+
+		it("should show the text of a known error type in place of the messages of the backend", () => {
+			const errorMessages = ["Board Import Edumaps File Not JSON: The file is not a JSON file."];
+			const { wrapper } = setup({ hasError: true, errorMessages, errorType: "BOARD_IMPORT_EDUMAPS_FILE_NOT_JSON" });
+
+			const alert = wrapper.findComponent("[data-testid='board-import-error']");
+
+			expect(alert.text()).toContain("feature-board-import.dialog.fileRejected.notJson");
+			expect(alert.text()).not.toContain(errorMessages[0]);
 		});
 
 		it("should not show the progress bar when the status could not be read", () => {
