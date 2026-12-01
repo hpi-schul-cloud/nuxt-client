@@ -8,6 +8,9 @@ const setupWrapper = ({
 }: {
 	propsData?: object;
 } = {}) => {
+	const onCreateTitle = vi.fn();
+	const onValidationFailed = vi.fn();
+
 	const wrapper = mount(VideoConferenceContentElementCreate, {
 		global: {
 			plugins: [createTestingVuetify(), createTestingI18n()],
@@ -17,10 +20,12 @@ const setupWrapper = ({
 		},
 		props: {
 			isDetailView: false,
+			"onCreate:title": onCreateTitle,
+			"onValidation:failed": onValidationFailed,
 			...propsData,
 		},
 	});
-	return wrapper;
+	return { wrapper, onCreateTitle, onValidationFailed };
 };
 
 const title = "video conference title";
@@ -30,63 +35,67 @@ describe("VideoConferenceContentElementCreate", () => {
 		vi.resetAllMocks();
 	});
 
+	// wrapper.emitted() is cleared on unmount, so events emitted during unmount are asserted via listener spies
 	describe("when component is unmounted", () => {
 		it("should emit create:title event with valid title", async () => {
-			const wrapper = setupWrapper();
+			const { wrapper, onCreateTitle } = setupWrapper();
 			await wrapper.findComponent({ name: "VTextField" }).setValue(title);
 
 			wrapper.unmount();
 
-			expect(wrapper.emitted("create:title")).toEqual([[title]]);
+			expect(onCreateTitle).toHaveBeenCalledTimes(1);
+			expect(onCreateTitle).toHaveBeenCalledWith(title);
 		});
 
 		it("should not emit create:title event when title is empty", async () => {
-			const wrapper = setupWrapper();
+			const { wrapper, onCreateTitle } = setupWrapper();
 			await wrapper.findComponent({ name: "VTextField" }).setValue("");
 
 			wrapper.unmount();
 
-			expect(wrapper.emitted("create:title")).toBeUndefined();
+			expect(onCreateTitle).not.toHaveBeenCalled();
 		});
 
 		it("should not emit create:title event when title is unchanged", async () => {
 			const existingTitle = "Existing Title";
-			const wrapper = setupWrapper({ propsData: { existingTitle } });
+			const { wrapper, onCreateTitle } = setupWrapper({ propsData: { existingTitle } });
 
 			wrapper.unmount();
 
-			expect(wrapper.emitted("create:title")).toBeUndefined();
+			expect(onCreateTitle).not.toHaveBeenCalled();
 		});
 
 		it("should emit create:title event when title is changed from existing title", async () => {
 			const existingTitle = "Existing Title";
 			const newTitle = "New Title";
-			const wrapper = setupWrapper({ propsData: { existingTitle } });
+			const { wrapper, onCreateTitle } = setupWrapper({ propsData: { existingTitle } });
 
 			await wrapper.findComponent({ name: "VTextField" }).setValue(newTitle);
 
 			wrapper.unmount();
 
-			expect(wrapper.emitted("create:title")).toEqual([[newTitle]]);
+			expect(onCreateTitle).toHaveBeenCalledTimes(1);
+			expect(onCreateTitle).toHaveBeenCalledWith(newTitle);
 		});
 
 		it("should emit validation:failed when title contains an opening tag string without empty space", async () => {
 			const existingTitle = "Existing Title";
 			const invalidTitle = "<invalid";
-			const wrapper = setupWrapper({ propsData: { existingTitle } });
+			const { wrapper, onCreateTitle, onValidationFailed } = setupWrapper({ propsData: { existingTitle } });
 
 			await wrapper.findComponent({ name: "VTextField" }).setValue(invalidTitle);
 
 			wrapper.unmount();
 
-			expect(wrapper.emitted("create:title")).toBeUndefined();
-			expect(wrapper.emitted("validation:failed")).toEqual([["common.validation.containsOpeningTag.discardChanges"]]);
+			expect(onCreateTitle).not.toHaveBeenCalled();
+			expect(onValidationFailed).toHaveBeenCalledTimes(1);
+			expect(onValidationFailed).toHaveBeenCalledWith("common.validation.containsOpeningTag.discardChanges");
 		});
 	});
 
 	describe("validation", () => {
 		it("should show opening-tag error when title contains an opening tag without empty space", async () => {
-			const wrapper = setupWrapper();
+			const { wrapper } = setupWrapper();
 			const textField = wrapper.findComponent({ name: "VTextField" });
 
 			await textField.setValue("<invalid");
@@ -97,7 +106,7 @@ describe("VideoConferenceContentElementCreate", () => {
 		});
 
 		it("should not show error-message when title is valid", async () => {
-			const wrapper = setupWrapper();
+			const { wrapper } = setupWrapper();
 			await wrapper.findComponent({ name: "VTextField" }).setValue(title);
 
 			const alerts = wrapper.find('[role="alert"]');
@@ -107,7 +116,7 @@ describe("VideoConferenceContentElementCreate", () => {
 
 	describe("when detail view is enabled", () => {
 		it("should have list style", () => {
-			const wrapper = setupWrapper({
+			const { wrapper } = setupWrapper({
 				propsData: {
 					isDetailView: true,
 				},
