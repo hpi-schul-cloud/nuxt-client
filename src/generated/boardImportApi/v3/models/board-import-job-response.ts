@@ -37,7 +37,7 @@ export interface BoardImportJobResponse {
      */
     'failureReason'?: BoardImportJobFailureReason;
     /**
-     * The content of the source that the board does not contain as the source has it.
+     * The content of the source that the board does not contain as the source has it. Set when the import has planned the board. Complete only for a finished job.
      */
     'notes': Array<BoardImportNoteResponse>;
     /**

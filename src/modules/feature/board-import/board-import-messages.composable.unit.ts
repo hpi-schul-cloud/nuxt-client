@@ -13,10 +13,12 @@ describe("useBoardImportMessages", () => {
 							en: {
 								"feature-board-import.dialog.failure.other": "other failure {reason}",
 								"feature-board-import.dialog.notes.elementLeftOut": "{element} / {section} / {card}",
+								"feature-board-import.dialog.notes.elementSimplified": "{element} simplified / {section} / {card}",
 								"feature-board-import.dialog.notes.element.other": "other element {kind}",
 								"feature-board-import.dialog.notes.withoutTitle": "without title",
 								"feature-board-import.dialog.notes.other": "other note {type}",
 								"components.cardElement.LinkElement": "Link",
+								"components.cardElement.videoConferenceElement": "Video conference",
 							},
 						},
 					}),
@@ -25,12 +27,18 @@ describe("useBoardImportMessages", () => {
 		});
 
 	describe("getFailureMessage", () => {
-		it("should return the text of a reason that the user can understand", () => {
+		it.each([
+			[BoardImportJobFailureReason.SOURCE_NOT_READABLE, "feature-board-import.dialog.failure.sourceNotReadable"],
+			[
+				BoardImportJobFailureReason.SOURCE_FILE_NOT_READABLE,
+				"feature-board-import.dialog.failure.sourceFileNotReadable",
+			],
+		])("should return the text of the reason %s that the user can understand", (reason, expectedKey) => {
 			const { getFailureMessage } = setup();
 
-			const message = getFailureMessage(BoardImportJobFailureReason.SOURCE_NOT_READABLE);
+			const message = getFailureMessage(reason);
 
-			expect(message).toBe("feature-board-import.dialog.failure.sourceNotReadable");
+			expect(message).toBe(expectedKey);
 		});
 
 		it("should return the general text with the reason for another reason", () => {
@@ -55,13 +63,16 @@ describe("useBoardImportMessages", () => {
 		it("should return the text of a board note", () => {
 			const { getNoteMessage } = setup();
 
-			const messages = [BoardImportNoteType.BOARD_TITLE_SHORTENED, BoardImportNoteType.BOARD_DESCRIPTION_LEFT_OUT].map(
-				(type) => getNoteMessage({ type })
-			);
+			const messages = [
+				BoardImportNoteType.BOARD_TITLE_SHORTENED,
+				BoardImportNoteType.BOARD_DESCRIPTION_LEFT_OUT,
+				BoardImportNoteType.TEXT_FORMATTING_LOST,
+			].map((type) => getNoteMessage({ type }));
 
 			expect(messages).toEqual([
 				"feature-board-import.dialog.notes.boardTitleShortened",
 				"feature-board-import.dialog.notes.boardDescriptionLeftOut",
+				"feature-board-import.dialog.notes.textFormattingLost",
 			]);
 		});
 
@@ -76,6 +87,19 @@ describe("useBoardImportMessages", () => {
 			});
 
 			expect(message).toBe("Link / Section / Card");
+		});
+
+		it("should return the element, the section and the card of an element that was simplified", () => {
+			const { getNoteMessage } = setup();
+
+			const message = getNoteMessage({
+				type: BoardImportNoteType.ELEMENT_SIMPLIFIED,
+				elementType: "video-conference",
+				sectionTitle: "Section",
+				cardTitle: "Card",
+			});
+
+			expect(message).toBe("Video conference simplified / Section / Card");
 		});
 
 		it("should use a placeholder for a missing section or card title", () => {

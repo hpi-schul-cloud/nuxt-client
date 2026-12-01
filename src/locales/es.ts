@@ -925,6 +925,8 @@ export default {
 	"feature-board-import.dialog.failure.other": "La importación ha fallado (motivo: {reason}).",
 	"feature-board-import.dialog.failure.sourceBoardTypeNotSupported":
 		"La importación ha fallado: Este tipo de tablero no es compatible.",
+	"feature-board-import.dialog.failure.sourceFileNotReadable":
+		"La importación ha fallado: No se pudo cargar un archivo del tablero.",
 	"feature-board-import.dialog.failure.sourceNotReadable":
 		"La importación ha fallado: No se pudo leer el tablero a través del enlace.",
 	"feature-board-import.dialog.failure.sourceTooLarge": "La importación ha fallado: El tablero es demasiado grande.",
@@ -936,8 +938,11 @@ export default {
 	"feature-board-import.dialog.notes.element.other": "Contenido ({kind})",
 	"feature-board-import.dialog.notes.elementLeftOut":
 		"No se ha importado: {element} (sección: {section}, tarjeta: {card})",
+	"feature-board-import.dialog.notes.elementSimplified":
+		"Se ha importado de forma simplificada: {element} (sección: {section}, tarjeta: {card})",
 	"feature-board-import.dialog.notes.none": "No hay notas de importación.",
 	"feature-board-import.dialog.notes.other": "Otra nota de importación ({type})",
+	"feature-board-import.dialog.notes.textFormattingLost": "Algunos textos tenían un formato que no se pudo importar.",
 	"feature-board-import.dialog.notes.title": "Notas de importación",
 	"feature-board-import.dialog.notes.withoutTitle": "sin título",
 	"feature-board-import.dialog.progress": "{imported} de {total} secciones y tarjetas creadas",

@@ -905,6 +905,8 @@ export default {
 	"feature-board-import.dialog.failure.other": "The import failed (reason: {reason}).",
 	"feature-board-import.dialog.failure.sourceBoardTypeNotSupported":
 		"The import failed: This type of board is not supported.",
+	"feature-board-import.dialog.failure.sourceFileNotReadable":
+		"The import failed: A file of the board could not be loaded.",
 	"feature-board-import.dialog.failure.sourceNotReadable":
 		"The import failed: The board could not be read through the link.",
 	"feature-board-import.dialog.failure.sourceTooLarge": "The import failed: The board is too large.",
@@ -915,8 +917,11 @@ export default {
 	"feature-board-import.dialog.notes.boardTitleShortened": "The title of the board was shortened.",
 	"feature-board-import.dialog.notes.element.other": "Content ({kind})",
 	"feature-board-import.dialog.notes.elementLeftOut": "{element} not imported (section: {section}, card: {card})",
+	"feature-board-import.dialog.notes.elementSimplified":
+		"{element} imported in a simplified form (section: {section}, card: {card})",
 	"feature-board-import.dialog.notes.none": "No import notes.",
 	"feature-board-import.dialog.notes.other": "Other import note ({type})",
+	"feature-board-import.dialog.notes.textFormattingLost": "Some texts had formatting that could not be imported.",
 	"feature-board-import.dialog.notes.title": "Import notes",
 	"feature-board-import.dialog.notes.withoutTitle": "without title",
 	"feature-board-import.dialog.progress": "{imported} of {total} sections and cards created",
