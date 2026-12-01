@@ -45,10 +45,12 @@
 					</span>
 					<span
 						class="text-body-2 text-medium-emphasis"
-						:class="xs ? 'd-sr-only' : 'd-block'"
+						:class="xs && !showOwnerHint ? 'd-sr-only' : 'd-block'"
 						data-testid="room-selection-instruction"
 					>
-						{{ t("pages.rooms.groups.selection.instruction") }}
+						{{
+							t(showOwnerHint ? "pages.rooms.groups.selection.ownerHint" : "pages.rooms.groups.selection.instruction")
+						}}
 					</span>
 				</div>
 				<div class="room-selection-actions d-flex flex-wrap align-center ga-2">
@@ -69,6 +71,7 @@
 						variant="text"
 						:prepend-icon="mdiArchiveOutline"
 						:disabled="!canActOnSelection('archiveRoom')"
+						:loading="runningOperation === 'archiveRoom'"
 						data-testid="room-selection-archive"
 						@click="actOnRooms('archiveRoom', selectedRoomIds)"
 						>{{ t("pages.rooms.archive.menu") }}</VBtn
@@ -78,6 +81,7 @@
 						:prepend-icon="mdiTrashCanOutline"
 						:disabled="!canActOnSelection('deleteRoom')"
 						color="error"
+						:loading="runningOperation === 'deleteRoom'"
 						data-testid="room-selection-delete"
 						@click="actOnRooms('deleteRoom', selectedRoomIds)"
 						>{{ t("common.actions.delete") }}</VBtn
@@ -236,7 +240,7 @@ import RoomMoveDialog from "./RoomMoveDialog.vue";
 import { useAriaLiveNotifier } from "@/composables/ariaLiveNotifier";
 import { RoomItem } from "@/types/room/Room";
 import { askDeletion } from "@/utils/confirmation-dialog.utils";
-import { notifySuccess, useNotificationStore } from "@data-app";
+import { notifySuccess, notifyWarning, useNotificationStore } from "@data-app";
 import { useEnvConfig } from "@data-env";
 import {
 	RoomArrangementUndoDescription,
@@ -285,22 +289,30 @@ const { xs } = useDisplay();
 const reducedMotion = usePreferredReducedMotion();
 
 const isDraggingRoom = ref(false);
+type RoomAction = "archiveRoom" | "deleteRoom";
 const isActing = ref(false);
+const runningOperation = ref<RoomAction>();
+const roomsById = computed(() => new Map(rooms.value.map((room) => [room.id, room])));
+const permittedForAll = (operation: RoomAction, ids: string[]) =>
+	ids.every((id) => roomsById.value.get(id)?.allowedOperations?.[operation] === true);
+const showOwnerHint = computed(
+	() =>
+		!permittedForAll("deleteRoom", selectedRoomIds.value) ||
+		(isArchiveEnabled.value && !permittedForAll("archiveRoom", selectedRoomIds.value))
+);
+
 const isArchiveEnabled = computed(() => useEnvConfig().value.FEATURE_ROOM_ARCHIVE_ENABLED);
 const canActOnSelection = (operation: "archiveRoom" | "deleteRoom") =>
 	!isActing.value &&
 	canEdit.value &&
 	selectedRoomIds.value.length > 0 &&
-	selectedRoomIds.value.every(
-		(id) => rooms.value.find((room) => room.id === id)?.allowedOperations?.[operation] === true
-	);
+	permittedForAll(operation, selectedRoomIds.value);
 const actOnRooms = async (operation: "archiveRoom" | "deleteRoom", ids: string[]) => {
 	if (isActing.value || !canEdit.value || ids.length === 0 || (operation === "archiveRoom" && !isArchiveEnabled.value))
 		return;
 	const targets = [...ids];
-	const permitted = () =>
-		targets.every((id) => rooms.value.find((room) => room.id === id)?.allowedOperations?.[operation] === true);
-	if (!permitted()) return;
+	if (!permittedForAll(operation, targets)) return;
+	let completed = 0;
 	isActing.value = true;
 	try {
 		if (operation === "deleteRoom") {
@@ -319,15 +331,29 @@ const actOnRooms = async (operation: "archiveRoom" | "deleteRoom", ids: string[]
 			)
 				return;
 		}
-		if (!permitted()) return;
+		if (!permittedForAll(operation, targets)) return;
+		runningOperation.value = operation;
 		for (const id of targets) {
 			const result = await useRoomStore()[operation](id);
-			if (result.success) selection.roomIds = selection.roomIds.filter((selected) => selected !== id);
+			if (result.success) {
+				completed++;
+				selection.roomIds = selection.roomIds.filter((selected) => selected !== id);
+			}
 		}
 		await arrangementStore.loadOverview();
+		if (completed) {
+			const message = t(
+				operation === "deleteRoom" ? "pages.rooms.groups.selection.deleted" : "pages.rooms.groups.selection.archived",
+				{ count: completed, total: targets.length }
+			);
+			if (completed === targets.length) notifySuccess(message);
+			else notifyWarning(message);
+		}
 	} finally {
+		runningOperation.value = undefined;
 		isActing.value = false;
 	}
+	if (completed === targets.length && selection.isActive) await endSelection();
 };
 
 const isUngroupedVisible = computed(() => {
@@ -780,7 +806,7 @@ const endSelection = async () => {
 	await nextTick();
 	// The start button lives in the page header, outside of this component.
 	const startButton = document.querySelector<HTMLElement>("[data-testid='room-selection-start']");
-	if (startButton) startButton.focus();
+	if (startButton && !startButton.matches(":disabled")) startButton.focus();
 	else focusElement(addButtonSelector);
 };
 

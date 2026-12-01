@@ -1990,6 +1990,9 @@ export default {
 	"pages.rooms.groups.undo.roomsMoved":
 		"{count} Raum wurde nach „{target}“ verschoben. | {count} Räume wurden nach „{target}“ verschoben.",
 	"pages.rooms.groups.undo.done": "Die Änderung wurde rückgängig gemacht.",
+	"pages.rooms.groups.selection.ownerHint": "Nur eigene Räume können archiviert oder gelöscht werden.",
+	"pages.rooms.groups.selection.deleted": "{count} von {total} gelöscht.",
+	"pages.rooms.groups.selection.archived": "{count} von {total} archiviert.",
 	"pages.rooms.groups.selection.start": "Räume auswählen",
 	"pages.rooms.groups.selection.all": "Alle",
 	"pages.rooms.groups.selection.deleteTitle": "Räume endgültig löschen?",

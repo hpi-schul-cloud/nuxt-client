@@ -1964,6 +1964,9 @@ export default {
 	"pages.rooms.groups.undo.roomsMoved":
 		"Кімнат переміщено до «{target}»: {count}. | Кімнат переміщено до «{target}»: {count}.",
 	"pages.rooms.groups.undo.done": "Зміну скасовано.",
+	"pages.rooms.groups.selection.ownerHint": "Архівувати або видаляти можна лише власні кімнати.",
+	"pages.rooms.groups.selection.deleted": "Видалено {count} з {total}.",
+	"pages.rooms.groups.selection.archived": "Архівовано {count} з {total}.",
 	"pages.rooms.groups.selection.start": "Вибрати кімнати",
 	"pages.rooms.groups.selection.all": "Усі",
 	"pages.rooms.groups.selection.deleteTitle": "Видалити кімнати назавжди?",

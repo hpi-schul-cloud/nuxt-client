@@ -1991,6 +1991,9 @@ export default {
 	"pages.rooms.groups.undo.roomsMoved":
 		"{count} sala se ha movido a «{target}». | {count} salas se han movido a «{target}».",
 	"pages.rooms.groups.undo.done": "Se ha deshecho el cambio.",
+	"pages.rooms.groups.selection.ownerHint": "Solo puedes archivar o eliminar tus propias salas.",
+	"pages.rooms.groups.selection.deleted": "Salas eliminadas: {count} de {total}.",
+	"pages.rooms.groups.selection.archived": "Salas archivadas: {count} de {total}.",
 	"pages.rooms.groups.selection.start": "Seleccionar salas",
 	"pages.rooms.groups.selection.all": "Todas",
 	"pages.rooms.groups.selection.deleteTitle": "¿Eliminar las salas definitivamente?",

@@ -1945,6 +1945,9 @@ export default {
 	"pages.rooms.groups.undo.roomsMoved":
 		'{count} room was moved to "{target}". | {count} rooms were moved to "{target}".',
 	"pages.rooms.groups.undo.done": "The change was undone.",
+	"pages.rooms.groups.selection.ownerHint": "You can only archive or delete rooms you own.",
+	"pages.rooms.groups.selection.deleted": "Deleted {count} of {total}.",
+	"pages.rooms.groups.selection.archived": "Archived {count} of {total}.",
 	"pages.rooms.groups.selection.start": "Select rooms",
 	"pages.rooms.groups.selection.all": "All",
 	"pages.rooms.groups.selection.deleteTitle": "Permanently delete rooms?",

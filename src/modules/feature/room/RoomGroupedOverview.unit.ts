@@ -742,6 +742,20 @@ describe("RoomGroupedOverview", () => {
 			expect(remove).toHaveBeenCalledTimes(3);
 			expect(wrapper!.findAll(".room-grid-item--selected")).toHaveLength(2);
 		});
+		it("returns to the list toolbar after deleting the complete selection", async () => {
+			rooms.forEach((room) => {
+				room.allowedOperations = { ...arrangeable, deleteRoom: true } as RoomItemResponseAllowedOperations;
+			});
+			await setup();
+			vi.spyOn(useRoomStore(), "deleteRoom").mockResolvedValue({ success: true } as never);
+			await wrapper!.get("[data-testid='room-selection-start']").trigger("click");
+			await wrapper!.get("[data-testid='room-selection-all'] input").setValue(true);
+			await wrapper!.get("[data-testid='room-selection-delete']").trigger("click");
+			await flushPromises();
+			expect(wrapper!.find("[data-testid='room-selection-count']").exists()).toBe(false);
+			expect(document.activeElement).toBe(wrapper!.get("[data-testid='room-selection-start']").element);
+		});
+
 		it("moves the full selected set when dragging a selected room into a group", async () => {
 			await setup();
 			await wrapper!.get("[data-testid='room-selection-start']").trigger("click");
