@@ -31,7 +31,10 @@ const elementKeys: Record<string, string> = {
 	"video-conference": "components.cardElement.videoConferenceElement",
 };
 
-const elementNoteKeys: Partial<Record<BoardImportNoteType, string>> = {
+// The texts of these notes name the place of the note. A text uses only the parameters that it needs.
+const placedNoteKeys: Partial<Record<BoardImportNoteType, string>> = {
+	[BoardImportNoteType.SECTION_DESCRIPTION_LEFT_OUT]: "feature-board-import.dialog.notes.sectionDescriptionLeftOut",
+	[BoardImportNoteType.CARD_LABEL_LEFT_OUT]: "feature-board-import.dialog.notes.cardLabelLeftOut",
 	[BoardImportNoteType.ELEMENT_LEFT_OUT]: "feature-board-import.dialog.notes.elementLeftOut",
 	[BoardImportNoteType.ELEMENT_SIMPLIFIED]: "feature-board-import.dialog.notes.elementSimplified",
 };
@@ -76,18 +79,15 @@ export const useBoardImportMessages = () => {
 		if (note.type === BoardImportNoteType.TEXT_FORMATTING_LOST) {
 			return t("feature-board-import.dialog.notes.textFormattingLost");
 		}
-		const withoutTitle = t("feature-board-import.dialog.notes.withoutTitle");
-		const section = note.sectionTitle || withoutTitle;
-		const card = note.cardTitle || withoutTitle;
-		if (note.type === BoardImportNoteType.SECTION_DESCRIPTION_LEFT_OUT) {
-			return t("feature-board-import.dialog.notes.sectionDescriptionLeftOut", { section });
-		}
-		if (note.type === BoardImportNoteType.CARD_LABEL_LEFT_OUT) {
-			return t("feature-board-import.dialog.notes.cardLabelLeftOut", { section, card });
-		}
-		const elementNoteKey = elementNoteKeys[note.type];
-		if (elementNoteKey) {
-			return t(elementNoteKey, { element: getElementName(note), section, card });
+		const placedNoteKey = placedNoteKeys[note.type];
+		if (placedNoteKey) {
+			const withoutTitle = t("feature-board-import.dialog.notes.withoutTitle");
+
+			return t(placedNoteKey, {
+				element: getElementName(note),
+				section: note.sectionTitle || withoutTitle,
+				card: note.cardTitle || withoutTitle,
+			});
 		}
 
 		return t("feature-board-import.dialog.notes.other", { type: note.type });
