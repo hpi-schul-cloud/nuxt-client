@@ -98,6 +98,25 @@ describe("useBoardImportJob", () => {
 			expect(errorMessages.value).toEqual(["Forbidden: Feature disabled"]);
 		});
 
+		it("should give the type of the backend error", async () => {
+			const { startImport, errorType } = setup();
+			const type = "BOARD_IMPORT_EDUMAPS_FILE_NOT_JSON";
+			rejectWithPayload({ code: 400, type, title: "Not JSON", message: "The file is not a JSON file." });
+
+			await startImport(link, targetType, targetId);
+
+			expect(errorType.value).toBe(type);
+		});
+
+		it("should give no type when the payload has none", async () => {
+			const { startImport, errorType } = setup();
+			rejectWithPayload({ title: "Forbidden", message: "Feature disabled" });
+
+			await startImport(link, targetType, targetId);
+
+			expect(errorType.value).toBeUndefined();
+		});
+
 		it("should give the validation errors of the backend", async () => {
 			const { startImport, errorMessages } = setup();
 			rejectWithPayload({
@@ -138,14 +157,15 @@ describe("useBoardImportJob", () => {
 		});
 
 		it("should clear the messages on the next start", async () => {
-			const { startImport, errorMessages } = setup();
-			rejectWithPayload({ title: "Forbidden", message: "Feature disabled" });
+			const { startImport, errorMessages, errorType } = setup();
+			rejectWithPayload({ type: "FORBIDDEN", title: "Forbidden", message: "Feature disabled" });
 			await startImport(link, targetType, targetId);
 			boardImportApi.boardImportControllerStartImport.mockResolvedValue(mockJobResponse(BoardImportJobStatus.WAITING));
 
 			await startImport(link, targetType, targetId);
 
 			expect(errorMessages.value).toEqual([]);
+			expect(errorType.value).toBeUndefined();
 		});
 	});
 

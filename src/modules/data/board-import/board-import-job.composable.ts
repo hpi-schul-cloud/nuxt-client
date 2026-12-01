@@ -16,6 +16,15 @@ const END_STATUSES: BoardImportJobStatus[] = [BoardImportJobStatus.FINISHED, Boa
 const isStringArray = (value: unknown): value is string[] =>
 	Array.isArray(value) && value.every((item) => typeof item === "string");
 
+const getBackendErrorType = (error: unknown): string | undefined => {
+	const payload: unknown = isAxiosError(error) ? error.response?.data : undefined;
+	if (!isObject(payload)) return undefined;
+
+	const { type } = payload as Record<string, unknown>;
+
+	return typeof type === "string" && type ? type : undefined;
+};
+
 const getBackendErrorMessages = (error: unknown): string[] => {
 	const payload: unknown = isAxiosError(error) ? error.response?.data : undefined;
 	if (!isObject(payload)) return [];
@@ -47,6 +56,7 @@ export const useBoardImportJob = () => {
 	const job = ref<BoardImportJobResponse>();
 	const hasError = ref(false);
 	const errorMessages = ref<string[]>([]);
+	const errorType = ref<string>();
 	const isStarting = ref(false);
 
 	// Responses that arrive after reset() or unmount must not change the state or restart the polling.
@@ -56,11 +66,13 @@ export const useBoardImportJob = () => {
 	const setError = (error: unknown): void => {
 		hasError.value = true;
 		errorMessages.value = getBackendErrorMessages(error);
+		errorType.value = getBackendErrorType(error);
 	};
 
 	const clearError = (): void => {
 		hasError.value = false;
 		errorMessages.value = [];
+		errorType.value = undefined;
 	};
 
 	const fetchJob = async (): Promise<void> => {
@@ -129,5 +141,5 @@ export const useBoardImportJob = () => {
 		generation++;
 	});
 
-	return { job, hasError, errorMessages, isStarting, startImport, startFileImport, reset };
+	return { job, hasError, errorMessages, errorType, isStarting, startImport, startFileImport, reset };
 };

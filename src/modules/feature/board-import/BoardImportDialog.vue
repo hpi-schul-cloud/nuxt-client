@@ -63,8 +63,8 @@
 				</div>
 			</div>
 			<ErrorAlert v-if="hasError" class="mt-4" data-testid="board-import-error">
-				<template v-if="errorMessages.length">
-					<div v-for="(message, index) in errorMessages" :key="index">{{ message }}</div>
+				<template v-if="startErrorMessages.length">
+					<div v-for="(message, index) in startErrorMessages" :key="index">{{ message }}</div>
 				</template>
 				<template v-else>{{ t("feature-board-import.dialog.error") }}</template>
 			</ErrorAlert>
@@ -73,7 +73,7 @@
 </template>
 
 <script setup lang="ts">
-import { useBoardImportMessages } from "./board-import-messages.composable";
+import { MAX_FILE_SIZE_BYTES, useBoardImportMessages } from "./board-import-messages.composable";
 import { BoardImportJobStatus, BoardImportTargetType } from "@api-board-import";
 import { useBoardImportJob } from "@data-board-import";
 import { ErrorAlert } from "@ui-alert";
@@ -93,27 +93,35 @@ const emit = defineEmits<{
 const isOpen = defineModel({ type: Boolean, default: false });
 
 const { t } = useI18n();
-const { job, hasError, errorMessages, isStarting, startImport, startFileImport, reset } = useBoardImportJob();
-const { getFailureMessage, getNoteMessage } = useBoardImportMessages();
+const { job, hasError, errorMessages, errorType, isStarting, startImport, startFileImport, reset } =
+	useBoardImportJob();
+const { getFailureMessage, getNoteMessage, getErrorMessage, getFileTooLargeMessage } = useBoardImportMessages();
 
 const link = ref("");
 const trimmedLink = computed(() => link.value.trim());
 
-const MAX_FILE_SIZE_BYTES = 2 * 1024 * 1024;
 const file = ref<File | null>(null);
 const isFileTooLarge = computed(() => !!file.value && file.value.size > MAX_FILE_SIZE_BYTES);
 const isReadingFile = ref(false);
 const isFileUnreadable = ref(false);
 
 const fileErrorMessages = computed(() => {
-	if (isFileTooLarge.value) return [t("feature-board-import.dialog.fileTooLarge")];
+	if (isFileTooLarge.value) return [getFileTooLargeMessage()];
 	if (isFileUnreadable.value) return [t("feature-board-import.dialog.fileUnreadable")];
 
 	return [];
 });
 
+const startErrorMessages = computed(() => {
+	const message = getErrorMessage(errorType.value);
+
+	return message ? [message] : errorMessages.value;
+});
+
+// A read that never ends must not block the dialog after another file is selected or the dialog is closed.
 watch(file, () => {
 	isFileUnreadable.value = false;
+	isReadingFile.value = false;
 });
 
 const onConfirm = async (): Promise<void> => {
@@ -122,8 +130,8 @@ const onConfirm = async (): Promise<void> => {
 		await startImport(trimmedLink.value, props.targetType, props.targetId);
 		return;
 	}
-	if (isFileTooLarge.value) return;
 
+	isFileUnreadable.value = false;
 	isReadingFile.value = true;
 	let content: string;
 	try {
@@ -132,7 +140,7 @@ const onConfirm = async (): Promise<void> => {
 		isFileUnreadable.value = file.value === selectedFile;
 		return;
 	} finally {
-		isReadingFile.value = false;
+		if (file.value === selectedFile) isReadingFile.value = false;
 	}
 
 	// The dialog was closed or another file was selected while the file was read.
