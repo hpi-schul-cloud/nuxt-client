@@ -7,6 +7,94 @@
 		}"
 		data-testid="room-grouped-overview"
 	>
+		<div
+			v-if="view && !hasLoadError"
+			class="room-selection-bar d-flex flex-wrap align-center ga-2 pa-3 mb-4 rounded"
+			:class="{ 'room-selection-bar--xs': xs, 'room-selection-bar--active': selection.isActive }"
+			role="region"
+			:aria-label="t('pages.rooms.groups.selection.label')"
+			data-testid="room-selection-bar"
+		>
+			<template v-if="!selection.isActive">
+				<span class="flex-grow-1 font-weight-medium">{{
+					t("pages.rooms.groups.roomCount", { count: rooms.length }, rooms.length)
+				}}</span>
+				<VBtn
+					variant="text"
+					:disabled="!isReady || arrangeableRoomIds.length === 0"
+					data-testid="room-selection-start"
+					@click="startSelection"
+				>
+					{{ t("pages.rooms.groups.selection.startShort") }}
+				</VBtn>
+			</template>
+			<template v-else>
+				<VCheckbox
+					:model-value="isAllSelected"
+					:indeterminate="selectedRoomIds.length > 0 && !isAllSelected"
+					:label="t('pages.rooms.groups.selection.all')"
+					hide-details
+					class="flex-grow-0"
+					:disabled="isActing"
+					data-testid="room-selection-all"
+					@update:model-value="onSelectAll(arrangeableRoomIds, $event === true)"
+				/>
+				<div class="room-selection-summary">
+					<span class="text-body-1 font-weight-medium d-block" aria-live="polite" data-testid="room-selection-count">
+						{{ t("pages.rooms.groups.selection.count", { count: selectedRoomIds.length }, selectedRoomIds.length) }}
+					</span>
+					<span
+						class="text-body-2 text-medium-emphasis"
+						:class="xs ? 'd-sr-only' : 'd-block'"
+						data-testid="room-selection-instruction"
+					>
+						{{ t("pages.rooms.groups.selection.instruction") }}
+					</span>
+				</div>
+				<div class="room-selection-actions d-flex flex-wrap align-center ga-2">
+					<VBtn
+						class="room-selection-move"
+						color="primary"
+						variant="flat"
+						size="large"
+						:prepend-icon="mdiFolderMoveOutline"
+						:disabled="selectedRoomIds.length === 0 || !canEdit || isActing"
+						data-testid="room-selection-move"
+						@click="openBulkMoveDialog"
+					>
+						{{ t("pages.rooms.groups.roomMenu.moveToGroup") }}
+					</VBtn>
+					<VBtn
+						v-if="isArchiveEnabled"
+						variant="text"
+						:prepend-icon="mdiArchiveOutline"
+						:disabled="!canActOnSelection('archiveRoom')"
+						data-testid="room-selection-archive"
+						@click="actOnRooms('archiveRoom', selectedRoomIds)"
+						>{{ t("pages.rooms.archive.menu") }}</VBtn
+					>
+					<VBtn
+						variant="text"
+						:prepend-icon="mdiTrashCanOutline"
+						:disabled="!canActOnSelection('deleteRoom')"
+						color="error"
+						data-testid="room-selection-delete"
+						@click="actOnRooms('deleteRoom', selectedRoomIds)"
+						>{{ t("common.actions.delete") }}</VBtn
+					>
+					<VBtn
+						variant="text"
+						size="large"
+						:disabled="isActing"
+						data-testid="room-selection-cancel"
+						@click="endSelection"
+					>
+						{{ t("common.actions.cancel") }}
+					</VBtn>
+				</div>
+			</template>
+		</div>
+
 		<template v-if="hasLoadError">
 			<WarningAlert data-testid="room-groups-load-error">
 				<div class="d-flex flex-wrap align-center ga-2">
@@ -26,25 +114,8 @@
 				@add="openCreateDialog(onboardingAddSelector)"
 				@dismiss="dismissOnboarding"
 			/>
-			<RoomGroupSection
-				v-if="isUngroupedVisible"
-				:rooms="view.ungrouped"
-				:show-heading="view.groups.length > 0"
-				:has-move-targets="view.groups.length > 0"
-				:index-offset="0"
-				:disabled="!canEdit"
-				:is-dragging-room="isDraggingRoom"
-				:selectable="selection.isActive"
-				:selected-room-ids="selection.roomIds"
-				@drop="onRoomDrop"
-				@drag-start="isDraggingRoom = true"
-				@drag-end="isDraggingRoom = false"
-				@move-to-group="openMoveDialog"
-				@select-room="onSelectRoom"
-				@select-all="onSelectAll"
-			/>
 			<Sortable
-				:list="view.groups"
+				:list="sections"
 				item-key="id"
 				class="room-group-list"
 				:options="groupSortableOptions"
@@ -55,11 +126,16 @@
 				<template #item="{ element, index }">
 					<RoomGroupSection
 						:group="element"
+						:is-ungrouped="element.id === UNGROUPED_SECTION_KEY"
+						:show-heading="view.groups.length > 0 || selection.isActive || element.collapsed"
 						:rooms="element.rooms"
-						:group-index="index"
-						:group-count="view.groups.length"
-						:index-offset="groupIndexOffsets[index]"
-						:disabled="!canEdit"
+						:group-index="
+							element.id === UNGROUPED_SECTION_KEY ? 0 : view.groups.findIndex((group) => group.id === element.id)
+						"
+						:section-index="index"
+						:group-count="sections.length"
+						:index-offset="sections.slice(0, index).reduce((sum, section) => sum + section.rooms.length, 0)"
+						:disabled="!canEdit || isActing"
 						:is-dragging-room="isDraggingRoom"
 						:selectable="selection.isActive"
 						:selected-room-ids="selection.roomIds"
@@ -67,6 +143,8 @@
 						@drag-start="isDraggingRoom = true"
 						@drag-end="isDraggingRoom = false"
 						@move-to-group="openMoveDialog"
+						@archive-room="actOnRooms('archiveRoom', [$event.id])"
+						@delete-room="actOnRooms('deleteRoom', [$event.id])"
 						@toggle="onToggleGroup(element, $event)"
 						@rename="openRenameDialog(element)"
 						@delete="requestDelete(element)"
@@ -101,45 +179,6 @@
 			</VBtn>
 		</div>
 
-		<div
-			v-if="selection.isActive"
-			class="room-selection-bar d-flex flex-wrap align-center ga-2 pa-3 mt-4 rounded elevation-8"
-			:class="{ 'room-selection-bar--xs': xs }"
-			role="region"
-			:aria-label="t('pages.rooms.groups.selection.label')"
-			data-testid="room-selection-bar"
-		>
-			<div class="room-selection-summary">
-				<span class="text-body-1 d-block" aria-live="polite" data-testid="room-selection-count">
-					{{ t("pages.rooms.groups.selection.count", { count: selectedRoomIds.length }, selectedRoomIds.length) }}
-				</span>
-				<span
-					class="text-body-2 text-medium-emphasis"
-					:class="xs ? 'd-sr-only' : 'd-block'"
-					data-testid="room-selection-instruction"
-				>
-					{{ t("pages.rooms.groups.selection.instruction") }}
-				</span>
-			</div>
-			<div class="room-selection-actions d-flex align-center ga-2">
-				<VBtn variant="text" size="large" data-testid="room-selection-cancel" @click="endSelection">
-					{{ t("common.actions.cancel") }}
-				</VBtn>
-				<VBtn
-					class="room-selection-move"
-					color="primary"
-					variant="flat"
-					size="large"
-					:prepend-icon="mdiFolderMoveOutline"
-					:disabled="selectedRoomIds.length === 0 || !canEdit"
-					data-testid="room-selection-move"
-					@click="openBulkMoveDialog"
-				>
-					{{ t("pages.rooms.groups.roomMenu.moveToGroup") }}
-				</VBtn>
-			</div>
-		</div>
-
 		<RoomGroupNameDialog
 			v-model="nameDialog.isOpen"
 			:mode="nameDialog.mode"
@@ -164,7 +203,7 @@
 		/>
 		<RoomMoveDialog
 			v-model="moveDialog.isOpen"
-			:room-name="moveDialog.room?.name ?? ''"
+			:room-name="moveDialog.room?.name ?? rooms.find((room) => room.id === moveDialog.roomIds?.[0])?.name ?? ''"
 			:targets="moveTargets"
 			:current-key="moveDialog.sourceKey"
 			:room-count="moveDialog.roomIds?.length ?? 1"
@@ -196,7 +235,9 @@ import RoomGroupsOnboardingLine from "./RoomGroupsOnboardingLine.vue";
 import RoomMoveDialog from "./RoomMoveDialog.vue";
 import { useAriaLiveNotifier } from "@/composables/ariaLiveNotifier";
 import { RoomItem } from "@/types/room/Room";
+import { askDeletion } from "@/utils/confirmation-dialog.utils";
 import { notifySuccess, useNotificationStore } from "@data-app";
+import { useEnvConfig } from "@data-env";
 import {
 	RoomArrangementUndoDescription,
 	RoomArrangementView,
@@ -206,7 +247,7 @@ import {
 	useRoomArrangementStore,
 	useRoomStore,
 } from "@data-room";
-import { mdiFolderMoveOutline, mdiPlus } from "@icons/material";
+import { mdiArchiveOutline, mdiFolderMoveOutline, mdiPlus, mdiTrashCanOutline } from "@icons/material";
 import { WarningAlert } from "@ui-alert";
 import { getSortableOptions } from "@util-sorting";
 import { useEventListener, usePreferredReducedMotion } from "@vueuse/core";
@@ -244,23 +285,69 @@ const { xs } = useDisplay();
 const reducedMotion = usePreferredReducedMotion();
 
 const isDraggingRoom = ref(false);
+const isActing = ref(false);
+const isArchiveEnabled = computed(() => useEnvConfig().value.FEATURE_ROOM_ARCHIVE_ENABLED);
+const canActOnSelection = (operation: "archiveRoom" | "deleteRoom") =>
+	!isActing.value &&
+	canEdit.value &&
+	selectedRoomIds.value.length > 0 &&
+	selectedRoomIds.value.every(
+		(id) => rooms.value.find((room) => room.id === id)?.allowedOperations?.[operation] === true
+	);
+const actOnRooms = async (operation: "archiveRoom" | "deleteRoom", ids: string[]) => {
+	if (isActing.value || !canEdit.value || ids.length === 0 || (operation === "archiveRoom" && !isArchiveEnabled.value))
+		return;
+	const targets = [...ids];
+	const permitted = () =>
+		targets.every((id) => rooms.value.find((room) => room.id === id)?.allowedOperations?.[operation] === true);
+	if (!permitted()) return;
+	isActing.value = true;
+	try {
+		if (operation === "deleteRoom") {
+			const names = [
+				...new Set(targets.map((id) => sectionLabel(findRoomSectionKey(view.value!, id) ?? UNGROUPED_SECTION_KEY))),
+			];
+			if (
+				!(await askDeletion(
+					t("pages.rooms.groups.selection.deleteTitle", { count: targets.length }, targets.length),
+					t(
+						"pages.rooms.groups.selection.deleteMessage",
+						{ count: targets.length, groups: names.join(", ") },
+						targets.length
+					)
+				))
+			)
+				return;
+		}
+		if (!permitted()) return;
+		for (const id of targets) {
+			const result = await useRoomStore()[operation](id);
+			if (result.success) selection.roomIds = selection.roomIds.filter((selected) => selected !== id);
+		}
+		await arrangementStore.loadOverview();
+	} finally {
+		isActing.value = false;
+	}
+};
 
 const isUngroupedVisible = computed(() => {
 	const current = view.value;
 	if (!current) return false;
-	return current.ungrouped.length > 0 || current.groups.length > 0 || isDraggingRoom.value;
+	return current.ungrouped.length > 0 || isDraggingRoom.value;
 });
 
-// Running offsets keep the index based test ids of room cards unique across all sections.
-const groupIndexOffsets = computed(() => {
+const sections = computed<RoomGroupView[]>(() => {
 	const current = view.value;
 	if (!current) return [];
-	let offset = current.ungrouped.length;
-	return current.groups.map((group) => {
-		const groupOffset = offset;
-		offset += group.rooms.length;
-		return groupOffset;
-	});
+	const result = [...current.groups];
+	if (isUngroupedVisible.value)
+		result.splice(Math.min(arrangementStore.working?.ungroupedIndex ?? 0, result.length), 0, {
+			id: UNGROUPED_SECTION_KEY,
+			name: t("pages.rooms.groups.ungrouped"),
+			rooms: current.ungrouped,
+			collapsed: arrangementStore.working?.ungroupedCollapsed ?? false,
+		});
+	return result;
 });
 
 const groupSortableOptions = computed(() =>
@@ -291,8 +378,7 @@ const focusElement = (selector: string) => {
 };
 
 // Named groups are focused via their accordion button; the ungrouped heading itself is focusable.
-const headingSelector = (key: string) =>
-	key === UNGROUPED_SECTION_KEY ? `#room-group-heading-${key}` : `#room-group-heading-${key} button`;
+const headingSelector = (key: string) => `#room-group-heading-${key} button`;
 const addButtonSelector = "[data-testid='room-group-add']";
 const groupMenuSelector = (groupId: string) => `[data-group-id='${groupId}'] [data-testid='room-group-menu']`;
 const roomMenuSelector = (roomId: string) => `[data-room-id='${roomId}'] [data-testid='room-card-menu']`;
@@ -351,8 +437,13 @@ const executeRoomMove = async (command: RoomMoveCommand) => {
 
 const onRoomDrop = async (drop: RoomDrop) => {
 	const current = view.value;
-	if (!current || !canEdit.value) return;
+	if (!current || !canEdit.value || isActing.value) return;
 
+	if (selection.isActive) {
+		if (!selectedRoomIds.value.includes(drop.roomId) || drop.fromKey === drop.toKey) return;
+		await moveSelectedRooms([...selectedRoomIds.value], drop.toKey);
+		return;
+	}
 	const command = toRoomMoveCommand(current, drop);
 	if (!command) return;
 
@@ -386,7 +477,7 @@ const closeMoveDialog = () => {
 
 const openMoveDialog = (room: RoomItem) => {
 	const current = view.value;
-	if (!current || !canEdit.value) return;
+	if (!current || !canEdit.value || isActing.value) return;
 	const sourceKey = findRoomSectionKey(current, room.id);
 	if (!sourceKey) return;
 
@@ -424,11 +515,22 @@ const onMoveDialogConfirm = async (targetKey: string) => {
 };
 
 // Groups
-const groupPosition = (groupId: string) => groups.value.findIndex((group) => group.id === groupId) + 1;
+const groupPosition = (groupId: string) => sections.value.findIndex((group) => group.id === groupId) + 1;
 
 const onMoveGroup = async (group: RoomGroupView, offset: -1 | 1) => {
 	if (!canEdit.value) return;
-	const result = await arrangementStore.moveGroup(group.id, offset);
+	const ids = sections.value.map((section) => section.id);
+	const index = ids.indexOf(group.id);
+	const target = index + offset;
+	if (target < 0 || target >= ids.length) return;
+	[ids[index], ids[target]] = [ids[target], ids[index]];
+	const result = await arrangementStore.updateGroupOrder(
+		ids.filter((id) => id !== UNGROUPED_SECTION_KEY),
+		group.id,
+		ids.includes(UNGROUPED_SECTION_KEY)
+			? ids.indexOf(UNGROUPED_SECTION_KEY)
+			: (arrangementStore.working?.ungroupedIndex ?? 0)
+	);
 	if (result.success) {
 		notifyOnScreenReader(
 			t("pages.rooms.groups.announce.groupMoved", { name: group.name, position: groupPosition(group.id) })
@@ -449,13 +551,19 @@ const onGroupDropEnd = async (event: SortableEvent) => {
 	const { oldIndex, newIndex } = event;
 	if (oldIndex === undefined || newIndex === undefined || oldIndex === newIndex || !canEdit.value) return;
 
-	const ids = groups.value.map((group) => group.id);
+	const ids = sections.value.map((group) => group.id);
 	const [movedId] = ids.splice(oldIndex, 1);
 	if (movedId === undefined) return;
 	ids.splice(newIndex, 0, movedId);
 
-	const movedGroup = groups.value.find((group) => group.id === movedId);
-	const result = await arrangementStore.updateGroupOrder(ids, movedId);
+	const movedGroup = sections.value.find((group) => group.id === movedId);
+	const result = await arrangementStore.updateGroupOrder(
+		ids.filter((id) => id !== UNGROUPED_SECTION_KEY),
+		movedId,
+		ids.includes(UNGROUPED_SECTION_KEY)
+			? ids.indexOf(UNGROUPED_SECTION_KEY)
+			: (arrangementStore.working?.ungroupedIndex ?? 0)
+	);
 	if (result.success && movedGroup) {
 		notifyOnScreenReader(
 			t("pages.rooms.groups.announce.groupMoved", { name: movedGroup.name, position: groupPosition(movedId) })
@@ -645,7 +753,16 @@ const arrangeableRoomIds = computed(() => {
 });
 
 // Display order, so the rooms keep their relative order in the target.
-const selectedRoomIds = computed(() => arrangeableRoomIds.value.filter((id) => selection.roomIds.includes(id)));
+const selectedRoomIds = computed(() =>
+	sections.value
+		.flatMap((section) => section.rooms)
+		.filter((room) => room.allowedOperations?.arrangeRooms === true && selection.roomIds.includes(room.id))
+		.map((room) => room.id)
+);
+
+const isAllSelected = computed(
+	() => arrangeableRoomIds.value.length > 0 && selectedRoomIds.value.length === arrangeableRoomIds.value.length
+);
 
 const startSelection = async () => {
 	if (!isReady.value || selection.isActive) return;
@@ -653,11 +770,11 @@ const startSelection = async () => {
 	selection.isActive = true;
 	notifyOnScreenReader(t("pages.rooms.groups.selection.started"));
 	await nextTick();
-	focusElement("[data-testid='room-card-select'] input");
+	focusElement("[data-testid='room-selection-all'] input");
 };
 
 const endSelection = async () => {
-	if (!selection.isActive) return;
+	if (!selection.isActive || isActing.value) return;
 	selection.isActive = false;
 	selection.roomIds = [];
 	await nextTick();
@@ -668,11 +785,13 @@ const endSelection = async () => {
 };
 
 const onSelectAll = (roomIds: string[], selected: boolean) => {
+	if (isActing.value) return;
 	const others = selection.roomIds.filter((id) => !roomIds.includes(id));
 	selection.roomIds = selected ? [...others, ...roomIds] : others;
 };
 
 const onSelectRoom = (roomId: string, selected: boolean) => {
+	if (isActing.value) return;
 	const others = selection.roomIds.filter((id) => id !== roomId);
 	selection.roomIds = selected ? [...others, roomId] : others;
 };
@@ -783,35 +902,44 @@ defineExpose({ openCreateDialog, startSelection });
 	white-space: normal;
 }
 
-/* Room below the content while selecting, so the last cards can be scrolled fully above the sticky bar. */
-.room-grouped-overview--selecting .room-group-add-row {
-	margin-bottom: 160px;
-}
-
 .room-selection-summary {
 	flex: 1 1 auto;
 	min-width: 0;
 }
 
 .room-selection-bar--xs .room-selection-summary {
-	flex-basis: 100%;
+	flex: 1 1 8rem;
 }
 
 .room-selection-bar--xs .room-selection-actions {
 	width: 100%;
-	justify-content: flex-end;
+	display: grid !important;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
 }
 
-.room-selection-bar--xs .room-selection-move {
-	flex-grow: 1;
+.room-selection-actions :deep(.v-btn__content) {
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+.room-selection-actions .v-btn {
+	min-height: 44px;
+	height: auto;
+	padding-block: 6px;
 }
 
-/* Stays in view at the bottom of the viewport while rooms are selected. */
+/* Keep list actions beside the selection entry point while scrolling. */
 .room-selection-bar {
+	border: 1px solid rgba(var(--v-theme-on-surface), 0.18);
 	position: sticky;
-	bottom: 16px;
+	top: var(--topbar-height, 0px);
 	z-index: 5;
 	background-color: rgb(var(--v-theme-surface));
 	color: rgb(var(--v-theme-on-surface));
+}
+
+.room-selection-bar--active {
+	background-color: color-mix(in srgb, rgb(var(--v-theme-primary)) 8%, rgb(var(--v-theme-surface)));
+	color: rgb(var(--v-theme-on-surface));
+	border-color: rgb(var(--v-theme-primary));
 }
 </style>

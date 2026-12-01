@@ -33,6 +33,8 @@
 				@click.capture="onItemClick"
 				@focusin="onItemFocusIn"
 				@keydown.up.down.left.right="onArrowKeyDown($event, index)"
+				@archive-room="emit('archive-room', element)"
+				@delete-room="emit('delete-room', element)"
 				@move-to-group="emit('move-to-group', element)"
 				@move-earlier="emitReorder(element, index, index - 1)"
 				@move-later="emitReorder(element, index, index + 1)"
@@ -102,6 +104,8 @@ const emit = defineEmits<{
 	"drag-end": [];
 	"move-to-group": [room: RoomItem];
 	"select-room": [roomId: string, selected: boolean];
+	"archive-room": [room: RoomItem];
+	"delete-room": [room: RoomItem];
 }>();
 
 const { notifyOnScreenReader } = useAriaLiveNotifier();
@@ -123,7 +127,7 @@ const sortableOptions = computed(() => {
 	}
 	return getSortableOptions({
 		group: ROOM_SORTABLE_GROUP,
-		disabled: props.readonly || props.disabled || props.selectable,
+		disabled: props.readonly || props.disabled,
 		animation: reducedMotion.value === "reduce" ? 0 : 250,
 	});
 });
@@ -131,7 +135,11 @@ const sortableOptions = computed(() => {
 const isRoomDraggable = (room: RoomItem) => {
 	if (props.readonly) return false;
 	if (!isGrouped.value) return true;
-	return !props.disabled && !props.selectable && room.allowedOperations?.arrangeRooms === true;
+	return (
+		!props.disabled &&
+		(!props.selectable || props.selectedRoomIds.includes(room.id)) &&
+		room.allowedOperations?.arrangeRooms === true
+	);
 };
 
 const onItemFocusIn = (event: FocusEvent) => {

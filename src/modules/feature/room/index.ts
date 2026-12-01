@@ -39,3 +39,6 @@ export {
 	RoomMenu,
 	RoomsWelcomeInfo,
 };
+
+export { findRoomSectionKey, sectionKeyToGroupId, UNGROUPED_SECTION_KEY } from "./room-arrangement-drop";
+export { default as RoomMoveDialog } from "./RoomMoveDialog.vue";

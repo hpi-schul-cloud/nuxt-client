@@ -350,9 +350,9 @@ describe("RoomGroupSection", () => {
 			expect(wrapper?.find("[data-testid='room-group-select-all']").exists()).toBe(false);
 		});
 
-		it("hides the room count while the empty hint is shown, but not for a collapsed group", () => {
+		it("shows zero rooms for empty expanded and collapsed groups", () => {
 			setup({ group: group() });
-			expect(wrapper?.find("[data-testid='room-group-count']").exists()).toBe(false);
+			expect(wrapper?.find("[data-testid='room-group-count']").exists()).toBe(true);
 			expect(wrapper?.find("[data-testid='room-group-empty']").exists()).toBe(true);
 			expect(wrapper?.get("[data-testid='room-group-toggle']").text()).toContain("Informatik");
 
@@ -398,11 +398,11 @@ describe("RoomGroupSection", () => {
 			);
 		});
 
-		it("does not show the selected count for an expanded group", () => {
+		it("shows the selected count for an expanded group", () => {
 			const rooms = roomItemFactory.buildList(2, { allowedOperations: arrangeable });
 			wrapper = mountSelecting(rooms, [rooms[0].id]);
 
-			expect(wrapper.find("[data-testid='room-group-selected-count']").exists()).toBe(false);
+			expect(wrapper.find("[data-testid='room-group-selected-count']").exists()).toBe(true);
 		});
 
 		it("announces how many hidden rooms were selected in a collapsed group", async () => {

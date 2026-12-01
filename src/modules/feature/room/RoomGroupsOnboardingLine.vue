@@ -1,5 +1,5 @@
 <template>
-	<div class="room-groups-onboarding" data-testid="room-groups-onboarding">
+	<InfoAlert class="room-groups-onboarding" data-testid="room-groups-onboarding">
 		<!-- Optional guidance stays out of the live region and keeps its actions beside the explanation. -->
 		<h2 class="text-body-1 font-weight-bold mb-1">{{ t("pages.rooms.groups.onboarding.title") }}</h2>
 		<p class="room-groups-onboarding-text text-body-2 text-medium-emphasis mb-3">
@@ -17,21 +17,21 @@
 			>
 				{{ t("pages.rooms.groups.add") }}
 			</VBtn>
-			<VBtn
-				variant="text"
-				min-height="44"
-				class="font-weight-regular"
+			<VCheckbox
+				:model-value="false"
+				:label="t('pages.rooms.groups.onboarding.dontShowAgain')"
+				:disabled="disabled"
+				hide-details
 				data-testid="room-groups-onboarding-dismiss"
-				@click="emit('dismiss')"
-			>
-				{{ t("pages.rooms.groups.onboarding.dismiss") }}
-			</VBtn>
+				@update:model-value="$event === true && emit('dismiss')"
+			/>
 		</div>
-	</div>
+	</InfoAlert>
 </template>
 
 <script setup lang="ts">
 import { mdiPlus } from "@icons/material";
+import { InfoAlert } from "@ui-alert";
 import { useI18n } from "vue-i18n";
 
 withDefaults(defineProps<{ disabled?: boolean }>(), { disabled: false });

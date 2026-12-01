@@ -160,7 +160,7 @@ describe("@feature-room/RoomGridItem", () => {
 				await input.setValue(true);
 
 				expect(wrapper.emitted("select")).toEqual([[true]]);
-				expect(wrapper.find("[data-testid=room-open-button-0]").exists()).toBe(true);
+				expect(wrapper.find("[data-testid=room-open-button-0]").exists()).toBe(false);
 			});
 
 			it("does not offer selecting rooms that cannot be arranged", () => {
@@ -207,12 +207,12 @@ describe("@feature-room/RoomGridItem", () => {
 			expect(wrapper.emitted("select")).toBeUndefined();
 		});
 
-		it("makes the room link inert and keeps the open button", () => {
+		it("makes the room link inert and hides the open button", () => {
 			const { wrapper } = setup({ room: arrangeable, index: 0, selectable: true });
 
 			expect(wrapper.findComponent({ name: "RouterLink" }).exists()).toBe(false);
 			expect(wrapper.find("div.room-link-item").exists()).toBe(true);
-			expect(wrapper.find("[data-testid=room-open-button-0]").exists()).toBe(true);
+			expect(wrapper.find("[data-testid=room-open-button-0]").exists()).toBe(false);
 		});
 
 		it("marks a selected card visibly", () => {

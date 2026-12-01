@@ -12,8 +12,8 @@
 			:class="{ 'room-grid-item__content--with-menu': isArrangeMenuVisible || isSelectable }"
 			@click="onCardBodyClick"
 		>
-			<!-- While selecting, the card body toggles the selection; "Öffnen" stays the way to open the room. -->
-			<component :is="isSelectable ? 'div' : RouterLink" v-bind="linkAttrs" class="room-link-item overflow-visible">
+			<!-- In selection mode, card interactions stay within the selection. -->
+			<component :is="selectable ? 'div' : RouterLink" v-bind="linkAttrs" class="room-link-item overflow-visible">
 				<VBadge :model-value="room.isLocked" bordered :icon="mdiLock" :data-testid="`room-badge-lock-${index}`">
 					<VAvatar rounded="lg" :class="avatarColor" class="room-grid-avatar" :data-testid="`room-avatar-${index}`">
 						<span class="text-h1 text-white text-decoration-none" :data-testid="`room-short-title-${index}`">
@@ -84,10 +84,26 @@
 					>
 						{{ t("pages.rooms.groups.roomMenu.moveLater") }}
 					</KebabMenuAction>
+					<KebabMenuAction
+						v-if="useEnvConfig().value.FEATURE_ROOM_ARCHIVE_ENABLED && room.allowedOperations?.archiveRoom"
+						:icon="mdiArchiveOutline"
+						:disabled="arrangeDisabled"
+						data-testid="room-card-menu-archive"
+						@click="emit('archive-room')"
+						>{{ t("pages.rooms.archive.menu") }}</KebabMenuAction
+					>
+					<KebabMenuAction
+						v-if="room.allowedOperations?.deleteRoom"
+						:icon="mdiTrashCanOutline"
+						:disabled="arrangeDisabled"
+						data-testid="room-card-menu-delete"
+						@click="emit('delete-room')"
+						>{{ t("common.actions.delete") }}</KebabMenuAction
+					>
 				</KebabMenu>
 			</div>
 		</VCardItem>
-		<VCardActions class="justify-end pr-4">
+		<VCardActions v-if="!selectable" class="justify-end pr-4">
 			<VBtn
 				:data-testid="`room-open-button-${index}`"
 				:disabled="room.isLocked"
@@ -105,7 +121,16 @@
 <script setup lang="ts">
 import { RoomItem } from "@/types/room/Room";
 import { useSchoolStoreRefs } from "@data-app";
-import { mdiAccountMultipleOutline, mdiArrowLeft, mdiArrowRight, mdiFolderMoveOutline, mdiLock } from "@icons/material";
+import { useEnvConfig } from "@data-env";
+import {
+	mdiAccountMultipleOutline,
+	mdiArchiveOutline,
+	mdiArrowLeft,
+	mdiArrowRight,
+	mdiFolderMoveOutline,
+	mdiLock,
+	mdiTrashCanOutline,
+} from "@icons/material";
 import { KebabMenu, KebabMenuAction } from "@ui-kebab-menu";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
@@ -144,6 +169,8 @@ const emit = defineEmits<{
 	"move-earlier": [];
 	"move-later": [];
 	select: [selected: boolean];
+	"archive-room": [];
+	"delete-room": [];
 }>();
 
 const { t } = useI18n();
@@ -157,7 +184,7 @@ const roomShortName = computed(() => props.room?.name?.slice(0, 2) ?? "");
 const avatarColor = computed(() => `room-color--${props.room.color}`);
 const roomAriaLabel = computed(() => `${t("common.labels.room")} ${props.room.name}`);
 const isSelectable = computed(() => props.selectable && props.room.allowedOperations?.arrangeRooms === true);
-const linkAttrs = computed(() => (isSelectable.value ? {} : { to: roomPath.value, tabindex: -1 }));
+const linkAttrs = computed(() => (props.selectable ? {} : { to: roomPath.value, tabindex: -1 }));
 
 // Focus goes to the checkbox, so keyboard users continue where the selection changed.
 const onCardBodyClick = (event: MouseEvent) => {

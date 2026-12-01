@@ -1991,6 +1991,10 @@ export default {
 		"{count} Raum wurde nach „{target}“ verschoben. | {count} Räume wurden nach „{target}“ verschoben.",
 	"pages.rooms.groups.undo.done": "Die Änderung wurde rückgängig gemacht.",
 	"pages.rooms.groups.selection.start": "Räume auswählen",
+	"pages.rooms.groups.selection.all": "Alle",
+	"pages.rooms.groups.selection.deleteTitle": "Räume endgültig löschen?",
+	"pages.rooms.groups.selection.deleteMessage":
+		"Die {count} ausgewählten Räume aus {groups} werden endgültig gelöscht.",
 	"pages.rooms.groups.selection.selectRoom": "Raum „{name}“ auswählen",
 	"pages.rooms.groups.selection.count": "{count} Raum ausgewählt | {count} Räume ausgewählt",
 	"pages.rooms.groups.selection.label": "Raumauswahl",
@@ -2009,6 +2013,7 @@ export default {
 	"pages.rooms.groups.deleteDialog.textEmpty":
 		"Die Gruppe „{name}“ wird gelöscht. Diese Gruppe ist leer, es werden keine Räume verschoben.",
 	"pages.rooms.groups.onboarding.dismiss": "Hinweis ausblenden",
+	"pages.rooms.groups.onboarding.dontShowAgain": "Nicht mehr anzeigen",
 	"pages.rooms.groups.selection.selectAll": "Alle auswählen: Räume in „{name}“",
 	"pages.rooms.groups.selection.instruction": "Räume anklicken, um sie auszuwählen. Esc beendet die Auswahl.",
 	"pages.rooms.groups.selection.selectAllShort": "Alle auswählen",

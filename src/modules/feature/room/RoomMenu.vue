@@ -1,5 +1,12 @@
 <template>
 	<KebabMenu class="mx-2" :aria-label="t('pages.roomDetails.ariaLabels.menu')" data-testid="room-menu">
+		<KebabMenuAction
+			v-if="useEnvConfig().value.FEATURE_ROOM_GROUPING_ENABLED && !isArchived && allowedOperations.arrangeRooms"
+			:icon="mdiFolderMoveOutline"
+			data-testid="kebab-menu-action-move"
+			@click="emit('room:move')"
+			>{{ t("pages.rooms.groups.roomMenu.moveToGroup") }}</KebabMenuAction
+		>
 		<KebabMenuActionEdit v-if="allowedOperations.updateRoom" @click="() => $emit('room:edit')" />
 		<KebabMenuActionRoomMembers
 			v-if="allowedOperations.viewMemberlist"
@@ -39,7 +46,7 @@
 import { askDeletionForItem } from "@/utils/confirmation-dialog.utils";
 import { useEnvConfig } from "@data-env";
 import { useRoomAllowedOperations } from "@data-room";
-import { mdiArchiveOutline, mdiRestore } from "@icons/material";
+import { mdiArchiveOutline, mdiFolderMoveOutline, mdiRestore } from "@icons/material";
 import {
 	KebabMenu,
 	KebabMenuAction,
@@ -59,6 +66,7 @@ const props = defineProps({
 });
 
 const emit = defineEmits([
+	"room:move",
 	"room:edit",
 	"room:manage-members",
 	"room:delete",

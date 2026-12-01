@@ -679,6 +679,7 @@ describe("useRoomArrangementStore", () => {
 			expect(arrangementApi.roomArrangementControllerUpdateGroupOrder).toHaveBeenCalledWith({
 				expectedRevision: 6,
 				groupIds: [restoredId, groupB.id],
+				ungroupedIndex: 0,
 			});
 			expect(arrangementApi.roomArrangementControllerUpdateGroup).toHaveBeenCalledWith(restoredId, {
 				expectedRevision: 7,
@@ -734,6 +735,7 @@ describe("useRoomArrangementStore", () => {
 			expect(isUndone).toBe(true);
 			expect(arrangementApi.roomArrangementControllerUpdateGroupOrder).toHaveBeenLastCalledWith({
 				expectedRevision: 4,
+				ungroupedIndex: 0,
 				groupIds: [groupA.id, groupB.id],
 			});
 		});

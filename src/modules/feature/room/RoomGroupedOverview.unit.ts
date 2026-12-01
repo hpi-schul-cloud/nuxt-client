@@ -4,6 +4,7 @@ import RoomGroupNameDialog from "./RoomGroupNameDialog.vue";
 import RoomGroupSection from "./RoomGroupSection.vue";
 import RoomMoveDialog from "./RoomMoveDialog.vue";
 import { RoomItem } from "@/types/room/Room";
+import { askDeletion } from "@/utils/confirmation-dialog.utils";
 import {
 	mockApi,
 	mockApiResponse,
@@ -20,7 +21,7 @@ import {
 	RoomListResponse,
 } from "@api-server";
 import { useNotificationStore } from "@data-app";
-import { applyRoomMove, applyRoomsMove, useRoomArrangementStore } from "@data-room";
+import { applyRoomMove, applyRoomsMove, useRoomArrangementStore, useRoomStore } from "@data-room";
 import { createTestingPinia } from "@pinia/testing";
 import { logger } from "@util-logger";
 import { flushPromises } from "@vue/test-utils";
@@ -30,6 +31,7 @@ import { setActivePinia } from "pinia";
 import { Mocked } from "vitest";
 
 vi.mock("@api-server");
+vi.mock("@/utils/confirmation-dialog.utils", () => ({ askDeletion: vi.fn().mockResolvedValue(true) }));
 
 type ArrangementApi = ReturnType<typeof RoomArrangementApiFactory>;
 
@@ -152,7 +154,7 @@ describe("RoomGroupedOverview", () => {
 
 			const testIds = sections().map((section) => section.attributes("data-testid"));
 			expect(testIds).toEqual(["room-group-ungrouped", "room-group-0", "room-group-1"]);
-			expect(sections()[0].classes()).not.toContain("room-group-sortable-item");
+			expect(sections()[0].classes()).toContain("room-group-sortable-item");
 		});
 
 		it("renders empty groups", async () => {
@@ -239,10 +241,10 @@ describe("RoomGroupedOverview", () => {
 			expect(document.activeElement?.closest("[data-group-id]")?.getAttribute("data-group-id")).toBe(groupB.id);
 		});
 
-		it("offers moving rooms of the ungrouped section only when a group exists", async () => {
+		it("offers moving rooms even without a group so one can be created", async () => {
 			await setup({ groups: [] });
 
-			expect(sections()[0].props("hasMoveTargets")).toBe(false);
+			expect(sections()[0].props("hasMoveTargets")).toBe(true);
 		});
 
 		it("converts a completed drag between sections into exactly one command", async () => {
@@ -475,6 +477,7 @@ describe("RoomGroupedOverview", () => {
 			expect(arrangementApi.roomArrangementControllerUpdateGroupOrder).toHaveBeenCalledWith({
 				expectedRevision: 5,
 				groupIds: [groupB.id, groupA.id],
+				ungroupedIndex: 0,
 			});
 		});
 
@@ -485,13 +488,14 @@ describe("RoomGroupedOverview", () => {
 				.find((sortable) => sortable.classes().includes("room-group-list"));
 			const item = wrapper?.get("[data-testid='room-group-1']").element;
 
-			groupSortable?.vm.$emit("end", { item, oldIndex: 1, newIndex: 0 });
+			groupSortable?.vm.$emit("end", { item, oldIndex: 2, newIndex: 1 });
 			await flushPromises();
 
 			expect(arrangementApi.roomArrangementControllerUpdateGroupOrder).toHaveBeenCalledTimes(1);
 			expect(arrangementApi.roomArrangementControllerUpdateGroupOrder).toHaveBeenCalledWith({
 				expectedRevision: 5,
 				groupIds: [groupB.id, groupA.id],
+				ungroupedIndex: 0,
 			});
 		});
 	});
@@ -646,7 +650,7 @@ describe("RoomGroupedOverview", () => {
 				targetGroupId: groupB.id,
 			});
 			expect(server.getState().groups[1].roomIds).toEqual([rooms[0].id, rooms[2].id]);
-			expect(wrapper?.find("[data-testid='room-selection-bar']").exists()).toBe(false);
+			expect(wrapper?.find("[data-testid='room-selection-start']").exists()).toBe(true);
 			expect(undoSnackbarText()).toContain("pages.rooms.groups.undo.roomsMoved");
 		});
 
@@ -663,12 +667,12 @@ describe("RoomGroupedOverview", () => {
 
 			document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
 			await flushPromises();
-			expect(wrapper?.find("[data-testid='room-selection-bar']").exists()).toBe(false);
+			expect(wrapper?.find("[data-testid='room-selection-start']").exists()).toBe(true);
 
 			wrapper?.vm.startSelection();
 			await flushPromises();
 			await wrapper?.get("[data-testid='room-selection-cancel']").trigger("click");
-			expect(wrapper?.find("[data-testid='room-selection-bar']").exists()).toBe(false);
+			expect(wrapper?.find("[data-testid='room-selection-start']").exists()).toBe(true);
 		});
 
 		it("does not offer moving before a room is selected", async () => {
@@ -677,6 +681,85 @@ describe("RoomGroupedOverview", () => {
 			await flushPromises();
 
 			expect(wrapper?.get("[data-testid='room-selection-move']").attributes("disabled")).toBeDefined();
+		});
+	});
+
+	describe("ticket selection and ordering", () => {
+		it("selects and clears rooms across all groups from the toolbar", async () => {
+			await setup();
+			await wrapper!.get("[data-testid='room-selection-start']").trigger("click");
+			await wrapper!.get("[data-testid='room-selection-all'] input").setValue(true);
+			expect(wrapper!.findAll(".room-grid-item--selected")).toHaveLength(3);
+			await wrapper!.get("[data-testid='room-selection-all'] input").setValue(false);
+			expect(wrapper!.findAll(".room-grid-item--selected")).toHaveLength(0);
+			expect(wrapper!.get("[data-testid='room-selection-delete']").attributes("disabled")).toBeDefined();
+		});
+		it("does not enable deletion if any selected room is not owned", async () => {
+			rooms[0].allowedOperations = { ...arrangeable, deleteRoom: true } as RoomItemResponseAllowedOperations;
+			await setup();
+			await wrapper!.get("[data-testid='room-selection-start']").trigger("click");
+			await wrapper!.get(`[data-room-id='${rooms[0].id}'] input`).setValue(true);
+			expect(wrapper!.get("[data-testid='room-selection-delete']").attributes("disabled")).toBeUndefined();
+			await wrapper!.get(`[data-room-id='${rooms[1].id}'] input`).setValue(true);
+			expect(wrapper!.get("[data-testid='room-selection-delete']").attributes("disabled")).toBeDefined();
+		});
+		it("restores persisted ungrouped position and collapse state", async () => {
+			await setup({ ungroupedIndex: 1, ungroupedCollapsed: true });
+			expect(sections().map((section) => section.props("group")?.id)).toEqual([groupA.id, "ungrouped", groupB.id]);
+			expect(
+				wrapper!
+					.get("[data-testid='room-group-ungrouped'] [data-testid='room-group-toggle']")
+					.attributes("aria-expanded")
+			).toBe("false");
+		});
+		it("moves a group above ungrouped in one revision-checked request", async () => {
+			await setup();
+			sections()[1].vm.$emit("move-up");
+			await flushPromises();
+			expect(arrangementApi.roomArrangementControllerUpdateGroupOrder).toHaveBeenCalledWith({
+				expectedRevision: 5,
+				groupIds: [groupA.id, groupB.id],
+				ungroupedIndex: 1,
+			});
+		});
+	});
+
+	describe("bulk action safety", () => {
+		it("confirms deletion with count and source groups and keeps failed rooms selected", async () => {
+			rooms.forEach((room) => {
+				room.allowedOperations = { ...arrangeable, deleteRoom: true } as RoomItemResponseAllowedOperations;
+			});
+			await setup();
+			const remove = vi
+				.spyOn(useRoomStore(), "deleteRoom")
+				.mockResolvedValueOnce({ success: true } as never)
+				.mockResolvedValue({ success: false } as never);
+			await wrapper!.get("[data-testid='room-selection-start']").trigger("click");
+			await wrapper!.get("[data-testid='room-selection-all'] input").setValue(true);
+			await wrapper!.get("[data-testid='room-selection-delete']").trigger("click");
+			await flushPromises();
+			expect(askDeletion).toHaveBeenCalled();
+			expect(remove).toHaveBeenCalledTimes(3);
+			expect(wrapper!.findAll(".room-grid-item--selected")).toHaveLength(2);
+		});
+		it("moves the full selected set when dragging a selected room into a group", async () => {
+			await setup();
+			await wrapper!.get("[data-testid='room-selection-start']").trigger("click");
+			await wrapper!.get("[data-testid='room-selection-all'] input").setValue(true);
+			sections()[0].vm.$emit("drop", {
+				roomId: rooms[0].id,
+				fromKey: "ungrouped",
+				toKey: groupB.id,
+				oldIndex: 0,
+				newIndex: 0,
+			});
+			await flushPromises();
+			expect(arrangementApi.roomArrangementControllerMoveRooms).toHaveBeenCalledWith({
+				expectedRevision: 5,
+				roomIds: rooms.map((room) => room.id),
+				targetGroupId: groupB.id,
+			});
+			expect(arrangementApi.roomArrangementControllerMoveRoom).not.toHaveBeenCalled();
 		});
 	});
 
@@ -793,19 +876,18 @@ describe("RoomGroupedOverview", () => {
 	});
 
 	describe("round 4", () => {
-		it("does not announce the first-run hint as an alert", async () => {
+		it("uses the standard information alert for the first-run hint", async () => {
 			await setup({ ungroupedRoomIds: rooms.map((room) => room.id), groups: [] });
 
 			const hint = wrapper?.get("[data-testid='room-groups-onboarding']");
-			expect(hint?.attributes("role")).toBeUndefined();
-			expect(hint?.find("[role='alert']").exists()).toBe(false);
-			expect(hint?.find(".v-alert").exists()).toBe(false);
+			expect(hint?.attributes("role")).toBe("alert");
+			expect(hint?.classes()).toContain("v-alert");
 		});
 
 		it("hides the first-run hint for this page session and moves focus to adding a group", async () => {
 			await setup({ ungroupedRoomIds: rooms.map((room) => room.id), groups: [] });
 
-			await wrapper?.get("[data-testid='room-groups-onboarding-dismiss']").trigger("click");
+			await wrapper?.get("[data-testid='room-groups-onboarding-dismiss'] input").setValue(true);
 			await flushPromises();
 
 			expect(wrapper?.find("[data-testid='room-groups-onboarding']").exists()).toBe(false);
@@ -985,7 +1067,7 @@ describe("RoomGroupedOverview", () => {
 		it("saves the dismissal as a preference and hides the hint at once", async () => {
 			const { server } = await setup({ ungroupedRoomIds: rooms.map((room) => room.id), groups: [] });
 
-			await wrapper?.get("[data-testid='room-groups-onboarding-dismiss']").trigger("click");
+			await wrapper?.get("[data-testid='room-groups-onboarding-dismiss'] input").setValue(true);
 
 			expect(wrapper?.find("[data-testid='room-groups-onboarding']").exists()).toBe(false);
 			await flushPromises();
@@ -1008,7 +1090,7 @@ describe("RoomGroupedOverview", () => {
 				})
 			);
 
-			await wrapper?.get("[data-testid='room-groups-onboarding-dismiss']").trigger("click");
+			await wrapper?.get("[data-testid='room-groups-onboarding-dismiss'] input").setValue(true);
 			await flushPromises();
 
 			expect(wrapper?.find("[data-testid='room-groups-onboarding']").exists()).toBe(true);

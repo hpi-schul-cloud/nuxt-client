@@ -1,9 +1,12 @@
+import RoomGroupNameDialog from "./RoomGroupNameDialog.vue";
 import RoomMoveDialog from "./RoomMoveDialog.vue";
 import { createTestingI18n, createTestingVuetify } from "@@/tests/test-utils/setup";
+import { useRoomArrangementStore } from "@data-room";
 import { createTestingPinia } from "@pinia/testing";
 import { SvsDialog } from "@ui-dialog";
+import { flushPromises } from "@vue/test-utils";
 import { setActivePinia } from "pinia";
-import { VRadio, VRadioGroup } from "vuetify/components";
+import { VBtn, VRadio, VRadioGroup } from "vuetify/components";
 
 describe("RoomMoveDialog", () => {
 	let wrapper: ReturnType<typeof mount<typeof RoomMoveDialog>> | undefined;
@@ -33,6 +36,44 @@ describe("RoomMoveDialog", () => {
 		});
 		return wrapper;
 	};
+
+	it("creates a group through the shared name dialog and moves directly to it", async () => {
+		setup();
+		const store = useRoomArrangementStore();
+		vi.mocked(store.createGroup).mockResolvedValue({
+			success: true,
+			createdGroupId: "new-group",
+			arrangement: {},
+		} as never);
+		await wrapper!
+			.findAllComponents(VBtn)
+			.find((button) => button.attributes("data-testid") === "room-move-create-group")!
+			.trigger("click");
+		const nameDialog = wrapper!.findComponent(RoomGroupNameDialog);
+		expect(nameDialog.props("modelValue")).toBe(true);
+		nameDialog.vm.$emit("submit", "New group");
+		await flushPromises();
+		expect(store.createGroup).toHaveBeenCalledWith("New group");
+		expect(wrapper!.emitted("confirm")).toEqual([["new-group"]]);
+	});
+	it("keeps the name dialog open on a duplicate-name response without moving", async () => {
+		setup();
+		vi.mocked(useRoomArrangementStore().createGroup).mockResolvedValue({
+			success: false,
+			failure: "name",
+			nameError: "DUPLICATE",
+		});
+		await wrapper!
+			.findAllComponents(VBtn)
+			.find((button) => button.attributes("data-testid") === "room-move-create-group")!
+			.trigger("click");
+		const nameDialog = wrapper!.findComponent(RoomGroupNameDialog);
+		nameDialog.vm.$emit("submit", "Existing");
+		await flushPromises();
+		expect(nameDialog.props("modelValue")).toBe(true);
+		expect(nameDialog.props("serverError")).toBe("DUPLICATE");
+		expect(wrapper!.emitted("confirm")).toBeUndefined();
+	});
 
 	it("lists the ungrouped section and all groups", () => {
 		setup();

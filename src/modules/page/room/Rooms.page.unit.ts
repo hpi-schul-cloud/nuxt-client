@@ -4,7 +4,6 @@ import {
 	createTestAppStoreWithPermissions,
 	createTestEnvStore,
 	createTestRoomStore,
-	expectNotification,
 	mockApi,
 	mockApiResponse,
 	mockComposable,
@@ -463,7 +462,7 @@ describe("RoomsPage", () => {
 				expect(menuAction(actions, "rooms-menu-select-rooms")).toBeUndefined();
 			});
 
-			it("should start selecting rooms from the rooms menu", async () => {
+			it("should start selecting rooms from the list toolbar", async () => {
 				const rooms = roomItemFactory.buildList(2, {
 					allowedOperations: { arrangeRooms: true } as unknown as RoomItemResponseAllowedOperations,
 				});
@@ -475,7 +474,8 @@ describe("RoomsPage", () => {
 				await flushPromises();
 
 				const actions = await openRoomsMenu(wrapper);
-				await menuAction(actions, "rooms-menu-select-rooms")?.trigger("click");
+				expect(menuAction(actions, "rooms-menu-select-rooms")).toBeUndefined();
+				await wrapper.get("[data-testid=room-selection-start]").trigger("click");
 				await flushPromises();
 
 				expect(wrapper.find("[data-testid=room-selection-bar]").exists()).toBe(true);
@@ -494,14 +494,14 @@ describe("RoomsPage", () => {
 				expect(button.props("color")).toBe("primary");
 			});
 
-			it("should hide the header create button while rooms are selected", async () => {
+			it("should keep the header create button while rooms are selected", async () => {
 				mockArrangementApi({ groups: [roomGroupResponseFactory.build()] });
 				const { wrapper } = setup(undefined, false, { FEATURE_ROOM_GROUPING_ENABLED: true });
 				await flushPromises();
 
 				wrapper.findComponent(RoomGroupedOverview).vm.$emit("selection-change", true);
 				await flushPromises();
-				expect(wrapper.find("[data-testid=fab-add-room]").exists()).toBe(false);
+				expect(wrapper.find("[data-testid=fab-add-room]").exists()).toBe(true);
 
 				wrapper.findComponent(RoomGroupedOverview).vm.$emit("selection-change", false);
 				await flushPromises();
@@ -535,7 +535,7 @@ describe("RoomsPage", () => {
 				const actions = wrapper.findAllComponents(KebabMenuAction);
 				const byTestId = (testId: string) => actions.find((action) => action.attributes("data-testid") === testId);
 				expect(byTestId("rooms-menu-add-group")?.props("disabled")).toBe(true);
-				expect(byTestId("rooms-menu-select-rooms")?.props("disabled")).toBe(true);
+				expect(byTestId("rooms-menu-select-rooms")).toBeUndefined();
 			});
 
 			describe("on phones", () => {
@@ -566,7 +566,7 @@ describe("RoomsPage", () => {
 				});
 			});
 
-			it("should offer selecting rooms in the page header when a group exists", async () => {
+			it("should offer selecting rooms in the list toolbar", async () => {
 				const rooms = roomItemFactory.buildList(2, {
 					allowedOperations: { arrangeRooms: true } as unknown as RoomItemResponseAllowedOperations,
 				});
@@ -578,8 +578,8 @@ describe("RoomsPage", () => {
 				await flushPromises();
 
 				const startButton = wrapper.get("[data-testid=room-selection-start]");
-				expect(startButton.attributes("style")).toContain("height: 40px");
-				expect(startButton.text()).toBe("pages.rooms.groups.selection.start");
+				expect(startButton.element.closest("[data-testid=room-selection-bar]")).not.toBeNull();
+				expect(startButton.text()).toBe("pages.rooms.groups.selection.startShort");
 				await startButton.trigger("click");
 				await flushPromises();
 
@@ -587,31 +587,21 @@ describe("RoomsPage", () => {
 				expect(wrapper.find("[data-testid=room-selection-start]").exists()).toBe(false);
 			});
 
-			it("should not offer selecting rooms without groups", async () => {
+			it("should offer selecting rooms without groups", async () => {
 				mockArrangementApi();
 				const { wrapper } = setup(undefined, false, { FEATURE_ROOM_GROUPING_ENABLED: true });
 				await flushPromises();
 
-				expect(wrapper.find("[data-testid=room-selection-start]").exists()).toBe(false);
+				expect(wrapper.find("[data-testid=room-selection-start]").exists()).toBe(true);
 			});
 
-			it("should restore delete confirmations from the rooms menu", async () => {
+			it("does not offer restoring delete confirmation in the rooms menu", async () => {
 				const arrangementApi = mockArrangementApi({ revision: 2, confirmGroupDeletion: false });
 				const { wrapper } = setup(undefined, false, { FEATURE_ROOM_GROUPING_ENABLED: true });
 				await flushPromises();
-
-				await wrapper.get("[data-testid=rooms-menu]").trigger("click");
-				await wrapper
-					.findAllComponents(KebabMenuAction)
-					.find((action) => action.attributes("data-testid") === "rooms-menu-restore-group-delete-confirmation")
-					?.trigger("click");
-				await flushPromises();
-
-				expect(arrangementApi.roomArrangementControllerUpdatePreferences).toHaveBeenCalledWith({
-					expectedRevision: 2,
-					confirmGroupDeletion: true,
-				});
-				expectNotification("success");
+				const actions = await openRoomsMenu(wrapper);
+				expect(menuAction(actions, "rooms-menu-restore-group-delete-confirmation")).toBeUndefined();
+				expect(arrangementApi.roomArrangementControllerUpdatePreferences).not.toHaveBeenCalled();
 			});
 		});
 	});

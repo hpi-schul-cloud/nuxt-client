@@ -18,6 +18,8 @@
 import type { RoomGroupResponse } from './room-group-response';
 
 export interface RoomArrangementResponse {
+    'ungroupedIndex'?: number;
+    'ungroupedCollapsed'?: boolean;
     /**
      * Revision to send as expectedRevision with the next change.
      */

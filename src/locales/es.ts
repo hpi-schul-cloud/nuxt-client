@@ -1992,6 +1992,10 @@ export default {
 		"{count} sala se ha movido a «{target}». | {count} salas se han movido a «{target}».",
 	"pages.rooms.groups.undo.done": "Se ha deshecho el cambio.",
 	"pages.rooms.groups.selection.start": "Seleccionar salas",
+	"pages.rooms.groups.selection.all": "Todas",
+	"pages.rooms.groups.selection.deleteTitle": "¿Eliminar las salas definitivamente?",
+	"pages.rooms.groups.selection.deleteMessage":
+		"Las {count} salas seleccionadas de {groups} se eliminarán definitivamente.",
 	"pages.rooms.groups.selection.selectRoom": "Seleccionar la sala «{name}»",
 	"pages.rooms.groups.selection.count": "{count} sala seleccionada | {count} salas seleccionadas",
 	"pages.rooms.groups.selection.label": "Selección de salas",
@@ -2010,6 +2014,7 @@ export default {
 	"pages.rooms.groups.deleteDialog.textEmpty":
 		"Se eliminará el grupo «{name}». Este grupo está vacío, no se moverá ninguna sala.",
 	"pages.rooms.groups.onboarding.dismiss": "Ocultar consejo",
+	"pages.rooms.groups.onboarding.dontShowAgain": "No volver a mostrar",
 	"pages.rooms.groups.selection.selectAll": "Seleccionar todo: salas de «{name}»",
 	"pages.rooms.groups.selection.instruction": "Haz clic en las salas para seleccionarlas. Esc termina la selección.",
 	"pages.rooms.groups.selection.selectAllShort": "Seleccionar todo",

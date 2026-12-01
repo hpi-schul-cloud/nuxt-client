@@ -19,15 +19,6 @@
 						{{ t("pages.rooms.groups.add") }}
 					</KebabMenuAction>
 					<KebabMenuAction
-						v-if="isRoomSelectionAvailable"
-						:icon="mdiCheckboxOutline"
-						:disabled="isSelectingRooms"
-						data-testid="rooms-menu-select-rooms"
-						@click="groupedOverview?.startSelection()"
-					>
-						{{ t("pages.rooms.groups.selection.start") }}
-					</KebabMenuAction>
-					<KebabMenuAction
 						v-if="isCollapseAllVisible"
 						:icon="mdiArrowCollapseUp"
 						data-testid="rooms-menu-collapse-all-groups"
@@ -51,25 +42,7 @@
 					>
 						{{ t("pages.rooms.archived.title") }}
 					</KebabMenuAction>
-					<KebabMenuAction
-						v-if="isRestoreGroupDeleteConfirmationVisible"
-						:icon="mdiAlertCircleOutline"
-						data-testid="rooms-menu-restore-group-delete-confirmation"
-						@click="restoreGroupDeleteConfirmation"
-					>
-						{{ t("pages.rooms.menu.restoreGroupDeleteConfirmation") }}
-					</KebabMenuAction>
 				</KebabMenu>
-				<VBtn
-					v-if="isRoomSelectionAvailable && !isSelectingRooms"
-					variant="text"
-					height="40"
-					:prepend-icon="mdiCheckboxOutline"
-					data-testid="room-selection-start"
-					@click="groupedOverview?.startSelection()"
-				>
-					{{ t(xs ? "pages.rooms.groups.selection.startShort" : "pages.rooms.groups.selection.start") }}
-				</VBtn>
 				<!-- Grouped overview: a regular header action instead of the floating button, which covered controls. -->
 				<div v-if="isHeaderCreateButtonVisible" class="ml-auto" data-testid="fab-add-room">
 					<VBtn color="primary" :variant="xs ? 'text' : 'flat'" height="40" :prepend-icon="mdiPlus" to="/rooms/new">
@@ -110,19 +83,12 @@
 import { useAriaLiveNotifier } from "@/composables/ariaLiveNotifier";
 import { buildPageTitle } from "@/utils/pageTitle";
 import { Permission } from "@api-server";
-import { notifySuccess, useAppStore } from "@data-app";
+import { useAppStore } from "@data-app";
 import { useEnvConfig } from "@data-env";
 import { useRoomArrangementStore, useRoomStore } from "@data-room";
 import { useImportFlow } from "@feature-import";
 import { RoomGrid, RoomGroupedOverview, RoomsWelcomeInfo } from "@feature-room";
-import {
-	mdiAlertCircleOutline,
-	mdiArchiveOutline,
-	mdiArrowCollapseUp,
-	mdiArrowExpandDown,
-	mdiCheckboxOutline,
-	mdiPlus,
-} from "@icons/material";
+import { mdiArchiveOutline, mdiArrowCollapseUp, mdiArrowExpandDown, mdiPlus } from "@icons/material";
 import { EmptyState, RoomsEmptyStateSvg } from "@ui-empty-state";
 import { KebabMenu, KebabMenuAction } from "@ui-kebab-menu";
 import { DefaultWireframe } from "@ui-layout";
@@ -148,7 +114,6 @@ const {
 	isInitialLoading: isArrangementInitialLoading,
 	isEmpty: isArrangementEmpty,
 	isReady: isArrangementReady,
-	confirmGroupDeletion,
 	groups: arrangementGroups,
 } = storeToRefs(arrangementStore);
 const { notifyOnScreenReader } = useAriaLiveNotifier();
@@ -159,17 +124,6 @@ useTitle(pageTitle);
 const isRoomArchiveFeatureEnabled = computed(() => useEnvConfig().value.FEATURE_ROOM_ARCHIVE_ENABLED);
 const isRoomGroupingEnabled = computed(() => useEnvConfig().value.FEATURE_ROOM_GROUPING_ENABLED);
 
-const isRestoreGroupDeleteConfirmationVisible = computed(
-	() => isRoomGroupingEnabled.value && isArrangementReady.value && !confirmGroupDeletion.value
-);
-
-const isRoomSelectionAvailable = computed(
-	() =>
-		isRoomGroupingEnabled.value &&
-		isArrangementReady.value &&
-		arrangementGroups.value.length > 0 &&
-		rooms.value.some((room) => room.allowedOperations?.arrangeRooms === true)
-);
 const isCollapseAllVisible = computed(
 	() => isRoomGroupingEnabled.value && isArrangementReady.value && arrangementGroups.value.some((g) => !g.collapsed)
 );
@@ -186,13 +140,6 @@ const setAllGroupsCollapsed = async (collapsed: boolean) => {
 	}
 };
 
-const restoreGroupDeleteConfirmation = async () => {
-	const result = await arrangementStore.setConfirmGroupDeletion(true);
-	if (result.success) {
-		notifySuccess(t("pages.rooms.groups.confirmationRestored"));
-	}
-};
-
 const loadRooms = () => (isRoomGroupingEnabled.value ? arrangementStore.loadOverview() : fetchRooms());
 
 const isSelectingRooms = ref(false);
@@ -201,9 +148,7 @@ const roomsMenuSelector = "[data-testid='rooms-menu']";
 
 const canCreateRoom = computed(() => toValue(useAppStore().hasPermission(Permission.SCHOOL_CREATE_ROOM)));
 
-const isHeaderCreateButtonVisible = computed(
-	() => isRoomGroupingEnabled.value && canCreateRoom.value && !isSelectingRooms.value
-);
+const isHeaderCreateButtonVisible = computed(() => isRoomGroupingEnabled.value && canCreateRoom.value);
 
 // The floating button is only used for the flat list; the grouped overview has a header action instead.
 const fabAction = computed(() => {

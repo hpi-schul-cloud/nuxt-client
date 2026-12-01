@@ -63,8 +63,15 @@ export type RoomArrangementUndoDescription =
 
 type UndoRestore =
 	| { type: "restoreRooms"; placements: RoomPlacement[] }
-	| { type: "restoreGroup"; name: string; collapsed: boolean; index: number; roomIds: string[] }
-	| { type: "restoreGroupOrder"; groupIds: string[] };
+	| {
+			type: "restoreGroup";
+			name: string;
+			collapsed: boolean;
+			index: number;
+			roomIds: string[];
+			ungroupedIndex?: number;
+	  }
+	| { type: "restoreGroupOrder"; groupIds: string[]; ungroupedIndex?: number };
 
 type UndoAction = { id: number; revision: number; description: RoomArrangementUndoDescription } & UndoRestore;
 
@@ -106,6 +113,8 @@ const isOutcomeUncertain = (error: unknown) => {
 
 const toSnapshot = (response: RoomArrangementResponse): RoomArrangement => ({
 	revision: response.revision,
+	ungroupedCollapsed: response.ungroupedCollapsed ?? false,
+	ungroupedIndex: response.ungroupedIndex ?? 0,
 	ungroupedRoomIds: [...response.ungroupedRoomIds],
 	groups: response.groups.map((group) => ({ ...group, roomIds: [...group.roomIds] })),
 	confirmGroupDeletion: response.confirmGroupDeletion,
@@ -218,6 +227,7 @@ export const useRoomArrangementStore = defineStore("room-arrangement-store", () 
 		queuedCollapse.forEach((collapsed, groupId) => {
 			const group = result.groups.find((g) => g.id === groupId);
 			if (group) group.collapsed = collapsed;
+			if (groupId === "ungrouped") result.ungroupedCollapsed = collapsed;
 		});
 		return result;
 	};
@@ -358,6 +368,11 @@ export const useRoomArrangementStore = defineStore("room-arrangement-store", () 
 		try {
 			for (const [groupId, collapsed] of [...queuedCollapse]) {
 				queuedCollapse.delete(groupId);
+				if (groupId === "ungrouped") {
+					if (confirmed.value?.ungroupedCollapsed !== collapsed)
+						await updatePreferences({ ungroupedCollapsed: collapsed });
+					continue;
+				}
 				const group = confirmed.value?.groups.find((g) => g.id === groupId);
 				if (group && group.collapsed !== collapsed) {
 					await setGroupCollapsed(groupId, collapsed);
@@ -410,6 +425,7 @@ export const useRoomArrangementStore = defineStore("room-arrangement-store", () 
 			queuedCollapse.set(groupId, collapsed);
 			const group = working.value?.groups.find((g) => g.id === groupId);
 			if (group) group.collapsed = collapsed;
+			if (groupId === "ungrouped" && working.value) working.value.ungroupedCollapsed = collapsed;
 		});
 	};
 
@@ -418,22 +434,27 @@ export const useRoomArrangementStore = defineStore("room-arrangement-store", () 
 	 * persisted when that change finished, instead of being dropped. Resolves to whether the state is applied.
 	 */
 	const requestGroupCollapsed = async (groupId: string, collapsed: boolean) => {
-		if (!isReady.value || !working.value?.groups.some((g) => g.id === groupId)) return false;
+		if (
+			!isReady.value ||
+			!working.value ||
+			(groupId !== "ungrouped" && !working.value.groups.some((g) => g.id === groupId))
+		)
+			return false;
 		if (isMutating.value || isUndoing.value) {
 			queueCollapse([groupId], collapsed);
 			return true;
 		}
-		const result = await setGroupCollapsed(groupId, collapsed);
+		const result =
+			groupId === "ungrouped"
+				? await updatePreferences({ ungroupedCollapsed: collapsed })
+				: await setGroupCollapsed(groupId, collapsed);
 		return result.success;
 	};
 
 	const setAllGroupsCollapsed = async (collapsed: boolean) => {
 		if (!isReady.value || !working.value) return false;
 		if (isMutating.value || isUndoing.value) {
-			queueCollapse(
-				working.value.groups.map((g) => g.id),
-				collapsed
-			);
+			queueCollapse(["ungrouped", ...working.value.groups.map((g) => g.id)], collapsed);
 			return true;
 		}
 		queuedCollapse.clear();
@@ -443,6 +464,7 @@ export const useRoomArrangementStore = defineStore("room-arrangement-store", () 
 				arrangementApi.roomArrangementControllerUpdateGroupsCollapsed({ expectedRevision, collapsed }),
 			t("common.notifications.errors.notSaved", { type: t("pages.rooms.groups.label", 2) }),
 			(draft) => {
+				draft.ungroupedCollapsed = collapsed;
 				draft.groups.forEach((group) => {
 					group.collapsed = collapsed;
 				});
@@ -466,6 +488,7 @@ export const useRoomArrangementStore = defineStore("room-arrangement-store", () 
 			(draft) => {
 				const index = draft.groups.findIndex((g) => g.id === groupId);
 				if (index < 0) return;
+				if (index < (draft.ungroupedIndex ?? 0)) draft.ungroupedIndex = (draft.ungroupedIndex ?? 0) - 1;
 				const [removed] = draft.groups.splice(index, 1);
 				draft.ungroupedRoomIds.push(...removed.roomIds);
 				if (disableFutureConfirmation) draft.confirmGroupDeletion = false;
@@ -480,6 +503,7 @@ export const useRoomArrangementStore = defineStore("room-arrangement-store", () 
 					name: deleted.name,
 					collapsed: deleted.collapsed,
 					index,
+					ungroupedIndex: base.ungroupedIndex,
 					roomIds: [...deleted.roomIds],
 				}
 			);
@@ -487,12 +511,14 @@ export const useRoomArrangementStore = defineStore("room-arrangement-store", () 
 		return result;
 	};
 
-	const updateGroupOrderCommand = (groupIds: string[], options: MutationOptions = {}) =>
+	const updateGroupOrderCommand = (groupIds: string[], options: MutationOptions = {}, ungroupedIndex?: number) =>
 		runMutation(
 			"reorderGroups",
-			(expectedRevision) => arrangementApi.roomArrangementControllerUpdateGroupOrder({ expectedRevision, groupIds }),
+			(expectedRevision) =>
+				arrangementApi.roomArrangementControllerUpdateGroupOrder({ expectedRevision, groupIds, ungroupedIndex }),
 			t("common.notifications.errors.notMoved", { type: groupLabel() }),
 			(draft) => {
+				if (ungroupedIndex !== undefined) draft.ungroupedIndex = ungroupedIndex;
 				const byId = new Map(draft.groups.map((g) => [g.id, g]));
 				const reordered = groupIds.map((id) => byId.get(id)).filter((g) => g !== undefined);
 				if (reordered.length === draft.groups.length) draft.groups = reordered;
@@ -502,15 +528,15 @@ export const useRoomArrangementStore = defineStore("room-arrangement-store", () 
 		);
 
 	/** Saves a new group order; the moved group names the change in the undo offer. */
-	const updateGroupOrder = async (groupIds: string[], movedGroupId?: string) => {
+	const updateGroupOrder = async (groupIds: string[], movedGroupId?: string, ungroupedIndex?: number) => {
 		const base = confirmed.value;
-		const result = await updateGroupOrderCommand(groupIds);
+		const result = await updateGroupOrderCommand(groupIds, {}, ungroupedIndex);
 		if (result.success && base && result.arrangement.revision !== base.revision) {
 			const movedGroup = result.arrangement.groups.find((g) => g.id === movedGroupId);
 			recordUndo(
 				result.arrangement.revision,
 				{ kind: "reorderGroups", groupName: movedGroup?.name ?? "" },
-				{ type: "restoreGroupOrder", groupIds: base.groups.map((g) => g.id) }
+				{ type: "restoreGroupOrder", groupIds: base.groups.map((g) => g.id), ungroupedIndex: base.ungroupedIndex }
 			);
 		}
 		return result;
@@ -635,7 +661,13 @@ export const useRoomArrangementStore = defineStore("room-arrangement-store", () 
 		return true;
 	};
 
-	const restoreGroup = async (action: { name: string; collapsed: boolean; index: number; roomIds: string[] }) => {
+	const restoreGroup = async (action: {
+		name: string;
+		collapsed: boolean;
+		index: number;
+		roomIds: string[];
+		ungroupedIndex?: number;
+	}) => {
 		const created = await createGroup(action.name, { undoStep: true });
 		if (!created.success || !created.createdGroupId) return false;
 		const groupId = created.createdGroupId;
@@ -651,9 +683,9 @@ export const useRoomArrangementStore = defineStore("room-arrangement-store", () 
 
 		const order = (confirmed.value?.groups ?? []).map((g) => g.id).filter((id) => id !== groupId);
 		const targetIndex = Math.min(action.index, order.length);
-		if (targetIndex < order.length) {
+		if (targetIndex < order.length || action.ungroupedIndex !== confirmed.value?.ungroupedIndex) {
 			order.splice(targetIndex, 0, groupId);
-			const reordered = await updateGroupOrderCommand(order, { undoStep: true });
+			const reordered = await updateGroupOrderCommand(order, { undoStep: true }, action.ungroupedIndex);
 			if (!reordered.success) return false;
 		}
 
@@ -665,11 +697,11 @@ export const useRoomArrangementStore = defineStore("room-arrangement-store", () 
 	};
 
 	// Only possible while the same groups exist; anything else is a change made elsewhere.
-	const restoreGroupOrder = async (groupIds: string[]) => {
+	const restoreGroupOrder = async (groupIds: string[], ungroupedIndex?: number) => {
 		const currentIds = (confirmed.value?.groups ?? []).map((g) => g.id);
 		const isSameSet = currentIds.length === groupIds.length && groupIds.every((id) => currentIds.includes(id));
 		if (!isSameSet) return false;
-		const result = await updateGroupOrderCommand(groupIds, { undoStep: true });
+		const result = await updateGroupOrderCommand(groupIds, { undoStep: true }, ungroupedIndex);
 		return result.success;
 	};
 
@@ -680,7 +712,7 @@ export const useRoomArrangementStore = defineStore("room-arrangement-store", () 
 			case "restoreGroup":
 				return restoreGroup(action);
 			case "restoreGroupOrder":
-				return restoreGroupOrder(action.groupIds);
+				return restoreGroupOrder(action.groupIds, action.ungroupedIndex);
 		}
 	};
 

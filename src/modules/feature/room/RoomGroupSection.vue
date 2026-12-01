@@ -7,7 +7,7 @@
 			'room-group-section--compact': isCompactUngrouped,
 			'room-group-section--collapsed': isCollapsed,
 		}"
-		:data-testid="group ? `room-group-${groupIndex}` : 'room-group-ungrouped'"
+		:data-testid="group && !isUngrouped ? `room-group-${groupIndex}` : 'room-group-ungrouped'"
 		:data-group-id="group?.id"
 		:aria-labelledby="showHeading ? headingId : undefined"
 		:aria-label="showHeading ? undefined : t('pages.rooms.title')"
@@ -32,18 +32,13 @@
 							{{ roomCountText }}
 						</span>
 						<span
-							v-if="selectable && isCollapsed"
+							v-if="selectable"
 							class="room-group-selected-count text-body-2 text-medium-emphasis text-no-wrap"
 							data-testid="room-group-selected-count"
 						>
 							{{ t("pages.rooms.groups.selection.selectedOfTotal", { selected: selectedCount, total: rooms.length }) }}
 						</span>
-						<VIcon
-							class="room-group-chevron"
-							:icon="isCollapsed ? mdiChevronDown : mdiChevronUp"
-							size="small"
-							aria-hidden="true"
-						/>
+						<VIcon class="room-group-chevron" :icon="mdiChevronDown" size="small" aria-hidden="true" />
 					</button>
 				</h2>
 				<template v-else>
@@ -61,10 +56,13 @@
 					>
 						{{ roomCountText }}
 					</span>
+					<span v-if="selectable" class="text-body-2" data-testid="room-group-selected-count">{{
+						t("pages.rooms.groups.selection.selectedOfTotal", { selected: selectedCount, total: rooms.length })
+					}}</span>
 				</template>
 			</div>
 			<VCheckbox
-				v-if="selectable"
+				v-if="selectable && rooms.length > 0"
 				class="room-group-select-all flex-grow-0"
 				:model-value="isAllSelected"
 				:indeterminate="isSomeSelected"
@@ -91,6 +89,7 @@
 				:aria-label="t('pages.rooms.groups.menu.ariaLabel', { name: group.name })"
 			>
 				<KebabMenuAction
+					v-if="!isUngrouped"
 					:icon="mdiRenameOutline"
 					:disabled="isGroupActionDisabled"
 					data-testid="room-group-menu-rename"
@@ -115,6 +114,7 @@
 					{{ t("pages.rooms.groups.menu.moveDown") }}
 				</KebabMenuAction>
 				<KebabMenuAction
+					v-if="!isUngrouped"
 					:icon="mdiTrashCanOutline"
 					:disabled="isGroupActionDisabled"
 					data-testid="room-group-menu-delete"
@@ -140,6 +140,8 @@
 					@drop="emit('drop', $event)"
 					@drag-start="emit('drag-start')"
 					@drag-end="emit('drag-end')"
+					@archive-room="emit('archive-room', $event)"
+					@delete-room="emit('delete-room', $event)"
 					@move-to-group="emit('move-to-group', $event)"
 					@select-room="(roomId, selected) => emit('select-room', roomId, selected)"
 				/>
@@ -182,7 +184,6 @@ import {
 	mdiArrowDown,
 	mdiArrowUp,
 	mdiChevronDown,
-	mdiChevronUp,
 	mdiDrag,
 	mdiRenameOutline,
 	mdiTrashCanOutline,
@@ -198,7 +199,9 @@ const props = withDefaults(
 		rooms: RoomItem[];
 		/** Named group; omitted for the fixed "Ungrouped" section. */
 		group?: RoomGroupView;
+		isUngrouped?: boolean;
 		groupIndex?: number;
+		sectionIndex?: number;
 		groupCount?: number;
 		indexOffset?: number;
 		showHeading?: boolean;
@@ -214,7 +217,9 @@ const props = withDefaults(
 		selectedRoomIds: () => [],
 		hasMoveTargets: true,
 		group: undefined,
+		isUngrouped: false,
 		groupIndex: 0,
+		sectionIndex: undefined,
 		groupCount: 0,
 		indexOffset: 0,
 		showHeading: true,
@@ -234,6 +239,8 @@ const emit = defineEmits<{
 	"move-up": [];
 	"move-down": [];
 	"select-room": [roomId: string, selected: boolean];
+	"archive-room": [room: RoomItem];
+	"delete-room": [room: RoomItem];
 	"select-all": [roomIds: string[], selected: boolean];
 }>();
 
@@ -255,7 +262,7 @@ const roomCountText = computed(() =>
 	t("pages.rooms.groups.roomCount", { count: props.rooms.length }, props.rooms.length)
 );
 // An empty group shows its hint instead of "0 rooms"; a collapsed one keeps the count as its only content hint.
-const isCountVisible = computed(() => props.rooms.length > 0 || isCollapsed.value);
+const isCountVisible = computed(() => !props.selectable);
 
 const selectableRoomIds = computed(() =>
 	props.rooms.filter((room) => room.allowedOperations?.arrangeRooms === true).map((room) => room.id)
@@ -277,8 +284,8 @@ const onSelectAll = (selected: boolean) => {
 
 // Renaming, moving or deleting groups would interfere with a running selection.
 const isGroupActionDisabled = computed(() => props.disabled || props.selectable);
-const isFirstGroup = computed(() => props.groupIndex === 0);
-const isLastGroup = computed(() => props.groupIndex >= props.groupCount - 1);
+const isFirstGroup = computed(() => (props.sectionIndex ?? props.groupIndex) === 0);
+const isLastGroup = computed(() => (props.sectionIndex ?? props.groupIndex) >= props.groupCount - 1);
 const isCompactUngrouped = computed(() => !props.group && props.rooms.length === 0);
 const emptyHintKey = computed(() => {
 	if (props.group) return "pages.rooms.groups.empty";
@@ -369,6 +376,15 @@ const onToggle = async () => {
 .room-group-chevron {
 	flex-shrink: 0;
 	align-self: center;
+}
+
+.room-group-toggle[aria-expanded="true"] .room-group-chevron {
+	transform: rotate(180deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+	.room-group-chevron {
+		transition: transform 150ms ease-out;
+	}
 }
 
 .room-group-drag-handle {

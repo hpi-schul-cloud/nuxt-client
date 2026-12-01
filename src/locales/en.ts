@@ -1946,6 +1946,9 @@ export default {
 		'{count} room was moved to "{target}". | {count} rooms were moved to "{target}".',
 	"pages.rooms.groups.undo.done": "The change was undone.",
 	"pages.rooms.groups.selection.start": "Select rooms",
+	"pages.rooms.groups.selection.all": "All",
+	"pages.rooms.groups.selection.deleteTitle": "Permanently delete rooms?",
+	"pages.rooms.groups.selection.deleteMessage": "The {count} selected rooms from {groups} will be permanently deleted.",
 	"pages.rooms.groups.selection.selectRoom": 'Select room "{name}"',
 	"pages.rooms.groups.selection.count": "{count} room selected | {count} rooms selected",
 	"pages.rooms.groups.selection.label": "Room selection",
@@ -1964,6 +1967,7 @@ export default {
 	"pages.rooms.groups.deleteDialog.textEmpty":
 		'The group "{name}" will be deleted. This group is empty, no rooms will be moved.',
 	"pages.rooms.groups.onboarding.dismiss": "Hide tip",
+	"pages.rooms.groups.onboarding.dontShowAgain": "Do not show again",
 	"pages.rooms.groups.selection.selectAll": 'Select all: rooms in "{name}"',
 	"pages.rooms.groups.selection.instruction": "Click rooms to select them. Esc ends the selection.",
 	"pages.rooms.groups.selection.selectAllShort": "Select all",

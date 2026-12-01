@@ -10,6 +10,7 @@
 					class="pt-1"
 					:room-name="room.name"
 					:is-archived="room.isArchived"
+					@room:move="openMoveDialog"
 					@room:edit="onEdit"
 					@room:manage-members="onManageMembers"
 					@room:copy="onCopy"
@@ -45,6 +46,15 @@
 			v-model="boardLayoutDialogIsOpen"
 			@select="onCreateBoard"
 		/>
+		<RoomMoveDialog
+			v-model="isMoveOpen"
+			:room-name="room.name"
+			:targets="moveTargets"
+			:current-key="moveSource"
+			:is-moving="arrangementStore.isMutating"
+			@confirm="moveToGroup"
+			@cancel="isMoveOpen = false"
+		/>
 		<LeaveRoomProhibitedDialog v-model="isLeaveRoomProhibitedDialogOpen" />
 	</DefaultWireframe>
 </template>
@@ -57,9 +67,16 @@ import { askConfirmation } from "@/utils/confirmation-dialog.utils";
 import { buildPageTitle } from "@/utils/pageTitle";
 import { RoomBoardItemResponse } from "@api-server";
 import { notifySuccess, useAppStoreRefs, useNotificationStore } from "@data-app";
-import { useRoomAllowedOperations, useRoomDetailsStore, useRoomStore } from "@data-room";
+import { useRoomAllowedOperations, useRoomArrangementStore, useRoomDetailsStore, useRoomStore } from "@data-room";
 import { useCopyFlow } from "@feature-copy";
-import { RoomBoardGrid, RoomMenu } from "@feature-room";
+import {
+	findRoomSectionKey,
+	RoomBoardGrid,
+	RoomMenu,
+	RoomMoveDialog,
+	sectionKeyToGroupId,
+	UNGROUPED_SECTION_KEY,
+} from "@feature-room";
 import { useShareFlow } from "@feature-share";
 import { mdiPlus } from "@icons/material";
 import { InfoAlert } from "@ui-alert";
@@ -80,6 +97,33 @@ const router = useRouter();
 const { t } = useI18n();
 
 const roomDetailsStore = useRoomDetailsStore();
+const arrangementStore = useRoomArrangementStore();
+const isMoveOpen = ref(false);
+const moveSource = computed(() =>
+	arrangementStore.view ? findRoomSectionKey(arrangementStore.view, room.value.id) : undefined
+);
+const moveTargets = computed(() => [
+	{ key: UNGROUPED_SECTION_KEY, label: t("pages.rooms.groups.ungrouped"), testId: "room-move-target-ungrouped" },
+	...arrangementStore.groups.map((group, index) => ({
+		key: group.id,
+		label: group.name,
+		testId: `room-move-target-${index}`,
+	})),
+]);
+const openMoveDialog = async () => {
+	await arrangementStore.loadOverview();
+	if (arrangementStore.canEdit && moveSource.value) isMoveOpen.value = true;
+};
+const moveToGroup = async (target: string) => {
+	if (!moveSource.value || !allowedOperations.value.arrangeRooms) return;
+	const result = await arrangementStore.moveRoom({
+		roomId: room.value.id,
+		sourceGroupId: sectionKeyToGroupId(moveSource.value),
+		targetGroupId: sectionKeyToGroupId(target),
+		beforeRoomId: null,
+	});
+	if (result.success) isMoveOpen.value = false;
+};
 const { leaveRoom, deleteRoom, archiveRoom, unarchiveRoom } = useRoomStore();
 
 const { roomBoards, room: currentRoom } = storeToRefs(roomDetailsStore);

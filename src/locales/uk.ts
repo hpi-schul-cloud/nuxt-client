@@ -1965,6 +1965,9 @@ export default {
 		"Кімнат переміщено до «{target}»: {count}. | Кімнат переміщено до «{target}»: {count}.",
 	"pages.rooms.groups.undo.done": "Зміну скасовано.",
 	"pages.rooms.groups.selection.start": "Вибрати кімнати",
+	"pages.rooms.groups.selection.all": "Усі",
+	"pages.rooms.groups.selection.deleteTitle": "Видалити кімнати назавжди?",
+	"pages.rooms.groups.selection.deleteMessage": "Вибрані кімнати ({count}) з груп {groups} буде видалено назавжди.",
 	"pages.rooms.groups.selection.selectRoom": "Вибрати кімнату «{name}»",
 	"pages.rooms.groups.selection.count": "Вибрано кімнат: {count} | Вибрано кімнат: {count}",
 	"pages.rooms.groups.selection.label": "Вибір кімнат",
@@ -1983,6 +1986,7 @@ export default {
 	"pages.rooms.groups.deleteDialog.textEmpty":
 		"Групу «{name}» буде видалено. Ця група порожня, жодну кімнату не буде переміщено.",
 	"pages.rooms.groups.onboarding.dismiss": "Приховати підказку",
+	"pages.rooms.groups.onboarding.dontShowAgain": "Більше не показувати",
 	"pages.rooms.groups.selection.selectAll": "Вибрати всі: кімнати в «{name}»",
 	"pages.rooms.groups.selection.instruction": "Натисніть на кімнати, щоб вибрати їх. Esc завершує вибір.",
 	"pages.rooms.groups.selection.selectAllShort": "Вибрати всі",

@@ -8,12 +8,12 @@ describe("RoomGroupsOnboardingLine", () => {
 			global: { plugins: [createTestingVuetify(), createTestingI18n()] },
 		});
 
-	it("renders a heading and optional guidance without an alert", () => {
+	it("renders a heading and optional guidance in an information alert", () => {
 		const wrapper = setup();
 
 		expect(wrapper.get("h2").text()).toBe("pages.rooms.groups.onboarding.title");
 		expect(wrapper.get(".room-groups-onboarding-text").text()).toBe("pages.rooms.groups.onboarding.text");
-		expect(wrapper.find("[role='alert']").exists()).toBe(false);
+		expect(wrapper.find("[role='alert']").exists()).toBe(true);
 		expect(wrapper.attributes("data-testid")).toBe("room-groups-onboarding");
 	});
 
@@ -23,9 +23,9 @@ describe("RoomGroupsOnboardingLine", () => {
 		const add = wrapper.get("[data-testid='room-groups-onboarding-add']");
 		const dismiss = wrapper.get("[data-testid='room-groups-onboarding-dismiss']");
 		expect(add.attributes("style")).toContain("min-height: 44px");
-		expect(dismiss.attributes("style")).toContain("min-height: 44px");
+		expect(dismiss.find("input[type=checkbox]").exists()).toBe(true);
 		await add.trigger("click");
-		await dismiss.trigger("click");
+		await dismiss.get("input").setValue(true);
 
 		expect(wrapper.emitted("add")).toHaveLength(1);
 		expect(wrapper.emitted("dismiss")).toHaveLength(1);
