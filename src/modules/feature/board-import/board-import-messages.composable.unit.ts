@@ -12,6 +12,7 @@ describe("useBoardImportMessages", () => {
 						messages: {
 							en: {
 								"feature-board-import.dialog.failure.other": "other failure {reason}",
+								"feature-board-import.dialog.fileTooLarge": "too large {maxSize}",
 								"feature-board-import.dialog.notes.elementLeftOut": "{element} / {section} / {card}",
 								"feature-board-import.dialog.notes.elementSimplified": "{element} simplified / {section} / {card}",
 								"feature-board-import.dialog.notes.element.other": "other element {kind}",
@@ -56,6 +57,39 @@ describe("useBoardImportMessages", () => {
 			const message = getFailureMessage();
 
 			expect(message).toBe("feature-board-import.dialog.failure.unknown");
+		});
+	});
+
+	describe("getErrorMessage", () => {
+		it.each([
+			["BOARD_IMPORT_EDUMAPS_FILE_NOT_JSON", "feature-board-import.dialog.fileRejected.notJson"],
+			[
+				"BOARD_IMPORT_EDUMAPS_FORMAT_VERSION_NOT_SUPPORTED",
+				"feature-board-import.dialog.fileRejected.formatVersionNotSupported",
+			],
+			["BOARD_IMPORT_EDUMAPS_MAP_TITLE_MISSING", "feature-board-import.dialog.fileRejected.mapTitleMissing"],
+		])("should return the text of the error type %s", (errorType, expectedKey) => {
+			const { getErrorMessage } = setup();
+
+			const message = getErrorMessage(errorType);
+
+			expect(message).toBe(expectedKey);
+		});
+
+		it("should return the text with the maximum size for a file that is too large", () => {
+			const { getErrorMessage } = setup();
+
+			const message = getErrorMessage("BOARD_IMPORT_FILE_TOO_LARGE");
+
+			expect(message).toBe("too large 2 MB");
+		});
+
+		it.each([["FORBIDDEN"], [undefined]])("should return no text for the error type %s", (errorType) => {
+			const { getErrorMessage } = setup();
+
+			const message = getErrorMessage(errorType);
+
+			expect(message).toBeUndefined();
 		});
 	});
 

@@ -907,10 +907,16 @@ export default {
 		"The import failed: This type of board is not supported.",
 	"feature-board-import.dialog.failure.sourceFileNotReadable":
 		"The import failed: A file of the board could not be loaded.",
-	"feature-board-import.dialog.failure.sourceNotReadable":
-		"The import failed: The board could not be read through the link.",
+	"feature-board-import.dialog.failure.sourceNotReadable": "The import failed: The board could not be read.",
 	"feature-board-import.dialog.failure.sourceTooLarge": "The import failed: The board is too large.",
 	"feature-board-import.dialog.failure.unknown": "The import failed.",
+	"feature-board-import.dialog.file": "Export file from Edumaps",
+	"feature-board-import.dialog.fileRejected.formatVersionNotSupported":
+		"The file is an export of a version of Edumaps that is not supported.",
+	"feature-board-import.dialog.fileRejected.mapTitleMissing": "The file contains no map with a title.",
+	"feature-board-import.dialog.fileRejected.notJson": "The file is not a JSON file. Select the export file of Edumaps.",
+	"feature-board-import.dialog.fileTooLarge": "The file is too large. The maximum size is {maxSize}.",
+	"feature-board-import.dialog.fileUnreadable": "The file could not be read.",
 	"feature-board-import.dialog.jobId": "Job ID",
 	"feature-board-import.dialog.link": "Share link",
 	"feature-board-import.dialog.notes.boardDescriptionLeftOut": "The description of the board was not imported.",

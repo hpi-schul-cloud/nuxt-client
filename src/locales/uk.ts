@@ -922,10 +922,16 @@ export default {
 	"feature-board-import.dialog.failure.sourceBoardTypeNotSupported":
 		"Імпорт не вдався: Цей тип дошки не підтримується.",
 	"feature-board-import.dialog.failure.sourceFileNotReadable": "Імпорт не вдався: Не вдалося завантажити файл дошки.",
-	"feature-board-import.dialog.failure.sourceNotReadable":
-		"Імпорт не вдався: Не вдалося прочитати дошку за посиланням.",
+	"feature-board-import.dialog.failure.sourceNotReadable": "Імпорт не вдався: Не вдалося прочитати дошку.",
 	"feature-board-import.dialog.failure.sourceTooLarge": "Імпорт не вдався: Дошка занадто велика.",
 	"feature-board-import.dialog.failure.unknown": "Імпорт не вдався.",
+	"feature-board-import.dialog.file": "Файл експорту з Edumaps",
+	"feature-board-import.dialog.fileRejected.formatVersionNotSupported":
+		"Файл є експортом версії Edumaps, яка не підтримується.",
+	"feature-board-import.dialog.fileRejected.mapTitleMissing": "Файл не містить карти з назвою.",
+	"feature-board-import.dialog.fileRejected.notJson": "Файл не є файлом JSON. Виберіть файл експорту з Edumaps.",
+	"feature-board-import.dialog.fileTooLarge": "Файл занадто великий. Максимальний розмір — {maxSize}.",
+	"feature-board-import.dialog.fileUnreadable": "Не вдалося прочитати файл.",
 	"feature-board-import.dialog.jobId": "ID завдання",
 	"feature-board-import.dialog.link": "Посилання для спільного доступу",
 	"feature-board-import.dialog.notes.boardDescriptionLeftOut": "Опис дошки не імпортовано.",

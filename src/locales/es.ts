@@ -927,10 +927,17 @@ export default {
 		"La importación ha fallado: Este tipo de tablero no es compatible.",
 	"feature-board-import.dialog.failure.sourceFileNotReadable":
 		"La importación ha fallado: No se pudo cargar un archivo del tablero.",
-	"feature-board-import.dialog.failure.sourceNotReadable":
-		"La importación ha fallado: No se pudo leer el tablero a través del enlace.",
+	"feature-board-import.dialog.failure.sourceNotReadable": "La importación ha fallado: No se pudo leer el tablero.",
 	"feature-board-import.dialog.failure.sourceTooLarge": "La importación ha fallado: El tablero es demasiado grande.",
 	"feature-board-import.dialog.failure.unknown": "La importación ha fallado.",
+	"feature-board-import.dialog.file": "Archivo de exportación de Edumaps",
+	"feature-board-import.dialog.fileRejected.formatVersionNotSupported":
+		"El archivo es una exportación de una versión de Edumaps que no es compatible.",
+	"feature-board-import.dialog.fileRejected.mapTitleMissing": "El archivo no contiene ningún mapa con título.",
+	"feature-board-import.dialog.fileRejected.notJson":
+		"El archivo no es un archivo JSON. Selecciona el archivo de exportación de Edumaps.",
+	"feature-board-import.dialog.fileTooLarge": "El archivo es demasiado grande. El tamaño máximo es {maxSize}.",
+	"feature-board-import.dialog.fileUnreadable": "No se pudo leer el archivo.",
 	"feature-board-import.dialog.jobId": "ID del trabajo",
 	"feature-board-import.dialog.link": "Enlace para compartir",
 	"feature-board-import.dialog.notes.boardDescriptionLeftOut": "La descripción del tablero no se ha importado.",
