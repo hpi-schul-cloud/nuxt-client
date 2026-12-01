@@ -16,6 +16,8 @@ describe("useBoardImportMessages", () => {
 								"feature-board-import.dialog.notes.elementLeftOut": "{element} / {section} / {card}",
 								"feature-board-import.dialog.notes.elementSimplified": "{element} simplified / {section} / {card}",
 								"feature-board-import.dialog.notes.element.other": "other element {kind}",
+								"feature-board-import.dialog.notes.sectionDescriptionLeftOut": "description / {section}",
+								"feature-board-import.dialog.notes.cardLabelLeftOut": "label / {section} / {card}",
 								"feature-board-import.dialog.notes.withoutTitle": "without title",
 								"feature-board-import.dialog.notes.other": "other note {type}",
 								"components.cardElement.LinkElement": "Link",
@@ -108,6 +110,29 @@ describe("useBoardImportMessages", () => {
 				"feature-board-import.dialog.notes.boardDescriptionLeftOut",
 				"feature-board-import.dialog.notes.textFormattingLost",
 			]);
+		});
+
+		it("should return the section of a section description that was left out", () => {
+			const { getNoteMessage } = setup();
+
+			const message = getNoteMessage({
+				type: BoardImportNoteType.SECTION_DESCRIPTION_LEFT_OUT,
+				sectionTitle: "Section",
+			});
+
+			expect(message).toBe("description / Section");
+		});
+
+		it("should return the section and the card of a card label that was left out", () => {
+			const { getNoteMessage } = setup();
+
+			const message = getNoteMessage({
+				type: BoardImportNoteType.CARD_LABEL_LEFT_OUT,
+				sectionTitle: "Section",
+				cardTitle: "",
+			});
+
+			expect(message).toBe("label / Section / without title");
 		});
 
 		it("should return the element, the section and the card of an element that was left out", () => {

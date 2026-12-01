@@ -76,15 +76,18 @@ export const useBoardImportMessages = () => {
 		if (note.type === BoardImportNoteType.TEXT_FORMATTING_LOST) {
 			return t("feature-board-import.dialog.notes.textFormattingLost");
 		}
+		const withoutTitle = t("feature-board-import.dialog.notes.withoutTitle");
+		const section = note.sectionTitle || withoutTitle;
+		const card = note.cardTitle || withoutTitle;
+		if (note.type === BoardImportNoteType.SECTION_DESCRIPTION_LEFT_OUT) {
+			return t("feature-board-import.dialog.notes.sectionDescriptionLeftOut", { section });
+		}
+		if (note.type === BoardImportNoteType.CARD_LABEL_LEFT_OUT) {
+			return t("feature-board-import.dialog.notes.cardLabelLeftOut", { section, card });
+		}
 		const elementNoteKey = elementNoteKeys[note.type];
 		if (elementNoteKey) {
-			const withoutTitle = t("feature-board-import.dialog.notes.withoutTitle");
-
-			return t(elementNoteKey, {
-				element: getElementName(note),
-				section: note.sectionTitle || withoutTitle,
-				card: note.cardTitle || withoutTitle,
-			});
+			return t(elementNoteKey, { element: getElementName(note), section, card });
 		}
 
 		return t("feature-board-import.dialog.notes.other", { type: note.type });

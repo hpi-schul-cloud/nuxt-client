@@ -921,12 +921,16 @@ export default {
 	"feature-board-import.dialog.link": "Share link",
 	"feature-board-import.dialog.notes.boardDescriptionLeftOut": "The description of the board was not imported.",
 	"feature-board-import.dialog.notes.boardTitleShortened": "The title of the board was shortened.",
+	"feature-board-import.dialog.notes.cardLabelLeftOut":
+		"The label of the card was not imported (section: {section}, card: {card})",
 	"feature-board-import.dialog.notes.element.other": "Content ({kind})",
 	"feature-board-import.dialog.notes.elementLeftOut": "{element} not imported (section: {section}, card: {card})",
 	"feature-board-import.dialog.notes.elementSimplified":
 		"{element} imported in a simplified form (section: {section}, card: {card})",
 	"feature-board-import.dialog.notes.none": "No import notes.",
 	"feature-board-import.dialog.notes.other": "Other import note ({type})",
+	"feature-board-import.dialog.notes.sectionDescriptionLeftOut":
+		"The description of the section was not imported (section: {section})",
 	"feature-board-import.dialog.notes.textFormattingLost": "Some texts had formatting that could not be imported.",
 	"feature-board-import.dialog.notes.title": "Import notes",
 	"feature-board-import.dialog.notes.withoutTitle": "without title",

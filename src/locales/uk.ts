@@ -936,12 +936,15 @@ export default {
 	"feature-board-import.dialog.link": "Посилання для спільного доступу",
 	"feature-board-import.dialog.notes.boardDescriptionLeftOut": "Опис дошки не імпортовано.",
 	"feature-board-import.dialog.notes.boardTitleShortened": "Назву дошки скорочено.",
+	"feature-board-import.dialog.notes.cardLabelLeftOut":
+		"Мітку картки не імпортовано (розділ: {section}, картка: {card})",
 	"feature-board-import.dialog.notes.element.other": "Вміст ({kind})",
 	"feature-board-import.dialog.notes.elementLeftOut": "{element} не імпортовано (розділ: {section}, картка: {card})",
 	"feature-board-import.dialog.notes.elementSimplified":
 		"{element} імпортовано у спрощеному вигляді (розділ: {section}, картка: {card})",
 	"feature-board-import.dialog.notes.none": "Немає приміток до імпорту.",
 	"feature-board-import.dialog.notes.other": "Інша примітка до імпорту ({type})",
+	"feature-board-import.dialog.notes.sectionDescriptionLeftOut": "Опис розділу не імпортовано (розділ: {section})",
 	"feature-board-import.dialog.notes.textFormattingLost": "Деякі тексти мали форматування, яке не вдалося імпортувати.",
 	"feature-board-import.dialog.notes.title": "Примітки до імпорту",
 	"feature-board-import.dialog.notes.withoutTitle": "без назви",

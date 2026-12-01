@@ -951,6 +951,8 @@ export default {
 	"feature-board-import.dialog.link": "Freigabelink",
 	"feature-board-import.dialog.notes.boardDescriptionLeftOut": "Die Beschreibung des Bereichs wurde nicht übernommen.",
 	"feature-board-import.dialog.notes.boardTitleShortened": "Der Titel des Bereichs wurde gekürzt.",
+	"feature-board-import.dialog.notes.cardLabelLeftOut":
+		"Das Etikett der Karte wurde nicht übernommen (Abschnitt: {section}, Karte: {card})",
 	"feature-board-import.dialog.notes.element.other": "Inhalt ({kind})",
 	"feature-board-import.dialog.notes.elementLeftOut":
 		"{element} nicht übernommen (Abschnitt: {section}, Karte: {card})",
@@ -958,6 +960,8 @@ export default {
 		"{element} vereinfacht übernommen (Abschnitt: {section}, Karte: {card})",
 	"feature-board-import.dialog.notes.none": "Keine Importhinweise.",
 	"feature-board-import.dialog.notes.other": "Anderer Importhinweis ({type})",
+	"feature-board-import.dialog.notes.sectionDescriptionLeftOut":
+		"Die Beschreibung des Abschnitts wurde nicht übernommen (Abschnitt: {section})",
 	"feature-board-import.dialog.notes.textFormattingLost":
 		"Einige Texte enthielten Formatierung, die nicht übernommen werden konnte.",
 	"feature-board-import.dialog.notes.title": "Importhinweise",

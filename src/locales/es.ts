@@ -942,6 +942,8 @@ export default {
 	"feature-board-import.dialog.link": "Enlace para compartir",
 	"feature-board-import.dialog.notes.boardDescriptionLeftOut": "La descripción del tablero no se ha importado.",
 	"feature-board-import.dialog.notes.boardTitleShortened": "El título del tablero se ha acortado.",
+	"feature-board-import.dialog.notes.cardLabelLeftOut":
+		"La etiqueta de la tarjeta no se ha importado (sección: {section}, tarjeta: {card})",
 	"feature-board-import.dialog.notes.element.other": "Contenido ({kind})",
 	"feature-board-import.dialog.notes.elementLeftOut":
 		"No se ha importado: {element} (sección: {section}, tarjeta: {card})",
@@ -949,6 +951,8 @@ export default {
 		"Se ha importado de forma simplificada: {element} (sección: {section}, tarjeta: {card})",
 	"feature-board-import.dialog.notes.none": "No hay notas de importación.",
 	"feature-board-import.dialog.notes.other": "Otra nota de importación ({type})",
+	"feature-board-import.dialog.notes.sectionDescriptionLeftOut":
+		"La descripción de la sección no se ha importado (sección: {section})",
 	"feature-board-import.dialog.notes.textFormattingLost": "Algunos textos tenían un formato que no se pudo importar.",
 	"feature-board-import.dialog.notes.title": "Notas de importación",
 	"feature-board-import.dialog.notes.withoutTitle": "sin título",
