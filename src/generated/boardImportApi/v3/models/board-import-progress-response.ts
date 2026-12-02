@@ -14,10 +14,14 @@
 
 
 
-
-export enum InstanceFeature {
-    IS_TEAM_CREATION_BY_STUDENTS_ENABLED = 'isTeamCreationByStudentsEnabled'
+export interface BoardImportProgressResponse {
+    /**
+     * The number of sections and cards that the import creates.
+     */
+    'total': number;
+    /**
+     * The number of sections and cards that the import has created.
+     */
+    'imported': number;
 }
-
-
 

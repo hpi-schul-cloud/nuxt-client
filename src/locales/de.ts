@@ -72,7 +72,6 @@ export default {
 	"common.labels.complete.lastName": "Vollständiger Nachname",
 	"common.labels.consent": "Einverständnis",
 	"common.labels.course": "Kurs",
-	"common.labels.team": "Team",
 	"common.labels.createAt": "Erstellt:",
 	"common.labels.createdAt": "Erstellungsdatum",
 	"common.labels.date": "Datum",
@@ -355,7 +354,7 @@ export default {
 	"components.administration.adminMigrationSection.oauthMigrationFinished.textComplete.secondParagraph":
 		"Die Wartefrist ist abgelaufen. Migration wurde am {finishDate} um {finishTime} Uhr endgültig beendet!",
 	"components.administration.adminMigrationSection.showOutdatedUsers.description":
-		"Veraltete Accounts der Schüler:innen und Lehrkräfte werden bei der Zuordnung der Nutzer zu Klassen, Kursen und Teams in den entsprechenden Auswahllisten angezeigt.",
+		"Veraltete Accounts der Schüler:innen und Lehrkräfte werden bei der Zuordnung zu Klassen und Kursen in den entsprechenden Auswahllisten angezeigt.",
 	"components.administration.adminMigrationSection.showOutdatedUsers.label": "Veraltete Nutzer-Accounts anzeigen",
 	"components.administration.adminMigrationSection.startWarningCard.agree": "Starten",
 	"components.administration.adminMigrationSection.startWarningCard.disagree": "Abbrechen",
@@ -927,6 +926,44 @@ export default {
 	"feature-autoLogout.warning.remainingTime": "weniger als einer Minute | einer Minute | {remainingTime} Minuten",
 	"feature-autoLogout.warning":
 		"Achtung: Du wirst in {0} automatisch ausgeloggt. Verlängere jetzt deine Sitzung auf zwei Stunden.",
+	"feature-board-import.dialog.error": "Der Import konnte nicht gestartet oder der Status nicht abgefragt werden.",
+	"feature-board-import.dialog.failure.forbidden":
+		"Der Import ist fehlgeschlagen: Du darfst in diesem Raum oder Kurs keinen Bereich anlegen.",
+	"feature-board-import.dialog.failure.maxDuration": "Der Import ist fehlgeschlagen: Er hat zu lange gedauert.",
+	"feature-board-import.dialog.failure.other": "Der Import ist fehlgeschlagen (Grund: {reason}).",
+	"feature-board-import.dialog.failure.sourceBoardTypeNotSupported":
+		"Der Import ist fehlgeschlagen: Diese Art von Bereich wird nicht unterstützt.",
+	"feature-board-import.dialog.failure.sourceFileNotReadable":
+		"Der Import ist fehlgeschlagen: Eine Datei des Bereichs konnte nicht geladen werden.",
+	"feature-board-import.dialog.failure.sourceNotReadable":
+		"Der Import ist fehlgeschlagen: Der Bereich konnte nicht gelesen werden.",
+	"feature-board-import.dialog.failure.sourceTooLarge": "Der Import ist fehlgeschlagen: Der Bereich ist zu groß.",
+	"feature-board-import.dialog.failure.unknown": "Der Import ist fehlgeschlagen.",
+	"feature-board-import.dialog.file": "Exportdatei von Edumaps",
+	"feature-board-import.dialog.fileRejected.formatVersionNotSupported":
+		"Die Datei ist ein Export einer Edumaps-Version, die nicht unterstützt wird.",
+	"feature-board-import.dialog.fileRejected.mapTitleMissing": "Die Datei enthält keine Map mit einem Titel.",
+	"feature-board-import.dialog.fileRejected.notJson":
+		"Die Datei ist keine JSON-Datei. Bitte die Exportdatei von Edumaps auswählen.",
+	"feature-board-import.dialog.fileTooLarge": "Die Datei ist zu groß. Die maximale Größe ist {maxSize}.",
+	"feature-board-import.dialog.fileUnreadable": "Die Datei konnte nicht gelesen werden.",
+	"feature-board-import.dialog.jobId": "Job-ID",
+	"feature-board-import.dialog.link": "Freigabelink",
+	"feature-board-import.dialog.notes.boardDescriptionLeftOut": "Die Beschreibung des Bereichs wurde nicht übernommen.",
+	"feature-board-import.dialog.notes.boardTitleShortened": "Der Titel des Bereichs wurde gekürzt.",
+	"feature-board-import.dialog.notes.element.other": "Inhalt ({kind})",
+	"feature-board-import.dialog.notes.elementLeftOut":
+		"{element} nicht übernommen (Abschnitt: {section}, Karte: {card})",
+	"feature-board-import.dialog.notes.elementSimplified":
+		"{element} vereinfacht übernommen (Abschnitt: {section}, Karte: {card})",
+	"feature-board-import.dialog.notes.none": "Keine Importhinweise.",
+	"feature-board-import.dialog.notes.other": "Anderer Importhinweis ({type})",
+	"feature-board-import.dialog.notes.textFormattingLost":
+		"Einige Texte enthielten Formatierung, die nicht übernommen werden konnte.",
+	"feature-board-import.dialog.notes.title": "Importhinweise",
+	"feature-board-import.dialog.notes.withoutTitle": "ohne Titel",
+	"feature-board-import.dialog.progress": "{imported} von {total} Abschnitten und Karten angelegt",
+	"feature-board-import.title": "Bereich importieren",
 	"feature-loggedout.title": "Sitzung abgelaufen",
 	"feature-loggedout.message": "Die Sitzung ist aus Sicherheitsgründen abgelaufen.",
 	"feature-loggedout.button": "Erneut anmelden",
@@ -1010,7 +1047,6 @@ export default {
 	"global.sidebar.item.system": "System",
 	"global.sidebar.item.tasks": "Aufgaben",
 	"global.sidebar.item.teacher": "Lernbegleitende",
-	"global.sidebar.item.teams": "Teams",
 	"global.sidebar.item.training": "Fortbildungen",
 	"global.sidebar.item.licenses": "Lizenzen",
 	"global.skipLink.mainContent": "Zum Hauptinhalt wechseln",
@@ -1111,6 +1147,29 @@ export default {
 	"pages.administration.classes.deleteDialog.content": 'Möchten Sie wirklich die Klasse "{itemName}" löschen?',
 	"pages.administration.classes.deleteDialog.title": "Klasse löschen?",
 	"pages.administration.classes.edit": "Klasse bearbeiten",
+	"pages.administration.classes.new.title": "Klasse hinzufügen",
+	"pages.administration.classes.form.schoolYear": "Schuljahr",
+	"pages.administration.classes.form.chooseSchoolYear": "Schuljahr auswählen",
+	"pages.administration.classes.form.teachers": "Lernbegleitende",
+	"pages.administration.classes.form.selectTeacher": "Lernbegleitende auswählen",
+	"pages.administration.classes.form.grade": "Jahrgangsstufe",
+	"pages.administration.classes.form.selectGrade": "Jahrgangsstufe auswählen",
+	"pages.administration.classes.form.classSuffix": "Klassenbezeichnung",
+	"pages.administration.classes.form.classSuffixPlaceholder": "z.B. a, b, c",
+	"pages.administration.classes.form.customName": "Freie Klassenbezeichnung",
+	"pages.administration.classes.form.customNamePlaceholder": "z.B. Froschklasse 3-4",
+	"pages.administration.classes.form.customNameHint":
+		"Du kannst jahrgangsunabhängige Klassen mit freier Bezeichnung erstellen. Diese Klassen können nicht vom Admin ‘versetzt’ werden, sondern müssen manuell aktualisiert werden.",
+	"pages.administration.classes.form.isCustom": "Jahrgangsunabhängige Klasse mit freier Bezeichnung",
+	"pages.administration.classes.form.modeStandard": "Klassenstufe (z.B. 5a)",
+	"pages.administration.classes.form.modeCustom": "Freie Bezeichnung",
+	"pages.administration.classes.form.teachersHint":
+		"Ordne mindestens eine lernbegleitende Person zu, damit diese die Klasse verwalten kann.",
+	"pages.administration.classes.form.sectionGeneral": "Allgemeine Angaben",
+	"pages.administration.classes.form.sectionTeachers": "Klassenleitung & Lernbegleitende",
+	"pages.administration.classes.form.keepYear": "Schuljahreszuordnung beibehalten",
+	"pages.administration.classes.form.previewTitle": "Vorschau",
+	"pages.administration.classes.form.previewClassName": "Klassenname:",
 	"pages.administration.common.hint":
 		"Mit allen Änderungen und Einstellungen im Verwaltungsbereich wird bestätigt, dass diese durch einen weisungsberechtigten Schul-Admin mit Befugnis zu Anpassungen der Schule in der Cloud durchgeführt werden. Anpassungen durch den Schul-Admin gelten insofern als Weisung der Schule gegenüber dem Cloudbetreiber {institute_title}.",
 	"pages.administration.classes.index.add": "Klasse hinzufügen",
@@ -1121,6 +1180,39 @@ export default {
 	"pages.administration.common.label.archive": "Archiv",
 	"pages.administration.common.label.active": "Aktuell",
 	"pages.administration.classes.manage": "Klasse verwalten",
+	"pages.administration.classes.rename": "Klasse umbenennen",
+	"pages.administration.classes.manageTeachers": "Lernbegleitende",
+	"pages.administration.classes.manageTeachersPlaceholder": "Lernbegleitende auswählen",
+	"pages.administration.classes.manageStudents": "Schüler:innen",
+	"pages.administration.classes.manageStudentsPlaceholder": "Schüler:innen auswählen",
+	"pages.administration.classes.studentsNotInSystem": "Schüler:innen noch nicht im System?",
+	"pages.administration.classes.noConsentNecessary.n21.headline":
+		"Schüler:innen sind noch nicht in der Niedersächsischen Bildungscloud?",
+	"pages.administration.classes.noConsentNecessary.n21.firstParagraph":
+		"Eine Einverständniserklärung bei der Registrierung von Schüler:innen muss {0} eingeholt werden. Die Nutzung der Niedersächsischen Bildungscloud ist im niedersächsischen Schulgesetz (§ 31 Abs. 5 NSchG) geregelt.",
+	"pages.administration.classes.noConsentNecessary.brb.headline":
+		"Schüler:innen sind noch nicht in der Schul-Cloud Brandenburg?",
+	"pages.administration.classes.noConsentNecessary.brb.firstParagraph":
+		"Eine Einverständniserklärung bei der Registrierung von Schüler:innen muss {0} eingeholt werden. Die Nutzung der Schul-Cloud Brandenburg ist im brandenburgischen Schulgesetz (§ 65 Abs. 2 BbGSchulG) geregelt.",
+	"pages.administration.classes.inviteParentsViaLink":
+		"Laden Sie die Erziehungsberechtigten bzw. Schüler:innen über einen Registrierungslink ein.",
+	"pages.administration.classes.obtainConsent": "Einverständniserklärung einholen",
+	"pages.administration.classes.ldapLoginPresence":
+		"Schüler:innen melden sich im Beisein der Erziehungsberechtigten an.",
+	"pages.administration.classes.sendRegistrationLinks": "Registrierungslinks an Schüler-E-Mail-Adressen senden",
+	"pages.administration.classes.pleaseNote": "Bitte beachten",
+	"pages.administration.classes.noteAnalogueConsentTitle": "Analoge Einverständniserklärung",
+	"pages.administration.classes.noteAnalogueConsentText":
+		"Wenn Sie das Einverständnis in Papierform einholen möchten, können Sie die Schüler:innen in der Schüler:innenverwaltung freischalten und die Startpasswörter abrufen.",
+	"pages.administration.classes.noteUnder16Title": "Schüler:innen unter 16 Jahren",
+	"pages.administration.classes.noteUnder16Text":
+		"Bei Schüler:innen unter 16 Jahren wird während der Registrierung die Zustimmung eines Erziehungsberechtigten verlangt.",
+	"pages.administration.classes.noteOver16Title": "Schüler:innen ab 16 Jahren",
+	"pages.administration.classes.noteOver16Text":
+		"Schüler:innen ab 16 Jahren können den Registrierungslink direkt erhalten und sich selbstständig registrieren.",
+	"pages.administration.classes.notePasswordTitle": "Passwort ändern",
+	"pages.administration.classes.notePasswordText":
+		"Beim ersten Anmelden werden die Schüler:innen aufgefordert, ein eigenes Passwort festzulegen.",
 	"pages.administration.classes.header.sync": "Synchronisiert mit",
 	"pages.administration.courses.delete": "Kurs löschen",
 	"pages.administration.courses.deleteDialog.content": 'Möchten Sie wirklich diesen Kurs "{itemName}" löschen?',
@@ -1352,7 +1444,7 @@ export default {
 	"pages.administration.school.index.privacySettings.labels.videoConference": "Videokonferenzen aktivieren",
 	"pages.administration.school.index.privacySettings.labels.aiTutor": "KI-Tutor an Schule aktivieren",
 	"pages.administration.school.index.privacySettings.longText.chatFunction":
-		"Sind Chats an deiner Schule aktiviert, können Team-Admins im jeweiligen Team die Chatfunktion gezielt freischalten.",
+		"Sind Chats an deiner Schule aktiviert, können Lehrkräfte die Chatfunktion in ihren Kursen gezielt freischalten.",
 	"pages.administration.school.index.privacySettings.longText.configurabilityInfoText":
 		"Dies ist eine instanzweite, nicht editierbare Einstellung, die die Sichtbarkeit von Schüler:innen für Lehrkräfte steuert.",
 	"pages.administration.school.index.privacySettings.longText.studentVisibility":
@@ -1362,7 +1454,7 @@ export default {
 	"pages.administration.school.index.privacySettings.longText.studentVisibilityNiedersachsen":
 		"Wenn diese Option nicht aktiviert ist, können die Lehrkräfte ausschließlich die Klassen sowie deren Schülerinnen und Schüler sehen, in denen sie Mitglied sind.",
 	"pages.administration.school.index.privacySettings.longText.videoConference":
-		"Sind Videokonferenzen an deiner Schule aktiviert, können Lehrkräfte in Räumen, Kursen und Teams Videokonferenzen für alle Kursteilnehmer:innen starten. In Räumen und Kursen können Videokonferenzen als Element zu Bereichen (einspaltig und mehrspaltig) hinzugefügt werden, in Kursen sind Videokonferenzen unter 'Tools' nutzbar und in Teams innerhalb der Termin-Funktion.",
+		"Sind Videokonferenzen an deiner Schule aktiviert, können Lehrkräfte in Räumen und Kursen Videokonferenzen starten. Sie können als Element zu Bereichen hinzugefügt werden und sind in Kursen auch unter Tools nutzbar.",
 	"pages.administration.school.index.privacySettings.longText.aiTutor":
 		"Ist der KI-Tutor an deiner Schule aktiviert, können Lehrkräfte in ihren Bereichen den KI-Tutor hinzufügen.",
 	"pages.administration.school.index.privacySettings": "Datenschutzeinstellungen",
@@ -1597,7 +1689,6 @@ export default {
 	"pages.files.overview.favorites": "Favoriten",
 	"pages.files.overview.personalFiles": "Meine persönlichen Dateien",
 	"pages.files.overview.sharedFiles": "Mit mir geteilte Dateien",
-	"pages.files.overview.teamFiles": "Team-Dateien",
 	"pages.h5p.api.success.save": "Inhalt wurde erfolgreich gespeichert.",
 	"pages.impressum.title": "Impressum",
 	"pages.licenseList.title": "Open-Source-Lizenzliste",
@@ -1812,6 +1903,7 @@ export default {
 	"pages.roomDetails.ariaLabels.menu.action.edit": "Raum bearbeiten",
 	"pages.roomDetails.ariaLabels.menu.action.delete": "Raum löschen",
 	"pages.roomDetails.fab.add.board": "Bereich erstellen",
+	"pages.roomDetails.fab.add.newBoard": "Neuer Bereich",
 	"pages.roomDetails.archived.info":
 		"Dieser Raum ist archiviert und kann nur angesehen werden. Für Änderungen muss er zuerst wiederhergestellt werden.",
 	"pages.roomDetails.board.defaultName": "Raum-Bereich",
@@ -1820,9 +1912,7 @@ export default {
 	"pages.rooms.fab.title": "Raum erstellen",
 	"pages.rooms.infoAlert.welcome": "Willkommen in den neuen Räumen!",
 	"pages.rooms.infoAlert.welcome.collaboration":
-		"Räume werden zukünftig Funktionen aus Kursen und Teams vereinen, um mehr Möglichkeiten für das schulübergreifende Arbeiten zu bieten.",
-	"pages.rooms.infoAlert.welcome.teamsAndCourses":
-		"Räume werden weiter ausgebaut. Teams und Kurse bleiben bestehen, bis die Inhalte in Räume überführt werden können.",
+		"Räume ermöglichen es, Inhalte zu organisieren und schulübergreifend zusammenzuarbeiten.",
 	"pages.rooms.infoAlert.welcome.furtherInformation":
 		"Weitere Information gibt es auf unserer {helpLink}. Wir freuen uns über {feedbackLink} zum aktuellen Stand.", // tada
 	"pages.rooms.infoAlert.welcome.furtherInformation.help": "Hilfeseite",

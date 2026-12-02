@@ -72,7 +72,6 @@ export default {
 	"common.labels.complete.lastName": "Повне прізвище",
 	"common.labels.consent": "Згода",
 	"common.labels.course": "Курс",
-	"common.labels.team": "Команда",
 	"common.labels.createAt": "Створено:",
 	"common.labels.createdAt": "Створено в",
 	"common.labels.date": "Дата",
@@ -349,7 +348,7 @@ export default {
 	"components.administration.adminMigrationSection.oauthMigrationFinished.textComplete.secondParagraph":
 		"Період очікування минув. Перенесення нарешті завершено {finishDate} о {finishTime}!",
 	"components.administration.adminMigrationSection.showOutdatedUsers.description":
-		"Застарілі облікові записи студентів і викладачів відображаються у відповідних списках вибору, коли користувачів призначають до класів, курсів і команд.",
+		"Застарілі облікові записи учнів і викладачів відображаються у відповідних списках під час призначення користувачів до класів і курсів.",
 	"components.administration.adminMigrationSection.showOutdatedUsers.label":
 		"Показати застарілі облікові записи користувачів",
 	"components.administration.adminMigrationSection.startWarningCard.agree": "старт",
@@ -915,6 +914,39 @@ export default {
 	"feature-autoLogout.warning.remainingTime": "менше однієї хвилини | одна хвилина | {remainingTime} хвилини (хвилин)",
 	"feature-autoLogout.warning":
 		"Увага! Ви автоматично вийдете з системи через {0}. Тепер продовжте час сеансу до двох годин.",
+	"feature-board-import.dialog.error": "Не вдалося почати імпорт або отримати його статус.",
+	"feature-board-import.dialog.failure.forbidden":
+		"Імпорт не вдався: Ви не маєте права створювати дошку в цій кімнаті або курсі.",
+	"feature-board-import.dialog.failure.maxDuration": "Імпорт не вдався: Він тривав занадто довго.",
+	"feature-board-import.dialog.failure.other": "Імпорт не вдався (причина: {reason}).",
+	"feature-board-import.dialog.failure.sourceBoardTypeNotSupported":
+		"Імпорт не вдався: Цей тип дошки не підтримується.",
+	"feature-board-import.dialog.failure.sourceFileNotReadable": "Імпорт не вдався: Не вдалося завантажити файл дошки.",
+	"feature-board-import.dialog.failure.sourceNotReadable": "Імпорт не вдався: Не вдалося прочитати дошку.",
+	"feature-board-import.dialog.failure.sourceTooLarge": "Імпорт не вдався: Дошка занадто велика.",
+	"feature-board-import.dialog.failure.unknown": "Імпорт не вдався.",
+	"feature-board-import.dialog.file": "Файл експорту з Edumaps",
+	"feature-board-import.dialog.fileRejected.formatVersionNotSupported":
+		"Файл є експортом версії Edumaps, яка не підтримується.",
+	"feature-board-import.dialog.fileRejected.mapTitleMissing": "Файл не містить карти з назвою.",
+	"feature-board-import.dialog.fileRejected.notJson": "Файл не є файлом JSON. Виберіть файл експорту з Edumaps.",
+	"feature-board-import.dialog.fileTooLarge": "Файл занадто великий. Максимальний розмір — {maxSize}.",
+	"feature-board-import.dialog.fileUnreadable": "Не вдалося прочитати файл.",
+	"feature-board-import.dialog.jobId": "ID завдання",
+	"feature-board-import.dialog.link": "Посилання для спільного доступу",
+	"feature-board-import.dialog.notes.boardDescriptionLeftOut": "Опис дошки не імпортовано.",
+	"feature-board-import.dialog.notes.boardTitleShortened": "Назву дошки скорочено.",
+	"feature-board-import.dialog.notes.element.other": "Вміст ({kind})",
+	"feature-board-import.dialog.notes.elementLeftOut": "{element} не імпортовано (розділ: {section}, картка: {card})",
+	"feature-board-import.dialog.notes.elementSimplified":
+		"{element} імпортовано у спрощеному вигляді (розділ: {section}, картка: {card})",
+	"feature-board-import.dialog.notes.none": "Немає приміток до імпорту.",
+	"feature-board-import.dialog.notes.other": "Інша примітка до імпорту ({type})",
+	"feature-board-import.dialog.notes.textFormattingLost": "Деякі тексти мали форматування, яке не вдалося імпортувати.",
+	"feature-board-import.dialog.notes.title": "Примітки до імпорту",
+	"feature-board-import.dialog.notes.withoutTitle": "без назви",
+	"feature-board-import.dialog.progress": "Створено {imported} з {total} розділів і карток",
+	"feature-board-import.title": "Імпортувати дошку",
 	"feature-loggedout.title": "Термін сеансу минув",
 	"feature-loggedout.message": "Термін дії сеансу минув з міркувань безпеки.",
 	"feature-loggedout.button": "Увійти знову",
@@ -999,7 +1031,6 @@ export default {
 	"global.sidebar.item.system": "Cистема",
 	"global.sidebar.item.tasks": "Завдання",
 	"global.sidebar.item.teacher": "Викладачі",
-	"global.sidebar.item.teams": "Команди",
 	"global.sidebar.item.training": "Поглиблене навчання",
 	"global.sidebar.item.licenses": "Ліцензії",
 	"global.skipLink.mainContent": "Перейти до основного вмісту",
@@ -1101,6 +1132,28 @@ export default {
 	"pages.administration.classes.deleteDialog.content": 'Ви впевнені, що хочете видалити клас "{itemName}"?',
 	"pages.administration.classes.deleteDialog.title": "Видалити клас?",
 	"pages.administration.classes.edit": "Редагувати клас",
+	"pages.administration.classes.new.title": "Додати клас",
+	"pages.administration.classes.form.schoolYear": "Навчальний рік",
+	"pages.administration.classes.form.chooseSchoolYear": "Вибрати навчальний рік",
+	"pages.administration.classes.form.teachers": "Вчителі",
+	"pages.administration.classes.form.selectTeacher": "Вибрати вчителя",
+	"pages.administration.classes.form.grade": "Рівень класу",
+	"pages.administration.classes.form.selectGrade": "Вибрати рівень класу",
+	"pages.administration.classes.form.classSuffix": "Позначення класу",
+	"pages.administration.classes.form.classSuffixPlaceholder": "наприклад, a, b, c",
+	"pages.administration.classes.form.customName": "Вільна назва класу",
+	"pages.administration.classes.form.customNamePlaceholder": "наприклад, Клас 3-4",
+	"pages.administration.classes.form.customNameHint":
+		"Можна створювати незалежні від року класи з вільними назвами. Ці класи не можуть бути «переміщені» адміністратором, вони мають оновлюватися вручну.",
+	"pages.administration.classes.form.isCustom": "Клас незалежний від навчального року з вільною назвою",
+	"pages.administration.classes.form.modeStandard": "Рівень класу (напр. 5a)",
+	"pages.administration.classes.form.modeCustom": "Вільна назва",
+	"pages.administration.classes.form.teachersHint": "Призначте хоча б одного вчителя, щоб він міг керувати цим класом.",
+	"pages.administration.classes.form.sectionGeneral": "Загальна інформація",
+	"pages.administration.classes.form.sectionTeachers": "Класні керівники та вчителі",
+	"pages.administration.classes.form.keepYear": "Зберегти прив'язку до навчального року",
+	"pages.administration.classes.form.previewTitle": "Попередній перегляд",
+	"pages.administration.classes.form.previewClassName": "Назва класу:",
 	"pages.administration.common.hint":
 		"Усі зміни та налаштування в області адміністрування підтверджують, що вони внесені авторизованим адміністратором школи з повноваженнями вносити зміни до школи в хмарі. Коригування, внесені адміністратором школи, вважаються вказівками школи оператору хмари {institute_title}.",
 	"pages.administration.classes.index.add": "Додати клас",
@@ -1111,6 +1164,35 @@ export default {
 	"pages.administration.common.label.archive": "Архів",
 	"pages.administration.common.label.active": "поточний",
 	"pages.administration.classes.manage": "Керувати класом",
+	"pages.administration.classes.rename": "Перейменувати клас",
+	"pages.administration.classes.manageTeachers": "Вчителі",
+	"pages.administration.classes.manageTeachersPlaceholder": "Вибрати вчителя",
+	"pages.administration.classes.manageStudents": "Учні",
+	"pages.administration.classes.manageStudentsPlaceholder": "Вибрати учня",
+	"pages.administration.classes.studentsNotInSystem": "Учні ще не в системі?",
+	"pages.administration.classes.noConsentNecessary.n21.headline": "Учні ще не в Niedersächsischen Bildungscloud?",
+	"pages.administration.classes.noConsentNecessary.n21.firstParagraph":
+		"Заява про згоду {0} потрібна під час реєстрації студентів. Використання Niedersächsischen Bildungscloud регулюється Законом про школи Нижньої Саксонії (розділ 31, параграф 5 NSchG).",
+	"pages.administration.classes.noConsentNecessary.brb.headline": "Учні ще не в Schul-Cloud Brandenburg?",
+	"pages.administration.classes.noConsentNecessary.brb.firstParagraph":
+		"Заява про згоду {0} потрібна під час реєстрації студентів. Використання Schul-Cloud Brandenburg регулюється Шкільним законом Бранденбурга (розділ 65, абзац 2, BbGSchulG).",
+	"pages.administration.classes.inviteParentsViaLink": "Запросіть батьків або учнів через посилання для реєстрації.",
+	"pages.administration.classes.obtainConsent": "Отримати заяву про згоду",
+	"pages.administration.classes.ldapLoginPresence": "Учні входять у присутності законних представників.",
+	"pages.administration.classes.sendRegistrationLinks": "Надіслати посилання на реєстрацію на email учнів",
+	"pages.administration.classes.pleaseNote": "Зверніть увагу",
+	"pages.administration.classes.noteAnalogueConsentTitle": "Паперова згода",
+	"pages.administration.classes.noteAnalogueConsentText":
+		"Якщо ви хочете отримати згоду в паперовій формі, ви можете активувати учнів у розділі керування учнями та отримати початкові паролі.",
+	"pages.administration.classes.noteUnder16Title": "Учні віком до 16 років",
+	"pages.administration.classes.noteUnder16Text":
+		"Для учнів молодше 16 років під час реєстрації потрібна згода батьків або опікунів.",
+	"pages.administration.classes.noteOver16Title": "Учні від 16 років",
+	"pages.administration.classes.noteOver16Text":
+		"Учні віком від 16 років можуть отримати посилання безпосередньо та зареєструватися самостійно.",
+	"pages.administration.classes.notePasswordTitle": "Змінити пароль",
+	"pages.administration.classes.notePasswordText":
+		"Під час першого входу учням буде запропоновано встановити власний пароль.",
 	"pages.administration.classes.header.sync": "Синхронізовано з",
 	"pages.administration.courses.delete": "Видалити курс",
 	"pages.administration.courses.deleteDialog.content": 'Ви впевнені, що хочете видалити цей курс "{itemName}" ?',
@@ -1342,7 +1424,7 @@ export default {
 	"pages.administration.school.index.privacySettings.labels.videoConference": "Увімкнути відеоконференцію",
 	"pages.administration.school.index.privacySettings.labels.aiTutor": "Активуйте репетитора ШІ в школі",
 	"pages.administration.school.index.privacySettings.longText.chatFunction":
-		"Якщо у вашому навчальному закладі увімкнені чати, адміністратори команд можуть вибірково увімкнути функцію чату для своєї команди.",
+		"Якщо у вашій школі ввімкнено чати, викладачі можуть активувати функцію чату у своїх курсах.",
 	"pages.administration.school.index.privacySettings.longText.configurabilityInfoText":
 		"Це налаштування, яке не підлягає редагуванню і контролює видимість учнів для вчителів у всьому екземплярі.",
 	"pages.administration.school.index.privacySettings.longText.studentVisibility":
@@ -1352,7 +1434,7 @@ export default {
 	"pages.administration.school.index.privacySettings.longText.studentVisibilityNiedersachsen":
 		"Якщо цю опцію не ввімкнено, вчителі бачитимуть лише ті класи та учнів, учасниками яких вони є.",
 	"pages.administration.school.index.privacySettings.longText.videoConference":
-		"Якщо у вашому навчальному закладі активовано відеоконференції, вчителі можуть розпочати відеоконференції для всіх учасників курсу в кімнатах, курсах і командах. У кімнатах і курсах відеоконференції можна додати як елемент до розділів (одноколонкових і багатоколонкових), у курсах відеоконференції можна використовувати в розділі «Інструменти», а в командах - за допомогою функції призначення.",
+		"Якщо у вашій школі ввімкнено відеоконференції, викладачі можуть проводити їх у кімнатах і курсах. Конференції можна додавати як елементи дошки, а в курсах вони також доступні в розділі інструментів.",
 	"pages.administration.school.index.privacySettings.longText.aiTutor":
 		"Якщо AI Tutor активовано у вашій школі, вчителі можуть додати AI Tutor у своїх областях.",
 	"pages.administration.school.index.privacySettings": "Параметри конфіденційності",
@@ -1581,7 +1663,6 @@ export default {
 	"pages.files.overview.favorites": "Обрані",
 	"pages.files.overview.personalFiles": "Мої особисті справи",
 	"pages.files.overview.sharedFiles": "Файли, якими я поділився",
-	"pages.files.overview.teamFiles": "Командні файли",
 	"pages.h5p.api.success.save": "Вміст успішно збережено.",
 	"pages.impressum.title": "Вихідні дані",
 	"pages.licenseList.title": "Список ліцензій на відкритий код",
@@ -1795,6 +1876,7 @@ export default {
 	"pages.roomDetails.ariaLabels.menu.action.edit": "Кімната редагування",
 	"pages.roomDetails.ariaLabels.menu.action.delete": "Видалити кімнату",
 	"pages.roomDetails.fab.add.board": "Створити дошку",
+	"pages.roomDetails.fab.add.newBoard": "Нова дошка",
 	"pages.roomDetails.archived.info":
 		"Ця кімната архівована і доступна лише для перегляду. Відновіть її, щоб вносити зміни.",
 	"pages.roomDetails.board.defaultName": "Космічна дошка",
@@ -1803,9 +1885,7 @@ export default {
 	"pages.rooms.fab.title": "Створити кімнату",
 	"pages.rooms.infoAlert.welcome": "Ласкаво просимо до нових Кімнат!",
 	"pages.rooms.infoAlert.welcome.collaboration":
-		"У майбутньому кімнати об'єднають функції курсів і команд, щоб запропонувати більше можливостей для міжшкільної співпраці.",
-	"pages.rooms.infoAlert.welcome.teamsAndCourses":
-		"Кімнати будуть розширюватися і надалі. Команди та курси залишатимуться на місці, доки контент не буде перенесено до кімнат.",
+		"Кімнати дають змогу впорядковувати матеріали та співпрацювати між школами.",
 	"pages.rooms.infoAlert.welcome.furtherInformation":
 		"Додаткову інформацію можна знайти на нашій {helpLink}. Ми будемо вдячні за ваші {feedbackLink} щодо поточного стану.",
 	"pages.rooms.infoAlert.welcome.furtherInformation.help": "Сторінка допомоги",
