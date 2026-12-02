@@ -914,19 +914,35 @@ export default {
 	"feature-board-import.dialog.fileRejected.formatVersionNotSupported":
 		"The file is an export of a version of Edumaps that is not supported.",
 	"feature-board-import.dialog.fileRejected.mapTitleMissing": "The file contains no map with a title.",
+	"feature-board-import.dialog.fileRejected.mapTypeNotSupported":
+		"The map is not a pinboard. Only a pinboard can be imported.",
 	"feature-board-import.dialog.fileRejected.notJson": "The file is not a JSON file. Select the export file of Edumaps.",
 	"feature-board-import.dialog.fileTooLarge": "The file is too large. The maximum size is {maxSize}.",
 	"feature-board-import.dialog.fileUnreadable": "The file could not be read.",
 	"feature-board-import.dialog.jobId": "Job ID",
 	"feature-board-import.dialog.link": "Share link",
+	"feature-board-import.dialog.linkRejected.invalid": "The link is not valid. Use the https share link of the board.",
+	"feature-board-import.dialog.linkRejected.sourceDisabled":
+		"The import from this source is switched off at the moment.",
+	"feature-board-import.dialog.linkRejected.sourceUnknown": "The link does not point to a supported source.",
 	"feature-board-import.dialog.notes.boardDescriptionLeftOut": "The description of the board was not imported.",
+	"feature-board-import.dialog.notes.boardTitleReplaced":
+		'The title of the board was empty after the import and was replaced by "Import".',
 	"feature-board-import.dialog.notes.boardTitleShortened": "The title of the board was shortened.",
+	"feature-board-import.dialog.notes.cardAccessRestrictionLeftOut":
+		"The card or its content was not visible to all readers in the source. Check it before you publish the board (section: {section}, card: {card})",
+	"feature-board-import.dialog.notes.cardLabelLeftOut":
+		"The label of the card was not imported (section: {section}, card: {card})",
 	"feature-board-import.dialog.notes.element.other": "Content ({kind})",
 	"feature-board-import.dialog.notes.elementLeftOut": "{element} not imported (section: {section}, card: {card})",
 	"feature-board-import.dialog.notes.elementSimplified":
 		"{element} imported in a simplified form (section: {section}, card: {card})",
 	"feature-board-import.dialog.notes.none": "No import notes.",
 	"feature-board-import.dialog.notes.other": "Other import note ({type})",
+	"feature-board-import.dialog.notes.sectionAccessRestrictionLeftOut":
+		"The section was not visible to all readers in the source. Check it before you publish the board (section: {section})",
+	"feature-board-import.dialog.notes.sectionDescriptionLeftOut":
+		"The description of the section was not imported (section: {section})",
 	"feature-board-import.dialog.notes.textFormattingLost": "Some texts had formatting that could not be imported.",
 	"feature-board-import.dialog.notes.title": "Import notes",
 	"feature-board-import.dialog.notes.withoutTitle": "without title",

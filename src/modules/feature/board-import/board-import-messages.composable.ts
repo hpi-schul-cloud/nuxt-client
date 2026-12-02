@@ -7,11 +7,15 @@ export const MAX_FILE_SIZE_BYTES = 2 * 1024 * 1024;
 
 const FILE_TOO_LARGE_ERROR_TYPE = "BOARD_IMPORT_FILE_TOO_LARGE";
 
-const fileErrorKeys: Record<string, string> = {
+const errorTypeKeys: Record<string, string> = {
 	BOARD_IMPORT_EDUMAPS_FILE_NOT_JSON: "feature-board-import.dialog.fileRejected.notJson",
 	BOARD_IMPORT_EDUMAPS_FORMAT_VERSION_NOT_SUPPORTED:
 		"feature-board-import.dialog.fileRejected.formatVersionNotSupported",
 	BOARD_IMPORT_EDUMAPS_MAP_TITLE_MISSING: "feature-board-import.dialog.fileRejected.mapTitleMissing",
+	BOARD_IMPORT_EDUMAPS_MAP_TYPE_NOT_SUPPORTED: "feature-board-import.dialog.fileRejected.mapTypeNotSupported",
+	BOARD_IMPORT_LINK_INVALID: "feature-board-import.dialog.linkRejected.invalid",
+	BOARD_IMPORT_SOURCE_UNKNOWN: "feature-board-import.dialog.linkRejected.sourceUnknown",
+	BOARD_IMPORT_SOURCE_DISABLED: "feature-board-import.dialog.linkRejected.sourceDisabled",
 };
 
 // Other reasons are internal and get the general text with the reason code.
@@ -31,7 +35,11 @@ const elementKeys: Record<string, string> = {
 	"video-conference": "components.cardElement.videoConferenceElement",
 };
 
-const elementNoteKeys: Partial<Record<BoardImportNoteType, string>> = {
+// The texts of these notes name the place of the note. A text uses only the parameters that it needs.
+const placedNoteKeys: Partial<Record<BoardImportNoteType, string>> = {
+	[BoardImportNoteType.SECTION_DESCRIPTION_LEFT_OUT]: "feature-board-import.dialog.notes.sectionDescriptionLeftOut",
+	[BoardImportNoteType.CARD_LABEL_LEFT_OUT]: "feature-board-import.dialog.notes.cardLabelLeftOut",
+	[BoardImportNoteType.ACCESS_RESTRICTION_LEFT_OUT]: "feature-board-import.dialog.notes.cardAccessRestrictionLeftOut",
 	[BoardImportNoteType.ELEMENT_LEFT_OUT]: "feature-board-import.dialog.notes.elementLeftOut",
 	[BoardImportNoteType.ELEMENT_SIMPLIFIED]: "feature-board-import.dialog.notes.elementSimplified",
 };
@@ -52,7 +60,7 @@ export const useBoardImportMessages = () => {
 
 	const getErrorMessage = (errorType?: string): string | undefined => {
 		if (errorType === FILE_TOO_LARGE_ERROR_TYPE) return getFileTooLargeMessage();
-		const key = errorType ? fileErrorKeys[errorType] : undefined;
+		const key = errorType ? errorTypeKeys[errorType] : undefined;
 
 		return key ? t(key) : undefined;
 	};
@@ -70,17 +78,25 @@ export const useBoardImportMessages = () => {
 		if (note.type === BoardImportNoteType.BOARD_TITLE_SHORTENED) {
 			return t("feature-board-import.dialog.notes.boardTitleShortened");
 		}
+		if (note.type === BoardImportNoteType.BOARD_TITLE_REPLACED) {
+			return t("feature-board-import.dialog.notes.boardTitleReplaced");
+		}
 		if (note.type === BoardImportNoteType.BOARD_DESCRIPTION_LEFT_OUT) {
 			return t("feature-board-import.dialog.notes.boardDescriptionLeftOut");
 		}
 		if (note.type === BoardImportNoteType.TEXT_FORMATTING_LOST) {
 			return t("feature-board-import.dialog.notes.textFormattingLost");
 		}
-		const elementNoteKey = elementNoteKeys[note.type];
-		if (elementNoteKey) {
+		// A card title is also sent for a card without title, so only a note for a section has none.
+		const isSectionAccessNote =
+			note.type === BoardImportNoteType.ACCESS_RESTRICTION_LEFT_OUT && note.cardTitle === undefined;
+		const placedNoteKey = isSectionAccessNote
+			? "feature-board-import.dialog.notes.sectionAccessRestrictionLeftOut"
+			: placedNoteKeys[note.type];
+		if (placedNoteKey) {
 			const withoutTitle = t("feature-board-import.dialog.notes.withoutTitle");
 
-			return t(elementNoteKey, {
+			return t(placedNoteKey, {
 				element: getElementName(note),
 				section: note.sectionTitle || withoutTitle,
 				card: note.cardTitle || withoutTitle,
