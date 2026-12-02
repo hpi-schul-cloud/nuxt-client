@@ -19,9 +19,17 @@ import type { BoardImportTargetType } from './board-import-target-type';
 
 export interface CreateBoardImportJobBodyParams {
     /**
-     * The share link of the board to import. Only https links are valid.
+     * The share link of the board to import. Only https links are valid. Give the link, or sourceType and content.
      */
-    'link': string;
+    'link'?: string;
+    /**
+     * The source of the export file. Necessary together with content.
+     */
+    'sourceType'?: string;
+    /**
+     * The content of the export file of the board to import, as text.
+     */
+    'content'?: string;
     /**
      * The type of the target that gets the imported board.
      */

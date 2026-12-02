@@ -927,8 +927,42 @@ export default {
 	"feature-autoLogout.warning":
 		"Achtung: Du wirst in {0} automatisch ausgeloggt. Verlängere jetzt deine Sitzung auf zwei Stunden.",
 	"feature-board-import.dialog.error": "Der Import konnte nicht gestartet oder der Status nicht abgefragt werden.",
+	"feature-board-import.dialog.failure.forbidden":
+		"Der Import ist fehlgeschlagen: Du darfst in diesem Raum oder Kurs keinen Bereich anlegen.",
+	"feature-board-import.dialog.failure.maxDuration": "Der Import ist fehlgeschlagen: Er hat zu lange gedauert.",
+	"feature-board-import.dialog.failure.other": "Der Import ist fehlgeschlagen (Grund: {reason}).",
+	"feature-board-import.dialog.failure.sourceBoardTypeNotSupported":
+		"Der Import ist fehlgeschlagen: Diese Art von Bereich wird nicht unterstützt.",
+	"feature-board-import.dialog.failure.sourceFileNotReadable":
+		"Der Import ist fehlgeschlagen: Eine Datei des Bereichs konnte nicht geladen werden.",
+	"feature-board-import.dialog.failure.sourceNotReadable":
+		"Der Import ist fehlgeschlagen: Der Bereich konnte nicht gelesen werden.",
+	"feature-board-import.dialog.failure.sourceTooLarge": "Der Import ist fehlgeschlagen: Der Bereich ist zu groß.",
+	"feature-board-import.dialog.failure.unknown": "Der Import ist fehlgeschlagen.",
+	"feature-board-import.dialog.file": "Exportdatei von Edumaps",
+	"feature-board-import.dialog.fileRejected.formatVersionNotSupported":
+		"Die Datei ist ein Export einer Edumaps-Version, die nicht unterstützt wird.",
+	"feature-board-import.dialog.fileRejected.mapTitleMissing": "Die Datei enthält keine Map mit einem Titel.",
+	"feature-board-import.dialog.fileRejected.notJson":
+		"Die Datei ist keine JSON-Datei. Bitte die Exportdatei von Edumaps auswählen.",
+	"feature-board-import.dialog.fileTooLarge": "Die Datei ist zu groß. Die maximale Größe ist {maxSize}.",
+	"feature-board-import.dialog.fileUnreadable": "Die Datei konnte nicht gelesen werden.",
 	"feature-board-import.dialog.jobId": "Job-ID",
 	"feature-board-import.dialog.link": "Freigabelink",
+	"feature-board-import.dialog.notes.boardDescriptionLeftOut": "Die Beschreibung des Bereichs wurde nicht übernommen.",
+	"feature-board-import.dialog.notes.boardTitleShortened": "Der Titel des Bereichs wurde gekürzt.",
+	"feature-board-import.dialog.notes.element.other": "Inhalt ({kind})",
+	"feature-board-import.dialog.notes.elementLeftOut":
+		"{element} nicht übernommen (Abschnitt: {section}, Karte: {card})",
+	"feature-board-import.dialog.notes.elementSimplified":
+		"{element} vereinfacht übernommen (Abschnitt: {section}, Karte: {card})",
+	"feature-board-import.dialog.notes.none": "Keine Importhinweise.",
+	"feature-board-import.dialog.notes.other": "Anderer Importhinweis ({type})",
+	"feature-board-import.dialog.notes.textFormattingLost":
+		"Einige Texte enthielten Formatierung, die nicht übernommen werden konnte.",
+	"feature-board-import.dialog.notes.title": "Importhinweise",
+	"feature-board-import.dialog.notes.withoutTitle": "ohne Titel",
+	"feature-board-import.dialog.progress": "{imported} von {total} Abschnitten und Karten angelegt",
 	"feature-board-import.title": "Bereich importieren",
 	"feature-loggedout.title": "Sitzung abgelaufen",
 	"feature-loggedout.message": "Die Sitzung ist aus Sicherheitsgründen abgelaufen.",
