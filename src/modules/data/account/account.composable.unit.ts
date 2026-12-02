@@ -128,6 +128,23 @@ describe("useAccount", () => {
 		expect(isUpdating.value).toBe(false);
 	});
 
+	it("replaces the profile with the saved values if reloading it after an update fails", async () => {
+		axiosMock.get.mockResolvedValueOnce({
+			data: { firstName: "Max", lastName: "Mustermann", email: "max@example.com" },
+		});
+		const { loadProfile, updateProfile, profile } = useAccount();
+		await loadProfile();
+		const previousProfile = profile.value;
+
+		mockAccountApi.accountControllerUpdateMyAccount.mockResolvedValueOnce({});
+		axiosMock.get.mockRejectedValueOnce(new Error("network"));
+		const result = await updateProfile({ passwordOld: "currentPassword", email: "new@example.com" });
+
+		expect(result).toEqual({ success: true });
+		expect(profile.value).not.toBe(previousProfile);
+		expect(profile.value).toEqual(expect.objectContaining({ email: "new@example.com", firstName: "Max" }));
+	});
+
 	it("returns the server error message when the profile update fails", async () => {
 		mockAccountApi.accountControllerUpdateMyAccount.mockRejectedValueOnce({
 			response: { data: { message: "Wrong password" } },

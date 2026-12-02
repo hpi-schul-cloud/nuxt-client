@@ -53,7 +53,18 @@ export const useAccount = () => {
 		}
 
 		// The changes are saved at this point, so a failed refresh must not be reported as a failed save
-		await Promise.allSettled([appStore.login(), loadProfile()]);
+		const [, refreshed] = await Promise.allSettled([appStore.login(), loadProfile()]);
+		const isProfileRefreshed = refreshed.status === "fulfilled" && refreshed.value !== null;
+		if (!isProfileRefreshed && profile.value) {
+			// A new object resets the form, so the old password is not resubmitted with the next save
+			const { email, firstName, lastName } = payload;
+			profile.value = {
+				...profile.value,
+				email: email ?? profile.value.email,
+				firstName: firstName ?? profile.value.firstName,
+				lastName: lastName ?? profile.value.lastName,
+			};
+		}
 		isUpdating.value = false;
 		return { success: true };
 	};
