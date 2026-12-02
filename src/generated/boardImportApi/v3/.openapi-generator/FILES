@@ -8,7 +8,6 @@ configuration.ts
 git_push.sh
 index.ts
 models/api-validation-error.ts
-models/board-import-file-note-reason.ts
 models/board-import-job-failure-reason.ts
 models/board-import-job-response.ts
 models/board-import-job-status.ts

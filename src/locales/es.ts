@@ -960,13 +960,8 @@ export default {
 		"No se ha importado: {element} (sección: {section}, tarjeta: {card})",
 	"feature-board-import.dialog.notes.elementSimplified":
 		"Se ha importado de forma simplificada: {element} (sección: {section}, tarjeta: {card})",
-	"feature-board-import.dialog.notes.fileReason.notAvailable": "la fuente no ha proporcionado el archivo",
-	"feature-board-import.dialog.notes.fileReason.other": "motivo desconocido",
-	"feature-board-import.dialog.notes.fileReason.refused": "el archivo fue rechazado",
-	"feature-board-import.dialog.notes.fileReason.timeLimit": "se agotó el tiempo para la importación de archivos",
-	"feature-board-import.dialog.notes.fileReason.tooLarge": "el archivo es demasiado grande",
 	"feature-board-import.dialog.notes.fileReplacedByLink":
-		"Archivo no importado: {reason}. En su lugar, la tarjeta contiene un enlace al archivo en la fuente. El enlace puede caducar, guarde el archivo a tiempo (sección: {section}, tarjeta: {card})",
+		"Archivo no importado. En su lugar, la tarjeta contiene un enlace al archivo en la fuente. El enlace puede caducar, guarde el archivo a tiempo (sección: {section}, tarjeta: {card})",
 	"feature-board-import.dialog.notes.none": "No hay notas de importación.",
 	"feature-board-import.dialog.notes.other": "Otra nota de importación ({type})",
 	"feature-board-import.dialog.notes.sectionAccessRestrictionLeftOut":

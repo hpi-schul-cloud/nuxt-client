@@ -937,13 +937,8 @@ export default {
 	"feature-board-import.dialog.notes.elementLeftOut": "{element} not imported (section: {section}, card: {card})",
 	"feature-board-import.dialog.notes.elementSimplified":
 		"{element} imported in a simplified form (section: {section}, card: {card})",
-	"feature-board-import.dialog.notes.fileReason.notAvailable": "the source did not provide the file",
-	"feature-board-import.dialog.notes.fileReason.other": "unknown reason",
-	"feature-board-import.dialog.notes.fileReason.refused": "the file was rejected",
-	"feature-board-import.dialog.notes.fileReason.timeLimit": "the time for the import of files was used up",
-	"feature-board-import.dialog.notes.fileReason.tooLarge": "the file is too large",
 	"feature-board-import.dialog.notes.fileReplacedByLink":
-		"File not imported: {reason}. The card has a link to the file in the source instead. The link can expire, so save the file in time (section: {section}, card: {card})",
+		"File not imported. The card has a link to the file in the source instead. The link can expire, so save the file in time (section: {section}, card: {card})",
 	"feature-board-import.dialog.notes.none": "No import notes.",
 	"feature-board-import.dialog.notes.other": "Other import note ({type})",
 	"feature-board-import.dialog.notes.sectionAccessRestrictionLeftOut":

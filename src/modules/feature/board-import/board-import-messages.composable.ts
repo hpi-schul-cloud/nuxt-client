@@ -1,10 +1,5 @@
 import { formatBytes } from "@/utils/fileSize";
-import {
-	BoardImportFileNoteReason,
-	BoardImportJobFailureReason,
-	BoardImportNoteResponse,
-	BoardImportNoteType,
-} from "@api-board-import";
+import { BoardImportJobFailureReason, BoardImportNoteResponse, BoardImportNoteType } from "@api-board-import";
 import { useI18n } from "vue-i18n";
 
 // Must match the limit of the Edumaps source in the server.
@@ -50,13 +45,6 @@ const placedNoteKeys: Partial<Record<BoardImportNoteType, string>> = {
 	[BoardImportNoteType.FILE_REPLACED_BY_LINK]: "feature-board-import.dialog.notes.fileReplacedByLink",
 };
 
-const fileReasonKeys: Record<BoardImportFileNoteReason, string> = {
-	[BoardImportFileNoteReason.TOO_LARGE]: "feature-board-import.dialog.notes.fileReason.tooLarge",
-	[BoardImportFileNoteReason.NOT_AVAILABLE]: "feature-board-import.dialog.notes.fileReason.notAvailable",
-	[BoardImportFileNoteReason.REFUSED]: "feature-board-import.dialog.notes.fileReason.refused",
-	[BoardImportFileNoteReason.TIME_LIMIT]: "feature-board-import.dialog.notes.fileReason.timeLimit",
-};
-
 export const useBoardImportMessages = () => {
 	const { t } = useI18n();
 
@@ -87,12 +75,6 @@ export const useBoardImportMessages = () => {
 		return t("feature-board-import.dialog.notes.element.other", { kind });
 	};
 
-	const getFileReason = (note: BoardImportNoteResponse): string => {
-		const key = note.reason ? fileReasonKeys[note.reason] : undefined;
-
-		return t(key ?? "feature-board-import.dialog.notes.fileReason.other");
-	};
-
 	const getNoteMessage = (note: BoardImportNoteResponse): string => {
 		if (note.type === BoardImportNoteType.BOARD_TITLE_SHORTENED) {
 			return t("feature-board-import.dialog.notes.boardTitleShortened");
@@ -117,7 +99,6 @@ export const useBoardImportMessages = () => {
 
 			return t(placedNoteKey, {
 				element: getElementName(note),
-				reason: getFileReason(note),
 				section: note.sectionTitle || withoutTitle,
 				card: note.cardTitle || withoutTitle,
 			});
