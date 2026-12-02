@@ -15,6 +15,9 @@
 
 // May contain unused imports in some cases
 // @ts-ignore
+import type { BoardImportFileNoteReason } from './board-import-file-note-reason';
+// May contain unused imports in some cases
+// @ts-ignore
 import type { BoardImportNoteType } from './board-import-note-type';
 
 export interface BoardImportNoteResponse {
@@ -35,6 +38,10 @@ export interface BoardImportNoteResponse {
      * The kind of an element that the import has no type for.
      */
     'elementKind'?: string;
+    /**
+     * The reason why the import did not transfer a file. Only a note for such a file has a reason.
+     */
+    'reason'?: BoardImportFileNoteReason;
 }
 
 

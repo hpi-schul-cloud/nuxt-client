@@ -1,4 +1,5 @@
 export * from './api-validation-error';
+export * from './board-import-file-note-reason';
 export * from './board-import-job-failure-reason';
 export * from './board-import-job-response';
 export * from './board-import-job-status';

@@ -1,7 +1,7 @@
 import { useBoardImportMessages } from "./board-import-messages.composable";
 import { mountComposable } from "@@/tests/test-utils";
 import { createTestingI18n } from "@@/tests/test-utils/setup";
-import { BoardImportJobFailureReason, BoardImportNoteType } from "@api-board-import";
+import { BoardImportFileNoteReason, BoardImportJobFailureReason, BoardImportNoteType } from "@api-board-import";
 
 describe("useBoardImportMessages", () => {
 	const setup = () =>
@@ -16,6 +16,9 @@ describe("useBoardImportMessages", () => {
 								"feature-board-import.dialog.notes.elementLeftOut": "{element} / {section} / {card}",
 								"feature-board-import.dialog.notes.elementSimplified": "{element} simplified / {section} / {card}",
 								"feature-board-import.dialog.notes.element.other": "other element {kind}",
+								"feature-board-import.dialog.notes.fileReplacedByLink": "link / {reason} / {section} / {card}",
+								"feature-board-import.dialog.notes.fileReason.tooLarge": "too large",
+								"feature-board-import.dialog.notes.fileReason.other": "other reason",
 								"feature-board-import.dialog.notes.sectionDescriptionLeftOut": "description / {section}",
 								"feature-board-import.dialog.notes.cardLabelLeftOut": "label / {section} / {card}",
 								"feature-board-import.dialog.notes.sectionAccessRestrictionLeftOut": "section access / {section}",
@@ -190,6 +193,33 @@ describe("useBoardImportMessages", () => {
 			});
 
 			expect(message).toBe("Video conference simplified / Section / Card");
+		});
+
+		it("should return the reason, the section and the card of a file that was replaced by a link", () => {
+			const { getNoteMessage } = setup();
+
+			const message = getNoteMessage({
+				type: BoardImportNoteType.FILE_REPLACED_BY_LINK,
+				sectionTitle: "Section",
+				cardTitle: "Card",
+				elementType: "file",
+				reason: BoardImportFileNoteReason.TOO_LARGE,
+			});
+
+			expect(message).toBe("link / too large / Section / Card");
+		});
+
+		it("should use the general reason for a file that was replaced by a link without a reason", () => {
+			const { getNoteMessage } = setup();
+
+			const message = getNoteMessage({
+				type: BoardImportNoteType.FILE_REPLACED_BY_LINK,
+				sectionTitle: "Section",
+				cardTitle: "Card",
+				elementType: "file",
+			});
+
+			expect(message).toBe("link / other reason / Section / Card");
 		});
 
 		it("should use a placeholder for a missing section or card title", () => {

@@ -968,6 +968,13 @@ export default {
 		"{element} nicht übernommen (Abschnitt: {section}, Karte: {card})",
 	"feature-board-import.dialog.notes.elementSimplified":
 		"{element} vereinfacht übernommen (Abschnitt: {section}, Karte: {card})",
+	"feature-board-import.dialog.notes.fileReason.notAvailable": "die Quelle hat die Datei nicht geliefert",
+	"feature-board-import.dialog.notes.fileReason.other": "unbekannter Grund",
+	"feature-board-import.dialog.notes.fileReason.refused": "die Datei wurde abgelehnt",
+	"feature-board-import.dialog.notes.fileReason.timeLimit": "die Zeit für die Übernahme von Dateien war aufgebraucht",
+	"feature-board-import.dialog.notes.fileReason.tooLarge": "die Datei ist zu groß",
+	"feature-board-import.dialog.notes.fileReplacedByLink":
+		"Datei nicht übernommen: {reason}. Die Karte enthält stattdessen einen Link auf die Datei in der Quelle. Der Link kann ablaufen, bitte die Datei rechtzeitig sichern (Abschnitt: {section}, Karte: {card})",
 	"feature-board-import.dialog.notes.none": "Keine Importhinweise.",
 	"feature-board-import.dialog.notes.other": "Anderer Importhinweis ({type})",
 	"feature-board-import.dialog.notes.sectionAccessRestrictionLeftOut":
