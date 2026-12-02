@@ -940,7 +940,14 @@ export default {
 	"feature-board-import.dialog.fileUnreadable": "No se pudo leer el archivo.",
 	"feature-board-import.dialog.jobId": "ID del trabajo",
 	"feature-board-import.dialog.link": "Enlace para compartir",
+	"feature-board-import.dialog.linkRejected.invalid":
+		"El enlace no es válido. Usa el enlace https para compartir el tablero.",
+	"feature-board-import.dialog.linkRejected.sourceDisabled":
+		"La importación desde esta fuente está desactivada en este momento.",
+	"feature-board-import.dialog.linkRejected.sourceUnknown": "El enlace no lleva a ninguna fuente compatible.",
 	"feature-board-import.dialog.notes.boardDescriptionLeftOut": "La descripción del tablero no se ha importado.",
+	"feature-board-import.dialog.notes.boardTitleReplaced":
+		'El título del tablero quedó vacío tras la importación y se ha sustituido por "Import".',
 	"feature-board-import.dialog.notes.boardTitleShortened": "El título del tablero se ha acortado.",
 	"feature-board-import.dialog.notes.cardLabelLeftOut":
 		"La etiqueta de la tarjeta no se ha importado (sección: {section}, tarjeta: {card})",

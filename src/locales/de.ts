@@ -949,7 +949,13 @@ export default {
 	"feature-board-import.dialog.fileUnreadable": "Die Datei konnte nicht gelesen werden.",
 	"feature-board-import.dialog.jobId": "Job-ID",
 	"feature-board-import.dialog.link": "Freigabelink",
+	"feature-board-import.dialog.linkRejected.invalid":
+		"Der Link ist ungültig. Bitte den https-Freigabelink des Bereichs verwenden.",
+	"feature-board-import.dialog.linkRejected.sourceDisabled": "Der Import aus dieser Quelle ist zurzeit ausgeschaltet.",
+	"feature-board-import.dialog.linkRejected.sourceUnknown": "Der Link führt zu keiner unterstützten Quelle.",
 	"feature-board-import.dialog.notes.boardDescriptionLeftOut": "Die Beschreibung des Bereichs wurde nicht übernommen.",
+	"feature-board-import.dialog.notes.boardTitleReplaced":
+		'Der Titel des Bereichs war nach dem Import leer und wurde durch "Import" ersetzt.',
 	"feature-board-import.dialog.notes.boardTitleShortened": "Der Titel des Bereichs wurde gekürzt.",
 	"feature-board-import.dialog.notes.cardLabelLeftOut":
 		"Das Etikett der Karte wurde nicht übernommen (Abschnitt: {section}, Karte: {card})",

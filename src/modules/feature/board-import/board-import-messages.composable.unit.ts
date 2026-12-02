@@ -70,6 +70,9 @@ describe("useBoardImportMessages", () => {
 				"feature-board-import.dialog.fileRejected.formatVersionNotSupported",
 			],
 			["BOARD_IMPORT_EDUMAPS_MAP_TITLE_MISSING", "feature-board-import.dialog.fileRejected.mapTitleMissing"],
+			["BOARD_IMPORT_LINK_INVALID", "feature-board-import.dialog.linkRejected.invalid"],
+			["BOARD_IMPORT_SOURCE_UNKNOWN", "feature-board-import.dialog.linkRejected.sourceUnknown"],
+			["BOARD_IMPORT_SOURCE_DISABLED", "feature-board-import.dialog.linkRejected.sourceDisabled"],
 		])("should return the text of the error type %s", (errorType, expectedKey) => {
 			const { getErrorMessage } = setup();
 
@@ -101,12 +104,14 @@ describe("useBoardImportMessages", () => {
 
 			const messages = [
 				BoardImportNoteType.BOARD_TITLE_SHORTENED,
+				BoardImportNoteType.BOARD_TITLE_REPLACED,
 				BoardImportNoteType.BOARD_DESCRIPTION_LEFT_OUT,
 				BoardImportNoteType.TEXT_FORMATTING_LOST,
 			].map((type) => getNoteMessage({ type }));
 
 			expect(messages).toEqual([
 				"feature-board-import.dialog.notes.boardTitleShortened",
+				"feature-board-import.dialog.notes.boardTitleReplaced",
 				"feature-board-import.dialog.notes.boardDescriptionLeftOut",
 				"feature-board-import.dialog.notes.textFormattingLost",
 			]);

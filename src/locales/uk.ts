@@ -934,7 +934,13 @@ export default {
 	"feature-board-import.dialog.fileUnreadable": "Не вдалося прочитати файл.",
 	"feature-board-import.dialog.jobId": "ID завдання",
 	"feature-board-import.dialog.link": "Посилання для спільного доступу",
+	"feature-board-import.dialog.linkRejected.invalid":
+		"Посилання недійсне. Використайте https-посилання для спільного доступу до дошки.",
+	"feature-board-import.dialog.linkRejected.sourceDisabled": "Імпорт із цього джерела зараз вимкнено.",
+	"feature-board-import.dialog.linkRejected.sourceUnknown": "Посилання не веде до підтримуваного джерела.",
 	"feature-board-import.dialog.notes.boardDescriptionLeftOut": "Опис дошки не імпортовано.",
+	"feature-board-import.dialog.notes.boardTitleReplaced":
+		'Назва дошки після імпорту була порожньою, і її замінено на "Import".',
 	"feature-board-import.dialog.notes.boardTitleShortened": "Назву дошки скорочено.",
 	"feature-board-import.dialog.notes.cardLabelLeftOut":
 		"Мітку картки не імпортовано (розділ: {section}, картка: {card})",

@@ -919,7 +919,13 @@ export default {
 	"feature-board-import.dialog.fileUnreadable": "The file could not be read.",
 	"feature-board-import.dialog.jobId": "Job ID",
 	"feature-board-import.dialog.link": "Share link",
+	"feature-board-import.dialog.linkRejected.invalid": "The link is not valid. Use the https share link of the board.",
+	"feature-board-import.dialog.linkRejected.sourceDisabled":
+		"The import from this source is switched off at the moment.",
+	"feature-board-import.dialog.linkRejected.sourceUnknown": "The link does not point to a supported source.",
 	"feature-board-import.dialog.notes.boardDescriptionLeftOut": "The description of the board was not imported.",
+	"feature-board-import.dialog.notes.boardTitleReplaced":
+		'The title of the board was empty after the import and was replaced by "Import".',
 	"feature-board-import.dialog.notes.boardTitleShortened": "The title of the board was shortened.",
 	"feature-board-import.dialog.notes.cardLabelLeftOut":
 		"The label of the card was not imported (section: {section}, card: {card})",
