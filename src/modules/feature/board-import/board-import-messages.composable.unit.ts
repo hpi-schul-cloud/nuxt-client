@@ -18,6 +18,8 @@ describe("useBoardImportMessages", () => {
 								"feature-board-import.dialog.notes.element.other": "other element {kind}",
 								"feature-board-import.dialog.notes.sectionDescriptionLeftOut": "description / {section}",
 								"feature-board-import.dialog.notes.cardLabelLeftOut": "label / {section} / {card}",
+								"feature-board-import.dialog.notes.sectionAccessRestrictionLeftOut": "section access / {section}",
+								"feature-board-import.dialog.notes.cardAccessRestrictionLeftOut": "card access / {section} / {card}",
 								"feature-board-import.dialog.notes.withoutTitle": "without title",
 								"feature-board-import.dialog.notes.other": "other note {type}",
 								"components.cardElement.LinkElement": "Link",
@@ -70,6 +72,7 @@ describe("useBoardImportMessages", () => {
 				"feature-board-import.dialog.fileRejected.formatVersionNotSupported",
 			],
 			["BOARD_IMPORT_EDUMAPS_MAP_TITLE_MISSING", "feature-board-import.dialog.fileRejected.mapTitleMissing"],
+			["BOARD_IMPORT_EDUMAPS_MAP_TYPE_NOT_SUPPORTED", "feature-board-import.dialog.fileRejected.mapTypeNotSupported"],
 			["BOARD_IMPORT_LINK_INVALID", "feature-board-import.dialog.linkRejected.invalid"],
 			["BOARD_IMPORT_SOURCE_UNKNOWN", "feature-board-import.dialog.linkRejected.sourceUnknown"],
 			["BOARD_IMPORT_SOURCE_DISABLED", "feature-board-import.dialog.linkRejected.sourceDisabled"],
@@ -138,6 +141,29 @@ describe("useBoardImportMessages", () => {
 			});
 
 			expect(message).toBe("label / Section / without title");
+		});
+
+		it("should return the section of a section that was not visible to all readers in the source", () => {
+			const { getNoteMessage } = setup();
+
+			const message = getNoteMessage({
+				type: BoardImportNoteType.ACCESS_RESTRICTION_LEFT_OUT,
+				sectionTitle: "Section",
+			});
+
+			expect(message).toBe("section access / Section");
+		});
+
+		it("should return the section and the card of a card that was not visible to all readers in the source", () => {
+			const { getNoteMessage } = setup();
+
+			const message = getNoteMessage({
+				type: BoardImportNoteType.ACCESS_RESTRICTION_LEFT_OUT,
+				sectionTitle: "Section",
+				cardTitle: "",
+			});
+
+			expect(message).toBe("card access / Section / without title");
 		});
 
 		it("should return the element, the section and the card of an element that was left out", () => {

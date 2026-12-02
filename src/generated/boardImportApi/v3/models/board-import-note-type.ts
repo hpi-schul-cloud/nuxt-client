@@ -21,6 +21,7 @@ export const BoardImportNoteType = {
     BOARD_DESCRIPTION_LEFT_OUT: 'board-description-left-out',
     SECTION_DESCRIPTION_LEFT_OUT: 'section-description-left-out',
     CARD_LABEL_LEFT_OUT: 'card-label-left-out',
+    ACCESS_RESTRICTION_LEFT_OUT: 'access-restriction-left-out',
     ELEMENT_LEFT_OUT: 'element-left-out',
     ELEMENT_SIMPLIFIED: 'element-simplified',
     TEXT_FORMATTING_LOST: 'text-formatting-lost',

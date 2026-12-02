@@ -929,6 +929,8 @@ export default {
 	"feature-board-import.dialog.fileRejected.formatVersionNotSupported":
 		"Файл є експортом версії Edumaps, яка не підтримується.",
 	"feature-board-import.dialog.fileRejected.mapTitleMissing": "Файл не містить карти з назвою.",
+	"feature-board-import.dialog.fileRejected.mapTypeNotSupported":
+		"Карта не є дошкою оголошень. Імпортувати можна лише дошку оголошень.",
 	"feature-board-import.dialog.fileRejected.notJson": "Файл не є файлом JSON. Виберіть файл експорту з Edumaps.",
 	"feature-board-import.dialog.fileTooLarge": "Файл занадто великий. Максимальний розмір — {maxSize}.",
 	"feature-board-import.dialog.fileUnreadable": "Не вдалося прочитати файл.",
@@ -942,6 +944,8 @@ export default {
 	"feature-board-import.dialog.notes.boardTitleReplaced":
 		'Назва дошки після імпорту була порожньою, і її замінено на "Import".',
 	"feature-board-import.dialog.notes.boardTitleShortened": "Назву дошки скорочено.",
+	"feature-board-import.dialog.notes.cardAccessRestrictionLeftOut":
+		"У джерелі картка або її вміст були видимі не всім читачам. Перевірте її перед публікацією дошки (розділ: {section}, картка: {card})",
 	"feature-board-import.dialog.notes.cardLabelLeftOut":
 		"Мітку картки не імпортовано (розділ: {section}, картка: {card})",
 	"feature-board-import.dialog.notes.element.other": "Вміст ({kind})",
@@ -950,6 +954,8 @@ export default {
 		"{element} імпортовано у спрощеному вигляді (розділ: {section}, картка: {card})",
 	"feature-board-import.dialog.notes.none": "Немає приміток до імпорту.",
 	"feature-board-import.dialog.notes.other": "Інша примітка до імпорту ({type})",
+	"feature-board-import.dialog.notes.sectionAccessRestrictionLeftOut":
+		"У джерелі розділ був видимий не всім читачам. Перевірте його перед публікацією дошки (розділ: {section})",
 	"feature-board-import.dialog.notes.sectionDescriptionLeftOut": "Опис розділу не імпортовано (розділ: {section})",
 	"feature-board-import.dialog.notes.textFormattingLost": "Деякі тексти мали форматування, яке не вдалося імпортувати.",
 	"feature-board-import.dialog.notes.title": "Примітки до імпорту",

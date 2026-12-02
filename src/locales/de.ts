@@ -943,6 +943,8 @@ export default {
 	"feature-board-import.dialog.fileRejected.formatVersionNotSupported":
 		"Die Datei ist ein Export einer Edumaps-Version, die nicht unterstützt wird.",
 	"feature-board-import.dialog.fileRejected.mapTitleMissing": "Die Datei enthält keine Map mit einem Titel.",
+	"feature-board-import.dialog.fileRejected.mapTypeNotSupported":
+		"Die Map ist keine Pinnwand. Nur eine Pinnwand kann übernommen werden.",
 	"feature-board-import.dialog.fileRejected.notJson":
 		"Die Datei ist keine JSON-Datei. Bitte die Exportdatei von Edumaps auswählen.",
 	"feature-board-import.dialog.fileTooLarge": "Die Datei ist zu groß. Die maximale Größe ist {maxSize}.",
@@ -957,6 +959,8 @@ export default {
 	"feature-board-import.dialog.notes.boardTitleReplaced":
 		'Der Titel des Bereichs war nach dem Import leer und wurde durch "Import" ersetzt.',
 	"feature-board-import.dialog.notes.boardTitleShortened": "Der Titel des Bereichs wurde gekürzt.",
+	"feature-board-import.dialog.notes.cardAccessRestrictionLeftOut":
+		"Die Karte oder ihr Inhalt war in der Quelle nicht für alle Lesenden sichtbar. Bitte vor dem Veröffentlichen des Bereichs prüfen (Abschnitt: {section}, Karte: {card})",
 	"feature-board-import.dialog.notes.cardLabelLeftOut":
 		"Das Etikett der Karte wurde nicht übernommen (Abschnitt: {section}, Karte: {card})",
 	"feature-board-import.dialog.notes.element.other": "Inhalt ({kind})",
@@ -966,6 +970,8 @@ export default {
 		"{element} vereinfacht übernommen (Abschnitt: {section}, Karte: {card})",
 	"feature-board-import.dialog.notes.none": "Keine Importhinweise.",
 	"feature-board-import.dialog.notes.other": "Anderer Importhinweis ({type})",
+	"feature-board-import.dialog.notes.sectionAccessRestrictionLeftOut":
+		"Der Abschnitt war in der Quelle nicht für alle Lesenden sichtbar. Bitte vor dem Veröffentlichen des Bereichs prüfen (Abschnitt: {section})",
 	"feature-board-import.dialog.notes.sectionDescriptionLeftOut":
 		"Die Beschreibung des Abschnitts wurde nicht übernommen (Abschnitt: {section})",
 	"feature-board-import.dialog.notes.textFormattingLost":

@@ -914,6 +914,8 @@ export default {
 	"feature-board-import.dialog.fileRejected.formatVersionNotSupported":
 		"The file is an export of a version of Edumaps that is not supported.",
 	"feature-board-import.dialog.fileRejected.mapTitleMissing": "The file contains no map with a title.",
+	"feature-board-import.dialog.fileRejected.mapTypeNotSupported":
+		"The map is not a pinboard. Only a pinboard can be imported.",
 	"feature-board-import.dialog.fileRejected.notJson": "The file is not a JSON file. Select the export file of Edumaps.",
 	"feature-board-import.dialog.fileTooLarge": "The file is too large. The maximum size is {maxSize}.",
 	"feature-board-import.dialog.fileUnreadable": "The file could not be read.",
@@ -927,6 +929,8 @@ export default {
 	"feature-board-import.dialog.notes.boardTitleReplaced":
 		'The title of the board was empty after the import and was replaced by "Import".',
 	"feature-board-import.dialog.notes.boardTitleShortened": "The title of the board was shortened.",
+	"feature-board-import.dialog.notes.cardAccessRestrictionLeftOut":
+		"The card or its content was not visible to all readers in the source. Check it before you publish the board (section: {section}, card: {card})",
 	"feature-board-import.dialog.notes.cardLabelLeftOut":
 		"The label of the card was not imported (section: {section}, card: {card})",
 	"feature-board-import.dialog.notes.element.other": "Content ({kind})",
@@ -935,6 +939,8 @@ export default {
 		"{element} imported in a simplified form (section: {section}, card: {card})",
 	"feature-board-import.dialog.notes.none": "No import notes.",
 	"feature-board-import.dialog.notes.other": "Other import note ({type})",
+	"feature-board-import.dialog.notes.sectionAccessRestrictionLeftOut":
+		"The section was not visible to all readers in the source. Check it before you publish the board (section: {section})",
 	"feature-board-import.dialog.notes.sectionDescriptionLeftOut":
 		"The description of the section was not imported (section: {section})",
 	"feature-board-import.dialog.notes.textFormattingLost": "Some texts had formatting that could not be imported.",

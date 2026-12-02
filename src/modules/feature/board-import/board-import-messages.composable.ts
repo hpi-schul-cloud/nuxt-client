@@ -12,6 +12,7 @@ const errorTypeKeys: Record<string, string> = {
 	BOARD_IMPORT_EDUMAPS_FORMAT_VERSION_NOT_SUPPORTED:
 		"feature-board-import.dialog.fileRejected.formatVersionNotSupported",
 	BOARD_IMPORT_EDUMAPS_MAP_TITLE_MISSING: "feature-board-import.dialog.fileRejected.mapTitleMissing",
+	BOARD_IMPORT_EDUMAPS_MAP_TYPE_NOT_SUPPORTED: "feature-board-import.dialog.fileRejected.mapTypeNotSupported",
 	BOARD_IMPORT_LINK_INVALID: "feature-board-import.dialog.linkRejected.invalid",
 	BOARD_IMPORT_SOURCE_UNKNOWN: "feature-board-import.dialog.linkRejected.sourceUnknown",
 	BOARD_IMPORT_SOURCE_DISABLED: "feature-board-import.dialog.linkRejected.sourceDisabled",
@@ -38,6 +39,7 @@ const elementKeys: Record<string, string> = {
 const placedNoteKeys: Partial<Record<BoardImportNoteType, string>> = {
 	[BoardImportNoteType.SECTION_DESCRIPTION_LEFT_OUT]: "feature-board-import.dialog.notes.sectionDescriptionLeftOut",
 	[BoardImportNoteType.CARD_LABEL_LEFT_OUT]: "feature-board-import.dialog.notes.cardLabelLeftOut",
+	[BoardImportNoteType.ACCESS_RESTRICTION_LEFT_OUT]: "feature-board-import.dialog.notes.cardAccessRestrictionLeftOut",
 	[BoardImportNoteType.ELEMENT_LEFT_OUT]: "feature-board-import.dialog.notes.elementLeftOut",
 	[BoardImportNoteType.ELEMENT_SIMPLIFIED]: "feature-board-import.dialog.notes.elementSimplified",
 };
@@ -85,7 +87,12 @@ export const useBoardImportMessages = () => {
 		if (note.type === BoardImportNoteType.TEXT_FORMATTING_LOST) {
 			return t("feature-board-import.dialog.notes.textFormattingLost");
 		}
-		const placedNoteKey = placedNoteKeys[note.type];
+		// A card title is also sent for a card without title, so only a note for a section has none.
+		const isSectionAccessNote =
+			note.type === BoardImportNoteType.ACCESS_RESTRICTION_LEFT_OUT && note.cardTitle === undefined;
+		const placedNoteKey = isSectionAccessNote
+			? "feature-board-import.dialog.notes.sectionAccessRestrictionLeftOut"
+			: placedNoteKeys[note.type];
 		if (placedNoteKey) {
 			const withoutTitle = t("feature-board-import.dialog.notes.withoutTitle");
 
