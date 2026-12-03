@@ -7,11 +7,7 @@
 			<ErrorAlert data-testid="error-alert">{{ errorNotification }}</ErrorAlert>
 		</div>
 
-		<div v-if="isLoading && !profile" class="d-flex justify-center pa-8">
-			<VProgressCircular indeterminate color="primary" />
-		</div>
-
-		<template v-else-if="profile">
+		<template v-if="profile">
 			<ProfileForm
 				:initial-data="profile"
 				:is-s-s-o="isSSO"
@@ -60,7 +56,6 @@ const {
 	profile,
 	consentSessions,
 	hasConsentSessionsError,
-	isLoading,
 	isUpdating,
 	isSSO,
 	loadProfile,
