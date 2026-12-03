@@ -968,6 +968,8 @@ export default {
 		"{element} nicht übernommen (Abschnitt: {section}, Karte: {card})",
 	"feature-board-import.dialog.notes.elementSimplified":
 		"{element} vereinfacht übernommen (Abschnitt: {section}, Karte: {card})",
+	"feature-board-import.dialog.notes.fileReplacedByLink":
+		"Datei nicht übernommen. Die Karte enthält stattdessen einen Link auf die Datei in der Quelle. Der Link kann ablaufen, bitte die Datei rechtzeitig sichern (Abschnitt: {section}, Karte: {card})",
 	"feature-board-import.dialog.notes.none": "Keine Importhinweise.",
 	"feature-board-import.dialog.notes.other": "Anderer Importhinweis ({type})",
 	"feature-board-import.dialog.notes.sectionAccessRestrictionLeftOut":

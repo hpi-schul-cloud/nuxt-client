@@ -16,6 +16,7 @@ describe("useBoardImportMessages", () => {
 								"feature-board-import.dialog.notes.elementLeftOut": "{element} / {section} / {card}",
 								"feature-board-import.dialog.notes.elementSimplified": "{element} simplified / {section} / {card}",
 								"feature-board-import.dialog.notes.element.other": "other element {kind}",
+								"feature-board-import.dialog.notes.fileReplacedByLink": "link / {section} / {card}",
 								"feature-board-import.dialog.notes.sectionDescriptionLeftOut": "description / {section}",
 								"feature-board-import.dialog.notes.cardLabelLeftOut": "label / {section} / {card}",
 								"feature-board-import.dialog.notes.sectionAccessRestrictionLeftOut": "section access / {section}",
@@ -190,6 +191,19 @@ describe("useBoardImportMessages", () => {
 			});
 
 			expect(message).toBe("Video conference simplified / Section / Card");
+		});
+
+		it("should return the section and the card of a file that was replaced by a link", () => {
+			const { getNoteMessage } = setup();
+
+			const message = getNoteMessage({
+				type: BoardImportNoteType.FILE_REPLACED_BY_LINK,
+				sectionTitle: "Section",
+				cardTitle: "Card",
+				elementType: "file",
+			});
+
+			expect(message).toBe("link / Section / Card");
 		});
 
 		it("should use a placeholder for a missing section or card title", () => {

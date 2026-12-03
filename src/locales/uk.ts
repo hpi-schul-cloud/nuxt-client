@@ -952,6 +952,8 @@ export default {
 	"feature-board-import.dialog.notes.elementLeftOut": "{element} не імпортовано (розділ: {section}, картка: {card})",
 	"feature-board-import.dialog.notes.elementSimplified":
 		"{element} імпортовано у спрощеному вигляді (розділ: {section}, картка: {card})",
+	"feature-board-import.dialog.notes.fileReplacedByLink":
+		"Файл не імпортовано. Натомість картка містить посилання на файл у джерелі. Термін дії посилання може закінчитися, тому вчасно збережіть файл (розділ: {section}, картка: {card})",
 	"feature-board-import.dialog.notes.none": "Немає приміток до імпорту.",
 	"feature-board-import.dialog.notes.other": "Інша примітка до імпорту ({type})",
 	"feature-board-import.dialog.notes.sectionAccessRestrictionLeftOut":

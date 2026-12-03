@@ -960,6 +960,8 @@ export default {
 		"No se ha importado: {element} (sección: {section}, tarjeta: {card})",
 	"feature-board-import.dialog.notes.elementSimplified":
 		"Se ha importado de forma simplificada: {element} (sección: {section}, tarjeta: {card})",
+	"feature-board-import.dialog.notes.fileReplacedByLink":
+		"Archivo no importado. En su lugar, la tarjeta contiene un enlace al archivo en la fuente. El enlace puede caducar, guarde el archivo a tiempo (sección: {section}, tarjeta: {card})",
 	"feature-board-import.dialog.notes.none": "No hay notas de importación.",
 	"feature-board-import.dialog.notes.other": "Otra nota de importación ({type})",
 	"feature-board-import.dialog.notes.sectionAccessRestrictionLeftOut":
