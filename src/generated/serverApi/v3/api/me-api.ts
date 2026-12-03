@@ -25,6 +25,8 @@ import { BASE_PATH, COLLECTION_FORMATS, type RequestArgs, BaseAPI, RequiredError
 import type { MeResponse } from '../models';
 // @ts-ignore
 import type { UpdatePreferencesBodyParams } from '../models';
+// @ts-ignore
+import type { UpdateVisibilityBodyParams } from '../models';
 /**
  * MeApi - axios parameter creator
  */
@@ -102,6 +104,44 @@ export const MeApiAxiosParamCreator = function (configuration?: Configuration) {
                 options: localVarRequestOptions,
             };
         },
+        /**
+         * 
+         * @summary Update whether the current user can be found by users of other schools.
+         * @param {UpdateVisibilityBodyParams} updateVisibilityBodyParams 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        meControllerUpdateMeVisibility: async (updateVisibilityBodyParams: UpdateVisibilityBodyParams, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'updateVisibilityBodyParams' is not null or undefined
+            assertParamExists('meControllerUpdateMeVisibility', 'updateVisibilityBodyParams', updateVisibilityBodyParams)
+            const localVarPath = `/me/visibility`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'PATCH', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(updateVisibilityBodyParams, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
     }
 };
 
@@ -136,6 +176,19 @@ export const MeApiFp = function(configuration?: Configuration) {
             const localVarOperationServerBasePath = operationServerMap['MeApi.meControllerUpdateMePreferences']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
+        /**
+         * 
+         * @summary Update whether the current user can be found by users of other schools.
+         * @param {UpdateVisibilityBodyParams} updateVisibilityBodyParams 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async meControllerUpdateMeVisibility(updateVisibilityBodyParams: UpdateVisibilityBodyParams, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.meControllerUpdateMeVisibility(updateVisibilityBodyParams, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['MeApi.meControllerUpdateMeVisibility']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
     }
 };
 
@@ -164,6 +217,16 @@ export const MeApiFactory = function (configuration?: Configuration, basePath?: 
         meControllerUpdateMePreferences(updatePreferencesBodyParams: UpdatePreferencesBodyParams, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.meControllerUpdateMePreferences(updatePreferencesBodyParams, options).then((request) => request(axios, basePath));
         },
+        /**
+         * 
+         * @summary Update whether the current user can be found by users of other schools.
+         * @param {UpdateVisibilityBodyParams} updateVisibilityBodyParams 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        meControllerUpdateMeVisibility(updateVisibilityBodyParams: UpdateVisibilityBodyParams, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.meControllerUpdateMeVisibility(updateVisibilityBodyParams, options).then((request) => request(axios, basePath));
+        },
     };
 };
 
@@ -187,6 +250,15 @@ export interface MeApiInterface {
      * @throws {RequiredError}
      */
     meControllerUpdateMePreferences(updatePreferencesBodyParams: UpdatePreferencesBodyParams, options?: RawAxiosRequestConfig): AxiosPromise<void>;
+
+    /**
+     * 
+     * @summary Update whether the current user can be found by users of other schools.
+     * @param {UpdateVisibilityBodyParams} updateVisibilityBodyParams 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    meControllerUpdateMeVisibility(updateVisibilityBodyParams: UpdateVisibilityBodyParams, options?: RawAxiosRequestConfig): AxiosPromise<void>;
 
 }
 
@@ -213,6 +285,17 @@ export class MeApi extends BaseAPI implements MeApiInterface {
      */
     public meControllerUpdateMePreferences(updatePreferencesBodyParams: UpdatePreferencesBodyParams, options?: RawAxiosRequestConfig) {
         return MeApiFp(this.configuration).meControllerUpdateMePreferences(updatePreferencesBodyParams, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Update whether the current user can be found by users of other schools.
+     * @param {UpdateVisibilityBodyParams} updateVisibilityBodyParams 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public meControllerUpdateMeVisibility(updateVisibilityBodyParams: UpdateVisibilityBodyParams, options?: RawAxiosRequestConfig) {
+        return MeApiFp(this.configuration).meControllerUpdateMeVisibility(updateVisibilityBodyParams, options).then((request) => request(this.axios, this.basePath));
     }
 }
 
