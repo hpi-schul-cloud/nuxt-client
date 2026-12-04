@@ -933,8 +933,8 @@ export default {
 		"The card or its content was not visible to all readers in the source. Check it before you publish the board (section: {section}, card: {card})",
 	"feature-board-import.dialog.notes.cardLabelLeftOut":
 		"The label of the card was not imported (section: {section}, card: {card})",
-	"feature-board-import.dialog.notes.element.other": "Content ({kind})",
 	"feature-board-import.dialog.notes.connectionsLeftOut": "The connections between the cards were not imported.",
+	"feature-board-import.dialog.notes.element.other": "Content ({kind})",
 	"feature-board-import.dialog.notes.elementLeftOut": "{element} not imported (section: {section}, card: {card})",
 	"feature-board-import.dialog.notes.elementSimplified":
 		"{element} imported in a simplified form (section: {section}, card: {card})",
