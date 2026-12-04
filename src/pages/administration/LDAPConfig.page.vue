@@ -9,7 +9,7 @@
 			</p>
 			<div class="help-section">
 				{{ t("pages.administration.ldap.subtitle.help") }}
-				<a href="https://docs.dbildungscloud.de/x/PgBVAw" target="_blank">
+				<a href="/help/articles/55902270">
 					{{ t("pages.administration.ldap.subtitle.helping.link") }}.
 				</a>
 			</div>
