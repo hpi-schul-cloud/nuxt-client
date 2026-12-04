@@ -15,6 +15,7 @@ describe("useBoardImportMessages", () => {
 								"feature-board-import.dialog.fileTooLarge": "too large {maxSize}",
 								"feature-board-import.dialog.notes.elementLeftOut": "{element} / {section} / {card}",
 								"feature-board-import.dialog.notes.elementSimplified": "{element} simplified / {section} / {card}",
+								"feature-board-import.dialog.notes.element.location": "Location",
 								"feature-board-import.dialog.notes.element.other": "other element {kind}",
 								"feature-board-import.dialog.notes.fileReplacedByLink": "link / {section} / {card}",
 								"feature-board-import.dialog.notes.sectionDescriptionLeftOut": "description / {section}",
@@ -197,6 +198,19 @@ describe("useBoardImportMessages", () => {
 			});
 
 			expect(message).toBe("Video conference simplified / Section / Card");
+		});
+
+		it("should return the name of a location that was simplified", () => {
+			const { getNoteMessage } = setup();
+
+			const message = getNoteMessage({
+				type: BoardImportNoteType.ELEMENT_SIMPLIFIED,
+				elementType: "location",
+				sectionTitle: "Section",
+				cardTitle: "Card",
+			});
+
+			expect(message).toBe("Location simplified / Section / Card");
 		});
 
 		it("should return the section and the card of a file that was replaced by a link", () => {
