@@ -42,6 +42,7 @@ const placedNoteKeys: Partial<Record<BoardImportNoteType, string>> = {
 	[BoardImportNoteType.ACCESS_RESTRICTION_LEFT_OUT]: "feature-board-import.dialog.notes.cardAccessRestrictionLeftOut",
 	[BoardImportNoteType.ELEMENT_LEFT_OUT]: "feature-board-import.dialog.notes.elementLeftOut",
 	[BoardImportNoteType.ELEMENT_SIMPLIFIED]: "feature-board-import.dialog.notes.elementSimplified",
+	[BoardImportNoteType.FILE_REPLACED_BY_LINK]: "feature-board-import.dialog.notes.fileReplacedByLink",
 };
 
 export const useBoardImportMessages = () => {
