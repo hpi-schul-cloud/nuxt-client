@@ -2,6 +2,8 @@ import { useBoardStore } from "../Board.store";
 import { useCardStore } from "../Card.store";
 import { useConnectionErrorHandling } from "./socket-error-handler";
 import { Action } from "@/types/board/ActionFactory";
+import { $axios } from "@/utils/api";
+import { BoardApiFactory } from "@api-server";
 import { notifyError, notifySuccess } from "@data-app";
 import { useEnvConfig } from "@data-env";
 import { logger } from "@util-logger";
@@ -16,6 +18,19 @@ let isInitialConnection = true;
 let instance: Socket | null = null;
 let timeoutFn: ReturnType<typeof useTimeoutFn>;
 const connected = ref(false);
+
+// A single-use ticket authenticates the socket, so it also works when the board collaboration
+// service runs on a different host than the api, where the jwt cookie is not sent.
+const fetchConnectionTicket = async (): Promise<string | undefined> => {
+	try {
+		const boardApi = BoardApiFactory(undefined, "/v3", $axios);
+		const response = await boardApi.boardCollaborationTicketControllerCreateTicket();
+		return response.data.ticket;
+	} catch (error) {
+		logger.error("Failed to fetch board collaboration ticket", error);
+		return undefined;
+	}
+};
 
 export const resetSocketStateForTesting = () => {
 	instance = null;
@@ -39,6 +54,10 @@ export const useSocketConnection = (dispatch: (action: Action) => void) => {
 				reconnectionAttempts: 10,
 				withCredentials: true,
 				closeOnBeforeunload: true,
+				// Called on every (re)connect, so each attempt uses a fresh ticket.
+				auth: (callback) => {
+					void fetchConnectionTicket().then((ticket) => callback(ticket ? { ticket } : {}));
+				},
 			});
 
 			instance.onAny((event, payload) => {
