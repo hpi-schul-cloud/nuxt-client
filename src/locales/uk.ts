@@ -948,6 +948,7 @@ export default {
 		"У джерелі картка або її вміст були видимі не всім читачам. Перевірте її перед публікацією дошки (розділ: {section}, картка: {card})",
 	"feature-board-import.dialog.notes.cardLabelLeftOut":
 		"Мітку картки не імпортовано (розділ: {section}, картка: {card})",
+	"feature-board-import.dialog.notes.element.location": "Місце",
 	"feature-board-import.dialog.notes.element.other": "Вміст ({kind})",
 	"feature-board-import.dialog.notes.elementLeftOut": "{element} не імпортовано (розділ: {section}, картка: {card})",
 	"feature-board-import.dialog.notes.elementSimplified":
