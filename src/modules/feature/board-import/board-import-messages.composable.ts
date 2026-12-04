@@ -33,6 +33,7 @@ const elementKeys: Record<string, string> = {
 	link: "components.cardElement.LinkElement",
 	file: "components.cardElement.fileElement",
 	"video-conference": "components.cardElement.videoConferenceElement",
+	location: "feature-board-import.dialog.notes.element.location",
 };
 
 // The texts of these notes name the place of the note. A text uses only the parameters that it needs.
