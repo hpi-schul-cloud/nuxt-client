@@ -18,7 +18,7 @@
 			<span v-if="showExternalSyncHint" class="wrapper">
 				<strong class="external-sync-hint">
 					{{ $t("components.molecules.admintablelegend.externalSync") }}
-					<a href="https://docs.dbildungscloud.de/x/PgBVAw" target="_blank">
+					<a href="/help/articles/55902270">
 						{{ $t("components.molecules.admintablelegend.help") }}.
 					</a>
 				</strong>

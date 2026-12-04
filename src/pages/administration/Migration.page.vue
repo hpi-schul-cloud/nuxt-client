@@ -76,7 +76,9 @@
 							<VCard :ripple="false" elevation="2" class="pa-5 mb-10" color="grey-lighten-5">
 								<VProgressLinear v-if="schoolMigrationState.inUserMigration && isLoading" indeterminate />
 								<VCardText>
-									<iframe class="full" :src="helpPageUri" :title="t('pages.administration.migration.title')" />
+								<p>
+									<a href="/help/articles/236650836">Mehr Informationen zum Migrationsprozess</a>
+								</p>
 									<VAlert
 										v-if="(!schoolMigrationState.inUserMigration || isLoading) && !isNbc"
 										density="compact"
@@ -461,8 +463,6 @@ const sourceSystemName = computed(() => {
 		return t("pages.administration.migration.ldapSource");
 	}
 });
-
-const helpPageUri = computed(() => useEnvConfig().value.MIGRATION_WIZARD_DOCUMENTATION_LINK);
 
 useTitle(
 	buildPageTitle(
