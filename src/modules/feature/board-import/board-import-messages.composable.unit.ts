@@ -25,6 +25,7 @@ describe("useBoardImportMessages", () => {
 								"feature-board-import.dialog.notes.other": "other note {type}",
 								"components.cardElement.LinkElement": "Link",
 								"components.cardElement.videoConferenceElement": "Video conference",
+								"components.cardElement.collaborativeTextEditorElement": "Etherpad",
 							},
 						},
 					}),
@@ -191,6 +192,19 @@ describe("useBoardImportMessages", () => {
 			});
 
 			expect(message).toBe("Video conference simplified / Section / Card");
+		});
+
+		it("should name a collaborative text as the element of the board", () => {
+			const { getNoteMessage } = setup();
+
+			const message = getNoteMessage({
+				type: BoardImportNoteType.ELEMENT_SIMPLIFIED,
+				elementType: "collaborative-text",
+				sectionTitle: "Section",
+				cardTitle: "Card",
+			});
+
+			expect(message).toBe("Etherpad simplified / Section / Card");
 		});
 
 		it("should return the section and the card of a file that was replaced by a link", () => {
