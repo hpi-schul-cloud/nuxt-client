@@ -27,6 +27,8 @@ export const BoardImportNoteType = {
     FILE_REPLACED_BY_LINK: 'file-replaced-by-link',
     TEXT_FORMATTING_LOST: 'text-formatting-lost',
     MAP_VIEW_LEFT_OUT: 'map-view-left-out',
+    FREE_ARRANGEMENT_LEFT_OUT: 'free-arrangement-left-out',
+    CONNECTIONS_LEFT_OUT: 'connections-left-out',
 } as const;
 
 export type BoardImportNoteType = typeof BoardImportNoteType[keyof typeof BoardImportNoteType];

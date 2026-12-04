@@ -964,12 +964,15 @@ export default {
 	"feature-board-import.dialog.notes.cardLabelLeftOut":
 		"Das Etikett der Karte wurde nicht übernommen (Abschnitt: {section}, Karte: {card})",
 	"feature-board-import.dialog.notes.element.other": "Inhalt ({kind})",
+	"feature-board-import.dialog.notes.connectionsLeftOut":
+		"Die Verbindungen zwischen den Karten wurden nicht übernommen.",
 	"feature-board-import.dialog.notes.elementLeftOut":
 		"{element} nicht übernommen (Abschnitt: {section}, Karte: {card})",
 	"feature-board-import.dialog.notes.elementSimplified":
 		"{element} vereinfacht übernommen (Abschnitt: {section}, Karte: {card})",
 	"feature-board-import.dialog.notes.fileReplacedByLink":
 		"Datei nicht übernommen. Die Karte enthält stattdessen einen Link auf die Datei in der Quelle. Der Link kann ablaufen, bitte die Datei rechtzeitig sichern (Abschnitt: {section}, Karte: {card})",
+	"feature-board-import.dialog.notes.freeArrangementLeftOut": "Die freie Anordnung der Karten wurde nicht übernommen.",
 	"feature-board-import.dialog.notes.mapViewLeftOut":
 		"Die Kartenansicht wurde nicht übernommen. Karten mit einem Ort beginnen mit den Koordinaten als Link auf OpenStreetMap.",
 	"feature-board-import.dialog.notes.none": "Keine Importhinweise.",
