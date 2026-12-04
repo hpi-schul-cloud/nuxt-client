@@ -462,7 +462,11 @@ const sourceSystemName = computed(() => {
 	}
 });
 
-const helpPageUri = computed(() => useEnvConfig().value.MIGRATION_WIZARD_DOCUMENTATION_LINK);
+const helpPageUri = computed(() => {
+	if (isBrb.value) return "/help/migration-brb.html";
+	if (isNbc.value) return "/help/migration-nbc.html";
+	return useEnvConfig().value.MIGRATION_WIZARD_DOCUMENTATION_LINK;
+});
 
 useTitle(
 	buildPageTitle(

@@ -15,6 +15,15 @@ server {
         add_header Content-Type application/json;
     }
 
+    location ~ '^/help/confluence/[0-9]+/?$' {
+        root /usr/share/nginx/html/frontend;
+        index index.html;
+        add_header Content-Security-Policy "${csp}";
+        add_header X-Content-Type-Options nosniff;
+        add_header Referrer-Policy 'same-origin';
+        try_files $uri $uri/ /help/confluence/index.html;
+    }
+
     # IMPORTANT: Please do not add any further nested routes
     # either: implement everything in this client
     # or: use an entirely different route

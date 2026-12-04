@@ -11,6 +11,8 @@ COPY public ./public
 COPY src ./src
 COPY config/vite ./config/vite
 COPY types ./types
+COPY docs/help ./docs/help
+COPY scripts ./scripts
 ARG SC_THEME=default
 ENV SC_THEME=${SC_THEME}
 RUN npm run build 
