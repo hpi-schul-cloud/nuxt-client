@@ -91,6 +91,12 @@ export const useBoardImportMessages = () => {
 		if (note.type === BoardImportNoteType.MAP_VIEW_LEFT_OUT) {
 			return t("feature-board-import.dialog.notes.mapViewLeftOut");
 		}
+		if (note.type === BoardImportNoteType.FREE_ARRANGEMENT_LEFT_OUT) {
+			return t("feature-board-import.dialog.notes.freeArrangementLeftOut");
+		}
+		if (note.type === BoardImportNoteType.CONNECTIONS_LEFT_OUT) {
+			return t("feature-board-import.dialog.notes.connectionsLeftOut");
+		}
 		// A card title is also sent for a card without title, so only a note for a section has none.
 		const isSectionAccessNote =
 			note.type === BoardImportNoteType.ACCESS_RESTRICTION_LEFT_OUT && note.cardTitle === undefined;
