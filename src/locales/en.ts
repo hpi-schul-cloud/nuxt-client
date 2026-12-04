@@ -939,6 +939,8 @@ export default {
 		"{element} imported in a simplified form (section: {section}, card: {card})",
 	"feature-board-import.dialog.notes.fileReplacedByLink":
 		"File not imported. The card has a link to the file in the source instead. The link can expire, so save the file in time (section: {section}, card: {card})",
+	"feature-board-import.dialog.notes.mapViewLeftOut":
+		"The map view was not imported. Cards with a place start with the coordinates as a link to OpenStreetMap.",
 	"feature-board-import.dialog.notes.none": "No import notes.",
 	"feature-board-import.dialog.notes.other": "Other import note ({type})",
 	"feature-board-import.dialog.notes.sectionAccessRestrictionLeftOut":
