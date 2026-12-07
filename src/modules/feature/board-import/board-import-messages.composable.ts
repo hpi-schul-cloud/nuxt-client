@@ -37,6 +37,11 @@ const elementKeys: Record<string, string> = {
 	location: "feature-board-import.dialog.notes.element.location",
 };
 
+// The kind of an element says more than its type, so its name comes first.
+const elementKindKeys: Record<string, string> = {
+	h5p: "components.cardElement.h5pElement",
+};
+
 // The texts of these notes name the place of the note. A text uses only the parameters that it needs.
 const placedNoteKeys: Partial<Record<BoardImportNoteType, string>> = {
 	[BoardImportNoteType.SECTION_DESCRIPTION_LEFT_OUT]: "feature-board-import.dialog.notes.sectionDescriptionLeftOut",
@@ -69,7 +74,8 @@ export const useBoardImportMessages = () => {
 	};
 
 	const getElementName = (note: BoardImportNoteResponse): string => {
-		const key = note.elementType ? elementKeys[note.elementType] : undefined;
+		const kindKey = note.elementKind ? elementKindKeys[note.elementKind] : undefined;
+		const key = kindKey ?? (note.elementType ? elementKeys[note.elementType] : undefined);
 		if (key) return t(key);
 
 		const kind = note.elementKind || note.elementType || "";

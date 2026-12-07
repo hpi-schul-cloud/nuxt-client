@@ -25,6 +25,7 @@ describe("useBoardImportMessages", () => {
 								"feature-board-import.dialog.notes.withoutTitle": "without title",
 								"feature-board-import.dialog.notes.other": "other note {type}",
 								"components.cardElement.LinkElement": "Link",
+								"components.cardElement.h5pElement": "Interactive learning element",
 								"components.cardElement.videoConferenceElement": "Video conference",
 								"components.cardElement.collaborativeTextEditorElement": "Etherpad",
 							},
@@ -212,6 +213,20 @@ describe("useBoardImportMessages", () => {
 			});
 
 			expect(message).toBe("Etherpad simplified / Section / Card");
+		});
+
+		it("should name an H5P file as an interactive learning element", () => {
+			const { getNoteMessage } = setup();
+
+			const message = getNoteMessage({
+				type: BoardImportNoteType.ELEMENT_SIMPLIFIED,
+				elementType: "file",
+				elementKind: "h5p",
+				sectionTitle: "Section",
+				cardTitle: "Card",
+			});
+
+			expect(message).toBe("Interactive learning element simplified / Section / Card");
 		});
 
 		it("should return the name of a location that was simplified", () => {
