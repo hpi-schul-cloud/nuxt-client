@@ -34,6 +34,7 @@ const elementKeys: Record<string, string> = {
 	file: "components.cardElement.fileElement",
 	"video-conference": "components.cardElement.videoConferenceElement",
 	"collaborative-text": "components.cardElement.collaborativeTextEditorElement",
+	"collaborative-text-editor": "components.cardElement.collaborativeTextEditorElement",
 	location: "feature-board-import.dialog.notes.element.location",
 };
 

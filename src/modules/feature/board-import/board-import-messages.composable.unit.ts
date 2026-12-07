@@ -201,18 +201,21 @@ describe("useBoardImportMessages", () => {
 			expect(message).toBe("Video conference simplified / Section / Card");
 		});
 
-		it("should name a collaborative text as the element of the board", () => {
-			const { getNoteMessage } = setup();
+		it.each(["collaborative-text", "collaborative-text-editor"])(
+			"should name the element type %s as the element of the board",
+			(elementType) => {
+				const { getNoteMessage } = setup();
 
-			const message = getNoteMessage({
-				type: BoardImportNoteType.ELEMENT_SIMPLIFIED,
-				elementType: "collaborative-text",
-				sectionTitle: "Section",
-				cardTitle: "Card",
-			});
+				const message = getNoteMessage({
+					type: BoardImportNoteType.ELEMENT_SIMPLIFIED,
+					elementType,
+					sectionTitle: "Section",
+					cardTitle: "Card",
+				});
 
-			expect(message).toBe("Etherpad simplified / Section / Card");
-		});
+				expect(message).toBe("Etherpad simplified / Section / Card");
+			}
+		);
 
 		it("should return the name of a location that was simplified", () => {
 			const { getNoteMessage } = setup();
