@@ -37,9 +37,9 @@ const elementKeys: Record<string, string> = {
 	location: "feature-board-import.dialog.notes.element.location",
 };
 
-// The kind of an element says more than its type, so its name comes first.
 const H5P_ELEMENT_KIND = "h5p";
 
+// The kind of an element says more than its type, so its name comes first.
 const elementKindKeys: Record<string, string> = {
 	[H5P_ELEMENT_KIND]: "components.cardElement.h5pElement",
 };
