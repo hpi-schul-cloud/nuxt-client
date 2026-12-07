@@ -109,6 +109,15 @@ describe("@feature-room/RoomGrid", () => {
 			return element;
 		};
 
+		it("lets selected rooms be dragged out but neither takes nor reorders rooms while selecting", async () => {
+			const { wrapper } = setupGrouped();
+			const options = () => wrapper.findComponent({ name: "Sortable" }).props("options");
+			expect(options()).toMatchObject({ group: "arranged-rooms", sort: true });
+
+			await wrapper.setProps({ selectable: true });
+			expect(options()).toMatchObject({ group: { name: "arranged-rooms", pull: true, put: false }, sort: false });
+		});
+
 		it("uses the global index offset for the room cards", () => {
 			const { wrapper } = setupGrouped();
 			expect(wrapper.findAllComponents(RoomGridItem).map((item) => item.props("index"))).toEqual([5, 6, 7]);

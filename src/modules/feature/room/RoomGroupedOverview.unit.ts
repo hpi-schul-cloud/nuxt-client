@@ -867,27 +867,84 @@ describe("RoomGroupedOverview", () => {
 			expect(document.activeElement).toBe(wrapper!.get("[data-testid='room-selection-start']").element);
 		});
 
-		it.each([
-			{ fromKey: "ungrouped", toKey: groupB.id },
-			{ fromKey: groupA.id, toKey: groupA.id },
-		])("moves a mixed selection when dragging from $fromKey to $toKey", async ({ fromKey, toKey }) => {
-			await setup();
-			await wrapper!.get("[data-testid='room-selection-start']").trigger("click");
-			await wrapper!.get("[data-testid='room-selection-all'] input").setValue(true);
-			sections()[0].vm.$emit("drop", {
-				roomId: rooms[fromKey === "ungrouped" ? 0 : 1].id,
-				fromKey,
-				toKey,
-				oldIndex: 0,
-				newIndex: 0,
+		describe("dragging selected rooms", () => {
+			// The section under the pointer takes the selected rooms; jsdom has no layout, so it is looked up here.
+			const dragSelectionOnto = async (targetKey: string | undefined) => {
+				const target = targetKey
+					? document.querySelector<HTMLElement>(`[data-drop-section-key='${targetKey}'] h2`)
+					: document.body;
+				document.elementFromPoint = vi.fn().mockReturnValue(target);
+				sections()[0].vm.$emit("drag-start");
+				await flushPromises();
+				document.dispatchEvent(new MouseEvent("mousemove", { clientX: 10, clientY: 10 }));
+				await flushPromises();
+			};
+			const dropSelection = async () => {
+				sections()[0].vm.$emit("drag-end");
+				await flushPromises();
+			};
+
+			beforeEach(async () => {
+				await setup();
+				await wrapper!.get("[data-testid='room-selection-start']").trigger("click");
+				await wrapper!.get("[data-testid='room-selection-all'] input").setValue(true);
 			});
-			await flushPromises();
-			expect(arrangementApi.roomArrangementControllerMoveRooms).toHaveBeenCalledWith({
-				expectedRevision: 5,
-				roomIds: rooms.map((room) => room.id),
-				targetGroupId: toKey,
+
+			afterEach(() => {
+				Reflect.deleteProperty(document, "elementFromPoint");
 			});
-			expect(arrangementApi.roomArrangementControllerMoveRoom).not.toHaveBeenCalled();
+
+			it("highlights the section under the pointer and moves the whole selection into it", async () => {
+				await dragSelectionOnto(groupB.id);
+
+				expect(wrapper!.find(`[data-drop-section-key='${groupB.id}']`).classes()).toContain(
+					"room-group-section--drop-target"
+				);
+				expect(wrapper!.get("[data-testid='room-grouped-overview']").classes()).toContain(
+					"room-grouped-overview--dragging-selection"
+				);
+
+				await dropSelection();
+				expect(arrangementApi.roomArrangementControllerMoveRooms).toHaveBeenCalledWith({
+					expectedRevision: 5,
+					roomIds: rooms.map((room) => room.id),
+					targetGroupId: groupB.id,
+				});
+				expect(arrangementApi.roomArrangementControllerMoveRoom).not.toHaveBeenCalled();
+			});
+
+			it("moves a mixed selection into a section some of the rooms are in", async () => {
+				await dragSelectionOnto(groupA.id);
+				await dropSelection();
+
+				expect(arrangementApi.roomArrangementControllerMoveRooms).toHaveBeenCalledWith({
+					expectedRevision: 5,
+					roomIds: rooms.map((room) => room.id),
+					targetGroupId: groupA.id,
+				});
+			});
+
+			it("moves nothing when the rooms are dropped outside of any section", async () => {
+				await dragSelectionOnto(undefined);
+				await dropSelection();
+
+				expect(arrangementApi.roomArrangementControllerMoveRooms).not.toHaveBeenCalled();
+				expect(wrapper!.find(".room-group-section--drop-target").exists()).toBe(false);
+			});
+
+			it("ignores the position Sortable reports for selected rooms", async () => {
+				sections()[0].vm.$emit("drop", {
+					roomId: rooms[0].id,
+					fromKey: "ungrouped",
+					toKey: groupB.id,
+					oldIndex: 0,
+					newIndex: 0,
+				});
+				await flushPromises();
+
+				expect(arrangementApi.roomArrangementControllerMoveRooms).not.toHaveBeenCalled();
+				expect(arrangementApi.roomArrangementControllerMoveRoom).not.toHaveBeenCalled();
+			});
 		});
 	});
 

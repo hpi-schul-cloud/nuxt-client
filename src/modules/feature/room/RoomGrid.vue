@@ -140,7 +140,10 @@ const sortableOptions = computed(() => {
 		return props.readonly ? getSortableOptions({ disabled: true }) : getSortableOptions();
 	}
 	return getSortableOptions({
-		group: ROOM_SORTABLE_GROUP,
+		// Selected rooms move together into the section they are dropped on, at its end. So no list takes them and
+		// none reorders while dragging: the cards stay where they are and the target section is highlighted instead.
+		group: props.selectable ? { name: ROOM_SORTABLE_GROUP, pull: true, put: false } : ROOM_SORTABLE_GROUP,
+		sort: !props.selectable,
 		filter: "button, input, .v-selection-control",
 		preventOnFilter: false,
 		disabled: props.readonly || props.disabled,

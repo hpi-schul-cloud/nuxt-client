@@ -1,5 +1,10 @@
 <template>
-	<div ref="rootRef" class="room-grouped-overview" data-testid="room-grouped-overview">
+	<div
+		ref="rootRef"
+		class="room-grouped-overview"
+		:class="{ 'room-grouped-overview--dragging-selection': isDraggingSelection }"
+		data-testid="room-grouped-overview"
+	>
 		<RoomSelectionToolbar
 			v-if="view && !hasLoadError && rooms.length > 0"
 			class="mb-4"
@@ -64,11 +69,12 @@
 						:index-offset="sectionMeta.get(element.id)?.indexOffset ?? 0"
 						:disabled="!canEdit || isActing"
 						:is-dragging-room="isDraggingRoom"
+						:is-drop-target="isDraggingSelection && dropTargetKey === element.id"
 						:selectable="selection.isActive"
 						:selected-room-ids="selection.roomIds"
 						@drop="onRoomDrop"
 						@drag-start="isDraggingRoom = true"
-						@drag-end="isDraggingRoom = false"
+						@drag-end="onRoomDragEnd"
 						@move-to-group="openMoveDialog"
 						@archive-room="archiveSingleRoom"
 						@delete-room="deleteSingleRoom"
@@ -362,19 +368,46 @@ const executeRoomMove = async (command: RoomMoveCommand) => {
 	return result;
 };
 
+// Selected rooms are dragged onto a whole section: the heading, an empty or a collapsed group count as well. The
+// section under the pointer is highlighted and takes the rooms when the drag ends (see onRoomDragEnd).
+const isDraggingSelection = computed(() => isDraggingRoom.value && selection.isActive);
+const dropTargetKey = ref<string>();
+
+const sectionKeyAt = (x: number, y: number) =>
+	document.elementFromPoint(x, y)?.closest<HTMLElement>("[data-drop-section-key]")?.dataset.dropSectionKey;
+
+const trackDropTarget = (x: number, y: number) => {
+	if (isDraggingSelection.value) dropTargetKey.value = sectionKeyAt(x, y);
+};
+useEventListener(document, "pointermove", (event: PointerEvent) => trackDropTarget(event.clientX, event.clientY));
+useEventListener(document, "mousemove", (event: MouseEvent) => trackDropTarget(event.clientX, event.clientY));
+useEventListener(
+	document,
+	"touchmove",
+	(event: TouchEvent) => {
+		const touch = event.touches[0];
+		if (touch) trackDropTarget(touch.clientX, touch.clientY);
+	},
+	{ passive: true }
+);
+
+const onRoomDragEnd = async () => {
+	const targetKey = isDraggingSelection.value ? dropTargetKey.value : undefined;
+	isDraggingRoom.value = false;
+	dropTargetKey.value = undefined;
+
+	const current = view.value;
+	if (targetKey === undefined || !current || !canEdit.value || isActing.value) return;
+	const ids = [...selectedRoomIds.value];
+	if (ids.length === 0 || ids.every((id) => findRoomSectionKey(current, id) === targetKey)) return;
+	await moveSelectedRooms(ids, targetKey);
+};
+
 const onRoomDrop = async (drop: RoomDrop) => {
 	const current = view.value;
 	if (!current || !canEdit.value || isActing.value) return;
-
-	if (selection.isActive) {
-		if (
-			!selectedIdSet.value.has(drop.roomId) ||
-			selectedRoomIds.value.every((id) => findRoomSectionKey(current, id) === drop.toKey)
-		)
-			return;
-		await moveSelectedRooms([...selectedRoomIds.value], drop.toKey);
-		return;
-	}
+	// Dropping selected rooms is handled when the drag ends, by the section under the pointer.
+	if (selection.isActive) return;
 	const command = toRoomMoveCommand(current, drop);
 	if (!command) return;
 
@@ -1084,6 +1117,11 @@ defineExpose({ openCreateDialog, startSelection });
 </script>
 
 <style scoped>
+/* The selected rooms travel with the dragged one; they stay in place, dimmed, until they are dropped. */
+.room-grouped-overview--dragging-selection :deep(.room-grid-item--selected) {
+	opacity: 0.5;
+}
+
 /* Scrolling a focused room or control into view keeps it clear of the top bar and the sticky selection bar. Set only
    here: on the sticky bar itself it would scroll the page whenever one of its buttons gets focus. */
 .room-group-list :is(a, button, input, [tabindex]) {

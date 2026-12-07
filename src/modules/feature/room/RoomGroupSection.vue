@@ -7,9 +7,11 @@
 			'room-group-sortable-item': true,
 			'room-group-section--compact': isCompactUngrouped,
 			'room-group-section--collapsed': isCollapsed,
+			'room-group-section--drop-target': isDropTarget,
 		}"
 		:data-testid="isUngrouped ? 'room-group-ungrouped' : `room-group-${groupIndex}`"
 		:data-group-id="group.id"
+		:data-drop-section-key="sectionKey"
 		:aria-labelledby="showHeading ? headingId : undefined"
 		:aria-label="showHeading ? undefined : t('pages.rooms.title')"
 	>
@@ -194,6 +196,8 @@ const props = withDefaults(
 		showHeading?: boolean;
 		disabled?: boolean;
 		isDraggingRoom?: boolean;
+		/** Selected rooms are dragged over this section, which takes them when they are dropped. */
+		isDropTarget?: boolean;
 		/** Selection mode for moving several rooms at once. */
 		selectable?: boolean;
 		selectedRoomIds?: string[];
@@ -209,6 +213,7 @@ const props = withDefaults(
 		showHeading: true,
 		disabled: false,
 		isDraggingRoom: false,
+		isDropTarget: false,
 	}
 );
 
@@ -279,8 +284,9 @@ const emptyHintKey = computed(() => {
 	return props.isDraggingRoom ? "pages.rooms.groups.ungroupedEmpty" : "pages.rooms.groups.ungroupedAllAssigned";
 });
 
+// Selected rooms are dropped on a whole section instead (see the overview), so they are not inserted here.
 const collapsedDropOptions = computed(() => ({
-	group: { name: ROOM_SORTABLE_GROUP, pull: false, put: true },
+	group: { name: ROOM_SORTABLE_GROUP, pull: false, put: !props.selectable },
 	sort: false,
 	disabled: props.disabled,
 	draggable: ".draggable",
@@ -298,6 +304,14 @@ const onToggle = async () => {
 </script>
 
 <style scoped>
+/* Selected rooms being dragged land in the whole section under the pointer, heading included. */
+.room-group-section--drop-target {
+	border-radius: 8px;
+	outline: 2px dashed rgb(var(--v-theme-primary));
+	outline-offset: 8px;
+	background-color: rgba(var(--v-theme-primary), 0.04);
+}
+
 .room-group-section {
 	scroll-margin-block-start: calc(var(--topbar-height, 0px) + 6rem);
 }
