@@ -955,11 +955,19 @@ export default {
 		"La tarjeta o su contenido no era visible para todos los lectores en el origen. Revísala antes de publicar el tablero (sección: {section}, tarjeta: {card})",
 	"feature-board-import.dialog.notes.cardLabelLeftOut":
 		"La etiqueta de la tarjeta no se ha importado (sección: {section}, tarjeta: {card})",
+	"feature-board-import.dialog.notes.connectionsLeftOut": "Las conexiones entre las tarjetas no se han importado.",
+	"feature-board-import.dialog.notes.element.location": "Ubicación",
 	"feature-board-import.dialog.notes.element.other": "Contenido ({kind})",
 	"feature-board-import.dialog.notes.elementLeftOut":
 		"No se ha importado: {element} (sección: {section}, tarjeta: {card})",
 	"feature-board-import.dialog.notes.elementSimplified":
 		"Se ha importado de forma simplificada: {element} (sección: {section}, tarjeta: {card})",
+	"feature-board-import.dialog.notes.fileReplacedByLink":
+		"Archivo no importado. En su lugar, la tarjeta contiene un enlace al archivo en la fuente. El enlace puede caducar, guarde el archivo a tiempo (sección: {section}, tarjeta: {card})",
+	"feature-board-import.dialog.notes.freeArrangementLeftOut":
+		"La disposición libre de las tarjetas no se ha importado.",
+	"feature-board-import.dialog.notes.mapViewLeftOut":
+		"La vista de mapa no se ha importado. Las tarjetas con un lugar empiezan con las coordenadas como enlace a OpenStreetMap.",
 	"feature-board-import.dialog.notes.none": "No hay notas de importación.",
 	"feature-board-import.dialog.notes.other": "Otra nota de importación ({type})",
 	"feature-board-import.dialog.notes.sectionAccessRestrictionLeftOut":

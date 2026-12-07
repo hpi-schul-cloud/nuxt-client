@@ -933,10 +933,17 @@ export default {
 		"The card or its content was not visible to all readers in the source. Check it before you publish the board (section: {section}, card: {card})",
 	"feature-board-import.dialog.notes.cardLabelLeftOut":
 		"The label of the card was not imported (section: {section}, card: {card})",
+	"feature-board-import.dialog.notes.connectionsLeftOut": "The connections between the cards were not imported.",
+	"feature-board-import.dialog.notes.element.location": "Location",
 	"feature-board-import.dialog.notes.element.other": "Content ({kind})",
 	"feature-board-import.dialog.notes.elementLeftOut": "{element} not imported (section: {section}, card: {card})",
 	"feature-board-import.dialog.notes.elementSimplified":
 		"{element} imported in a simplified form (section: {section}, card: {card})",
+	"feature-board-import.dialog.notes.fileReplacedByLink":
+		"File not imported. The card has a link to the file in the source instead. The link can expire, so save the file in time (section: {section}, card: {card})",
+	"feature-board-import.dialog.notes.freeArrangementLeftOut": "The free arrangement of the cards was not imported.",
+	"feature-board-import.dialog.notes.mapViewLeftOut":
+		"The map view was not imported. Cards with a place start with the coordinates as a link to OpenStreetMap.",
 	"feature-board-import.dialog.notes.none": "No import notes.",
 	"feature-board-import.dialog.notes.other": "Other import note ({type})",
 	"feature-board-import.dialog.notes.sectionAccessRestrictionLeftOut":

@@ -15,7 +15,9 @@ describe("useBoardImportMessages", () => {
 								"feature-board-import.dialog.fileTooLarge": "too large {maxSize}",
 								"feature-board-import.dialog.notes.elementLeftOut": "{element} / {section} / {card}",
 								"feature-board-import.dialog.notes.elementSimplified": "{element} simplified / {section} / {card}",
+								"feature-board-import.dialog.notes.element.location": "Location",
 								"feature-board-import.dialog.notes.element.other": "other element {kind}",
+								"feature-board-import.dialog.notes.fileReplacedByLink": "link / {section} / {card}",
 								"feature-board-import.dialog.notes.sectionDescriptionLeftOut": "description / {section}",
 								"feature-board-import.dialog.notes.cardLabelLeftOut": "label / {section} / {card}",
 								"feature-board-import.dialog.notes.sectionAccessRestrictionLeftOut": "section access / {section}",
@@ -24,6 +26,7 @@ describe("useBoardImportMessages", () => {
 								"feature-board-import.dialog.notes.other": "other note {type}",
 								"components.cardElement.LinkElement": "Link",
 								"components.cardElement.videoConferenceElement": "Video conference",
+								"components.cardElement.collaborativeTextEditorElement": "Etherpad",
 							},
 						},
 					}),
@@ -110,6 +113,9 @@ describe("useBoardImportMessages", () => {
 				BoardImportNoteType.BOARD_TITLE_REPLACED,
 				BoardImportNoteType.BOARD_DESCRIPTION_LEFT_OUT,
 				BoardImportNoteType.TEXT_FORMATTING_LOST,
+				BoardImportNoteType.MAP_VIEW_LEFT_OUT,
+				BoardImportNoteType.FREE_ARRANGEMENT_LEFT_OUT,
+				BoardImportNoteType.CONNECTIONS_LEFT_OUT,
 			].map((type) => getNoteMessage({ type }));
 
 			expect(messages).toEqual([
@@ -117,6 +123,9 @@ describe("useBoardImportMessages", () => {
 				"feature-board-import.dialog.notes.boardTitleReplaced",
 				"feature-board-import.dialog.notes.boardDescriptionLeftOut",
 				"feature-board-import.dialog.notes.textFormattingLost",
+				"feature-board-import.dialog.notes.mapViewLeftOut",
+				"feature-board-import.dialog.notes.freeArrangementLeftOut",
+				"feature-board-import.dialog.notes.connectionsLeftOut",
 			]);
 		});
 
@@ -190,6 +199,45 @@ describe("useBoardImportMessages", () => {
 			});
 
 			expect(message).toBe("Video conference simplified / Section / Card");
+		});
+
+		it("should name a collaborative text as the element of the board", () => {
+			const { getNoteMessage } = setup();
+
+			const message = getNoteMessage({
+				type: BoardImportNoteType.ELEMENT_SIMPLIFIED,
+				elementType: "collaborative-text",
+				sectionTitle: "Section",
+				cardTitle: "Card",
+			});
+
+			expect(message).toBe("Etherpad simplified / Section / Card");
+		});
+
+		it("should return the name of a location that was simplified", () => {
+			const { getNoteMessage } = setup();
+
+			const message = getNoteMessage({
+				type: BoardImportNoteType.ELEMENT_SIMPLIFIED,
+				elementType: "location",
+				sectionTitle: "Section",
+				cardTitle: "Card",
+			});
+
+			expect(message).toBe("Location simplified / Section / Card");
+		});
+
+		it("should return the section and the card of a file that was replaced by a link", () => {
+			const { getNoteMessage } = setup();
+
+			const message = getNoteMessage({
+				type: BoardImportNoteType.FILE_REPLACED_BY_LINK,
+				sectionTitle: "Section",
+				cardTitle: "Card",
+				elementType: "file",
+			});
+
+			expect(message).toBe("link / Section / Card");
 		});
 
 		it("should use a placeholder for a missing section or card title", () => {
