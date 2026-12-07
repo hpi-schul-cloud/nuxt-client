@@ -16,8 +16,8 @@
 
 export interface CollaborativeTextEditorContentBody {
     /**
-     * The first text of the editor, as plain text. An editor that has a pad already is rejected.
+     * The first content of the editor, as HTML. The editor keeps only the formats that it knows. An editor that has a pad already is rejected.
      */
-    'text'?: string;
+    'html'?: string;
 }
 
