@@ -1,5 +1,5 @@
 <template>
-	<div ref="rootRef" class="room-grouped-overview mt-4" data-testid="room-grouped-overview">
+	<div ref="rootRef" class="room-grouped-overview" data-testid="room-grouped-overview">
 		<RoomSelectionToolbar
 			v-if="view && !hasLoadError && rooms.length > 0"
 			class="mb-4"

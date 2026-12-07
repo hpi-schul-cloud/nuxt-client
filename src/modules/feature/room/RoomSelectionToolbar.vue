@@ -1,62 +1,109 @@
 <template>
-	<VSheet
-		ref="toolbarRef"
-		position="sticky"
-		:color="isActive ? 'primary-lighten' : 'surface'"
-		:rounded="isActive ? 'lg' : 0"
-		:border="isActive ? false : 'b'"
-		class="room-selection-toolbar"
-		:style="floatingActionInset ? { paddingInlineEnd: `${floatingActionInset}px` } : undefined"
-		:class="isActive ? 'room-selection-toolbar--active' : 'room-selection-toolbar--idle'"
-		role="region"
-		:aria-label="t('pages.rooms.groups.selection.label')"
-		:aria-busy="isBusy"
-		data-testid="room-selection-bar"
-	>
-		<!-- Present in both states, so a changed count is announced, but not the "0 selected" when selecting starts. -->
-		<span class="d-sr-only" aria-live="polite" data-testid="room-selection-announcement">{{ countAnnouncement }}</span>
-		<div v-if="!isActive" class="room-selection-row d-flex align-center ga-4">
-			<span class="me-auto text-body-2 text-medium-emphasis" data-testid="room-selection-total">
-				{{ t("pages.rooms.groups.roomCount", { count: totalCount }, totalCount) }}
-			</span>
-			<VBtn
-				variant="text"
-				:prepend-icon="mdiCheckboxOutline"
-				:disabled="!canStart"
-				data-testid="room-selection-start"
-				@click="emit('start')"
-			>
-				{{ t("pages.rooms.groups.selection.startShort") }}
-			</VBtn>
-		</div>
-		<template v-else>
-			<div class="room-selection-row d-flex align-center ga-2">
-				<VCheckbox
-					ref="selectAllRef"
-					:model-value="isAllSelected"
-					:indeterminate="isSomeSelected"
-					:label="t('pages.rooms.groups.selection.all')"
-					:disabled="disabled || selectableCount === 0"
-					density="compact"
-					hide-details
-					class="room-selection-all flex-grow-0"
-					data-testid="room-selection-all"
-					@update:model-value="emit('select-all', $event === true)"
-				/>
-				<span
-					class="room-selection-count d-flex align-center ga-2 ms-2 me-auto text-body-1 font-weight-bold text-no-wrap"
-					data-testid="room-selection-count"
-				>
-					{{ t("pages.rooms.groups.selection.count", { count: selectedCount }, selectedCount) }}
-					<VProgressCircular v-if="isBusy" size="16" width="2" indeterminate />
+	<!-- The band sticks below the top bar. Its top padding lines the bar up with the page's floating "Raum erstellen"
+	     button, which then sits at the end of the same row instead of covering it. -->
+	<div ref="toolbarRef" class="room-selection-band" data-testid="room-selection-band">
+		<VSheet
+			ref="sheetRef"
+			:color="isActive ? 'primary-lighten' : 'surface'"
+			:rounded="isActive ? 'lg' : 0"
+			:border="isActive ? false : 'b'"
+			class="room-selection-toolbar"
+			:style="floatingActionInset ? { paddingInlineEnd: `${floatingActionInset}px` } : undefined"
+			:class="isActive ? 'room-selection-toolbar--active' : 'room-selection-toolbar--idle'"
+			role="region"
+			:aria-label="t('pages.rooms.groups.selection.label')"
+			:aria-busy="isBusy"
+			data-testid="room-selection-bar"
+		>
+			<!-- Present in both states, so a changed count is announced, but not the "0 selected" when selecting starts. -->
+			<span class="d-sr-only" aria-live="polite" data-testid="room-selection-announcement">{{
+				countAnnouncement
+			}}</span>
+			<div v-if="!isActive" class="room-selection-row d-flex align-center ga-4">
+				<span class="me-auto text-body-2 text-medium-emphasis" data-testid="room-selection-total">
+					{{ t("pages.rooms.groups.roomCount", { count: totalCount }, totalCount) }}
 				</span>
-				<template v-if="!isStacked">
-					<div class="d-flex align-center ga-1" data-testid="room-selection-actions">
+				<VBtn
+					variant="text"
+					:prepend-icon="mdiCheckboxOutline"
+					:disabled="!canStart"
+					data-testid="room-selection-start"
+					@click="emit('start')"
+				>
+					{{ t("pages.rooms.groups.selection.startShort") }}
+				</VBtn>
+			</div>
+			<template v-else>
+				<div class="room-selection-row d-flex align-center ga-2">
+					<VCheckbox
+						ref="selectAllRef"
+						:model-value="isAllSelected"
+						:indeterminate="isSomeSelected"
+						:label="t('pages.rooms.groups.selection.all')"
+						:disabled="disabled || selectableCount === 0"
+						density="compact"
+						hide-details
+						class="room-selection-all flex-grow-0"
+						data-testid="room-selection-all"
+						@update:model-value="emit('select-all', $event === true)"
+					/>
+					<span
+						class="room-selection-count d-flex align-center ga-2 ms-2 me-auto text-body-1 font-weight-bold text-no-wrap"
+						data-testid="room-selection-count"
+					>
+						{{ t("pages.rooms.groups.selection.count", { count: selectedCount }, selectedCount) }}
+						<VProgressCircular v-if="isBusy" size="16" width="2" indeterminate />
+					</span>
+					<template v-if="!isStacked">
+						<div class="d-flex align-center ga-1" data-testid="room-selection-actions">
+							<VBtn
+								v-for="action in actions"
+								:key="action.key"
+								variant="text"
+								:color="action.disabled ? undefined : action.color"
+								:prepend-icon="action.icon"
+								:disabled="action.disabled"
+								:aria-describedby="action.disabled ? hintRef : undefined"
+								:data-testid="action.testId"
+								@click="onAction(action.key)"
+							>
+								{{ action.label }}
+							</VBtn>
+						</div>
+					</template>
+					<VTooltip :text="t('pages.rooms.groups.selection.end')" location="bottom">
+						<template #activator="{ props: tooltipProps }">
+							<!-- The label already names the button; the tooltip only shows it. -->
+							<VBtn
+								v-bind="{ ...tooltipProps, 'aria-describedby': undefined }"
+								variant="text"
+								:icon="mdiClose"
+								:disabled="disabled"
+								:aria-label="t('pages.rooms.groups.selection.end')"
+								class="room-selection-end"
+								data-testid="room-selection-end"
+								@click="emit('end')"
+							/>
+						</template>
+					</VTooltip>
+				</div>
+				<div v-if="isStacked" class="d-flex align-center ga-1 pb-1" data-testid="room-selection-actions">
+					<VBtn
+						variant="text"
+						:color="isMoveDisabled ? undefined : 'primary'"
+						:prepend-icon="mdiFolderMoveOutline"
+						:disabled="isMoveDisabled"
+						:aria-describedby="isMoveDisabled ? hintRef : undefined"
+						data-testid="room-selection-move"
+						@click="emit('move')"
+					>
+						{{ t("pages.rooms.groups.roomMenu.moveToGroup") }}
+					</VBtn>
+					<template v-if="!xs">
 						<VBtn
-							v-for="action in actions"
+							v-for="action in secondaryActions"
 							:key="action.key"
 							variant="text"
-							:color="action.disabled ? undefined : action.color"
 							:prepend-icon="action.icon"
 							:disabled="action.disabled"
 							:aria-describedby="action.disabled ? hintRef : undefined"
@@ -65,81 +112,39 @@
 						>
 							{{ action.label }}
 						</VBtn>
-					</div>
-				</template>
-				<VTooltip :text="t('pages.rooms.groups.selection.end')" location="bottom">
-					<template #activator="{ props: tooltipProps }">
-						<!-- The label already names the button; the tooltip only shows it. -->
-						<VBtn
-							v-bind="{ ...tooltipProps, 'aria-describedby': undefined }"
-							variant="text"
-							:icon="mdiClose"
-							:disabled="disabled"
-							:aria-label="t('pages.rooms.groups.selection.end')"
-							class="room-selection-end"
-							data-testid="room-selection-end"
-							@click="emit('end')"
-						/>
 					</template>
-				</VTooltip>
-			</div>
-			<div v-if="isStacked" class="d-flex align-center ga-1 pb-1" data-testid="room-selection-actions">
-				<VBtn
-					variant="text"
-					:color="isMoveDisabled ? undefined : 'primary'"
-					:prepend-icon="mdiFolderMoveOutline"
-					:disabled="isMoveDisabled"
-					:aria-describedby="isMoveDisabled ? hintRef : undefined"
-					data-testid="room-selection-move"
-					@click="emit('move')"
-				>
-					{{ t("pages.rooms.groups.roomMenu.moveToGroup") }}
-				</VBtn>
-				<template v-if="!xs">
-					<VBtn
-						v-for="action in secondaryActions"
-						:key="action.key"
-						variant="text"
-						:prepend-icon="action.icon"
-						:disabled="action.disabled"
-						:aria-describedby="action.disabled ? hintRef : undefined"
-						:data-testid="action.testId"
-						@click="onAction(action.key)"
+					<KebabMenu
+						v-else
+						:disabled="isArchiveUnavailable && isDeleteDisabled"
+						:aria-describedby="isArchiveUnavailable && isDeleteDisabled ? hintRef : undefined"
+						:aria-label="t('pages.rooms.groups.selection.actions')"
+						data-testid="room-selection-menu"
 					>
-						{{ action.label }}
-					</VBtn>
-				</template>
-				<KebabMenu
-					v-else
-					:disabled="isArchiveUnavailable && isDeleteDisabled"
-					:aria-describedby="isArchiveUnavailable && isDeleteDisabled ? hintRef : undefined"
-					:aria-label="t('pages.rooms.groups.selection.actions')"
-					data-testid="room-selection-menu"
+						<KebabMenuAction
+							v-for="action in secondaryActions"
+							:key="action.key"
+							:icon="action.icon"
+							:disabled="action.disabled"
+							:data-testid="action.testId"
+							@click="onAction(action.key)"
+						>
+							{{ action.label }}
+						</KebabMenuAction>
+					</KebabMenu>
+				</div>
+				<!-- Only when something blocks an action; the checkboxes on the rooms already show how to select. -->
+				<p
+					v-if="hint"
+					:id="hintId"
+					class="room-selection-hint d-flex align-center ga-2 mb-2 text-body-2"
+					data-testid="room-selection-hint"
 				>
-					<KebabMenuAction
-						v-for="action in secondaryActions"
-						:key="action.key"
-						:icon="action.icon"
-						:disabled="action.disabled"
-						:data-testid="action.testId"
-						@click="onAction(action.key)"
-					>
-						{{ action.label }}
-					</KebabMenuAction>
-				</KebabMenu>
-			</div>
-			<!-- Only when something blocks an action; the checkboxes on the rooms already show how to select. -->
-			<p
-				v-if="hint"
-				:id="hintId"
-				class="room-selection-hint d-flex align-center ga-2 mb-2 text-body-2"
-				data-testid="room-selection-hint"
-			>
-				<VIcon :icon="mdiInformationOutline" size="16" aria-hidden="true" />
-				{{ hint }}
-			</p>
-		</template>
-	</VSheet>
+					<VIcon :icon="mdiInformationOutline" size="16" aria-hidden="true" />
+					{{ hint }}
+				</p>
+			</template>
+		</VSheet>
+	</div>
 </template>
 
 <script setup lang="ts">
@@ -210,7 +215,7 @@ const { xs } = useDisplay();
 // Measured, because the navigation drawer takes a varying part of the window.
 const ROW_MIN_WIDTH = 760;
 const toolbarRef = useTemplateRef("toolbarRef");
-const { width: toolbarWidth, height: toolbarHeight } = useElementSize(toolbarRef, undefined, {
+const { height: toolbarHeight } = useElementSize(toolbarRef, undefined, {
 	box: "border-box",
 });
 
@@ -224,7 +229,8 @@ const findFloatingAction = () => {
 	floatingAction.value = document.querySelector<HTMLElement>(".wireframe-menu-container .v-btn");
 };
 onMounted(findFloatingAction);
-const toolbarBox = useElementBounding(toolbarRef);
+// Overlap is measured against the bar itself, the band only adds the space above it.
+const toolbarBox = useElementBounding(useTemplateRef("sheetRef"));
 watch(toolbarBox.top, findFloatingAction);
 const floatingActionBox = useElementBounding(floatingAction);
 const floatingActionInset = computed(() => {
@@ -237,7 +243,7 @@ const floatingActionInset = computed(() => {
 });
 
 const isStacked = computed(
-	() => xs.value || (toolbarWidth.value > 0 && toolbarWidth.value - floatingActionInset.value < ROW_MIN_WIDTH)
+	() => xs.value || (toolbarBox.width.value > 0 && toolbarBox.width.value - floatingActionInset.value < ROW_MIN_WIDTH)
 );
 
 const isAllSelected = computed(() => props.selectableCount > 0 && props.selectedCount >= props.selectableCount);
@@ -362,9 +368,12 @@ onBeforeUnmount(() => document.documentElement.style.removeProperty(HEIGHT_PROPE
 </script>
 
 <style scoped>
-.room-selection-toolbar {
+.room-selection-band {
+	position: sticky;
 	top: var(--topbar-height);
 	z-index: var(--z-pinned);
+	padding-top: 16px;
+	background-color: rgb(var(--v-theme-surface));
 }
 
 /* Both states keep one row height, so entering the selection does not move the rooms. */
@@ -387,7 +396,7 @@ onBeforeUnmount(() => document.documentElement.style.removeProperty(HEIGHT_PROPE
 
 /* On very short screens, e.g. with 400 % zoom, a sticky bar would cover most of the page. */
 @media (max-height: 500px) {
-	.room-selection-toolbar.v-sheet--sticky {
+	.room-selection-band {
 		position: static;
 	}
 }

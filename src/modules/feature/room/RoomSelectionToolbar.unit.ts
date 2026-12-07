@@ -42,7 +42,7 @@ describe("RoomSelectionToolbar", () => {
 			setup();
 
 			const bar = wrapper!.get("[data-testid='room-selection-bar']");
-			expect(bar.classes()).toContain("v-sheet--sticky");
+			expect(wrapper!.get("[data-testid='room-selection-band']").classes()).toContain("room-selection-band");
 			expect(bar.classes()).toContain("room-selection-toolbar");
 			expect(bar.attributes("role")).toBe("region");
 			expect(wrapper!.get("[data-testid='room-selection-total']").text()).toBe("pages.rooms.groups.roomCount");
@@ -56,7 +56,7 @@ describe("RoomSelectionToolbar", () => {
 			setWindowWidth(400);
 			setup();
 
-			expect(wrapper!.get("[data-testid='room-selection-bar']").classes()).toContain("v-sheet--sticky");
+			expect(wrapper!.get("[data-testid='room-selection-band']").classes()).toContain("room-selection-band");
 		});
 
 		it("emits start and can be disabled", async () => {

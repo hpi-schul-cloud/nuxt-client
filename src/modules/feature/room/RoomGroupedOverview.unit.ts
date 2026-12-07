@@ -1112,7 +1112,7 @@ describe("RoomGroupedOverview", () => {
 
 			await wrapper!.get("[data-testid='room-selection-all'] input").setValue(true);
 			expect(wrapper?.find("[data-testid='room-selection-hint']").exists()).toBe(false);
-			expect(wrapper?.get("[data-testid='room-selection-bar']").classes()).toContain("v-sheet--sticky");
+			expect(wrapper?.get("[data-testid='room-selection-band']").classes()).toContain("room-selection-band");
 		});
 	});
 
