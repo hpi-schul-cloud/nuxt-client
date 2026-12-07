@@ -23,7 +23,7 @@ describe("RoomsArchivePage", () => {
 		const { roomStore } = createTestRoomStore();
 		roomStore.$patch({ archivedRooms });
 		roomStore.isLoading = isLoading;
-		roomStore.fetchArchivedRooms.mockResolvedValue();
+		roomStore.fetchArchivedRooms.mockResolvedValue(true);
 		roomStore.unarchiveRoom.mockResolvedValue({ success: true, result: undefined, error: undefined } as never);
 		roomStore.deleteRoom.mockResolvedValue({ success: true, result: undefined, error: undefined } as never);
 

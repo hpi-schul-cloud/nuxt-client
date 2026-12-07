@@ -1,5 +1,5 @@
 import { ROOM_DELETION_DELAY_MS, useRoomStore } from "./room.store";
-import { RoomCreateParams } from "@/types/room/Room";
+import { RoomCreateParams, RoomItem } from "@/types/room/Room";
 import {
 	createTestRoomStore,
 	expectNotification,
@@ -11,6 +11,7 @@ import {
 } from "@@/tests/test-utils";
 import {
 	RoomApiFactory,
+	RoomArchivedItemResponse,
 	RoomArchivedListResponse,
 	RoomColor,
 	RoomCreatedResponse,
@@ -19,6 +20,7 @@ import {
 import { useNotificationStore } from "@data-app";
 import { createTestingPinia } from "@pinia/testing";
 import { logger } from "@util-logger";
+import { AxiosResponse } from "axios";
 import { setActivePinia } from "pinia";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -227,6 +229,26 @@ describe("useRoomStore", () => {
 			return items[0];
 		};
 
+		const ids = (list: { id: string }[]) => list.map((room) => room.id);
+		const target = (room: { id: string; name: string }) => [{ id: room.id, name: room.name }];
+		const deferred = <T>() => {
+			let resolve: (value: T) => void = () => undefined;
+			const promise = new Promise<T>((done) => (resolve = done));
+			return { promise, resolve };
+		};
+		const mockLists = (active: RoomItem[], archived: RoomArchivedItemResponse[] = []) => {
+			roomApiMock.roomControllerGetRooms.mockClear();
+			roomApiMock.roomControllerGetArchivedRooms.mockClear();
+			roomApiMock.roomControllerGetRooms.mockResolvedValue(
+				mockApiResponse<RoomListResponse>({ data: { data: active } })
+			);
+			roomApiMock.roomControllerGetArchivedRooms.mockResolvedValue(
+				mockApiResponse<RoomArchivedListResponse>({ data: { data: archived } })
+			);
+		};
+		const fetchCallsFor = (fetchMock: ReturnType<typeof vi.fn>, roomId: string) =>
+			fetchMock.mock.calls.filter(([url]) => String(url).endsWith(`/v3/rooms/${roomId}`));
+
 		beforeEach(() => {
 			vi.useFakeTimers();
 			roomApiMock.roomControllerDeleteRoom.mockReset();
@@ -333,6 +355,187 @@ describe("useRoomStore", () => {
 			// Sent once: the timer does not delete it a second time.
 			expect(roomApiMock.roomControllerDeleteRoom).not.toHaveBeenCalled();
 			vi.unstubAllGlobals();
+		});
+
+		describe("when deletions overlap", () => {
+			it.each([
+				{ deleteOrder: [0, 1], undoOrder: [0, 1] },
+				{ deleteOrder: [0, 1], undoOrder: [1, 0] },
+				{ deleteOrder: [1, 0], undoOrder: [0, 1] },
+				{ deleteOrder: [1, 0], undoOrder: [1, 0] },
+			])(
+				"restores the original order when deleting $deleteOrder and undoing $undoOrder",
+				async ({ deleteOrder, undoOrder }) => {
+					const { store, items } = setupRooms();
+					const undo = new Map<number, () => void>();
+
+					for (const index of deleteOrder) {
+						void store.scheduleDeletion(target(items[index]));
+						const handler = lastNotification().action?.handler;
+						undo.set(index, () => void handler?.());
+					}
+					undoOrder.forEach((index) => undo.get(index)?.());
+
+					expect(ids(store.rooms)).toEqual(ids(items));
+					expect(store.pendingDeletionIds.size).toBe(0);
+				}
+			);
+		});
+
+		it("puts an archived room back into the archived list when undone", async () => {
+			const { store, items } = setupRooms();
+			const archived = roomArchivedItemResponseFactory.buildList(3);
+			store.archivedRooms = [...archived];
+
+			const outcome = store.scheduleDeletion(target(archived[1]));
+			expect(ids(store.archivedRooms)).toEqual([archived[0].id, archived[2].id]);
+			lastNotification().action?.handler();
+
+			await expect(outcome).resolves.toEqual({ undone: true, deleted: [], failed: [] });
+			expect(ids(store.archivedRooms)).toEqual(ids(archived));
+			expect(ids(store.rooms)).toEqual(ids(items));
+		});
+
+		it("puts back a room whose list was loaded only after its deletion was scheduled", async () => {
+			const { store, items } = setupRooms();
+			store.rooms = [];
+			mockLists(items);
+
+			const outcome = store.scheduleDeletion(target(items[1]));
+			await store.fetchRooms();
+			expect(ids(store.rooms)).toEqual([items[0].id, items[2].id]);
+			lastNotification().action?.handler();
+
+			await expect(outcome).resolves.toMatchObject({ undone: true });
+			expect(ids(store.rooms)).toEqual(ids(items));
+		});
+
+		it("loads both lists again when undoing a room that is in neither list", async () => {
+			const { store, items } = setupRooms();
+			const archived = roomArchivedItemResponseFactory.build();
+			store.rooms = [];
+			mockLists(items, [archived]);
+
+			void store.scheduleDeletion(target(archived));
+			lastNotification().action?.handler();
+			await vi.advanceTimersByTimeAsync(0);
+
+			expect(store.pendingDeletionIds.size).toBe(0);
+			expect(roomApiMock.roomControllerGetRooms).toHaveBeenCalled();
+			expect(roomApiMock.roomControllerGetArchivedRooms).toHaveBeenCalled();
+			expect(ids(store.archivedRooms)).toEqual([archived.id]);
+		});
+
+		it("shows an archived room again and loads the archived list when its deletion fails", async () => {
+			vi.spyOn(logger, "error").mockImplementation(vi.fn());
+			const { store, items } = setupRooms();
+			const archived = roomArchivedItemResponseFactory.buildList(2);
+			store.archivedRooms = [...archived];
+			mockLists(items, archived);
+			roomApiMock.roomControllerDeleteRoom.mockRejectedValue(new Error("Delete failed"));
+
+			const outcome = store.scheduleDeletion(target(archived[0]));
+			await vi.advanceTimersByTimeAsync(ROOM_DELETION_DELAY_MS);
+
+			await expect(outcome).resolves.toEqual({ undone: false, deleted: [], failed: [archived[0].id] });
+			expect(roomApiMock.roomControllerGetArchivedRooms).toHaveBeenCalled();
+			expect(ids(store.archivedRooms)).toEqual(ids(archived));
+			expect(store.pendingDeletionIds.size).toBe(0);
+		});
+
+		it("keeps rooms hidden until their deletion request has completed", async () => {
+			const { store, items } = setupRooms();
+			mockLists(items);
+			const request = deferred<AxiosResponse<void>>();
+			roomApiMock.roomControllerDeleteRoom.mockReturnValue(request.promise);
+
+			const outcome = store.scheduleDeletion(target(items[0]));
+			await vi.advanceTimersByTimeAsync(ROOM_DELETION_DELAY_MS);
+			await store.fetchRooms();
+
+			expect(ids(store.rooms)).toEqual([items[1].id, items[2].id]);
+			expect(store.pendingDeletionIds.has(items[0].id)).toBe(true);
+
+			request.resolve(mockApiResponse<void>({ data: undefined }));
+			await expect(outcome).resolves.toEqual({ undone: false, deleted: [items[0].id], failed: [] });
+			expect(store.pendingDeletionIds.size).toBe(0);
+		});
+
+		it("sends each request once when the timer, the notification and pagehide all commit the deletion", async () => {
+			const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
+			vi.stubGlobal("fetch", fetchMock);
+			const { store, items } = setupRooms();
+			const request = deferred<AxiosResponse<void>>();
+			roomApiMock.roomControllerDeleteRoom.mockReturnValue(request.promise);
+
+			const outcome = store.scheduleDeletion(target(items[0]));
+			const { onClose } = lastNotification();
+			await vi.advanceTimersByTimeAsync(ROOM_DELETION_DELAY_MS);
+			onClose?.();
+			window.dispatchEvent(new Event("pagehide"));
+			request.resolve(mockApiResponse<void>({ data: undefined }));
+
+			await expect(outcome).resolves.toMatchObject({ deleted: [items[0].id] });
+			expect(roomApiMock.roomControllerDeleteRoom).toHaveBeenCalledTimes(1);
+			expect(fetchCallsFor(fetchMock, items[0].id)).toHaveLength(0);
+			vi.unstubAllGlobals();
+		});
+
+		it("sends the requests not sent yet when the page is hidden while a batch is being deleted", async () => {
+			const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
+			vi.stubGlobal("fetch", fetchMock);
+			const { store, items } = setupRooms();
+			const request = deferred<AxiosResponse<void>>();
+			roomApiMock.roomControllerDeleteRoom.mockReturnValue(request.promise);
+
+			const outcome = store.scheduleDeletion([...target(items[0]), ...target(items[1])]);
+			await vi.advanceTimersByTimeAsync(ROOM_DELETION_DELAY_MS);
+			window.dispatchEvent(new Event("pagehide"));
+			request.resolve(mockApiResponse<void>({ data: undefined }));
+
+			await expect(outcome).resolves.toEqual({ undone: false, deleted: [items[0].id, items[1].id], failed: [] });
+			expect(roomApiMock.roomControllerDeleteRoom).toHaveBeenCalledTimes(1);
+			expect(roomApiMock.roomControllerDeleteRoom).toHaveBeenCalledWith(items[0].id);
+			expect(fetchCallsFor(fetchMock, items[0].id)).toHaveLength(0);
+			expect(fetchCallsFor(fetchMock, items[1].id)).toHaveLength(1);
+			vi.unstubAllGlobals();
+		});
+
+		describe("when the page enters the back/forward cache", () => {
+			afterEach(() => {
+				vi.unstubAllGlobals();
+			});
+
+			it("sends the deletion and handles its outcome", async () => {
+				vi.spyOn(logger, "error").mockImplementation(vi.fn());
+				vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 500 })));
+				const { store, items } = setupRooms();
+				mockLists(items);
+
+				const outcome = store.scheduleDeletion(target(items[1]));
+				window.dispatchEvent(new PageTransitionEvent("pagehide", { persisted: true }));
+
+				await expect(outcome).resolves.toEqual({ undone: false, deleted: [], failed: [items[1].id] });
+				expectNotification("error");
+				expect(ids(store.rooms)).toEqual(ids(items));
+				expect(store.pendingDeletionIds.size).toBe(0);
+			});
+
+			it("settles deletions without an outcome and loads the lists again when the page is shown again", async () => {
+				vi.stubGlobal("fetch", vi.fn().mockReturnValue(new Promise(() => undefined)));
+				const { store, items } = setupRooms();
+				mockLists([items[0], items[2]]);
+
+				const outcome = store.scheduleDeletion(target(items[1]));
+				window.dispatchEvent(new PageTransitionEvent("pagehide", { persisted: true }));
+				window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+
+				await expect(outcome).resolves.toEqual({ undone: false, deleted: [items[1].id], failed: [] });
+				await vi.advanceTimersByTimeAsync(0);
+				expect(store.pendingDeletionIds.size).toBe(0);
+				expect(roomApiMock.roomControllerGetRooms).toHaveBeenCalled();
+				expect(roomApiMock.roomControllerGetArchivedRooms).toHaveBeenCalled();
+			});
 		});
 	});
 });
