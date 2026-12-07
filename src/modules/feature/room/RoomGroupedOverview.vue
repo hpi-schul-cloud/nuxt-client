@@ -1,103 +1,28 @@
 <template>
-	<div
-		ref="rootRef"
-		class="room-grouped-overview mt-8"
-		:class="{
-			'room-grouped-overview--selecting': selection.isActive,
-		}"
-		data-testid="room-grouped-overview"
-	>
-		<div
-			v-if="view && !hasLoadError"
-			class="room-selection-bar d-flex flex-wrap align-center ga-2 pa-3 mb-4 rounded"
-			:class="{ 'room-selection-bar--xs': xs, 'room-selection-bar--active': selection.isActive }"
-			role="region"
-			:aria-label="t('pages.rooms.groups.selection.label')"
-			data-testid="room-selection-bar"
-		>
-			<template v-if="!selection.isActive">
-				<span class="flex-grow-1 font-weight-medium">{{
-					t("pages.rooms.groups.roomCount", { count: rooms.length }, rooms.length)
-				}}</span>
-				<VBtn
-					variant="text"
-					:disabled="!isReady || arrangeableRoomIds.length === 0"
-					data-testid="room-selection-start"
-					@click="startSelection"
-				>
-					{{ t("pages.rooms.groups.selection.startShort") }}
-				</VBtn>
-			</template>
-			<template v-else>
-				<VCheckbox
-					:model-value="isAllSelected"
-					:indeterminate="selectedRoomIds.length > 0 && !isAllSelected"
-					:label="t('pages.rooms.groups.selection.all')"
-					hide-details
-					class="flex-grow-0"
-					:disabled="isActing"
-					data-testid="room-selection-all"
-					@update:model-value="onSelectAll(arrangeableRoomIds, $event === true)"
-				/>
-				<div class="room-selection-summary">
-					<span class="text-body-1 font-weight-medium d-block" aria-live="polite" data-testid="room-selection-count">
-						{{ t("pages.rooms.groups.selection.count", { count: selectedRoomIds.length }, selectedRoomIds.length) }}
-					</span>
-					<span
-						class="text-body-2 text-medium-emphasis"
-						:class="xs && !showOwnerHint ? 'd-sr-only' : 'd-block'"
-						data-testid="room-selection-instruction"
-					>
-						{{
-							t(showOwnerHint ? "pages.rooms.groups.selection.ownerHint" : "pages.rooms.groups.selection.instruction")
-						}}
-					</span>
-				</div>
-				<div class="room-selection-actions d-flex flex-wrap align-center ga-2">
-					<VBtn
-						class="room-selection-move"
-						color="primary"
-						variant="flat"
-						size="large"
-						:prepend-icon="mdiFolderMoveOutline"
-						:disabled="selectedRoomIds.length === 0 || !canEdit || isActing"
-						data-testid="room-selection-move"
-						@click="openBulkMoveDialog"
-					>
-						{{ t("pages.rooms.groups.roomMenu.moveToGroup") }}
-					</VBtn>
-					<VBtn
-						v-if="isArchiveEnabled"
-						variant="text"
-						:prepend-icon="mdiArchiveOutline"
-						:disabled="!canActOnSelection('archiveRoom')"
-						:loading="runningOperation === 'archiveRoom'"
-						data-testid="room-selection-archive"
-						@click="actOnRooms('archiveRoom', selectedRoomIds)"
-						>{{ t("pages.rooms.archive.menu") }}</VBtn
-					>
-					<VBtn
-						variant="text"
-						:prepend-icon="mdiTrashCanOutline"
-						:disabled="!canActOnSelection('deleteRoom')"
-						color="error"
-						:loading="runningOperation === 'deleteRoom'"
-						data-testid="room-selection-delete"
-						@click="actOnRooms('deleteRoom', selectedRoomIds)"
-						>{{ t("common.actions.delete") }}</VBtn
-					>
-					<VBtn
-						variant="text"
-						size="large"
-						:disabled="isActing"
-						data-testid="room-selection-cancel"
-						@click="endSelection"
-					>
-						{{ t("common.actions.cancel") }}
-					</VBtn>
-				</div>
-			</template>
-		</div>
+	<div ref="rootRef" class="room-grouped-overview mt-4" data-testid="room-grouped-overview">
+		<RoomSelectionToolbar
+			v-if="view && !hasLoadError && rooms.length > 0"
+			class="mb-4"
+			:total-count="rooms.length"
+			:is-active="selection.isActive"
+			:selected-count="selectedRoomIds.length"
+			:selectable-count="arrangeableRoomIds.length"
+			:can-start="isReady && !isActing && arrangeableRoomIds.length > 0"
+			:disabled="isActing"
+			:is-busy="runningOperation !== undefined"
+			:can-move="canEdit"
+			:move-limit="MAX_BULK_MOVE_ROOMS"
+			:show-archive="isArchiveEnabled"
+			:can-archive="canActOn('archiveRoom', selectedRoomIds)"
+			:can-delete="canActOn('deleteRoom', selectedRoomIds)"
+			:show-owner-hint="showOwnerHint"
+			@start="startSelection"
+			@end="endSelection"
+			@select-all="onSelectAll(arrangeableRoomIds, $event)"
+			@move="openBulkMoveDialog"
+			@archive="actOnSelection('archiveRoom')"
+			@delete="actOnSelection('deleteRoom')"
+		/>
 
 		<template v-if="hasLoadError">
 			<WarningAlert data-testid="room-groups-load-error">
@@ -112,7 +37,7 @@
 		</template>
 		<template v-else-if="view">
 			<RoomGroupsOnboardingLine
-				v-if="isOnboardingVisible && !isOnboardingAfterGrid"
+				v-if="isOnboardingVisible"
 				class="mb-4"
 				:disabled="!isReady"
 				@add="openCreateDialog(onboardingAddSelector)"
@@ -133,12 +58,10 @@
 						:is-ungrouped="element.id === UNGROUPED_SECTION_KEY"
 						:show-heading="view.groups.length > 0 || selection.isActive || element.collapsed"
 						:rooms="element.rooms"
-						:group-index="
-							element.id === UNGROUPED_SECTION_KEY ? 0 : view.groups.findIndex((group) => group.id === element.id)
-						"
+						:group-index="sectionMeta.get(element.id)?.groupIndex ?? 0"
 						:section-index="index"
 						:group-count="sections.length"
-						:index-offset="sections.slice(0, index).reduce((sum, section) => sum + section.rooms.length, 0)"
+						:index-offset="sectionMeta.get(element.id)?.indexOffset ?? 0"
 						:disabled="!canEdit || isActing"
 						:is-dragging-room="isDraggingRoom"
 						:selectable="selection.isActive"
@@ -147,8 +70,8 @@
 						@drag-start="isDraggingRoom = true"
 						@drag-end="isDraggingRoom = false"
 						@move-to-group="openMoveDialog"
-						@archive-room="actOnRooms('archiveRoom', [$event.id])"
-						@delete-room="actOnRooms('deleteRoom', [$event.id])"
+						@archive-room="archiveSingleRoom"
+						@delete-room="deleteSingleRoom"
 						@toggle="onToggleGroup(element, $event)"
 						@rename="openRenameDialog(element)"
 						@delete="requestDelete(element)"
@@ -159,29 +82,7 @@
 					/>
 				</template>
 			</Sortable>
-			<RoomGroupsOnboardingLine
-				v-if="isOnboardingVisible && isOnboardingAfterGrid"
-				class="mt-4"
-				:disabled="!isReady"
-				@add="openCreateDialog(onboardingAddSelector)"
-				@dismiss="dismissOnboarding"
-			/>
 		</template>
-
-		<!-- While the first-run hint is shown, its own button is the entry for adding a group. -->
-		<div v-if="!hasLoadError && !isOnboardingVisible" class="room-group-add-row mt-6">
-			<VBtn
-				variant="text"
-				color="primary"
-				min-height="44"
-				:prepend-icon="mdiPlus"
-				:disabled="!isReady || selection.isActive"
-				data-testid="room-group-add"
-				@click="openCreateDialog(addButtonSelector)"
-			>
-				{{ t("pages.rooms.groups.add") }}
-			</VBtn>
-		</div>
 
 		<RoomGroupNameDialog
 			v-model="nameDialog.isOpen"
@@ -207,7 +108,7 @@
 		/>
 		<RoomMoveDialog
 			v-model="moveDialog.isOpen"
-			:room-name="moveDialog.room?.name ?? rooms.find((room) => room.id === moveDialog.roomIds?.[0])?.name ?? ''"
+			:room-name="moveDialog.room?.name ?? roomsById.get(moveDialog.roomIds?.[0] ?? '')?.name ?? ''"
 			:targets="moveTargets"
 			:current-key="moveDialog.sourceKey"
 			:room-count="moveDialog.roomIds?.length ?? 1"
@@ -223,6 +124,8 @@
 import {
 	findRoomSectionKey,
 	getSectionRooms,
+	groupIdToSectionKey,
+	moveSectionInOrder,
 	rememberDomPosition,
 	restoreDomPosition,
 	RoomDrop,
@@ -237,10 +140,10 @@ import RoomGroupNameDialog from "./RoomGroupNameDialog.vue";
 import RoomGroupSection from "./RoomGroupSection.vue";
 import RoomGroupsOnboardingLine from "./RoomGroupsOnboardingLine.vue";
 import RoomMoveDialog from "./RoomMoveDialog.vue";
+import RoomSelectionToolbar from "./RoomSelectionToolbar.vue";
 import { useAriaLiveNotifier } from "@/composables/ariaLiveNotifier";
 import { RoomItem } from "@/types/room/Room";
-import { askDeletion } from "@/utils/confirmation-dialog.utils";
-import { notifySuccess, notifyWarning, useNotificationStore } from "@data-app";
+import { notifyError, notifySuccess, notifyWarning, useNotificationStore } from "@data-app";
 import { useEnvConfig } from "@data-env";
 import {
 	RoomArrangementUndoDescription,
@@ -251,16 +154,17 @@ import {
 	useRoomArrangementStore,
 	useRoomStore,
 } from "@data-room";
-import { mdiArchiveOutline, mdiFolderMoveOutline, mdiPlus, mdiTrashCanOutline } from "@icons/material";
 import { WarningAlert } from "@ui-alert";
 import { getSortableOptions } from "@util-sorting";
 import { useEventListener, usePreferredReducedMotion } from "@vueuse/core";
 import { storeToRefs } from "pinia";
 import { SortableEvent } from "sortablejs";
 import { Sortable } from "sortablejs-vue3";
-import { computed, nextTick, reactive, ref, useTemplateRef, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { useDisplay } from "vuetify";
+
+/** The server moves at most this many rooms with one request. */
+const MAX_BULK_MOVE_ROOMS = 500;
 
 const { t } = useI18n();
 const { notifyOnScreenReader } = useAriaLiveNotifier();
@@ -281,99 +185,53 @@ const {
 	undoDescription,
 	undoId,
 	isOnboardingDismissed,
+	sectionOrder,
+	ungroupedCollapsed,
 } = storeToRefs(arrangementStore);
-const { rooms } = storeToRefs(useRoomStore());
+const roomStore = useRoomStore();
+const { rooms } = storeToRefs(roomStore);
 
 const rootRef = useTemplateRef("rootRef");
-const { xs } = useDisplay();
 const reducedMotion = usePreferredReducedMotion();
 
 const isDraggingRoom = ref(false);
-type RoomAction = "archiveRoom" | "deleteRoom";
-const isActing = ref(false);
-const runningOperation = ref<RoomAction>();
 const roomsById = computed(() => new Map(rooms.value.map((room) => [room.id, room])));
-const permittedForAll = (operation: RoomAction, ids: string[]) =>
-	ids.every((id) => roomsById.value.get(id)?.allowedOperations?.[operation] === true);
-const showOwnerHint = computed(
-	() =>
-		!permittedForAll("deleteRoom", selectedRoomIds.value) ||
-		(isArchiveEnabled.value && !permittedForAll("archiveRoom", selectedRoomIds.value))
-);
 
-const isArchiveEnabled = computed(() => useEnvConfig().value.FEATURE_ROOM_ARCHIVE_ENABLED);
-const canActOnSelection = (operation: "archiveRoom" | "deleteRoom") =>
-	!isActing.value &&
-	canEdit.value &&
-	selectedRoomIds.value.length > 0 &&
-	permittedForAll(operation, selectedRoomIds.value);
-const actOnRooms = async (operation: "archiveRoom" | "deleteRoom", ids: string[]) => {
-	if (isActing.value || !canEdit.value || ids.length === 0 || (operation === "archiveRoom" && !isArchiveEnabled.value))
-		return;
-	const targets = [...ids];
-	if (!permittedForAll(operation, targets)) return;
-	let completed = 0;
-	isActing.value = true;
-	try {
-		if (operation === "deleteRoom") {
-			const names = [
-				...new Set(targets.map((id) => sectionLabel(findRoomSectionKey(view.value!, id) ?? UNGROUPED_SECTION_KEY))),
-			];
-			if (
-				!(await askDeletion(
-					t("pages.rooms.groups.selection.deleteTitle", { count: targets.length }, targets.length),
-					t(
-						"pages.rooms.groups.selection.deleteMessage",
-						{ count: targets.length, groups: names.join(", ") },
-						targets.length
-					)
-				))
-			)
-				return;
-		}
-		if (!permittedForAll(operation, targets)) return;
-		runningOperation.value = operation;
-		for (const id of targets) {
-			const result = await useRoomStore()[operation](id);
-			if (result.success) {
-				completed++;
-				selection.roomIds = selection.roomIds.filter((selected) => selected !== id);
-			}
-		}
-		await arrangementStore.loadOverview();
-		if (completed) {
-			const message = t(
-				operation === "deleteRoom" ? "pages.rooms.groups.selection.deleted" : "pages.rooms.groups.selection.archived",
-				{ count: completed, total: targets.length }
-			);
-			if (completed === targets.length) notifySuccess(message);
-			else notifyWarning(message);
-		}
-	} finally {
-		runningOperation.value = undefined;
-		isActing.value = false;
-	}
-	if (completed === targets.length && selection.isActive) await endSelection();
-};
-
-const isUngroupedVisible = computed(() => {
-	const current = view.value;
-	if (!current) return false;
-	return current.ungrouped.length > 0 || isDraggingRoom.value;
-});
+// Sections in page order. "Ungrouped" keeps its saved place, but is only shown while it has rooms or is a drop target.
+const isUngroupedVisible = computed(() => (view.value?.ungrouped.length ?? 0) > 0 || isDraggingRoom.value);
 
 const sections = computed<RoomGroupView[]>(() => {
 	const current = view.value;
 	if (!current) return [];
-	const result = [...current.groups];
-	if (isUngroupedVisible.value)
-		result.splice(Math.min(arrangementStore.working?.ungroupedIndex ?? 0, result.length), 0, {
-			id: UNGROUPED_SECTION_KEY,
-			name: t("pages.rooms.groups.ungrouped"),
-			rooms: current.ungrouped,
-			collapsed: arrangementStore.working?.ungroupedCollapsed ?? false,
-		});
-	return result;
+	const groupsById = new Map(current.groups.map((group) => [group.id, group]));
+	return sectionOrder.value.flatMap((id): RoomGroupView[] => {
+		if (id !== null) {
+			const group = groupsById.get(id);
+			return group ? [group] : [];
+		}
+		if (!isUngroupedVisible.value) return [];
+		return [
+			{
+				id: UNGROUPED_SECTION_KEY,
+				name: t("pages.rooms.groups.ungrouped"),
+				rooms: current.ungrouped,
+				collapsed: ungroupedCollapsed.value,
+			},
+		];
+	});
+});
+
+// Stable test ids and unique room indexes across all sections, computed once per change instead of per render.
+const sectionMeta = computed(() => {
+	const meta = new Map<string, { groupIndex: number; indexOffset: number }>();
+	let indexOffset = 0;
+	let groupIndex = 0;
+	sections.value.forEach((section) => {
+		const isUngrouped = section.id === UNGROUPED_SECTION_KEY;
+		meta.set(section.id, { groupIndex: isUngrouped ? 0 : groupIndex++, indexOffset });
+		indexOffset += section.rooms.length;
+	});
+	return meta;
 });
 
 const groupSortableOptions = computed(() =>
@@ -381,7 +239,7 @@ const groupSortableOptions = computed(() =>
 		group: "room-groups",
 		handle: ".room-group-drag-handle",
 		draggable: ".room-group-sortable-item",
-		disabled: !canEdit.value || selection.isActive,
+		disabled: !canEdit.value || selection.isActive || isActing.value,
 		animation: reducedMotion.value === "reduce" ? 0 : 250,
 	})
 );
@@ -397,23 +255,53 @@ const retry = () => arrangementStore.loadOverview();
 let pendingFocusSelector: string | undefined;
 
 // Triggers outside this component (e.g. the page menu) are found in the document.
+// Resolves to whether the element took the focus; a disabled button does not.
 const focusElement = (selector: string) => {
 	const element = rootRef.value?.querySelector<HTMLElement>(selector) ?? document.querySelector<HTMLElement>(selector);
 	element?.focus();
-	return element !== null && element !== undefined;
+	return element !== null && element !== undefined && document.activeElement === element;
 };
 
 // Named groups are focused via their accordion button; the ungrouped heading itself is focusable.
 const headingSelector = (key: string) => `#room-group-heading-${key} button`;
-const addButtonSelector = "[data-testid='room-group-add']";
+const roomsMenuSelector = "[data-testid='rooms-menu']";
 const groupMenuSelector = (groupId: string) => `[data-group-id='${groupId}'] [data-testid='room-group-menu']`;
 const roomMenuSelector = (roomId: string) => `[data-room-id='${roomId}'] [data-testid='room-card-menu']`;
 const groupToggleSelector = (groupId: string) => `[data-group-id='${groupId}'] [data-testid='room-group-toggle']`;
+const selectionStartSelector = "[data-testid='room-selection-start']";
+const selectionMoveSelector = "[data-testid='room-selection-move']";
+
+const isSectionCollapsed = (key: string) => sections.value.find((section) => section.id === key)?.collapsed === true;
+
+// A room inside a collapsed group cannot be focused, so its group's toggle takes the focus.
+const roomFocusSelector = (roomId: string) => {
+	const key = view.value ? findRoomSectionKey(view.value, roomId) : undefined;
+	if (key !== undefined && isSectionCollapsed(key)) return groupToggleSelector(key);
+	return roomMenuSelector(roomId);
+};
+
+const focusRoom = async (roomId: string) => {
+	await nextTick();
+	const key = view.value ? findRoomSectionKey(view.value, roomId) : undefined;
+	if (!focusElement(roomFocusSelector(roomId)) && key !== undefined) focusElement(groupToggleSelector(key));
+};
+
+// A moved card is rendered again, and the menu that triggered the move has closed, so focus would end on the page.
+const isFocusLost = () => {
+	const active = document.activeElement;
+	return active === null || active === document.body;
+};
+
+// Stable controls that take the focus when the intended target is gone or disabled, so it never ends on the page.
+const fallbackFocusSelectors = () => [
+	selection.isActive ? "[data-testid='room-selection-all'] input" : selectionStartSelector,
+	roomsMenuSelector,
+];
 
 const applyPendingFocus = async () => {
 	if (!pendingFocusSelector) return;
 	await nextTick();
-	focusElement(pendingFocusSelector);
+	[pendingFocusSelector, ...fallbackFocusSelectors()].some((selector) => focusElement(selector));
 };
 
 // The dialog's own focus return runs when its leave transition ends, so the target is applied again afterwards.
@@ -428,16 +316,29 @@ const focusAfterDialog = async (selector: string) => {
 };
 
 // Room moves
+/** Rooms of the latest move, so its notification can name the new position and undo can return focus to them. */
+let lastMovedRoomIds: string[] = [];
+/** Rooms of the latest bulk move that changed their section. */
+let lastMovedCount = 0;
+
+const roomPosition = (roomId: string) => {
+	const current = view.value;
+	if (!current) return 0;
+	const key = findRoomSectionKey(current, roomId);
+	const sectionRooms = key === undefined ? [] : (getSectionRooms(current, key) ?? []);
+	return sectionRooms.findIndex((room) => room.id === roomId) + 1;
+};
+
+// Only used without an undo notification, which already announces the move.
 const announceRoomMove = (
 	arrangementView: RoomArrangementView | undefined,
 	command: RoomMoveCommand,
 	room?: RoomItem
 ) => {
 	if (!arrangementView || !room) return;
-	const sourceKey = command.sourceGroupId ?? UNGROUPED_SECTION_KEY;
-	const targetKey = command.targetGroupId ?? UNGROUPED_SECTION_KEY;
-	const targetRooms = getSectionRooms(arrangementView, targetKey) ?? [];
-	const position = targetRooms.findIndex((r) => r.id === room.id) + 1;
+	const sourceKey = groupIdToSectionKey(command.sourceGroupId);
+	const targetKey = groupIdToSectionKey(command.targetGroupId);
+	const position = roomPosition(room.id);
 
 	const message =
 		sourceKey === targetKey
@@ -451,11 +352,11 @@ const announceRoomMove = (
 	notifyOnScreenReader(message);
 };
 
-// Moves are confirmed visibly by the undo snackbar, also when the room disappears into a collapsed group.
 const executeRoomMove = async (command: RoomMoveCommand) => {
-	const room = rooms.value.find((r) => r.id === command.roomId);
+	const room = roomsById.value.get(command.roomId);
+	lastMovedRoomIds = [command.roomId];
 	const result = await arrangementStore.moveRoom(command);
-	if (result.success) {
+	if (result.success && !isUndoOffered.value) {
 		announceRoomMove(view.value, command, room);
 	}
 	return result;
@@ -466,14 +367,19 @@ const onRoomDrop = async (drop: RoomDrop) => {
 	if (!current || !canEdit.value || isActing.value) return;
 
 	if (selection.isActive) {
-		if (!selectedRoomIds.value.includes(drop.roomId) || drop.fromKey === drop.toKey) return;
+		if (
+			!selectedIdSet.value.has(drop.roomId) ||
+			selectedRoomIds.value.every((id) => findRoomSectionKey(current, id) === drop.toKey)
+		)
+			return;
 		await moveSelectedRooms([...selectedRoomIds.value], drop.toKey);
 		return;
 	}
 	const command = toRoomMoveCommand(current, drop);
 	if (!command) return;
 
-	await executeRoomMove(command);
+	const result = await executeRoomMove(command);
+	if (result.success && isFocusLost()) await focusRoom(command.roomId);
 };
 
 const moveDialog = reactive<{
@@ -488,10 +394,19 @@ const moveDialog = reactive<{
 	isMoving: false,
 });
 
-const moveTargets = computed<RoomMoveTarget[]>(() => [
-	{ key: UNGROUPED_SECTION_KEY, label: t("pages.rooms.groups.ungrouped"), testId: "room-move-target-ungrouped" },
-	...groups.value.map((group, index) => ({ key: group.id, label: group.name, testId: `room-move-target-${index}` })),
-]);
+// Same order as on the page; "Ungrouped" is always a target, also while it is empty and hidden.
+const moveTargets = computed<RoomMoveTarget[]>(() => {
+	const groupsById = new Map(groups.value.map((group, index) => [group.id, { group, index }]));
+	return sectionOrder.value.flatMap((id): RoomMoveTarget[] => {
+		if (id === null) {
+			return [
+				{ key: UNGROUPED_SECTION_KEY, label: t("pages.rooms.groups.ungrouped"), testId: "room-move-target-ungrouped" },
+			];
+		}
+		const entry = groupsById.get(id);
+		return entry ? [{ key: id, label: entry.group.name, testId: `room-move-target-${entry.index}` }] : [];
+	});
+});
 
 // Dialogs are opened from menu items that no longer exist once closed, so focus returns to a stable trigger.
 const closeMoveDialog = () => {
@@ -514,6 +429,7 @@ const openMoveDialog = (room: RoomItem) => {
 };
 
 const onMoveDialogConfirm = async (targetKey: string) => {
+	if (moveDialog.isMoving || !canEdit.value) return;
 	if (moveDialog.roomIds) {
 		await moveSelectedRooms(moveDialog.roomIds, targetKey);
 		return;
@@ -530,38 +446,45 @@ const onMoveDialogConfirm = async (targetKey: string) => {
 	});
 	moveDialog.isMoving = false;
 
-	if (result.success || result.failure !== "busy") {
+	if (result.success || result.failure === "uncertain" || result.failure === "stale") {
 		moveDialog.isOpen = false;
+		// Also after a failure that closes the dialog, focus returns to the room instead of the page.
+		pendingFocusSelector = roomFocusSelector(room.id);
 	}
-	if (result.success) {
-		const isTargetCollapsed = groups.value.some((group) => group.id === targetKey && group.collapsed);
-		pendingFocusSelector = isTargetCollapsed ? groupToggleSelector(targetKey) : roomMenuSelector(room.id);
-		await applyPendingFocus();
-	}
+	if (result.success) await applyPendingFocus();
 };
 
 // Groups
 const groupPosition = (groupId: string) => sections.value.findIndex((group) => group.id === groupId) + 1;
 
-const onMoveGroup = async (group: RoomGroupView, offset: -1 | 1) => {
+const toOrderId = (key: string) => sectionKeyToGroupId(key);
+
+/** Saves the new page order; sections hidden right now keep their place between the visible ones. */
+const reorderSection = async (section: RoomGroupView, newVisibleIndex: number) => {
 	if (!canEdit.value) return;
-	const ids = sections.value.map((section) => section.id);
-	const index = ids.indexOf(group.id);
-	const target = index + offset;
-	if (target < 0 || target >= ids.length) return;
-	[ids[index], ids[target]] = [ids[target], ids[index]];
-	const result = await arrangementStore.updateGroupOrder(
-		ids.filter((id) => id !== UNGROUPED_SECTION_KEY),
-		group.id,
-		ids.includes(UNGROUPED_SECTION_KEY)
-			? ids.indexOf(UNGROUPED_SECTION_KEY)
-			: (arrangementStore.working?.ungroupedIndex ?? 0)
+	const order = moveSectionInOrder(
+		sectionOrder.value,
+		sections.value.map((visible) => toOrderId(visible.id)),
+		toOrderId(section.id),
+		newVisibleIndex
 	);
-	if (result.success) {
+	if (!order) return;
+
+	const result = await arrangementStore.reorderSections(order, section.id);
+	if (!result.success) return;
+	if (!isUndoOffered.value) {
 		notifyOnScreenReader(
-			t("pages.rooms.groups.announce.groupMoved", { name: group.name, position: groupPosition(group.id) })
+			t("pages.rooms.groups.announce.groupMoved", { name: section.name, position: groupPosition(section.id) })
 		);
 	}
+	await nextTick();
+	focusElement(groupMenuSelector(section.id));
+};
+
+const onMoveGroup = async (section: RoomGroupView, offset: -1 | 1) => {
+	const index = sections.value.findIndex((visible) => visible.id === section.id);
+	if (index < 0) return;
+	await reorderSection(section, index + offset);
 };
 
 let groupDragOrigin: ReturnType<typeof rememberDomPosition>;
@@ -575,26 +498,9 @@ const onGroupDropEnd = async (event: SortableEvent) => {
 	groupDragOrigin = undefined;
 
 	const { oldIndex, newIndex } = event;
-	if (oldIndex === undefined || newIndex === undefined || oldIndex === newIndex || !canEdit.value) return;
-
-	const ids = sections.value.map((group) => group.id);
-	const [movedId] = ids.splice(oldIndex, 1);
-	if (movedId === undefined) return;
-	ids.splice(newIndex, 0, movedId);
-
-	const movedGroup = sections.value.find((group) => group.id === movedId);
-	const result = await arrangementStore.updateGroupOrder(
-		ids.filter((id) => id !== UNGROUPED_SECTION_KEY),
-		movedId,
-		ids.includes(UNGROUPED_SECTION_KEY)
-			? ids.indexOf(UNGROUPED_SECTION_KEY)
-			: (arrangementStore.working?.ungroupedIndex ?? 0)
-	);
-	if (result.success && movedGroup) {
-		notifyOnScreenReader(
-			t("pages.rooms.groups.announce.groupMoved", { name: movedGroup.name, position: groupPosition(movedId) })
-		);
-	}
+	if (oldIndex === undefined || newIndex === undefined || oldIndex === newIndex) return;
+	const section = sections.value[oldIndex];
+	if (section) await reorderSection(section, newIndex);
 };
 
 // Not blocked while another change is saved: the store shows the new state at once and persists it afterwards.
@@ -623,7 +529,7 @@ const nameDialog = reactive<{
 
 const onboardingAddSelector = "[data-testid='room-groups-onboarding-add']";
 
-const openCreateDialog = (returnFocusSelector: string = addButtonSelector) => {
+const openCreateDialog = (returnFocusSelector: string = roomsMenuSelector) => {
 	Object.assign(nameDialog, {
 		mode: "create",
 		groupId: undefined,
@@ -645,11 +551,12 @@ const closeNameDialog = () => {
 	pendingFocusSelector =
 		nameDialog.mode === "rename" && nameDialog.groupId
 			? groupMenuSelector(nameDialog.groupId)
-			: (nameDialog.returnFocusSelector ?? addButtonSelector);
+			: (nameDialog.returnFocusSelector ?? roomsMenuSelector);
 	nameDialog.isOpen = false;
 };
 
 const onNameSubmit = async (name: string) => {
+	if (nameDialog.isSaving || !canEdit.value) return;
 	if (nameDialog.mode === "rename" && name === nameDialog.initialName) {
 		closeNameDialog();
 		return;
@@ -691,11 +598,12 @@ const getFocusSelectorAfterDelete = (groupId: string) => {
 	const index = groups.value.findIndex((group) => group.id === groupId);
 	const neighbour = remaining[index] ?? remaining[index - 1];
 	if (neighbour) return headingSelector(neighbour.id);
-	return addButtonSelector;
+	return roomsMenuSelector;
 };
 
 // The undo snackbar shows and announces the result, with or without confirmation dialog.
 const performDelete = async (group: RoomGroupView, disableFutureConfirmation: boolean, withDialog: boolean) => {
+	if (deleteDialog.isDeleting || !canEdit.value) return;
 	const focusSelector = getFocusSelectorAfterDelete(group.id);
 	deleteDialog.isDeleting = true;
 	const result = await arrangementStore.deleteGroup(group.id, disableFutureConfirmation);
@@ -750,17 +658,15 @@ const isOnboardingVisible = computed(() => {
 const dismissOnboarding = async () => {
 	await arrangementStore.dismissOnboarding();
 	await nextTick();
-	focusElement(addButtonSelector);
+	if (!focusElement(roomsMenuSelector)) focusElement(selectionStartSelector);
 };
 
-// On phones the hint follows the rooms, so the rooms stay the first thing to see.
-const isOnboardingAfterGrid = computed(() => xs.value);
-
-// Selection of several rooms for one move
+// Selection of several rooms
 const selection = reactive<{ isActive: boolean; roomIds: string[] }>({ isActive: false, roomIds: [] });
+const selectedIdSet = computed(() => new Set(selection.roomIds));
 
 const emit = defineEmits<{
-	/** Lets the page hide controls, such as the create room button, that would cover the selection bar. */
+	/** Lets the page disable header actions that would interfere with a running selection. */
 	"selection-change": [isActive: boolean];
 }>();
 
@@ -768,7 +674,6 @@ watch(
 	() => selection.isActive,
 	(isActive) => emit("selection-change", isActive)
 );
-const selectionMoveSelector = "[data-testid='room-selection-move']";
 
 const arrangeableRoomIds = computed(() => {
 	const current = view.value;
@@ -782,16 +687,13 @@ const arrangeableRoomIds = computed(() => {
 const selectedRoomIds = computed(() =>
 	sections.value
 		.flatMap((section) => section.rooms)
-		.filter((room) => room.allowedOperations?.arrangeRooms === true && selection.roomIds.includes(room.id))
+		.filter((room) => room.allowedOperations?.arrangeRooms === true && selectedIdSet.value.has(room.id))
 		.map((room) => room.id)
 );
 
-const isAllSelected = computed(
-	() => arrangeableRoomIds.value.length > 0 && selectedRoomIds.value.length === arrangeableRoomIds.value.length
-);
-
 const startSelection = async () => {
-	if (!isReady.value || selection.isActive) return;
+	if (!isReady.value || isActing.value || selection.isActive) return;
+	removeUndo();
 	selection.roomIds = [];
 	selection.isActive = true;
 	notifyOnScreenReader(t("pages.rooms.groups.selection.started"));
@@ -804,15 +706,13 @@ const endSelection = async () => {
 	selection.isActive = false;
 	selection.roomIds = [];
 	await nextTick();
-	// The start button lives in the page header, outside of this component.
-	const startButton = document.querySelector<HTMLElement>("[data-testid='room-selection-start']");
-	if (startButton && !startButton.matches(":disabled")) startButton.focus();
-	else focusElement(addButtonSelector);
+	if (!focusElement(selectionStartSelector)) focusElement(roomsMenuSelector);
 };
 
 const onSelectAll = (roomIds: string[], selected: boolean) => {
 	if (isActing.value) return;
-	const others = selection.roomIds.filter((id) => !roomIds.includes(id));
+	const ids = new Set(roomIds);
+	const others = selection.roomIds.filter((id) => !ids.has(id));
 	selection.roomIds = selected ? [...others, ...roomIds] : others;
 };
 
@@ -823,20 +723,35 @@ const onSelectRoom = (roomId: string, selected: boolean) => {
 };
 
 const openBulkMoveDialog = () => {
-	if (selectedRoomIds.value.length === 0 || !canEdit.value) return;
+	const roomIds = selectedRoomIds.value;
+	if (roomIds.length === 0 || roomIds.length > MAX_BULK_MOVE_ROOMS || !canEdit.value) return;
+	// When all rooms come from the same section, it is their current location and cannot be chosen.
+	const current = view.value;
+	const sourceKeys = new Set(roomIds.map((id) => (current ? findRoomSectionKey(current, id) : undefined)));
+	const [sourceKey] = sourceKeys;
 	moveDialog.room = undefined;
-	moveDialog.sourceKey = undefined;
-	moveDialog.roomIds = [...selectedRoomIds.value];
+	moveDialog.sourceKey = sourceKeys.size === 1 ? sourceKey : undefined;
+	moveDialog.roomIds = [...roomIds];
 	moveDialog.isOpen = true;
 };
 
 const moveSelectedRooms = async (roomIds: string[], targetKey: string) => {
+	if (moveDialog.isMoving || !canEdit.value) return;
+	if (roomIds.length > MAX_BULK_MOVE_ROOMS) {
+		notifyWarning(t("pages.rooms.groups.selection.moveLimit", { max: MAX_BULK_MOVE_ROOMS }));
+		return;
+	}
 	moveDialog.isMoving = true;
+	lastMovedRoomIds = [...roomIds];
+	// Rooms that are already in the target only change their order; the notification counts the others.
+	const current = view.value;
+	lastMovedCount = roomIds.filter((id) => (current ? findRoomSectionKey(current, id) : undefined) !== targetKey).length;
 	const result = await arrangementStore.moveRooms(roomIds, sectionKeyToGroupId(targetKey));
 	moveDialog.isMoving = false;
 
-	if (result.success || result.failure !== "busy") {
+	if (result.success || result.failure === "uncertain" || result.failure === "stale") {
 		moveDialog.isOpen = false;
+		pendingFocusSelector = selectionMoveSelector;
 	}
 	if (result.success) {
 		pendingFocusSelector = undefined;
@@ -844,24 +759,183 @@ const moveSelectedRooms = async (roomIds: string[], targetKey: string) => {
 	}
 };
 
-const isInsideOverlay = (target: EventTarget | null) =>
-	target instanceof Element && target.closest(".v-overlay__content") !== null;
+// Archive and delete, for one room from its card menu or for the selection
+type RoomAction = "archiveRoom" | "deleteRoom";
+const isActing = ref(false);
+const runningOperation = ref<RoomAction>();
+const isArchiveEnabled = computed(() => useEnvConfig().value.FEATURE_ROOM_ARCHIVE_ENABLED === true);
 
-useEventListener(document, "keydown", (event: KeyboardEvent) => {
-	if (event.key === "Escape" && selection.isActive && !moveDialog.isOpen && !isInsideOverlay(event.target)) {
-		endSelection();
+const permittedForAll = (operation: RoomAction, ids: string[]) =>
+	ids.every((id) => roomsById.value.get(id)?.allowedOperations?.[operation] === true);
+
+const canActOn = (operation: RoomAction, ids: string[]) =>
+	!isActing.value &&
+	canEdit.value &&
+	ids.length > 0 &&
+	(operation === "deleteRoom" || isArchiveEnabled.value) &&
+	permittedForAll(operation, ids);
+
+const showOwnerHint = computed(
+	() =>
+		!permittedForAll("deleteRoom", selectedRoomIds.value) ||
+		(isArchiveEnabled.value && !permittedForAll("archiveRoom", selectedRoomIds.value))
+);
+
+// Requests run one after another; the selection keeps the rooms that could not be changed.
+// A bulk action reports one summary instead of an error per room.
+// Resolves to the rooms that were changed.
+const runRoomAction = async (operation: RoomAction, ids: string[], options: { silent?: boolean } = {}) => {
+	const completed: string[] = [];
+	isActing.value = true;
+	runningOperation.value = operation;
+	try {
+		for (const id of ids) {
+			const result = await roomStore[operation](id, options);
+			if (result.success) {
+				completed.push(id);
+				selection.roomIds = selection.roomIds.filter((selected) => selected !== id);
+			}
+		}
+		if (completed.length > 0) await arrangementStore.loadOverview();
+	} finally {
+		runningOperation.value = undefined;
+		isActing.value = false;
 	}
-});
+	return completed;
+};
 
-// Undo: offered through the same success notification with an undo action that archiving uses.
-const UNDO_DURATION_MS = 10000;
+const archiveResultKeys = { done: "archived", partial: "archivedPartial", failed: "archiveFailed" } as const;
+
+// Restores exactly the rooms that were archived; the overview is reloaded so they appear again.
+const undoArchive = async (roomIds: string[]) => {
+	const restored: string[] = [];
+	for (const id of roomIds) {
+		const { success } = await roomStore.unarchiveRoom(id, { silent: true });
+		if (success) restored.push(id);
+	}
+	if (restored.length > 0) await arrangementStore.loadOverview();
+	const count = restored.length;
+	if (count === roomIds.length) notifySuccess(t("pages.rooms.archived.restore.success", { count }, count));
+	else if (count > 0) notifyWarning(t("pages.rooms.archived.restore.partial", { count, total: roomIds.length }));
+	else notifyError(t("pages.rooms.groups.selection.restoreFailed", { count: roomIds.length }, roomIds.length));
+	if (restored[0]) await focusRoom(restored[0]);
+};
+
+// Archived rooms leave the page, so a mis-click on "Alle" must be easy to revert.
+const notifyArchived = (text: string, roomIds: string[], status: "success" | "warning" = "success") =>
+	useNotificationStore().notify({
+		text,
+		status,
+		duration: 10000,
+		action: { text: t("common.actions.undo"), handler: () => undoArchive(roomIds) },
+	});
+
+// One summary for the whole selection; the archived part can be undone, the failed rooms stay selected.
+const notifyArchiveResult = (completed: string[], total: number) => {
+	const key = (name: string) => `pages.rooms.groups.selection.${name}`;
+	const count = completed.length;
+	if (count === total) notifyArchived(t(key(archiveResultKeys.done), { count }, count), completed);
+	else if (count > 0) notifyArchived(t(key(archiveResultKeys.partial), { count, total }), completed, "warning");
+	else notifyError(t(key(archiveResultKeys.failed), { count: total }, total));
+};
+
+// Deleting asks no confirmation: the rooms disappear at once and are only deleted after a delay, unless the deletion is
+// undone from its notification. Once decided, the arrangement is loaded again.
+const scheduleDeletion = async (ids: string[]) => {
+	const targets = ids.flatMap((id) => {
+		const room = roomsById.value.get(id);
+		return room ? [{ id, name: room.name }] : [];
+	});
+	const outcome = await roomStore.scheduleDeletion(targets);
+	if (outcome.deleted.length > 0) await arrangementStore.loadOverview({ silent: true });
+	return outcome;
+};
+
+const actOnSelection = async (operation: RoomAction) => {
+	const ids = [...selectedRoomIds.value];
+	if (!canActOn(operation, ids)) return;
+
+	if (operation === "deleteRoom") {
+		await endSelection();
+		const outcome = await scheduleDeletion(ids);
+		if (outcome.undone && ids[0]) await focusRoom(ids[0]);
+		return;
+	}
+	const completed = await runRoomAction(operation, ids, { silent: true });
+	notifyArchiveResult(completed, ids.length);
+	if (completed.length === ids.length) await endSelection();
+};
+
+// The card disappears, so focus moves to its neighbour, else to its section.
+const focusSelectorAfterRemoval = (roomId: string) => {
+	const current = view.value;
+	const key = current ? findRoomSectionKey(current, roomId) : undefined;
+	if (!current || key === undefined) return roomsMenuSelector;
+	const sectionRooms = getSectionRooms(current, key) ?? [];
+	const index = sectionRooms.findIndex((room) => room.id === roomId);
+	const neighbour = sectionRooms[index + 1] ?? sectionRooms[index - 1];
+	if (neighbour) return roomMenuSelector(neighbour.id);
+	return groupMenuSelector(key);
+};
+
+const focusAfterRemoval = async (selector: string) => {
+	await nextTick();
+	if (!focusElement(selector)) focusElement(selectionStartSelector);
+};
+
+const deleteSingleRoom = async (room: RoomItem) => {
+	if (!canActOn("deleteRoom", [room.id])) return;
+
+	const focusSelector = focusSelectorAfterRemoval(room.id);
+	const deletion = scheduleDeletion([room.id]);
+	await focusAfterRemoval(focusSelector);
+	if ((await deletion).undone) await focusRoom(room.id);
+};
+
+// Same feedback as archiving from the room page, including its undo.
+const archiveSingleRoom = async (room: RoomItem) => {
+	if (!canActOn("archiveRoom", [room.id])) return;
+
+	const focusSelector = focusSelectorAfterRemoval(room.id);
+	if ((await runRoomAction("archiveRoom", [room.id])).length === 0) return;
+	useNotificationStore().notify({
+		text: t("pages.rooms.archive.success", { roomName: room.name }),
+		status: "success",
+		duration: 10000,
+		action: {
+			text: t("common.actions.undo"),
+			handler: async () => {
+				const { success } = await roomStore.unarchiveRoom(room.id);
+				if (!success) return;
+				await arrangementStore.loadOverview();
+				await focusRoom(room.id);
+			},
+		},
+	});
+	await focusAfterRemoval(focusSelector);
+};
+
+// Undo: offered through the success notification with an undo action that archiving uses as well.
+// It stays until it is closed or a later change ends the offer, so there is enough time to reach it.
 let removeUndoNotification: (() => void) | undefined;
 
 const sectionName = (name: string | null) => name ?? t("pages.rooms.groups.ungrouped");
 
-const describeUndo = (description: RoomArrangementUndoDescription) => {
+// Group names are unique; a reorder of "Ungrouped" is described without a name.
+const findMovedSection = (groupId: string | null) =>
+	sections.value.find((section) => section.id === (groupId ?? UNGROUPED_SECTION_KEY));
+
+const describeUndo = (description: RoomArrangementUndoDescription, roomIds: string[]) => {
 	switch (description.kind) {
-		case "moveRoom":
+		case "moveRoom": {
+			const position = roomIds[0] ? roomPosition(roomIds[0]) : 0;
+			if (description.reordered && position > 0) {
+				return t("pages.rooms.groups.announce.roomReordered", {
+					name: description.roomName,
+					target: sectionName(description.targetName),
+					position,
+				});
+			}
 			if (description.reordered) return t("pages.rooms.groups.undo.roomReordered", { name: description.roomName });
 			return t(
 				description.targetCollapsed
@@ -869,48 +943,159 @@ const describeUndo = (description: RoomArrangementUndoDescription) => {
 					: "pages.rooms.groups.undo.roomMoved",
 				{ name: description.roomName, target: sectionName(description.targetName) }
 			);
-		case "moveRooms":
+		}
+		case "moveRooms": {
+			const count = Math.min(lastMovedCount || description.count, description.count);
 			return t(
-				"pages.rooms.groups.undo.roomsMoved",
-				{ count: description.count, target: sectionName(description.targetName) },
-				description.count
+				description.targetCollapsed
+					? "pages.rooms.groups.notification.roomsMovedIntoCollapsed"
+					: "pages.rooms.groups.undo.roomsMoved",
+				{ count, target: sectionName(description.targetName) },
+				count
 			);
+		}
 		case "deleteGroup":
-			return t("pages.rooms.groups.announce.deleted", { name: description.groupName });
-		case "reorderGroups":
-			return t("pages.rooms.groups.undo.groupMoved", { name: description.groupName });
+			return t(
+				description.roomCount > 0 ? "pages.rooms.groups.announce.deleted" : "pages.rooms.groups.announce.deletedEmpty",
+				{
+					name: description.groupName,
+				}
+			);
+		case "reorderGroups": {
+			const section = findMovedSection(description.groupId);
+			if (!section) return t("pages.rooms.groups.undo.groupMoved", { name: sectionName(description.groupName) });
+			return t("pages.rooms.groups.announce.groupMoved", {
+				name: section.name,
+				position: groupPosition(section.id),
+			});
+		}
 	}
 };
 
-const onUndo = async () => {
-	const isUndone = await arrangementStore.undo();
-	if (isUndone) notifyOnScreenReader(t("pages.rooms.groups.undo.done"));
+// The undo action in the notification disappears, so focus goes to what was restored.
+const focusAfterUndo = async (description: RoomArrangementUndoDescription, roomIds: string[]) => {
+	await nextTick();
+	switch (description.kind) {
+		case "moveRoom":
+		case "moveRooms":
+			if (roomIds[0]) await focusRoom(roomIds[0]);
+			return;
+		case "deleteGroup": {
+			const group = groups.value.find((candidate) => candidate.name === description.groupName);
+			if (group) focusElement(headingSelector(group.id));
+			return;
+		}
+		case "reorderGroups": {
+			const section = findMovedSection(description.groupId);
+			if (section) focusElement(groupMenuSelector(section.id));
+			return;
+		}
+	}
 };
 
-watch(undoId, (id) => {
+const onUndo = async (description: RoomArrangementUndoDescription, roomIds: string[]) => {
+	const isUndone = await arrangementStore.undo();
+	// Refused, e.g. while another change is saved: the notification was already closed, so it is offered again.
+	if (!isUndone && isUndoOffered.value) showUndoNotification();
+	if (!isUndone) {
+		await focusAfterClose(description, roomIds);
+		return;
+	}
+	notifyOnScreenReader(t("pages.rooms.groups.undo.done"));
+	await focusAfterUndo(description, roomIds);
+};
+
+const removeUndo = () => {
 	removeUndoNotification?.();
 	removeUndoNotification = undefined;
-	if (id === undefined || !isUndoOffered.value || !undoDescription.value) return;
-	removeUndoNotification = useNotificationStore().notify({
-		text: describeUndo(undoDescription.value),
+};
+
+// Closing the notification removes its buttons; focus goes to what the change was about instead of the page.
+const focusAfterClose = async (description: RoomArrangementUndoDescription, roomIds: string[]) => {
+	await nextTick();
+	switch (description.kind) {
+		case "moveRoom":
+		case "moveRooms":
+			if (roomIds[0]) await focusRoom(roomIds[0]);
+			return;
+		case "deleteGroup":
+			focusElement(roomsMenuSelector);
+			return;
+		case "reorderGroups": {
+			const section = findMovedSection(description.groupId);
+			if (section) focusElement(groupMenuSelector(section.id));
+			return;
+		}
+	}
+};
+
+// After a move into a group created in the move dialog, undo only reverts the move; the new, empty group remains.
+const showUndoNotification = () => {
+	removeUndo();
+	const description = undoDescription.value;
+	if (!isUndoOffered.value || !description) return;
+	const roomIds = description.kind === "moveRoom" || description.kind === "moveRooms" ? [...lastMovedRoomIds] : [];
+	const remove = useNotificationStore().notify({
+		text: describeUndo(description, roomIds),
 		status: "success",
-		duration: UNDO_DURATION_MS,
-		action: { text: t("common.actions.undo"), handler: onUndo },
+		autoClose: false,
+		action: { text: t("common.actions.undo"), handler: () => onUndo(description, roomIds) },
+		onClose: () => {
+			if (removeUndoNotification === remove) removeUndoNotification = undefined;
+			void focusAfterClose(description, roomIds);
+		},
 	});
+	removeUndoNotification = remove;
+};
+
+// Mouse and touch users who carry on elsewhere no longer need the offer; keyboard users keep it until they act.
+const isInsideNotification = (target: EventTarget | null) =>
+	target instanceof Element && target.closest(".alert-wrapper, .alert-wrapper-mobile") !== null;
+// Only mouse presses: on touch screens a pointerdown also starts scrolling, e.g. to look where the rooms went.
+useEventListener(document, "pointerdown", (event: PointerEvent) => {
+	if (event.pointerType !== "mouse" || event.target === document.documentElement) return;
+	if (removeUndoNotification && !isInsideNotification(event.target)) removeUndo();
 });
+
+watch(undoId, showUndoNotification);
 
 // A later change ends the undo offer, so its notification must not stay clickable.
 watch(isUndoOffered, (offered) => {
-	if (!offered && !isUndoing.value) {
-		removeUndoNotification?.();
-		removeUndoNotification = undefined;
-	}
+	if (!offered && !isUndoing.value) removeUndo();
+});
+
+// Notifications appear below the sticky selection bar instead of covering its buttons.
+const ALERT_TOP_PROPERTY = "--alert-wrapper-top";
+onMounted(() =>
+	document.documentElement.style.setProperty(
+		ALERT_TOP_PROPERTY,
+		"calc(var(--topbar-height, 0px) + var(--room-selection-toolbar-height, 56px) + 8px)"
+	)
+);
+
+// Leaving the page ends the offer: the notification would otherwise outlive the arrangement it refers to.
+onBeforeUnmount(() => {
+	document.documentElement.style.removeProperty(ALERT_TOP_PROPERTY);
+	removeUndo();
+	arrangementStore.dismissUndo();
 });
 
 defineExpose({ openCreateDialog, startSelection });
 </script>
 
 <style scoped>
+/* Scrolling a focused room or control into view keeps it clear of the top bar and the sticky selection bar. Set only
+   here: on the sticky bar itself it would scroll the page whenever one of its buttons gets focus. */
+.room-group-list :is(a, button, input, [tabindex]) {
+	scroll-margin-top: calc(var(--topbar-height, 0px) + var(--room-selection-toolbar-height, 56px) + 8px);
+}
+
+@media (max-height: 500px) {
+	.room-group-list :is(a, button, input, [tabindex]) {
+		scroll-margin-top: calc(var(--topbar-height, 0px) + 8px);
+	}
+}
+
 .room-group-list {
 	display: flex;
 	flex-direction: column;
@@ -922,50 +1107,5 @@ defineExpose({ openCreateDialog, startSelection });
 
 .room-grouped-overview :deep(.room-group-section--collapsed) {
 	margin-bottom: 8px;
-}
-
-.room-group-add-row :deep(.v-btn__content) {
-	white-space: normal;
-}
-
-.room-selection-summary {
-	flex: 1 1 auto;
-	min-width: 0;
-}
-
-.room-selection-bar--xs .room-selection-summary {
-	flex: 1 1 8rem;
-}
-
-.room-selection-bar--xs .room-selection-actions {
-	width: 100%;
-	display: grid !important;
-	grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
-}
-
-.room-selection-actions :deep(.v-btn__content) {
-	white-space: normal;
-	overflow-wrap: anywhere;
-}
-.room-selection-actions .v-btn {
-	min-height: 44px;
-	height: auto;
-	padding-block: 6px;
-}
-
-/* Keep list actions beside the selection entry point while scrolling. */
-.room-selection-bar {
-	border: 1px solid rgba(var(--v-theme-on-surface), 0.18);
-	position: sticky;
-	top: var(--topbar-height, 0px);
-	z-index: 5;
-	background-color: rgb(var(--v-theme-surface));
-	color: rgb(var(--v-theme-on-surface));
-}
-
-.room-selection-bar--active {
-	background-color: color-mix(in srgb, rgb(var(--v-theme-primary)) 8%, rgb(var(--v-theme-surface)));
-	color: rgb(var(--v-theme-on-surface));
-	border-color: rgb(var(--v-theme-primary));
 }
 </style>

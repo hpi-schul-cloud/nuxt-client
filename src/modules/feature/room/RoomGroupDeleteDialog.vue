@@ -9,7 +9,7 @@
 		@cancel="emit('cancel')"
 	>
 		<template #content>
-			<p class="mb-2" data-testid="room-group-delete-text">{{ text }}</p>
+			<p class="room-delete-description mb-3" data-testid="room-group-delete-text">{{ text }}</p>
 			<VCheckbox
 				v-model="dontAskAgain"
 				:label="t('pages.rooms.groups.deleteDialog.dontAskAgain')"
@@ -21,6 +21,7 @@
 		<template #actions>
 			<SvsDialogBtnCancel data-testid="room-group-delete-cancel" :disabled="isDeleting" @click="emit('cancel')" />
 			<SvsDialogBtnConfirm
+				color="error"
 				data-testid="room-group-delete-confirm"
 				text-lang-key="common.actions.delete"
 				:disabled="isDeleting"
@@ -65,3 +66,9 @@ watch(
 	{ immediate: true }
 );
 </script>
+
+<style scoped>
+.room-delete-description {
+	overflow-wrap: anywhere;
+}
+</style>

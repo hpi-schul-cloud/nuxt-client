@@ -144,10 +144,11 @@ describe("@feature-room/RoomGrid", () => {
 			expect(useRoomStore().moveRoom).not.toHaveBeenCalled();
 		});
 
-		it("is not an application widget and gives no arrow key instruction", async () => {
+		it("is a list of cards instead of an application widget and gives no arrow key instruction", async () => {
 			const { wrapper } = setupGrouped();
 
-			expect(wrapper.attributes("role")).toBeUndefined();
+			expect(wrapper.attributes("role")).toBe("list");
+			expect(wrapper.findAll(".room-grid-item").every((item) => item.attributes("role") === "listitem")).toBe(true);
 			await wrapper.trigger("focusin");
 			expect(notifyOnScreenReader).not.toHaveBeenCalledWith("common.instructions.orderBy.arrowKeys");
 		});
@@ -169,12 +170,18 @@ describe("@feature-room/RoomGrid", () => {
 			]);
 		});
 
-		it("turns dragging and keyboard reordering off in selection mode", async () => {
-			const { wrapper } = setupGrouped();
+		it("allows dragging only the selected cards in selection mode", async () => {
+			const { wrapper, rooms } = setupGrouped();
 			await wrapper.setProps({ selectable: true });
 
 			expect(wrapper.findAllComponents(RoomGridItem).every((item) => item.props("selectable"))).toBe(true);
 			expect(wrapper.findAll(".draggable")).toHaveLength(0);
+			await wrapper.setProps({ selectedRoomIds: [rooms[1].id, rooms[2].id] });
+			expect(wrapper.findAllComponents(RoomGridItem).map((card) => card.classes().includes("draggable"))).toEqual([
+				false,
+				true,
+				true,
+			]);
 			wrapper.findAllComponents(RoomGridItem)[0].vm.$emit("keydown", { key: "ArrowRight" });
 			expect(wrapper.emitted("drop")).toBeUndefined();
 		});

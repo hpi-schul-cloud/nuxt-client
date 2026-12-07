@@ -1,7 +1,7 @@
 <template>
 	<DefaultWireframe max-width="full" :fab-items="fabAction" main-with-bottom-padding>
 		<template #header>
-			<div class="d-flex flex-wrap align-center ga-2">
+			<div class="d-flex align-center">
 				<h1>{{ t("pages.rooms.title") }}</h1>
 				<KebabMenu
 					v-if="isRoomArchiveFeatureEnabled || isRoomGroupingEnabled"
@@ -43,12 +43,6 @@
 						{{ t("pages.rooms.archived.title") }}
 					</KebabMenuAction>
 				</KebabMenu>
-				<!-- Grouped overview: a regular header action instead of the floating button, which covered controls. -->
-				<div v-if="isHeaderCreateButtonVisible" class="ml-auto" data-testid="fab-add-room">
-					<VBtn color="primary" :variant="xs ? 'text' : 'flat'" height="40" :prepend-icon="mdiPlus" to="/rooms/new">
-						{{ t(xs ? "common.actions.create" : "pages.rooms.fab.title") }}
-					</VBtn>
-				</div>
 			</div>
 		</template>
 		<RoomsWelcomeInfo class="mt-8" />
@@ -95,13 +89,11 @@ import { DefaultWireframe } from "@ui-layout";
 import { useTitle } from "@vueuse/core";
 import { sortBy } from "lodash-es";
 import { storeToRefs } from "pinia";
-import { computed, onMounted, ref, toValue, useTemplateRef, watch } from "vue";
+import { computed, nextTick, onMounted, ref, toValue, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
-import { useDisplay } from "vuetify";
 
 const { t } = useI18n();
-const { xs } = useDisplay();
 const route = useRoute();
 const router = useRouter();
 const { rooms, isLoading, isEmpty } = storeToRefs(useRoomStore());
@@ -115,6 +107,8 @@ const {
 	isEmpty: isArrangementEmpty,
 	isReady: isArrangementReady,
 	groups: arrangementGroups,
+	view: arrangementView,
+	ungroupedCollapsed,
 } = storeToRefs(arrangementStore);
 const { notifyOnScreenReader } = useAriaLiveNotifier();
 
@@ -124,12 +118,18 @@ useTitle(pageTitle);
 const isRoomArchiveFeatureEnabled = computed(() => useEnvConfig().value.FEATURE_ROOM_ARCHIVE_ENABLED);
 const isRoomGroupingEnabled = computed(() => useEnvConfig().value.FEATURE_ROOM_GROUPING_ENABLED);
 
+// Collapsed states of all shown sections; "Ungrouped" is only shown while it has rooms.
+const sectionCollapsedStates = computed(() => {
+	if (!isRoomGroupingEnabled.value || !isArrangementReady.value) return [];
+	const states = arrangementGroups.value.map((group) => group.collapsed);
+	if ((arrangementView.value?.ungrouped.length ?? 0) > 0) states.push(ungroupedCollapsed.value);
+	return states;
+});
+// Without named groups, "Ungrouped" only gets a heading to expand it again once it is collapsed.
 const isCollapseAllVisible = computed(
-	() => isRoomGroupingEnabled.value && isArrangementReady.value && arrangementGroups.value.some((g) => !g.collapsed)
+	() => arrangementGroups.value.length > 0 && sectionCollapsedStates.value.some((collapsed) => !collapsed)
 );
-const isExpandAllVisible = computed(
-	() => isRoomGroupingEnabled.value && isArrangementReady.value && arrangementGroups.value.some((g) => g.collapsed)
-);
+const isExpandAllVisible = computed(() => sectionCollapsedStates.value.some((collapsed) => collapsed));
 
 const setAllGroupsCollapsed = async (collapsed: boolean) => {
 	const isApplied = await arrangementStore.setAllGroupsCollapsed(collapsed);
@@ -148,11 +148,8 @@ const roomsMenuSelector = "[data-testid='rooms-menu']";
 
 const canCreateRoom = computed(() => toValue(useAppStore().hasPermission(Permission.SCHOOL_CREATE_ROOM)));
 
-const isHeaderCreateButtonVisible = computed(() => isRoomGroupingEnabled.value && canCreateRoom.value);
-
-// The floating button is only used for the flat list; the grouped overview has a header action instead.
 const fabAction = computed(() => {
-	if (isRoomGroupingEnabled.value || !canCreateRoom.value) return;
+	if (!canCreateRoom.value) return;
 
 	return [
 		{
@@ -208,7 +205,11 @@ watch(
 	{ immediate: true }
 );
 
-onMounted(() => {
-	loadRooms();
+onMounted(async () => {
+	await loadRooms();
+	if (route.hash?.startsWith("#room-group-")) {
+		await nextTick();
+		document.getElementById(route.hash.slice(1))?.scrollIntoView({ block: "start" });
+	}
 });
 </script>

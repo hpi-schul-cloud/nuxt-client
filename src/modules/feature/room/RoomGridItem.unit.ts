@@ -1,6 +1,6 @@
 import RoomGridItem from "./RoomGridItem.vue";
 import { RoomColor } from "@/types/room/Room";
-import { roomItemFactory } from "@@/tests/test-utils";
+import { createTestEnvStore, roomItemFactory } from "@@/tests/test-utils";
 import { createTestSchoolStore } from "@@/tests/test-utils/factory/school-test.utils";
 import { createTestingI18n, createTestingVuetify } from "@@/tests/test-utils/setup";
 import { RoomItemResponseAllowedOperations } from "@api-server";
@@ -135,6 +135,53 @@ describe("@feature-room/RoomGridItem", () => {
 			const byTestId = (testId: string) => actions.find((a) => a.attributes("data-testid") === testId);
 			expect(byTestId("room-card-menu-move-earlier")?.props("disabled")).toBe(true);
 			expect(byTestId("room-card-menu-move-later")?.props("disabled")).toBe(false);
+		});
+
+		it("labels archiving and deleting with the room, for rooms the user may archive and delete", async () => {
+			createTestEnvStore({ FEATURE_ROOM_ARCHIVE_ENABLED: true });
+			const ownedRoom = {
+				...mockRoom,
+				allowedOperations: {
+					arrangeRooms: true,
+					archiveRoom: true,
+					deleteRoom: true,
+				} as unknown as RoomItemResponseAllowedOperations,
+			};
+			const { wrapper } = setup({ room: ownedRoom, index: 0, showArrangeMenu: true });
+			await wrapper.get("[data-testid=room-card-menu]").trigger("click");
+
+			const actions = wrapper.findAllComponents(KebabMenuAction);
+			const byTestId = (testId: string) => actions.find((a) => a.attributes("data-testid") === testId);
+			expect(byTestId("room-card-menu-archive")?.text()).toBe("pages.rooms.groups.roomMenu.archive");
+			expect(byTestId("room-card-menu-delete")?.text()).toBe("pages.rooms.groups.roomMenu.delete");
+
+			await byTestId("room-card-menu-delete")?.trigger("click");
+			expect(wrapper.emitted("delete-room")).toHaveLength(1);
+		});
+
+		it("does not offer archiving or deleting rooms the user does not own", async () => {
+			createTestEnvStore({ FEATURE_ROOM_ARCHIVE_ENABLED: true });
+			const { wrapper } = setup({ room: arrangeableRoom, index: 0, showArrangeMenu: true });
+			await wrapper.get("[data-testid=room-card-menu]").trigger("click");
+
+			const testIds = wrapper.findAllComponents(KebabMenuAction).map((a) => a.attributes("data-testid"));
+			expect(testIds).not.toContain("room-card-menu-archive");
+			expect(testIds).not.toContain("room-card-menu-delete");
+		});
+
+		it("keeps the initials out of the link name", () => {
+			const { wrapper } = setup({ room: arrangeableRoom, index: 0, showArrangeMenu: true });
+
+			expect(wrapper.get("[data-testid=room-avatar-0]").attributes("aria-hidden")).toBe("true");
+		});
+
+		it("separates the name and the member count in the link name", () => {
+			const { wrapper } = setup({ room: arrangeableRoom, index: 0, showArrangeMenu: true });
+
+			const separator = wrapper.get(".room-link-item .d-sr-only");
+			expect(separator.text()).toBe(",");
+			const text = wrapper.get(".room-link-item").text();
+			expect(text.indexOf(arrangeableRoom.name)).toBeLessThan(text.indexOf(","));
 		});
 
 		it("disables all arrange actions while a change is being saved", async () => {

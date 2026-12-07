@@ -1,11 +1,16 @@
 <template>
 	<VCard
 		class="room-grid-item d-flex flex-column"
-		:class="{ 'room-grid-item--selectable': isSelectable, 'room-grid-item--selected': isSelectable && selected }"
+		:class="{
+			'room-grid-item--compact': compact,
+			'room-grid-item--selectable': isSelectable,
+			'room-grid-item--selected': isSelectable && selected,
+		}"
 		:data-testid="`board-grid-item-${index}`"
 		:data-room-id="room.id"
 		:ripple="false"
-		variant="elevated"
+		:variant="compact ? 'flat' : 'elevated'"
+		:border="compact"
 	>
 		<VCardItem
 			class="d-block flex-grow-1"
@@ -15,8 +20,18 @@
 			<!-- In selection mode, card interactions stay within the selection. -->
 			<component :is="selectable ? 'div' : RouterLink" v-bind="linkAttrs" class="room-link-item overflow-visible">
 				<VBadge :model-value="room.isLocked" bordered :icon="mdiLock" :data-testid="`room-badge-lock-${index}`">
-					<VAvatar rounded="lg" :class="avatarColor" class="room-grid-avatar" :data-testid="`room-avatar-${index}`">
-						<span class="text-h1 text-white text-decoration-none" :data-testid="`room-short-title-${index}`">
+					<VAvatar
+						rounded="lg"
+						:class="avatarColor"
+						class="room-grid-avatar"
+						aria-hidden="true"
+						:data-testid="`room-avatar-${index}`"
+					>
+						<span
+							:class="compact ? 'text-subtitle-1 font-weight-bold' : 'text-h1'"
+							class="text-white text-decoration-none"
+							:data-testid="`room-short-title-${index}`"
+						>
 							{{ roomShortName }}
 						</span>
 					</VAvatar>
@@ -25,8 +40,19 @@
 					<VCardTitle class="mb-1" :data-testid="`room--title-${index}`">
 						<component :is="titleTag" class="text-break text-body-1 font-weight-bold ma-0">{{ room.name }}</component>
 					</VCardTitle>
-					<div class="d-flex ga-2">
+					<!-- Keeps name and member count apart in the link's accessible name. -->
+					<span class="d-sr-only">, </span>
+					<div class="d-flex flex-wrap align-center ga-2">
+						<span
+							v-if="compact"
+							class="d-inline-flex align-center ga-1 text-body-2 text-medium-emphasis"
+							:data-testid="`room--member-count-${index}`"
+						>
+							<VIcon :icon="mdiAccountMultipleOutline" size="16" aria-hidden="true" />
+							{{ room.totalMembers }} {{ t("common.words.member", room.totalMembers) }}
+						</span>
 						<VChip
+							v-else
 							size="small"
 							:prepend-icon="mdiAccountMultipleOutline"
 							class="text-decoration-none"
@@ -45,16 +71,23 @@
 					</div>
 				</div>
 			</component>
-			<div v-if="isSelectable" class="room-card-menu" @click.stop>
+			<div v-if="isSelectable" class="room-card-menu d-flex align-center" @click.stop>
+				<VIcon
+					v-if="selected && showDragHandle && !arrangeDisabled"
+					:icon="mdiDrag"
+					aria-hidden="true"
+					class="cursor-grab"
+				/>
 				<VCheckbox
 					:model-value="selected"
+					:disabled="arrangeDisabled"
 					:aria-label="t('pages.rooms.groups.selection.selectRoom', { name: room.name })"
 					hide-details
 					data-testid="room-card-select"
 					@update:model-value="emit('select', $event === true)"
 				/>
 			</div>
-			<div v-else-if="isArrangeMenuVisible" class="room-card-menu">
+			<div v-else-if="isArrangeMenuVisible" class="room-card-menu room-card-menu--on-hover">
 				<KebabMenu
 					data-testid="room-card-menu"
 					:aria-label="t('pages.rooms.groups.roomMenu.ariaLabel', { name: room.name })"
@@ -90,7 +123,7 @@
 						:disabled="arrangeDisabled"
 						data-testid="room-card-menu-archive"
 						@click="emit('archive-room')"
-						>{{ t("pages.rooms.archive.menu") }}</KebabMenuAction
+						>{{ t("pages.rooms.groups.roomMenu.archive") }}</KebabMenuAction
 					>
 					<KebabMenuAction
 						v-if="room.allowedOperations?.deleteRoom"
@@ -98,12 +131,12 @@
 						:disabled="arrangeDisabled"
 						data-testid="room-card-menu-delete"
 						@click="emit('delete-room')"
-						>{{ t("common.actions.delete") }}</KebabMenuAction
+						>{{ t("pages.rooms.groups.roomMenu.delete") }}</KebabMenuAction
 					>
 				</KebabMenu>
 			</div>
 		</VCardItem>
-		<VCardActions v-if="!selectable" class="justify-end pr-4">
+		<VCardActions v-if="!selectable && !compact" class="justify-end pr-4">
 			<VBtn
 				:data-testid="`room-open-button-${index}`"
 				:disabled="room.isLocked"
@@ -127,6 +160,7 @@ import {
 	mdiArchiveOutline,
 	mdiArrowLeft,
 	mdiArrowRight,
+	mdiDrag,
 	mdiFolderMoveOutline,
 	mdiLock,
 	mdiTrashCanOutline,
@@ -140,6 +174,8 @@ const props = withDefaults(
 	defineProps<{
 		room: RoomItem;
 		index: number;
+		compact?: boolean;
+		showDragHandle?: boolean;
 		showArrangeMenu?: boolean;
 		canMoveEarlier?: boolean;
 		canMoveLater?: boolean;
@@ -153,6 +189,8 @@ const props = withDefaults(
 		selected?: boolean;
 	}>(),
 	{
+		compact: false,
+		showDragHandle: true,
 		selectable: false,
 		selected: false,
 		showArrangeMenu: false,
@@ -180,15 +218,23 @@ const { schoolDetails } = useSchoolStoreRefs();
 const isExternalSchool = computed(() => schoolDetails.value?.id !== props.room.schoolId);
 
 const roomPath = computed(() => `/rooms/${props.room.id}`);
-const roomShortName = computed(() => props.room?.name?.slice(0, 2) ?? "");
+const roomShortName = computed(() => Array.from(props.room.name.trim()).slice(0, 2).join(""));
 const avatarColor = computed(() => `room-color--${props.room.color}`);
 const roomAriaLabel = computed(() => `${t("common.labels.room")} ${props.room.name}`);
 const isSelectable = computed(() => props.selectable && props.room.allowedOperations?.arrangeRooms === true);
-const linkAttrs = computed(() => (props.selectable ? {} : { to: roomPath.value, tabindex: -1 }));
+const linkAttrs = computed(() =>
+	props.selectable
+		? {}
+		: {
+				to: roomPath.value,
+				tabindex: props.compact ? undefined : -1,
+				"data-testid": props.compact ? `room-open-button-${props.index}` : undefined,
+			}
+);
 
 // Focus goes to the checkbox, so keyboard users continue where the selection changed.
 const onCardBodyClick = (event: MouseEvent) => {
-	if (!isSelectable.value) return;
+	if (!isSelectable.value || props.arrangeDisabled) return;
 	emit("select", !props.selected);
 	const card = event.currentTarget instanceof HTMLElement ? event.currentTarget.closest(".room-grid-item") : null;
 	card?.querySelector<HTMLInputElement>("[data-testid='room-card-select'] input")?.focus();
@@ -200,6 +246,30 @@ const isArrangeMenuVisible = computed(
 </script>
 
 <style lang="scss" scoped>
+.room-grid-item--compact {
+	min-inline-size: 0;
+	border-radius: 8px;
+}
+.room-grid-item--compact .v-card-item {
+	padding-block: 16px;
+}
+.room-grid-item--compact .room-link-item {
+	align-items: center;
+	gap: 12px;
+	min-block-size: 48px;
+}
+.room-grid-item--compact .room-link-item > div:last-child {
+	min-inline-size: 0;
+	overflow-wrap: anywhere;
+}
+.room-grid-item--compact .room-grid-avatar {
+	width: 48px;
+	height: 48px;
+}
+.room-grid-item--compact .room-card-menu {
+	inset-block-start: 50%;
+	transform: translateY(-50%);
+}
 .room-grid-item:focus-within {
 	outline: auto;
 }
@@ -249,6 +319,40 @@ const isArrangeMenuVisible = computed(
 	position: absolute;
 	inset-block-start: 8px;
 	inset-inline-end: 4px;
+}
+
+/* The room menu appears on hover, on keyboard focus and while it is open. Without hover (touch) it stays visible. */
+@media (hover: hover) and (pointer: fine) {
+	.room-card-menu--on-hover {
+		opacity: 0;
+		transition: opacity 0.15s ease-out;
+	}
+
+	.room-grid-item:hover .room-card-menu--on-hover,
+	.room-grid-item:focus-within .room-card-menu--on-hover,
+	.room-card-menu--on-hover:has([aria-expanded="true"]) {
+		opacity: 1;
+	}
+}
+
+.room-grid-item--selected.draggable .v-card-item {
+	cursor: grab;
+}
+
+.room-grid-item.sortable-fallback[data-drag-count]::before {
+	content: attr(data-drag-count);
+	position: absolute;
+	inset-block-end: 4px;
+	inset-inline-end: 4px;
+	padding: 2px 8px;
+	border-radius: 4px;
+	background-color: rgb(var(--v-theme-primary));
+	color: rgb(var(--v-theme-on-primary));
+	z-index: 1;
+}
+
+.room-grid-item--selected .room-grid-item__content--with-menu {
+	padding-inline-end: 76px;
 }
 
 .room-grid-avatar {

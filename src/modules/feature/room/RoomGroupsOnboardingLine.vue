@@ -1,11 +1,11 @@
 <template>
-	<InfoAlert class="room-groups-onboarding" data-testid="room-groups-onboarding">
+	<InfoAlert role="note" class="room-groups-onboarding" data-testid="room-groups-onboarding">
 		<!-- Optional guidance stays out of the live region and keeps its actions beside the explanation. -->
 		<h2 class="text-body-1 font-weight-bold mb-1">{{ t("pages.rooms.groups.onboarding.title") }}</h2>
 		<p class="room-groups-onboarding-text text-body-2 text-medium-emphasis mb-3">
 			{{ t("pages.rooms.groups.onboarding.text") }}
 		</p>
-		<div class="room-groups-onboarding-actions d-flex flex-wrap ga-2">
+		<div class="room-groups-onboarding-actions d-flex flex-wrap align-center ga-2">
 			<VBtn
 				variant="tonal"
 				color="primary"

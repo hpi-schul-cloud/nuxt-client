@@ -34,7 +34,7 @@ import { setActivePinia } from "pinia";
 import { Mocked } from "vitest";
 import { nextTick, toValue } from "vue";
 import { createRouterMock, injectRouterMock, RouterMock } from "vue-router-mock";
-import { VBtn, VSkeletonLoader } from "vuetify/components";
+import { VSkeletonLoader } from "vuetify/components";
 
 vi.mock("@feature-import/import-flow.composable");
 
@@ -353,7 +353,8 @@ describe("RoomsPage", () => {
 				await flushPromises();
 
 				expect(wrapper.findComponent(EmptyState).exists()).toBe(true);
-				expect(wrapper.find("[data-testid='room-group-add']").exists()).toBe(true);
+				await wrapper.get("[data-testid='rooms-menu']").trigger("click");
+				expect(document.querySelector("[data-testid='rooms-menu-add-group']")).toBeTruthy();
 			});
 
 			it("should not show the empty state when only an empty group exists", async () => {
@@ -451,6 +452,29 @@ describe("RoomsPage", () => {
 				expect(menuAction(actionsAfter, "rooms-menu-expand-all-groups")).toBeDefined();
 			});
 
+			it("should consider the collapsed ungrouped section for collapsing and expanding all", async () => {
+				const rooms = roomItemFactory.buildList(1);
+				const groups = [roomGroupResponseFactory.build({ collapsed: true })];
+				mockArrangementApi({ groups, ungroupedRoomIds: rooms.map((room) => room.id), ungroupedCollapsed: false });
+				const { wrapper } = setup(rooms, false, { FEATURE_ROOM_GROUPING_ENABLED: true });
+				await flushPromises();
+
+				const actions = await openRoomsMenu(wrapper);
+				expect(menuAction(actions, "rooms-menu-collapse-all-groups")).toBeDefined();
+				expect(menuAction(actions, "rooms-menu-expand-all-groups")).toBeDefined();
+			});
+
+			it("should offer expanding all when only the ungrouped section is collapsed", async () => {
+				const rooms = roomItemFactory.buildList(1);
+				const groups = [roomGroupResponseFactory.build({ collapsed: false })];
+				mockArrangementApi({ groups, ungroupedRoomIds: rooms.map((room) => room.id), ungroupedCollapsed: true });
+				const { wrapper } = setup(rooms, false, { FEATURE_ROOM_GROUPING_ENABLED: true });
+				await flushPromises();
+
+				const actions = await openRoomsMenu(wrapper);
+				expect(menuAction(actions, "rooms-menu-expand-all-groups")).toBeDefined();
+			});
+
 			it("should not offer collapsing or expanding all groups without groups", async () => {
 				mockArrangementApi();
 				const { wrapper } = setup(undefined, false, { FEATURE_ROOM_GROUPING_ENABLED: true });
@@ -482,33 +506,27 @@ describe("RoomsPage", () => {
 				expect(wrapper.findAll("[data-testid=room-card-select]")).toHaveLength(2);
 			});
 
-			it("should show a header create button instead of the floating button", async () => {
+			it("should offer creating a room with the same floating button as the flat list", async () => {
 				mockArrangementApi({ groups: [roomGroupResponseFactory.build()] });
 				const { wrapper } = setup(undefined, false, { FEATURE_ROOM_GROUPING_ENABLED: true });
 				await flushPromises();
 
-				expect(wrapper.findComponent(DefaultWireframe).props("fabItems")).toBeUndefined();
-				const button = wrapper.get("[data-testid=fab-add-room]").getComponent(VBtn);
-				expect(button.props("to")).toBe("/rooms/new");
-				expect(button.text()).toBe("pages.rooms.fab.title");
-				expect(button.props("color")).toBe("primary");
+				expect(wrapper.findComponent(DefaultWireframe).props("fabItems")).toEqual([
+					expect.objectContaining({ to: "/rooms/new", label: "pages.rooms.fab.title", dataTestId: "fab-add-room" }),
+				]);
 			});
 
-			it("should keep the header create button while rooms are selected", async () => {
+			it("should keep the create button while rooms are selected", async () => {
 				mockArrangementApi({ groups: [roomGroupResponseFactory.build()] });
 				const { wrapper } = setup(undefined, false, { FEATURE_ROOM_GROUPING_ENABLED: true });
 				await flushPromises();
 
 				wrapper.findComponent(RoomGroupedOverview).vm.$emit("selection-change", true);
 				await flushPromises();
-				expect(wrapper.find("[data-testid=fab-add-room]").exists()).toBe(true);
-
-				wrapper.findComponent(RoomGroupedOverview).vm.$emit("selection-change", false);
-				await flushPromises();
-				expect(wrapper.find("[data-testid=fab-add-room]").exists()).toBe(true);
+				expect(wrapper.findComponent(DefaultWireframe).props("fabItems")).toHaveLength(1);
 			});
 
-			it("should not show the header create button without the permission", async () => {
+			it("should not offer creating a room without the permission", async () => {
 				mockArrangementApi();
 				const { wrapper } = setup(undefined, false, { FEATURE_ROOM_GROUPING_ENABLED: true });
 				createTestAppStoreWithPermissions([]);
@@ -546,7 +564,7 @@ describe("RoomsPage", () => {
 					Object.defineProperty(window, "innerWidth", { writable: true, configurable: true, value: 1024 });
 				});
 
-				it("should use short labels for create and select", async () => {
+				it("should use the short label for selecting", async () => {
 					const rooms = roomItemFactory.buildList(2, {
 						allowedOperations: { arrangeRooms: true } as unknown as RoomItemResponseAllowedOperations,
 					});
@@ -557,9 +575,6 @@ describe("RoomsPage", () => {
 					const { wrapper } = setup(rooms, false, { FEATURE_ROOM_GROUPING_ENABLED: true });
 					await flushPromises();
 
-					const create = wrapper.get("[data-testid=fab-add-room]").getComponent(VBtn);
-					expect(create.text()).toBe("common.actions.create");
-					expect(create.props("variant")).toBe("text");
 					expect(wrapper.get("[data-testid=room-selection-start]").text()).toBe(
 						"pages.rooms.groups.selection.startShort"
 					);

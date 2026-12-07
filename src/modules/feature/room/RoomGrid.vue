@@ -1,7 +1,7 @@
 <template>
 	<Sortable
 		ref="gridRef"
-		:role="readonly || isGrouped ? undefined : 'application'"
+		:role="gridRole"
 		:aria-labelledby="labelledBy"
 		:list="rooms"
 		class="room-grid"
@@ -20,10 +20,18 @@
 				class="user-select-none room-grid-item"
 				:class="{ 'draggable cursor-grab': isRoomDraggable(element) }"
 				:room="element"
+				:role="isGrouped ? 'listitem' : undefined"
 				:index="indexOffset + index"
+				:compact="isGrouped || readonly"
+				:data-drag-count="
+					selectable && selectedRoomIds.length > 1
+						? t('pages.rooms.groups.roomCount', { count: selectedRoomIds.length }, selectedRoomIds.length)
+						: undefined
+				"
 				:show-arrange-menu="isGrouped && !readonly && !selectable"
-				:selectable="isGrouped && selectable"
-				:selected="selectedRoomIds.includes(element.id)"
+				:selectable="selectable"
+				:show-drag-handle="!readonly"
+				:selected="selectedIds.has(element.id)"
 				:can-move-to-group
 				:can-move-earlier="!disabled && index > 0"
 				:can-move-later="!disabled && index < rooms.length - 1"
@@ -81,7 +89,7 @@ const props = withDefaults(
 		labelledBy?: string;
 		/** Grouped mode only: another section exists that rooms can be moved to. */
 		canMoveToGroup?: boolean;
-		/** Grouped mode only: rooms are selected for a bulk move; dragging is off meanwhile. */
+		/** Grouped mode only: rooms are selected for a bulk move; selected cards can be dragged together. */
 		selectable?: boolean;
 		selectedRoomIds?: string[];
 	}>(),
@@ -119,6 +127,12 @@ const { fetchRooms, moveRoom } = useRoomStore();
 
 const isDragging = ref(false);
 const isGrouped = computed(() => props.sectionKey !== undefined);
+// The grouped grid is a plain list of links; only the legacy flat grid handles arrow keys itself.
+const gridRole = computed(() => {
+	if (isGrouped.value) return "list";
+	return props.readonly ? undefined : "application";
+});
+const selectedIds = computed(() => new Set(props.selectedRoomIds));
 const reducedMotion = usePreferredReducedMotion();
 
 const sortableOptions = computed(() => {
@@ -127,6 +141,8 @@ const sortableOptions = computed(() => {
 	}
 	return getSortableOptions({
 		group: ROOM_SORTABLE_GROUP,
+		filter: "button, input, .v-selection-control",
+		preventOnFilter: false,
 		disabled: props.readonly || props.disabled,
 		animation: reducedMotion.value === "reduce" ? 0 : 250,
 	});
@@ -137,7 +153,7 @@ const isRoomDraggable = (room: RoomItem) => {
 	if (!isGrouped.value) return true;
 	return (
 		!props.disabled &&
-		(!props.selectable || props.selectedRoomIds.includes(room.id)) &&
+		(!props.selectable || selectedIds.value.has(room.id)) &&
 		room.allowedOperations?.arrangeRooms === true
 	);
 };
@@ -256,9 +272,13 @@ const onArrowKeyDown = (e: KeyboardEvent, oldIndex: number) => {
 const containsElement = (element: EventTarget | Element | null) =>
 	element instanceof Node && (gridRef.value?.containerRef?.contains(element) ?? false);
 
+const isInsideOverlay = (element: EventTarget | null) =>
+	element instanceof Element && element.closest(".v-overlay__content") !== null;
+
 // Only remember focus while it is inside this grid, so other grids never steal it back.
+// A card menu is teleported into an overlay; the card's menu button stays the target to return to.
 const onFocusOut = (event: FocusEvent) => {
-	if (event.relatedTarget !== null && !containsElement(event.relatedTarget)) {
+	if (event.relatedTarget !== null && !containsElement(event.relatedTarget) && !isInsideOverlay(event.relatedTarget)) {
 		focusedRoom.value = undefined;
 	}
 };

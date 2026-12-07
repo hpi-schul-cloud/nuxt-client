@@ -49,19 +49,26 @@ describe("RoomGroupNameDialog", () => {
 		await nextTick();
 	};
 
-	const messages = () => document.querySelector("[data-testid='room-group-name-input'] .v-messages")?.textContent ?? "";
+	const messages = () => document.querySelector("[data-testid='room-group-name-error']")?.textContent ?? "";
+	const counter = () => document.querySelector("[data-testid='room-group-name-counter']");
 
 	const confirm = () => wrapper?.findComponent(SvsDialog).vm.$emit("confirm");
 
-	it("renders the input with a counter limited to 100 code points", async () => {
+	it("shows a counter in code points only once the name comes close to the limit", async () => {
 		setup();
 		await typeName("😀".repeat(3));
 
-		const field = wrapper?.findComponent(VTextField);
-		expect(field?.props("counter")).toBe(100);
-		expect(document.querySelector("[data-testid='room-group-name-input'] .v-counter")?.textContent).toContain(
-			"3 / 100"
-		);
+		expect(counter()).toBeNull();
+
+		await typeName("😀".repeat(80));
+		expect(counter()?.textContent).toContain("80 / 100");
+	});
+
+	it("names the group limit when the server rejects another group", () => {
+		setup({ serverError: "LIMIT" });
+
+		expect(messages()).toBe("pages.rooms.groups.validation.LIMIT");
+		expect(wrapper?.findComponent(VTextField).props("error")).toBe(true);
 	});
 
 	it("focuses the input when opened", () => {
@@ -83,6 +90,16 @@ describe("RoomGroupNameDialog", () => {
 
 		expect(messages()).toContain(key);
 		expect(wrapper?.emitted("submit")).toBeUndefined();
+	});
+
+	it("lets IME users finish composing a name before Enter submits it", async () => {
+		setup();
+		await typeName("日本語");
+		const field = wrapper!.getComponent(VTextField).get("input");
+		await field.trigger("keydown", { key: "Enter", isComposing: true });
+		expect(wrapper!.emitted("submit")).toBeUndefined();
+		await field.trigger("keydown", { key: "Enter" });
+		expect(wrapper!.emitted("submit")).toEqual([["日本語"]]);
 	});
 
 	it("emits the normalized name on submit", async () => {

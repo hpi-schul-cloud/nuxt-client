@@ -2,15 +2,24 @@ import { BoardLayout } from "@/types/board/Board";
 import { RoomBoardItem } from "@/types/room/Room";
 import { ShareTokenParentType } from "@/types/sharing/Token";
 import * as confirmDialogUtils from "@/utils/confirmation-dialog.utils";
-import { createTestAppStore, createTestRoomStore, mockComposable, mockedPiniaStoreTyping } from "@@/tests/test-utils";
+import {
+	createTestAppStore,
+	createTestEnvStore,
+	createTestRoomStore,
+	mockComposable,
+	mockedPiniaStoreTyping,
+	roomArrangementResponseFactory,
+	roomGroupResponseFactory,
+	roomItemFactory,
+} from "@@/tests/test-utils";
 import { roomBoardGridItemFactory, roomFactory } from "@@/tests/test-utils/factory/room";
 import { createTestingI18n, createTestingVuetify } from "@@/tests/test-utils/setup";
 import * as serverApi from "@api-server";
 import { CopyElementType, CopyStatusEnum } from "@api-server";
 import { useNotificationStore } from "@data-app";
-import { RoomVariant, useRoomDetailsStore } from "@data-room";
+import { RoomVariant, useRoomArrangementStore, useRoomDetailsStore } from "@data-room";
 import { useCopyFlow } from "@feature-copy";
-import { RoomBoardGrid, RoomMenu } from "@feature-room";
+import { RoomBoardGrid, RoomMenu, RoomMoveDialog } from "@feature-room";
 import { useShareFlow } from "@feature-share";
 import { RoomDetailsPage } from "@page-room";
 import { createTestingPinia } from "@pinia/testing";
@@ -50,6 +59,9 @@ describe("@pages/RoomsDetails.page.vue", () => {
 			roomBoards: RoomBoardItem[];
 			allowedOperations: Partial<serverApi.RoomItemResponseAllowedOperations> | undefined;
 			isArchived: boolean;
+			isGroupingEnabled: boolean;
+			/** A loaded arrangement, built for the id of the room shown. */
+			arrangement: (roomId: string) => Partial<serverApi.RoomArrangementResponse>;
 		}>
 	) => {
 		const { roomBoards } = {
@@ -63,7 +75,17 @@ describe("@pages/RoomsDetails.page.vue", () => {
 		});
 
 		setActivePinia(createTestingPinia());
-		const { roomStore } = createTestRoomStore();
+		const { roomStore } = createTestRoomStore([roomItemFactory.build({ id: room.id, name: room.name })]);
+		createTestEnvStore({ FEATURE_ROOM_GROUPING_ENABLED: options?.isGroupingEnabled ?? false });
+		if (options?.arrangement) {
+			const arrangement = roomArrangementResponseFactory.build(options.arrangement(room.id));
+			useRoomArrangementStore().$patch({
+				confirmed: arrangement,
+				working: arrangement,
+				arrangementStatus: "loaded",
+				roomsStatus: "loaded",
+			});
+		}
 
 		useRoomDetailsStore().$patch({
 			isLoading: false,
@@ -90,10 +112,12 @@ describe("@pages/RoomsDetails.page.vue", () => {
 		const roomDetailsStore = mockedPiniaStoreTyping(useRoomDetailsStore);
 		roomDetailsStore.updateBoardVisibility.mockResolvedValue({ success: false, error: new Error("Any") });
 		roomDetailsStore.deleteBoard.mockResolvedValue({ success: false });
+		const arrangementStore = mockedPiniaStoreTyping(useRoomArrangementStore);
 
 		return {
 			wrapper,
 			roomDetailsStore,
+			arrangementStore,
 			room,
 			router,
 			roomStore,
@@ -175,16 +199,31 @@ describe("@pages/RoomsDetails.page.vue", () => {
 	});
 
 	describe("when user deletes the room", () => {
-		it("should reroute to rooms overview page", async () => {
-			const { wrapper, router, roomStore } = setup({ allowedOperations: { accessRoom: true, deleteRoom: true } });
-
-			const menu = wrapper.getComponent({ name: "RoomMenu" });
-			await menu.vm.$emit("room:delete");
-
-			expect(roomStore.deleteRoom).toHaveBeenCalled();
-			expect(router.push).toHaveBeenCalledWith({
-				name: "rooms",
+		it("should schedule the undoable deletion and reroute to the rooms overview page", async () => {
+			const { wrapper, router, roomStore, room } = setup({
+				allowedOperations: { accessRoom: true, deleteRoom: true },
 			});
+			roomStore.scheduleDeletion.mockResolvedValue({ undone: false, deleted: [room.id], failed: [] });
+
+			await wrapper.getComponent({ name: "RoomMenu" }).vm.$emit("room:delete");
+			await flushPromises();
+
+			expect(roomStore.scheduleDeletion).toHaveBeenCalledWith([{ id: room.id, name: room.name }]);
+			expect(roomStore.deleteRoom).not.toHaveBeenCalled();
+			expect(router.push).toHaveBeenCalledWith({ name: "rooms" });
+		});
+
+		it("should return to the archive when an archived room is deleted", async () => {
+			const { wrapper, router, roomStore } = setup({
+				allowedOperations: { accessRoom: true, deleteRoom: true },
+				isArchived: true,
+			});
+			roomStore.scheduleDeletion.mockResolvedValue({ undone: false, deleted: [], failed: [] });
+
+			await wrapper.getComponent({ name: "RoomMenu" }).vm.$emit("room:delete");
+			await flushPromises();
+
+			expect(router.push).toHaveBeenCalledWith({ name: "rooms-archive" });
 		});
 
 		it("should not delete the room without permission", async () => {
@@ -195,8 +234,196 @@ describe("@pages/RoomsDetails.page.vue", () => {
 			const menu = wrapper.getComponent({ name: "RoomMenu" });
 			await menu.vm.$emit("room:delete");
 
-			expect(roomStore.deleteRoom).not.toHaveBeenCalled();
+			expect(roomStore.scheduleDeletion).not.toHaveBeenCalled();
 			expect(router.push).not.toHaveBeenCalled();
+		});
+	});
+
+	describe("when room grouping is enabled", () => {
+		const groupA = roomGroupResponseFactory.build({ id: "a".repeat(24), name: "Informatik", roomIds: [] });
+		const groupB = roomGroupResponseFactory.build({ id: "b".repeat(24), name: "Deutsch", roomIds: [] });
+
+		// Groups A and B with the ungrouped section between them; the room is in the given section.
+		const setupGrouped = (roomGroupId: string | null) =>
+			setup({
+				isGroupingEnabled: true,
+				allowedOperations: { accessRoom: true, arrangeRooms: true },
+				arrangement: (roomId) => ({
+					revision: 3,
+					ungroupedIndex: 1,
+					ungroupedRoomIds: roomGroupId === null ? [roomId] : [],
+					groups: [
+						{ ...groupA, roomIds: roomGroupId === groupA.id ? [roomId] : [] },
+						{ ...groupB, roomIds: roomGroupId === groupB.id ? [roomId] : [] },
+					],
+				}),
+			});
+
+		describe("and the room belongs to a room group", () => {
+			it("should render a breadcrumb linking to the room group on the rooms page", () => {
+				const { wrapper, room } = setupGrouped(groupA.id);
+
+				const breadcrumbItems = wrapper.getComponent({ name: "Breadcrumbs" }).findAllComponents(VBreadcrumbsItem);
+
+				expect(breadcrumbItems).toHaveLength(3);
+				expect(breadcrumbItems[1].text()).toBe("Informatik");
+				expect(breadcrumbItems[1].props("to")).toBe(`/rooms#room-group-${groupA.id}`);
+				expect(breadcrumbItems[2].text()).toContain(room.name);
+			});
+		});
+
+		describe("and the room is not grouped", () => {
+			it("should not render a room group breadcrumb", () => {
+				const { wrapper } = setupGrouped(null);
+
+				expect(wrapper.getComponent({ name: "Breadcrumbs" }).findAllComponents(VBreadcrumbsItem)).toHaveLength(2);
+			});
+		});
+
+		describe("and the arrangement is not loaded yet", () => {
+			it("should load it without reporting failures on this page", () => {
+				const { arrangementStore } = setup({ isGroupingEnabled: true });
+
+				expect(arrangementStore.loadOverview).toHaveBeenCalledWith({ silent: true });
+			});
+
+			it("should not load it for an archived room", () => {
+				const { arrangementStore } = setup({ isGroupingEnabled: true, isArchived: true });
+
+				expect(arrangementStore.loadOverview).not.toHaveBeenCalled();
+			});
+		});
+
+		describe("and the user moves the room", () => {
+			const openMoveDialog = async (wrapper: VueWrapper) => {
+				await wrapper.getComponent({ name: "RoomMenu" }).vm.$emit("room:move");
+				await flushPromises();
+				return wrapper.getComponent(RoomMoveDialog);
+			};
+
+			it("should offer all sections in page order", async () => {
+				const { wrapper } = setupGrouped(groupA.id);
+
+				const dialog = await openMoveDialog(wrapper);
+
+				expect(dialog.props("modelValue")).toBe(true);
+				expect(dialog.props("currentKey")).toBe(groupA.id);
+				expect(dialog.props("targets")).toEqual([
+					{ key: groupA.id, label: "Informatik", testId: "room-move-target-0" },
+					{ key: "ungrouped", label: "pages.rooms.groups.ungrouped", testId: "room-move-target-ungrouped" },
+					{ key: groupB.id, label: "Deutsch", testId: "room-move-target-1" },
+				]);
+			});
+
+			it("should move the room via the arrangement store, close the dialog and confirm the move", async () => {
+				const { wrapper, arrangementStore, room } = setupGrouped(groupA.id);
+				arrangementStore.moveRoom.mockResolvedValue({
+					success: true,
+					arrangement: roomArrangementResponseFactory.build(),
+				});
+				const dialog = await openMoveDialog(wrapper);
+
+				await dialog.vm.$emit("confirm", groupB.id);
+				await flushPromises();
+
+				expect(arrangementStore.moveRoom).toHaveBeenCalledWith({
+					roomId: room.id,
+					sourceGroupId: groupA.id,
+					targetGroupId: groupB.id,
+					beforeRoomId: null,
+				});
+				expect(dialog.props("modelValue")).toBe(false);
+				expect(arrangementStore.dismissUndo).toHaveBeenCalled();
+				expect(useNotificationStore().notify).toHaveBeenCalledWith(
+					expect.objectContaining({ status: "success", text: "pages.rooms.groups.undo.roomMoved" })
+				);
+			});
+
+			it.each(["uncertain", "stale"] as const)(
+				"should close the dialog without a success message when the outcome is %s",
+				async (failure) => {
+					const { wrapper, arrangementStore } = setupGrouped(null);
+					arrangementStore.moveRoom.mockResolvedValue({ success: false, failure });
+					const dialog = await openMoveDialog(wrapper);
+
+					await dialog.vm.$emit("confirm", groupA.id);
+					await flushPromises();
+
+					expect(dialog.props("modelValue")).toBe(false);
+					expect(useNotificationStore().notify).not.toHaveBeenCalled();
+				}
+			);
+
+			it("should create a new group inside the dialog and move the room into it", async () => {
+				const { wrapper, arrangementStore, room } = setupGrouped(groupA.id);
+				const groupC = roomGroupResponseFactory.build({ id: "c".repeat(24), name: "Physik", roomIds: [] });
+				arrangementStore.createGroup.mockImplementation(async () => {
+					const current = arrangementStore.confirmed!;
+					const arrangement = { ...current, revision: current.revision + 1, groups: [...current.groups, groupC] };
+					arrangementStore.$patch({ confirmed: arrangement, working: arrangement });
+					return { success: true, arrangement, createdGroupId: groupC.id };
+				});
+				arrangementStore.moveRoom.mockResolvedValue({
+					success: true,
+					arrangement: roomArrangementResponseFactory.build(),
+				});
+				const dialog = await openMoveDialog(wrapper);
+
+				await dialog.findComponent({ name: "VRadioGroup" }).setValue("new-room-group");
+				await flushPromises();
+				await dialog.findComponent({ name: "RoomGroupNameField" }).setValue("Physik");
+				await dialog.findComponent({ name: "SvsDialog" }).vm.$emit("confirm");
+				await flushPromises();
+
+				expect(arrangementStore.createGroup).toHaveBeenCalledWith("Physik");
+				expect(dialog.props("targets")).toContainEqual({
+					key: groupC.id,
+					label: "Physik",
+					testId: "room-move-target-2",
+				});
+				expect(arrangementStore.moveRoom).toHaveBeenCalledWith({
+					roomId: room.id,
+					sourceGroupId: groupA.id,
+					targetGroupId: groupC.id,
+					beforeRoomId: null,
+				});
+				expect(dialog.props("modelValue")).toBe(false);
+			});
+
+			it("should keep the dialog open after creating a group when the move then fails", async () => {
+				const { wrapper, arrangementStore } = setupGrouped(groupA.id);
+				const groupC = roomGroupResponseFactory.build({ id: "c".repeat(24), name: "Physik", roomIds: [] });
+				arrangementStore.createGroup.mockImplementation(async () => {
+					const current = arrangementStore.confirmed!;
+					const arrangement = { ...current, revision: current.revision + 1, groups: [...current.groups, groupC] };
+					arrangementStore.$patch({ confirmed: arrangement, working: arrangement });
+					return { success: true, arrangement, createdGroupId: groupC.id };
+				});
+				arrangementStore.moveRoom.mockResolvedValue({ success: false, failure: "rejected" });
+				const dialog = await openMoveDialog(wrapper);
+
+				await dialog.findComponent({ name: "VRadioGroup" }).setValue("new-room-group");
+				await flushPromises();
+				await dialog.findComponent({ name: "RoomGroupNameField" }).setValue("Physik");
+				await dialog.findComponent({ name: "SvsDialog" }).vm.$emit("confirm");
+				await flushPromises();
+
+				expect(dialog.props("modelValue")).toBe(true);
+				expect(dialog.findComponent({ name: "VRadioGroup" }).props("modelValue")).toBe(groupC.id);
+				expect(document.querySelector("[data-testid='room-move-created-not-moved']")).not.toBeNull();
+			});
+
+			it("should keep the dialog open when the move is rejected", async () => {
+				const { wrapper, arrangementStore } = setupGrouped(null);
+				arrangementStore.moveRoom.mockResolvedValue({ success: false, failure: "rejected" });
+				const dialog = await openMoveDialog(wrapper);
+
+				await dialog.vm.$emit("confirm", groupA.id);
+				await flushPromises();
+
+				expect(dialog.props("modelValue")).toBe(true);
+				expect(useNotificationStore().notify).not.toHaveBeenCalled();
+			});
 		});
 	});
 

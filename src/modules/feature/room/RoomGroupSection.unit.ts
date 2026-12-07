@@ -7,6 +7,7 @@ import { RoomItemResponseAllowedOperations } from "@api-server";
 import { RoomGroupView } from "@data-room";
 import { createTestingPinia } from "@pinia/testing";
 import { setActivePinia } from "pinia";
+import { nextTick } from "vue";
 import { VCheckbox } from "vuetify/components";
 
 const { notifyOnScreenReader } = vi.hoisted(() => ({ notifyOnScreenReader: vi.fn() }));
@@ -38,7 +39,8 @@ describe("RoomGroupSection", () => {
 		wrapper = mount(RoomGroupSection, {
 			props: {
 				rooms,
-				group: options.group,
+				group: options.group ?? ungrouped(rooms),
+				isUngrouped: options.group === undefined,
 				groupIndex: options.groupIndex ?? 0,
 				groupCount: options.groupCount ?? 1,
 				indexOffset: 3,
@@ -54,6 +56,14 @@ describe("RoomGroupSection", () => {
 		});
 		return wrapper;
 	};
+
+	// The overview passes "Ungrouped" as a section with a fixed key.
+	const ungrouped = (rooms: RoomItem[]): RoomGroupView => ({
+		id: "ungrouped",
+		name: "pages.rooms.groups.ungrouped",
+		collapsed: false,
+		rooms,
+	});
 
 	const group = (overrides: Partial<RoomGroupView> = {}): RoomGroupView => ({
 		id: "aaaaaaaaaaaaaaaaaaaaaaaa",
@@ -183,15 +193,19 @@ describe("RoomGroupSection", () => {
 	});
 
 	describe("ungrouped section", () => {
-		it("is not renamable, deletable, collapsible or draggable", () => {
-			setup({ rooms: roomItemFactory.buildList(1) });
+		it("can be collapsed and moved, but not renamed or deleted", async () => {
+			setup({ rooms: roomItemFactory.buildList(1), groupCount: 2 });
 
 			expect(wrapper?.find("[data-testid='room-group-ungrouped']").exists()).toBe(true);
-			expect(wrapper?.find("[data-testid='room-group-drag-handle']").exists()).toBe(false);
-			expect(wrapper?.find("[data-testid='room-group-menu']").exists()).toBe(false);
-			expect(wrapper?.find("[data-testid='room-group-toggle']").exists()).toBe(false);
-			expect(wrapper?.find(".room-group-sortable-item").exists()).toBe(false);
+			expect(wrapper?.find("[data-testid='room-group-toggle']").exists()).toBe(true);
+			expect(wrapper?.find("[data-testid='room-group-drag-handle']").exists()).toBe(true);
+			expect(wrapper?.find(".room-group-sortable-item").exists()).toBe(true);
 			expect(wrapper?.get("[data-testid='room-group-title']").text()).toBe("pages.rooms.groups.ungrouped");
+
+			await wrapper?.get("[data-testid='room-group-menu']").trigger("click");
+			expect(document.querySelector("[data-testid='room-group-menu-move-down']")).not.toBeNull();
+			expect(document.querySelector("[data-testid='room-group-menu-rename']")).toBeNull();
+			expect(document.querySelector("[data-testid='room-group-menu-delete']")).toBeNull();
 		});
 	});
 
@@ -254,15 +268,6 @@ describe("RoomGroupSection", () => {
 
 			expect(wrapper?.emitted("toggle")).toEqual([[true]]);
 		});
-
-		it("keeps a plain heading without button for the ungrouped section", () => {
-			setup({ rooms: roomItemFactory.buildList(1) });
-
-			expect(wrapper?.get("h2[data-testid], h2 [data-testid='room-group-title']").text()).toBe(
-				"pages.rooms.groups.ungrouped"
-			);
-			expect(wrapper?.find("h2 button").exists()).toBe(false);
-		});
 	});
 
 	describe("selection mode", () => {
@@ -283,7 +288,7 @@ describe("RoomGroupSection", () => {
 	});
 
 	describe("round 4 header", () => {
-		it("reads name and room count from the accordion button, with the chevron last", () => {
+		it("reads name and room count from the accordion button, with a leading decorative chevron", () => {
 			const rooms = roomItemFactory.buildList(3);
 			setup({ rooms, group: group({ name: "Mathematik", rooms }) });
 
@@ -291,9 +296,10 @@ describe("RoomGroupSection", () => {
 			const children = button?.element.children ?? [];
 			expect(button?.get("[data-testid='room-group-title']").text()).toBe("Mathematik");
 			expect(button?.find("[data-testid='room-group-count']").exists()).toBe(true);
-			expect(children[0]?.getAttribute("data-testid")).toBe("room-group-title");
-			expect(children[1]?.getAttribute("data-testid")).toBe("room-group-count");
-			expect(children[2]?.classList).toContain("room-group-chevron");
+			expect(children[0]?.classList).toContain("room-group-chevron");
+			expect(children[0]?.getAttribute("aria-hidden")).toBe("true");
+			expect(children[1]?.getAttribute("data-testid")).toBe("room-group-title");
+			expect(children[2]?.getAttribute("data-testid")).toBe("room-group-count");
 		});
 
 		it("hides drag handle and group menu while rooms are selected", () => {
@@ -330,6 +336,18 @@ describe("RoomGroupSection", () => {
 			await wrapper.get("[data-testid='room-group-select-all'] input").setValue(true);
 
 			expect(wrapper.emitted("select-all")).toEqual([[[rooms[0].id, rooms[1].id], true]]);
+		});
+
+		it("exposes the mixed state on the native checkbox so screen readers read it", async () => {
+			const rooms = roomItemFactory.buildList(2, { allowedOperations: arrangeable });
+			wrapper = mountSelecting(rooms, [rooms[0].id]);
+			await nextTick();
+
+			const input = wrapper.get<HTMLInputElement>("[data-testid='room-group-select-all'] input").element;
+			expect(input.indeterminate).toBe(true);
+
+			await wrapper.setProps({ selectedRoomIds: rooms.map((room) => room.id) });
+			expect(input.indeterminate).toBe(false);
 		});
 
 		it("shows a checked select all checkbox when every arrangeable room is selected", () => {

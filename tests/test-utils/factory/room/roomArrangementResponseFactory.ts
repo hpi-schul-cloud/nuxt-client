@@ -11,6 +11,8 @@ export const roomGroupResponseFactory = Factory.define<RoomGroupResponse>(({ seq
 export const roomArrangementResponseFactory = Factory.define<RoomArrangementResponse>(() => ({
 	revision: 0,
 	ungroupedRoomIds: [],
+	ungroupedCollapsed: false,
+	ungroupedIndex: 0,
 	groups: [],
 	confirmGroupDeletion: true,
 	groupingHintDismissed: false,

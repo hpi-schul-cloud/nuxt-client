@@ -1,4 +1,5 @@
-import { ROOM_ARRANGEMENT_REQUEST_TIMEOUT_MS, useRoomArrangementStore } from "./RoomArrangement.store";
+import { MAX_ROOM_GROUPS, ROOM_ARRANGEMENT_REQUEST_TIMEOUT_MS, useRoomArrangementStore } from "./RoomArrangement.store";
+import { useI18nGlobal } from "@/plugins/i18n";
 import { RoomItem } from "@/types/room/Room";
 import {
 	createTestAppStoreWithUser,
@@ -23,7 +24,7 @@ import { logger } from "@util-logger";
 import { AxiosError, AxiosHeaders, AxiosResponse } from "axios";
 import { setActivePinia } from "pinia";
 import { Mocked } from "vitest";
-import { nextTick } from "vue";
+import { effectScope, nextTick, watch } from "vue";
 
 vi.mock("@api-server");
 
@@ -432,33 +433,13 @@ describe("useRoomArrangementStore", () => {
 		it("sends the group order", async () => {
 			const { store } = await setupLoaded();
 
-			store.moveGroup(groupA.id, 1);
+			store.updateGroupOrder([groupB.id, groupA.id], groupA.id);
 
 			expect(arrangementApi.roomArrangementControllerUpdateGroupOrder).toHaveBeenCalledWith({
 				expectedRevision: 3,
 				groupIds: [groupB.id, groupA.id],
 			});
 			expect(store.view?.groups.map((g) => g.id)).toEqual([groupB.id, groupA.id]);
-		});
-
-		it("does not move the first group further up", async () => {
-			const { store } = await setupLoaded();
-
-			const result = await store.moveGroup(groupA.id, -1);
-
-			expect(result.success).toBe(false);
-			expect(arrangementApi.roomArrangementControllerUpdateGroupOrder).not.toHaveBeenCalled();
-		});
-
-		it("updates the deletion confirmation preference", async () => {
-			const { store } = await setupLoaded({ confirmGroupDeletion: false });
-
-			store.setConfirmGroupDeletion(true);
-
-			expect(arrangementApi.roomArrangementControllerUpdatePreferences).toHaveBeenCalledWith({
-				expectedRevision: 3,
-				confirmGroupDeletion: true,
-			});
 		});
 	});
 
@@ -545,7 +526,7 @@ describe("useRoomArrangementStore", () => {
 				})
 			);
 
-			const pendingOrder = store.moveGroup(groupA.id, 1);
+			const pendingOrder = store.updateGroupOrder([groupB.id, groupA.id], groupA.id);
 			const isApplied = await store.requestGroupCollapsed(groupB.id, true);
 
 			expect(isApplied).toBe(true);
@@ -569,7 +550,7 @@ describe("useRoomArrangementStore", () => {
 			const order = deferred<AxiosResponse<RoomArrangementResponse>>();
 			arrangementApi.roomArrangementControllerUpdateGroupOrder.mockReturnValue(order.promise);
 
-			const pendingOrder = store.moveGroup(groupA.id, 1);
+			const pendingOrder = store.updateGroupOrder([groupB.id, groupA.id], groupA.id);
 			await store.requestGroupCollapsed(groupB.id, true);
 			await store.requestGroupCollapsed(groupB.id, false);
 			order.resolve(respond({ ...initial, revision: 4 }));
@@ -593,7 +574,7 @@ describe("useRoomArrangementStore", () => {
 				.mockResolvedValueOnce(respond({ ...initial, revision: 5 }));
 
 			await store.moveRoom({ roomId: rooms[1].id, sourceGroupId: groupA.id, targetGroupId: null, beforeRoomId: null });
-			expect(store.canUndo).toBe(true);
+			expect(store.isUndoOffered).toBe(true);
 			expect(store.undoDescription).toEqual(
 				expect.objectContaining({ kind: "moveRoom", targetName: null, reordered: false })
 			);
@@ -608,7 +589,7 @@ describe("useRoomArrangementStore", () => {
 				targetGroupId: groupA.id,
 				beforeRoomId: rooms[2].id,
 			});
-			expect(store.canUndo).toBe(false);
+			expect(store.isUndoOffered).toBe(false);
 		});
 
 		it("is only offered while nothing changed since the action", async () => {
@@ -617,7 +598,7 @@ describe("useRoomArrangementStore", () => {
 			arrangementApi.roomArrangementControllerUpdateGroup.mockResolvedValue(respond({ ...initial, revision: 5 }));
 
 			await store.moveRoom({ roomId: rooms[0].id, sourceGroupId: null, targetGroupId: groupB.id, beforeRoomId: null });
-			await store.setGroupCollapsed(groupB.id, true);
+			await store.renameGroup(groupB.id, "Englisch");
 
 			expect(store.isUndoOffered).toBe(false);
 			expect(await store.undo()).toBe(false);
@@ -663,7 +644,7 @@ describe("useRoomArrangementStore", () => {
 			);
 
 			await store.deleteGroup(groupA.id);
-			expect(store.undoDescription).toEqual({ kind: "deleteGroup", groupName: "Informatik" });
+			expect(store.undoDescription).toEqual({ kind: "deleteGroup", groupName: "Informatik", roomCount: 2 });
 			const isUndone = await store.undo();
 
 			expect(isUndone).toBe(true);
@@ -727,8 +708,8 @@ describe("useRoomArrangementStore", () => {
 				.mockResolvedValueOnce(respond(swapped))
 				.mockResolvedValueOnce(respond({ ...initial, revision: 5 }));
 
-			await store.moveGroup(groupA.id, 1);
-			expect(store.undoDescription).toEqual({ kind: "reorderGroups", groupName: "Informatik" });
+			await store.updateGroupOrder([groupB.id, groupA.id], groupA.id);
+			expect(store.undoDescription).toEqual({ kind: "reorderGroups", groupId: groupA.id, groupName: "Informatik" });
 
 			const isUndone = await store.undo();
 
@@ -746,7 +727,7 @@ describe("useRoomArrangementStore", () => {
 				.mockResolvedValueOnce(respond({ ...initial, revision: 4, groups: [initial.groups[1], initial.groups[0]] }))
 				.mockResolvedValueOnce(respond({ ...initial, revision: 5 }));
 
-			await store.moveGroup(groupA.id, 1);
+			await store.updateGroupOrder([groupB.id, groupA.id], groupA.id);
 			await store.undo();
 
 			expect(store.isUndoOffered).toBe(false);
@@ -792,10 +773,546 @@ describe("useRoomArrangementStore", () => {
 		it("restores delete confirmations without touching the hint preference", async () => {
 			const { store } = await setupLoaded({ confirmGroupDeletion: false });
 
-			store.setConfirmGroupDeletion(true);
+			store.updatePreferences({ confirmGroupDeletion: true });
 
 			const [body] = arrangementApi.roomArrangementControllerUpdatePreferences.mock.calls[0];
 			expect(body).toStrictEqual({ expectedRevision: 3, confirmGroupDeletion: true });
+		});
+	});
+
+	describe("collapse toggles made while queued toggles are sent", () => {
+		// Applies collapse updates like the server; the first request waits for the returned gate.
+		const serveCollapseUpdates = (start: RoomArrangementResponse) => {
+			let server = start;
+			const firstRequest = deferred<void>();
+			arrangementApi.roomArrangementControllerUpdateGroup.mockImplementation(async (groupId, body) => {
+				if (arrangementApi.roomArrangementControllerUpdateGroup.mock.calls.length === 1) await firstRequest.promise;
+				server = {
+					...server,
+					revision: server.revision + 1,
+					groups: server.groups.map((g) => (g.id === groupId ? { ...g, collapsed: body.collapsed ?? g.collapsed } : g)),
+				};
+				return respond(server);
+			});
+			return firstRequest;
+		};
+
+		const sentCollapses = () =>
+			arrangementApi.roomArrangementControllerUpdateGroup.mock.calls.map(([groupId, body]) => [
+				groupId,
+				body.collapsed,
+			]);
+
+		const collapsedState = (arrangement: { groups: { id: string; collapsed: boolean }[] } | null | undefined) =>
+			arrangement?.groups.map((g) => [g.id, g.collapsed]);
+
+		it("persists toggles made while the first queued toggle is sent, in the user's last state", async () => {
+			const { store, initial } = await setupLoaded();
+			const move = deferred<AxiosResponse<RoomArrangementResponse>>();
+			arrangementApi.roomArrangementControllerMoveRoom.mockReturnValue(move.promise);
+			const moved = { ...initial, revision: 4 };
+			const firstCollapse = serveCollapseUpdates(moved);
+
+			const pendingMove = store.moveRoom({
+				roomId: rooms[0].id,
+				sourceGroupId: null,
+				targetGroupId: null,
+				beforeRoomId: null,
+			});
+			await store.requestGroupCollapsed(groupA.id, true);
+			move.resolve(respond(moved));
+			await vi.waitFor(() => expect(arrangementApi.roomArrangementControllerUpdateGroup).toHaveBeenCalledTimes(1));
+
+			await store.requestGroupCollapsed(groupB.id, true);
+			await store.requestGroupCollapsed(groupA.id, false);
+			firstCollapse.resolve();
+			await pendingMove;
+
+			expect(sentCollapses()).toEqual([
+				[groupA.id, true],
+				[groupB.id, true],
+				[groupA.id, false],
+			]);
+			expect(collapsedState(store.confirmed)).toEqual([
+				[groupA.id, false],
+				[groupB.id, true],
+			]);
+			expect(collapsedState(store.view)).toEqual(collapsedState(store.confirmed));
+		});
+
+		it("sends a queued toggle changed again during the flush with its latest state only", async () => {
+			const { store, initial } = await setupLoaded();
+			const move = deferred<AxiosResponse<RoomArrangementResponse>>();
+			arrangementApi.roomArrangementControllerMoveRoom.mockReturnValue(move.promise);
+			const moved = { ...initial, revision: 4 };
+			const firstCollapse = serveCollapseUpdates(moved);
+
+			const pendingMove = store.moveRoom({
+				roomId: rooms[0].id,
+				sourceGroupId: null,
+				targetGroupId: null,
+				beforeRoomId: null,
+			});
+			await store.requestGroupCollapsed(groupA.id, true);
+			await store.requestGroupCollapsed(groupB.id, true);
+			move.resolve(respond(moved));
+			await vi.waitFor(() => expect(arrangementApi.roomArrangementControllerUpdateGroup).toHaveBeenCalledTimes(1));
+
+			await store.requestGroupCollapsed(groupB.id, false);
+			firstCollapse.resolve();
+			await pendingMove;
+
+			expect(sentCollapses()).toEqual([[groupA.id, true]]);
+			expect(collapsedState(store.confirmed)).toEqual([
+				[groupA.id, true],
+				[groupB.id, false],
+			]);
+			expect(collapsedState(store.view)).toEqual(collapsedState(store.confirmed));
+		});
+	});
+
+	describe("undo offer and layout-neutral changes", () => {
+		it("stays offered when the target group of a move is expanded afterwards, and undo works", async () => {
+			const { store, initial } = await setupLoaded({
+				groups: [
+					{ ...groupA, roomIds: [rooms[1].id, rooms[2].id] },
+					{ ...groupB, collapsed: true, roomIds: [] },
+				],
+			});
+			const moved = {
+				...initial,
+				revision: 4,
+				ungroupedRoomIds: [],
+				groups: [initial.groups[0], { ...initial.groups[1], roomIds: [rooms[0].id] }],
+			};
+			const expanded = { ...moved, revision: 5, groups: [moved.groups[0], { ...moved.groups[1], collapsed: false }] };
+			arrangementApi.roomArrangementControllerMoveRoom
+				.mockResolvedValueOnce(respond(moved))
+				.mockResolvedValueOnce(respond({ ...expanded, revision: 6, ungroupedRoomIds: [rooms[0].id] }));
+			arrangementApi.roomArrangementControllerUpdateGroup.mockResolvedValue(respond(expanded));
+
+			await store.moveRoom({ roomId: rooms[0].id, sourceGroupId: null, targetGroupId: groupB.id, beforeRoomId: null });
+			const undoId = store.undoId;
+			expect(store.undoDescription).toEqual(expect.objectContaining({ targetCollapsed: true }));
+			await store.requestGroupCollapsed(groupB.id, false);
+
+			expect(store.isUndoOffered).toBe(true);
+			expect(store.undoId).toBe(undoId);
+			expect(await store.undo()).toBe(true);
+			expect(arrangementApi.roomArrangementControllerMoveRoom).toHaveBeenLastCalledWith({
+				expectedRevision: 5,
+				roomId: rooms[0].id,
+				sourceGroupId: groupB.id,
+				targetGroupId: null,
+				beforeRoomId: null,
+			});
+		});
+
+		it("stays offered when a collapse toggled during the move is saved right after it", async () => {
+			const { store, initial } = await setupLoaded();
+			const move = deferred<AxiosResponse<RoomArrangementResponse>>();
+			arrangementApi.roomArrangementControllerMoveRoom
+				.mockReturnValueOnce(move.promise)
+				.mockResolvedValueOnce(respond({ ...initial, revision: 6 }));
+			const moved = {
+				...initial,
+				revision: 4,
+				ungroupedRoomIds: [],
+				groups: [initial.groups[0], { ...initial.groups[1], roomIds: [rooms[0].id] }],
+			};
+			arrangementApi.roomArrangementControllerUpdateGroup.mockResolvedValue(
+				respond({ ...moved, revision: 5, groups: [{ ...moved.groups[0], collapsed: true }, moved.groups[1]] })
+			);
+
+			const pendingMove = store.moveRoom({
+				roomId: rooms[0].id,
+				sourceGroupId: null,
+				targetGroupId: groupB.id,
+				beforeRoomId: null,
+			});
+			await store.requestGroupCollapsed(groupA.id, true);
+			move.resolve(respond(moved));
+			await pendingMove;
+
+			expect(arrangementApi.roomArrangementControllerUpdateGroup).toHaveBeenCalledWith(groupA.id, {
+				expectedRevision: 4,
+				collapsed: true,
+			});
+			expect(store.confirmed?.revision).toBe(5);
+			expect(store.isUndoOffered).toBe(true);
+			expect(await store.undo()).toBe(true);
+			expect(arrangementApi.roomArrangementControllerMoveRoom).toHaveBeenLastCalledWith(
+				expect.objectContaining({ expectedRevision: 5, roomId: rooms[0].id, targetGroupId: null })
+			);
+		});
+
+		it("stays offered after collapsing all groups and after dismissing the first-run hint", async () => {
+			const { store, initial } = await setupLoaded();
+			arrangementApi.roomArrangementControllerMoveRoom.mockResolvedValue(respond({ ...initial, revision: 4 }));
+			arrangementApi.roomArrangementControllerUpdateGroupsCollapsed.mockResolvedValue(
+				respond({ ...initial, revision: 5 })
+			);
+			arrangementApi.roomArrangementControllerUpdatePreferences
+				.mockResolvedValueOnce(respond({ ...initial, revision: 6, ungroupedCollapsed: true }))
+				.mockResolvedValueOnce(respond({ ...initial, revision: 7, groupingHintDismissed: true }));
+
+			await store.moveRoom({ roomId: rooms[0].id, sourceGroupId: null, targetGroupId: groupB.id, beforeRoomId: null });
+			await store.setAllGroupsCollapsed(true);
+			await store.requestGroupCollapsed("ungrouped", true);
+			await store.dismissOnboarding();
+
+			expect(store.confirmed?.revision).toBe(7);
+			expect(store.isUndoOffered).toBe(true);
+		});
+
+		it.each([
+			["a rename", "rename"],
+			["a group creation", "create"],
+			["a deletion preference change", "preference"],
+		] as const)("is withdrawn by %s", async (_, change) => {
+			const { store, initial } = await setupLoaded();
+			arrangementApi.roomArrangementControllerMoveRoom.mockResolvedValue(respond({ ...initial, revision: 4 }));
+			const next = respond({ ...initial, revision: 5 });
+			arrangementApi.roomArrangementControllerUpdateGroup.mockResolvedValue(next);
+			arrangementApi.roomArrangementControllerCreateGroup.mockResolvedValue(
+				respond({ ...initial, revision: 5, createdGroupId: "c".repeat(24) })
+			);
+			arrangementApi.roomArrangementControllerUpdatePreferences.mockResolvedValue(next);
+
+			await store.moveRoom({ roomId: rooms[0].id, sourceGroupId: null, targetGroupId: groupB.id, beforeRoomId: null });
+			if (change === "rename") await store.renameGroup(groupA.id, "Info");
+			if (change === "create") await store.createGroup("Mathe");
+			if (change === "preference") await store.updatePreferences({ confirmGroupDeletion: false });
+
+			expect(store.isUndoOffered).toBe(false);
+		});
+
+		it("is withdrawn by a collapse when something else was saved in between", async () => {
+			const { store, initial } = await setupLoaded();
+			arrangementApi.roomArrangementControllerMoveRoom.mockResolvedValue(respond({ ...initial, revision: 4 }));
+			arrangementApi.roomArrangementControllerUpdateGroup.mockResolvedValue(respond({ ...initial, revision: 6 }));
+
+			await store.moveRoom({ roomId: rooms[0].id, sourceGroupId: null, targetGroupId: groupB.id, beforeRoomId: null });
+			await store.setGroupCollapsed(groupA.id, true);
+
+			expect(store.isUndoOffered).toBe(false);
+		});
+
+		it("is withdrawn by dismissUndo and not brought back by a later collapse", async () => {
+			const { store, initial } = await setupLoaded();
+			arrangementApi.roomArrangementControllerMoveRoom.mockResolvedValue(respond({ ...initial, revision: 4 }));
+			arrangementApi.roomArrangementControllerUpdateGroup.mockResolvedValue(respond({ ...initial, revision: 5 }));
+
+			await store.moveRoom({ roomId: rooms[0].id, sourceGroupId: null, targetGroupId: groupB.id, beforeRoomId: null });
+			store.dismissUndo();
+			await store.setGroupCollapsed(groupA.id, true);
+
+			expect(store.isUndoOffered).toBe(false);
+			expect(store.undoDescription).toBeUndefined();
+			expect(await store.undo()).toBe(false);
+		});
+	});
+
+	describe("conflicts and unknown outcomes", () => {
+		const expectNotificationText = (key: string) => {
+			expect(useNotificationStore().notify).toHaveBeenCalledTimes(1);
+			expect(useNotificationStore().notify).toHaveBeenCalledWith(
+				expect.objectContaining({ status: "error", text: useI18nGlobal().t(key) })
+			);
+		};
+
+		it("reports a revision conflict as a change made elsewhere and reloads", async () => {
+			const { store } = await setupLoaded();
+			arrangementApi.roomArrangementControllerUpdateGroup.mockRejectedValue(
+				apiError(409, "ROOM_ARRANGEMENT_CONFLICT", { reason: "REVISION" })
+			);
+
+			const result = await store.renameGroup(groupA.id, "Info");
+
+			expect(result).toEqual({ success: false, failure: "uncertain" });
+			expectNotificationText("pages.rooms.groups.notification.conflict");
+			expect(arrangementApi.roomArrangementControllerGetArrangement).toHaveBeenCalledTimes(2);
+		});
+
+		it.each([
+			["no response", networkError()],
+			["a timeout", new AxiosError("timeout of 20000ms exceeded", AxiosError.ECONNABORTED)],
+			["a server error", apiError(500, "INTERNAL")],
+			["an unavailable server", apiError(503, "UNAVAILABLE")],
+		])("reports %s as an unconfirmed change and reloads", async (_, error) => {
+			const { store } = await setupLoaded();
+			arrangementApi.roomArrangementControllerUpdateGroup.mockRejectedValue(error);
+
+			const result = await store.renameGroup(groupA.id, "Info");
+
+			expect(result).toEqual({ success: false, failure: "uncertain" });
+			expectNotificationText("pages.rooms.groups.notification.outcomeUnknown");
+			expect(arrangementApi.roomArrangementControllerGetArrangement).toHaveBeenCalledTimes(2);
+		});
+
+		it("reports a conflict during undo as a change made elsewhere", async () => {
+			const { store, initial } = await setupLoaded();
+			arrangementApi.roomArrangementControllerMoveRoom
+				.mockResolvedValueOnce(respond({ ...initial, revision: 4 }))
+				.mockRejectedValueOnce(apiError(409, "ROOM_ARRANGEMENT_CONFLICT", { reason: "REVISION" }));
+
+			await store.moveRoom({ roomId: rooms[0].id, sourceGroupId: null, targetGroupId: groupB.id, beforeRoomId: null });
+			expect(await store.undo()).toBe(false);
+
+			expectNotificationText("pages.rooms.groups.notification.conflict");
+			expect(arrangementApi.roomArrangementControllerGetArrangement).toHaveBeenCalledTimes(2);
+		});
+
+		it("reports a lost response during undo as an unconfirmed change", async () => {
+			const { store, initial } = await setupLoaded();
+			arrangementApi.roomArrangementControllerMoveRoom
+				.mockResolvedValueOnce(respond({ ...initial, revision: 4 }))
+				.mockRejectedValueOnce(networkError());
+
+			await store.moveRoom({ roomId: rooms[0].id, sourceGroupId: null, targetGroupId: groupB.id, beforeRoomId: null });
+			expect(await store.undo()).toBe(false);
+
+			expectNotificationText("pages.rooms.groups.notification.outcomeUnknown");
+			expect(arrangementApi.roomArrangementControllerGetArrangement).toHaveBeenCalledTimes(2);
+		});
+	});
+
+	describe("group limit", () => {
+		const manyGroups = (count: number) =>
+			Array.from({ length: count }, (_, index) =>
+				roomGroupResponseFactory.build({ id: index.toString(16).padStart(24, "0"), name: `G${index}`, roomIds: [] })
+			);
+
+		it("returns the limit as name error without a toast when the server rejects another group", async () => {
+			const { store } = await setupLoaded();
+			arrangementApi.roomArrangementControllerCreateGroup.mockRejectedValue(
+				apiError(400, "ROOM_GROUP_LIMIT_REACHED", { maxGroups: MAX_ROOM_GROUPS })
+			);
+
+			const result = await store.createGroup("Mathe");
+
+			expect(result).toEqual({ success: false, failure: "name", nameError: "LIMIT" });
+			expect(useNotificationStore().notify).not.toHaveBeenCalled();
+			expect(arrangementApi.roomArrangementControllerGetArrangement).toHaveBeenCalledTimes(1);
+		});
+
+		it("does not send a request at the limit", async () => {
+			const { store } = await setupLoaded({ groups: manyGroups(MAX_ROOM_GROUPS) });
+
+			const result = await store.createGroup("Mathe");
+
+			expect(result).toEqual({ success: false, failure: "name", nameError: "LIMIT" });
+			expect(arrangementApi.roomArrangementControllerCreateGroup).not.toHaveBeenCalled();
+		});
+
+		it("reports whether the group limit is reached", async () => {
+			const { store } = await setupLoaded({ groups: manyGroups(MAX_ROOM_GROUPS - 1) });
+			expect(store.isGroupLimitReached).toBe(false);
+
+			const { store: full } = await setupLoaded({ groups: manyGroups(MAX_ROOM_GROUPS) });
+			expect(full.isGroupLimitReached).toBe(true);
+		});
+
+		it("fails the undo of a group deletion at the limit with one message and nothing changed", async () => {
+			const groups = [{ ...groupA, roomIds: [rooms[1].id] }, ...manyGroups(MAX_ROOM_GROUPS - 1)];
+			const { store, initial } = await setupLoaded({ groups });
+			const afterDelete = { ...initial, revision: 4, groups: groups.slice(1) };
+			arrangementApi.roomArrangementControllerDeleteGroup.mockResolvedValue(respond(afterDelete));
+			const groupCreatedElsewhere = roomGroupResponseFactory.build({ id: "f".repeat(24), name: "Neu", roomIds: [] });
+			arrangementApi.roomArrangementControllerUpdateGroup.mockResolvedValue(
+				respond({ ...afterDelete, revision: 5, groups: [...afterDelete.groups, groupCreatedElsewhere] })
+			);
+
+			await store.deleteGroup(groupA.id);
+			// A layout-neutral change keeps the offer; the response also carries a group created in another tab.
+			await store.setGroupCollapsed(groups[1].id, true);
+			expect(store.isUndoOffered).toBe(true);
+			const isUndone = await store.undo();
+
+			expect(isUndone).toBe(false);
+			expect(arrangementApi.roomArrangementControllerCreateGroup).not.toHaveBeenCalled();
+			expect(useNotificationStore().notify).toHaveBeenCalledTimes(1);
+			expect(useNotificationStore().notify).toHaveBeenCalledWith(
+				expect.objectContaining({
+					status: "error",
+					text: useI18nGlobal().t("pages.rooms.groups.validation.LIMIT", { max: MAX_ROOM_GROUPS }),
+				})
+			);
+			expect(store.isUndoOffered).toBe(false);
+			expect(store.canEdit).toBe(true);
+		});
+
+		it("fails the undo of a group deletion cleanly when the server reports the limit", async () => {
+			const { store, initial } = await setupLoaded();
+			arrangementApi.roomArrangementControllerDeleteGroup.mockResolvedValue(
+				respond({ ...initial, revision: 4, groups: [initial.groups[1]] })
+			);
+			arrangementApi.roomArrangementControllerCreateGroup.mockRejectedValue(
+				apiError(400, "ROOM_GROUP_LIMIT_REACHED", { maxGroups: MAX_ROOM_GROUPS })
+			);
+
+			await store.deleteGroup(groupA.id);
+			const isUndone = await store.undo();
+
+			expect(isUndone).toBe(false);
+			expect(arrangementApi.roomArrangementControllerCreateGroup).toHaveBeenCalledTimes(1);
+			expect(arrangementApi.roomArrangementControllerMoveRooms).not.toHaveBeenCalled();
+			expect(useNotificationStore().notify).toHaveBeenCalledTimes(1);
+			expect(useNotificationStore().notify).toHaveBeenCalledWith(
+				expect.objectContaining({
+					status: "error",
+					text: useI18nGlobal().t("pages.rooms.groups.validation.LIMIT", { max: MAX_ROOM_GROUPS }),
+				})
+			);
+			expect(store.confirmed?.revision).toBe(4);
+		});
+	});
+
+	describe("section order", () => {
+		it("lists the groups in page order with the ungrouped section at its index", async () => {
+			const { store } = await setupLoaded({ ungroupedIndex: 1, ungroupedCollapsed: true });
+
+			expect(store.sectionOrder).toEqual([groupA.id, null, groupB.id]);
+			expect(store.ungroupedIndex).toBe(1);
+			expect(store.ungroupedCollapsed).toBe(true);
+		});
+
+		it("includes an empty ungrouped section and clamps an index beyond the groups", async () => {
+			const { store } = await setupLoaded({ ungroupedRoomIds: [], ungroupedIndex: 7 });
+
+			expect(store.sectionOrder).toEqual([groupA.id, groupB.id, null]);
+			expect(store.ungroupedIndex).toBe(2);
+		});
+
+		it("is empty before the arrangement is loaded", () => {
+			const store = useRoomArrangementStore();
+
+			expect(store.sectionOrder).toEqual([]);
+			expect(store.ungroupedIndex).toBe(0);
+			expect(store.ungroupedCollapsed).toBe(false);
+		});
+
+		it("saves a new section order as group order and ungrouped index", async () => {
+			const { store, initial } = await setupLoaded();
+			arrangementApi.roomArrangementControllerUpdateGroupOrder.mockResolvedValue(
+				respond({ ...initial, revision: 4, groups: [initial.groups[1], initial.groups[0]], ungroupedIndex: 1 })
+			);
+
+			const result = await store.reorderSections([groupB.id, null, groupA.id], groupB.id);
+
+			expect(result.success).toBe(true);
+			expect(arrangementApi.roomArrangementControllerUpdateGroupOrder).toHaveBeenCalledWith({
+				expectedRevision: 3,
+				groupIds: [groupB.id, groupA.id],
+				ungroupedIndex: 1,
+			});
+			expect(store.sectionOrder).toEqual([groupB.id, null, groupA.id]);
+			expect(store.undoDescription).toEqual({ kind: "reorderGroups", groupId: groupB.id, groupName: "Deutsch" });
+		});
+
+		it("names the ungrouped section with null when it is the moved section", async () => {
+			const { store, initial } = await setupLoaded();
+			arrangementApi.roomArrangementControllerUpdateGroupOrder.mockResolvedValue(
+				respond({ ...initial, revision: 4, ungroupedIndex: 2 })
+			);
+
+			await store.reorderSections([groupA.id, groupB.id, null], "ungrouped");
+
+			expect(store.undoDescription).toEqual({ kind: "reorderGroups", groupId: null, groupName: null });
+		});
+
+		it("keeps the saved ungrouped index when the ungrouped section is not part of the order", async () => {
+			const { store } = await setupLoaded({ ungroupedIndex: 1 });
+
+			store.reorderSections([groupB.id, groupA.id], groupB.id);
+
+			expect(arrangementApi.roomArrangementControllerUpdateGroupOrder).toHaveBeenCalledWith({
+				expectedRevision: 3,
+				groupIds: [groupB.id, groupA.id],
+				ungroupedIndex: 1,
+			});
+		});
+	});
+
+	describe("silent loading", () => {
+		it("does not notify load failures", async () => {
+			roomApi.roomControllerGetRooms.mockRejectedValue(apiError(500, "INTERNAL"));
+			arrangementApi.roomArrangementControllerGetArrangement.mockRejectedValue(apiError(500, "INTERNAL"));
+			const store = useRoomArrangementStore();
+
+			const success = await store.loadOverview({ silent: true });
+
+			expect(success).toBe(false);
+			expect(store.hasLoadError).toBe(true);
+			expect(useNotificationStore().notify).not.toHaveBeenCalled();
+		});
+	});
+	describe("undo offer across collapse changes (review regressions)", () => {
+		it("never reports the undo offer as ended while a collapse keeps it", async () => {
+			const { store, initial } = await setupLoaded();
+			arrangementApi.roomArrangementControllerMoveRoom.mockResolvedValue(respond({ ...initial, revision: 4 }));
+			arrangementApi.roomArrangementControllerUpdateGroup.mockResolvedValue(respond({ ...initial, revision: 5 }));
+			await store.moveRoom({ roomId: rooms[0].id, sourceGroupId: null, targetGroupId: groupB.id, beforeRoomId: null });
+			await nextTick();
+			const seen: boolean[] = [];
+			const scope = effectScope();
+			scope.run(() =>
+				watch(
+					() => store.isUndoOffered,
+					(offered) => seen.push(offered)
+				)
+			);
+
+			await store.requestGroupCollapsed(groupA.id, true);
+			await nextTick();
+
+			expect(store.isUndoOffered).toBe(true);
+			expect(seen).toEqual([]);
+			scope.stop();
+		});
+
+		it("sends toggles held back during a failed undo, so the user's last toggle wins", async () => {
+			const moved = {
+				...roomArrangementResponseFactory.build(),
+				revision: 4,
+				ungroupedRoomIds: [],
+				groups: [
+					{ ...groupA, collapsed: false, roomIds: [rooms[1].id, rooms[2].id] },
+					{ ...groupB, collapsed: false, roomIds: [rooms[0].id] },
+				],
+			};
+			const { store } = await setupLoaded({
+				groups: [
+					{ ...groupA, collapsed: false, roomIds: [rooms[1].id, rooms[2].id] },
+					{ ...groupB, collapsed: false, roomIds: [] },
+				],
+			});
+			let server: RoomArrangementResponse = { ...moved, revision: 7 };
+			arrangementApi.roomArrangementControllerGetArrangement.mockResolvedValue(respond(server));
+			const undoRequest = deferred<AxiosResponse<RoomArrangementResponse>>();
+			arrangementApi.roomArrangementControllerMoveRoom
+				.mockResolvedValueOnce(respond(moved))
+				.mockReturnValueOnce(undoRequest.promise);
+			arrangementApi.roomArrangementControllerUpdateGroup.mockImplementation((id, body) => {
+				server = {
+					...server,
+					revision: server.revision + 1,
+					groups: server.groups.map((group) =>
+						group.id === id ? { ...group, collapsed: body.collapsed ?? group.collapsed } : group
+					),
+				};
+				return Promise.resolve(respond(server));
+			});
+
+			await store.moveRoom({ roomId: rooms[0].id, sourceGroupId: null, targetGroupId: groupB.id, beforeRoomId: null });
+			const undoing = store.undo();
+			await store.requestGroupCollapsed(groupA.id, true);
+			undoRequest.reject(apiError(409, "ROOM_ARRANGEMENT_CONFLICT"));
+			await undoing;
+			await store.requestGroupCollapsed(groupA.id, false);
+
+			expect(store.confirmed?.groups[0].collapsed).toBe(false);
+			expect(store.working?.groups[0].collapsed).toBe(false);
 		});
 	});
 });

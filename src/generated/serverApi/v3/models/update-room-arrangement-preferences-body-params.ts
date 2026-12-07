@@ -15,12 +15,12 @@
 
 
 export interface UpdateRoomArrangementPreferencesBodyParams {
-    'ungroupedIndex'?: number;
-    'ungroupedCollapsed'?: boolean;
     /**
      * The revision of the arrangement the change is based on. A stale revision is rejected with 409.
      */
     'expectedRevision': number;
+    'ungroupedCollapsed'?: boolean;
+    'ungroupedIndex'?: number;
     /**
      * Whether deleting a group asks for confirmation. At least one preference is required.
      */

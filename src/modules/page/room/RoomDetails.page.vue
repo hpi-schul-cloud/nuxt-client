@@ -51,9 +51,10 @@
 			:room-name="room.name"
 			:targets="moveTargets"
 			:current-key="moveSource"
-			:is-moving="arrangementStore.isMutating"
+			:is-moving="isMoving"
 			@confirm="moveToGroup"
 			@cancel="isMoveOpen = false"
+			@after-leave="onMoveDialogAfterLeave"
 		/>
 		<LeaveRoomProhibitedDialog v-model="isLeaveRoomProhibitedDialogOpen" />
 	</DefaultWireframe>
@@ -67,6 +68,7 @@ import { askConfirmation } from "@/utils/confirmation-dialog.utils";
 import { buildPageTitle } from "@/utils/pageTitle";
 import { RoomBoardItemResponse } from "@api-server";
 import { notifySuccess, useAppStoreRefs, useNotificationStore } from "@data-app";
+import { useEnvConfig } from "@data-env";
 import { useRoomAllowedOperations, useRoomArrangementStore, useRoomDetailsStore, useRoomStore } from "@data-room";
 import { useCopyFlow } from "@feature-copy";
 import {
@@ -86,7 +88,7 @@ import { LeaveRoomProhibitedDialog, SelectBoardLayoutDialog } from "@ui-room-det
 import { FabAction } from "@ui-speed-dial-menu";
 import { useTitle } from "@vueuse/core";
 import { storeToRefs } from "pinia";
-import { computed, ComputedRef, ref, toRef } from "vue";
+import { computed, ComputedRef, onMounted, ref, toRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
 
@@ -99,32 +101,64 @@ const { t } = useI18n();
 const roomDetailsStore = useRoomDetailsStore();
 const arrangementStore = useRoomArrangementStore();
 const isMoveOpen = ref(false);
+const isMoving = ref(false);
 const moveSource = computed(() =>
 	arrangementStore.view ? findRoomSectionKey(arrangementStore.view, room.value.id) : undefined
 );
-const moveTargets = computed(() => [
-	{ key: UNGROUPED_SECTION_KEY, label: t("pages.rooms.groups.ungrouped"), testId: "room-move-target-ungrouped" },
-	...arrangementStore.groups.map((group, index) => ({
-		key: group.id,
-		label: group.name,
-		testId: `room-move-target-${index}`,
-	})),
-]);
+// In page order, like the sections of the rooms overview.
+const moveTargets = computed(() =>
+	arrangementStore.sectionOrder.map((groupId) => {
+		if (groupId === null) {
+			return {
+				key: UNGROUPED_SECTION_KEY,
+				label: t("pages.rooms.groups.ungrouped"),
+				testId: "room-move-target-ungrouped",
+			};
+		}
+		const index = arrangementStore.groups.findIndex((group) => group.id === groupId);
+		return { key: groupId, label: arrangementStore.groups[index].name, testId: `room-move-target-${index}` };
+	})
+);
 const openMoveDialog = async () => {
 	await arrangementStore.loadOverview();
 	if (arrangementStore.canEdit && moveSource.value) isMoveOpen.value = true;
 };
 const moveToGroup = async (target: string) => {
-	if (!moveSource.value || !allowedOperations.value.arrangeRooms) return;
+	const source = moveSource.value;
+	if (isMoving.value || !source || target === source || !allowedOperations.value.arrangeRooms) return;
+	// Also a group the dialog has just created: it is part of the targets by now.
+	const targetLabel = moveTargets.value.find((item) => item.key === target)?.label ?? "";
+	isMoving.value = true;
 	const result = await arrangementStore.moveRoom({
 		roomId: room.value.id,
-		sourceGroupId: sectionKeyToGroupId(moveSource.value),
+		sourceGroupId: sectionKeyToGroupId(source),
 		targetGroupId: sectionKeyToGroupId(target),
 		beforeRoomId: null,
 	});
-	if (result.success) isMoveOpen.value = false;
+	// Changed together with closing, so a failed move is only reported in the dialog when it stays open.
+	isMoving.value = false;
+	if (result.success || result.failure === "uncertain" || result.failure === "stale") {
+		isMoveOpen.value = false;
+	}
+	if (result.success) {
+		// No undo on this page: the offer would otherwise surface later on the rooms overview.
+		arrangementStore.dismissUndo();
+		notifySuccess(t("pages.rooms.groups.undo.roomMoved", { name: room.value.name, target: targetLabel }));
+	}
 };
-const { leaveRoom, deleteRoom, archiveRoom, unarchiveRoom } = useRoomStore();
+// The menu item that opened the dialog is gone, so focus returns to the room menu instead of the page. Checked again
+// after the next frame: the dialog's own focus return may still run after its leave transition.
+const onMoveDialogAfterLeave = () => {
+	const returnFocusIfLost = () => {
+		const active = document.activeElement;
+		if (active === null || active === document.body) {
+			document.querySelector<HTMLElement>("[data-testid='room-menu']")?.focus();
+		}
+	};
+	returnFocusIfLost();
+	requestAnimationFrame(returnFocusIfLost);
+};
+const { leaveRoom, scheduleDeletion, archiveRoom, unarchiveRoom } = useRoomStore();
 
 const { roomBoards, room: currentRoom } = storeToRefs(roomDetailsStore);
 const { createBoard, updateBoardVisibility, deleteBoard, fetchRoomAndBoards } = roomDetailsStore;
@@ -146,6 +180,17 @@ const roomTitle = computed(() => room.value.name);
 
 const boardLayoutDialogIsOpen = ref(false);
 
+const groupingEnabled = computed(() => useEnvConfig().value.FEATURE_ROOM_GROUPING_ENABLED);
+// Only for the group in the breadcrumb: a failure must not be reported on this page.
+onMounted(() => {
+	if (groupingEnabled.value && !room.value.isArchived && !arrangementStore.isReady && !arrangementStore.isLoading)
+		void arrangementStore.loadOverview({ silent: true });
+});
+const roomGroup = computed(() =>
+	groupingEnabled.value && !room.value.isArchived
+		? arrangementStore.groups.find((group) => group.roomIds.includes(room.value.id))
+		: undefined
+);
 const breadcrumbs: ComputedRef<Breadcrumb[]> = computed(() => [
 	{
 		title: t("pages.rooms.title"),
@@ -159,6 +204,7 @@ const breadcrumbs: ComputedRef<Breadcrumb[]> = computed(() => [
 				},
 			]
 		: []),
+	...(roomGroup.value ? [{ title: roomGroup.value.name, to: "/rooms#room-group-" + roomGroup.value.id }] : []),
 	{
 		title: roomTitle.value,
 		disabled: true,
@@ -257,11 +303,14 @@ const onShare = () => {
 	}
 };
 
-const onDelete = async () => {
+// Confirmed by the RoomMenu before the event is emitted; the deletion is final.
+// The room disappears at once and is deleted after a delay; its notification offers to undo it on the next page.
+const onDelete = () => {
 	if (!allowedOperations.value.deleteRoom) return;
 
-	await deleteRoom(room.value.id);
-	router.push({ name: "rooms" });
+	const { id, name, isArchived } = room.value;
+	void scheduleDeletion([{ id, name }]);
+	router.push({ name: isArchived ? "rooms-archive" : "rooms" });
 };
 
 const { user } = useAppStoreRefs();

@@ -26,6 +26,8 @@ export interface AlertPayload {
 		text: string;
 		handler: () => void | Promise<void>;
 	};
+	/** Called when the user closes the alert with its close button, e.g. to move focus to a sensible place. */
+	onClose?: () => void;
 }
 
 export interface Alert extends AlertPayload {

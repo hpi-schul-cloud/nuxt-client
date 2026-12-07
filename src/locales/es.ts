@@ -1938,6 +1938,9 @@ export default {
 	"pages.rooms.menu.ariaLabel": "Menú de salas",
 	"pages.rooms.archive.menu": "Archivar",
 	"pages.rooms.archive.success": 'La sala "{roomName}" ha sido archivada.',
+	"pages.rooms.deletion.pendingOne": "Se está eliminando «{name}».",
+	"pages.rooms.deletion.pendingMany": "Se está eliminando {count} sala. | Se están eliminando {count} salas.",
+	"pages.rooms.deletion.failed": "No se ha podido eliminar {count} sala. | No se han podido eliminar {count} salas.",
 	"pages.rooms.groups.label": "Grupo | Grupos",
 	"pages.rooms.groups.ungrouped": "Sin agrupar",
 	"pages.rooms.groups.add": "Añadir grupo",
@@ -1955,6 +1958,8 @@ export default {
 	"pages.rooms.groups.dialog.name.label": "Nombre del grupo",
 	"pages.rooms.groups.validation.REQUIRED": "Introduce un nombre.",
 	"pages.rooms.groups.validation.TOO_LONG": "El nombre puede tener como máximo {max} caracteres.",
+	"pages.rooms.groups.validation.LIMIT":
+		"Puedes tener como máximo {max} grupos de salas. Elimina un grupo para crear uno nuevo.",
 	"pages.rooms.groups.validation.INVALID_CHARACTERS":
 		"El nombre no puede contener saltos de línea ni caracteres de control.",
 	"pages.rooms.groups.validation.DUPLICATE": "Ya existe un grupo con este nombre.",
@@ -1972,6 +1977,7 @@ export default {
 	"pages.rooms.groups.announce.created": "Se ha añadido el grupo «{name}».",
 	"pages.rooms.groups.announce.renamed": "El grupo ahora se llama «{name}».",
 	"pages.rooms.groups.announce.deleted": "Se ha eliminado el grupo «{name}». Sus salas están ahora en «Sin agrupar».",
+	"pages.rooms.groups.announce.deletedEmpty": "Se ha eliminado el grupo de salas «{name}».",
 	"pages.rooms.groups.announce.collapsed": "Se ha contraído el grupo «{name}».",
 	"pages.rooms.groups.announce.expanded": "Se ha expandido el grupo «{name}».",
 	"pages.rooms.groups.announce.groupMoved": "El grupo «{name}» se ha movido a la posición {position}.",
@@ -1980,30 +1986,25 @@ export default {
 	"pages.rooms.groups.announce.roomReordered": "La sala «{name}» se ha movido a la posición {position} en «{target}».",
 	"pages.rooms.groups.notification.movedIntoCollapsed": "«{name}» se ha movido al grupo contraído «{target}».",
 	"pages.rooms.groups.notification.outcomeUnknown":
-		"Los grupos se han modificado entretanto. La vista está actualizada; inténtalo de nuevo.",
+		"No se ha podido confirmar el cambio. Se ha vuelto a cargar la disposición actual; revísala e inténtalo de nuevo si es necesario.",
+	"pages.rooms.groups.notification.conflict":
+		"Los grupos se han modificado entretanto en otro lugar. La vista está actualizada; inténtalo de nuevo.",
 	"pages.rooms.groups.loadError":
 		"No se han podido cargar los grupos. Las salas se muestran sin grupos y no se pueden ordenar en este momento.",
 	"pages.rooms.groups.retry": "Volver a cargar",
-	"pages.rooms.groups.confirmationRestored": "Se volverá a preguntar antes de eliminar un grupo.",
-	"pages.rooms.menu.restoreGroupDeleteConfirmation": "Preguntar antes de eliminar grupos",
 	"pages.rooms.groups.undo.roomMoved": "«{name}» se ha movido a «{target}».",
 	"pages.rooms.groups.undo.roomReordered": "«{name}» se ha movido.",
 	"pages.rooms.groups.undo.roomsMoved":
 		"{count} sala se ha movido a «{target}». | {count} salas se han movido a «{target}».",
 	"pages.rooms.groups.undo.done": "Se ha deshecho el cambio.",
 	"pages.rooms.groups.selection.ownerHint": "Solo puedes archivar o eliminar tus propias salas.",
-	"pages.rooms.groups.selection.deleted": "Salas eliminadas: {count} de {total}.",
-	"pages.rooms.groups.selection.archived": "Salas archivadas: {count} de {total}.",
-	"pages.rooms.groups.selection.start": "Seleccionar salas",
+	"pages.rooms.groups.selection.archived": "Sala archivada. | {count} salas archivadas.",
 	"pages.rooms.groups.selection.all": "Todas",
-	"pages.rooms.groups.selection.deleteTitle": "¿Eliminar las salas definitivamente?",
-	"pages.rooms.groups.selection.deleteMessage":
-		"Las {count} salas seleccionadas de {groups} se eliminarán definitivamente.",
 	"pages.rooms.groups.selection.selectRoom": "Seleccionar la sala «{name}»",
 	"pages.rooms.groups.selection.count": "{count} sala seleccionada | {count} salas seleccionadas",
 	"pages.rooms.groups.selection.label": "Selección de salas",
 	"pages.rooms.groups.selection.started":
-		"Modo de selección: selecciona salas con sus casillas. Pulsa Escape para terminar la selección.",
+		"Modo de selección: selecciona salas con sus casillas. También puedes arrastrar la selección para moverla. Pulsa Escape para terminar la selección.",
 	"pages.rooms.groups.moveDialog.titleMany": "Mover salas",
 	"pages.rooms.groups.moveDialog.textMany":
 		"¿A dónde se debe mover la sala seleccionada? | ¿A dónde se deben mover las {count} salas seleccionadas?",
@@ -2016,15 +2017,32 @@ export default {
 	"pages.rooms.menu.expandAllGroups": "Expandir todos los grupos",
 	"pages.rooms.groups.deleteDialog.textEmpty":
 		"Se eliminará el grupo «{name}». Este grupo está vacío, no se moverá ninguna sala.",
-	"pages.rooms.groups.onboarding.dismiss": "Ocultar consejo",
 	"pages.rooms.groups.onboarding.dontShowAgain": "No volver a mostrar",
 	"pages.rooms.groups.selection.selectAll": "Seleccionar todo: salas de «{name}»",
-	"pages.rooms.groups.selection.instruction": "Haz clic en las salas para seleccionarlas. Esc termina la selección.",
+	"pages.rooms.groups.selection.actions": "Más acciones para las salas seleccionadas",
+	"pages.rooms.groups.selection.ended": "Selección terminada.",
+	"pages.rooms.groups.moveDialog.createAndMove": "Crear y mover",
+	"pages.rooms.groups.notification.roomsMovedIntoCollapsed":
+		"{count} sala se ha movido al grupo contraído «{target}». | {count} salas se han movido al grupo contraído «{target}».",
+	"pages.rooms.groups.selection.restoreFailed":
+		"No se ha podido restaurar la sala. | No se han podido restaurar las salas.",
+	"pages.rooms.groups.emptySelecting": "Este grupo está vacío. Arrastra aquí las salas seleccionadas o usa «Mover a…».",
+	"pages.rooms.groups.moveDialog.createdNotMoved":
+		"Se ha creado el grupo «{name}», pero la sala no se ha movido. | Se ha creado el grupo «{name}», pero las salas no se han movido.",
 	"pages.rooms.groups.selection.selectAllShort": "Seleccionar todo",
 	"pages.rooms.groups.selection.selectedOfTotal": "{selected} de {total} seleccionadas",
 	"pages.rooms.groups.selection.hiddenSelected":
 		"{count} sala oculta de «{name}» seleccionada. | {count} salas ocultas de «{name}» seleccionadas.",
 	"pages.rooms.groups.selection.startShort": "Seleccionar",
+	"pages.rooms.groups.moveDialog.newGroup": "Nuevo grupo…",
+	"pages.rooms.groups.roomMenu.delete": "Eliminar sala",
+	"pages.rooms.groups.roomMenu.archive": "Archivar sala",
+	"pages.rooms.groups.selection.archiveFailed":
+		"No se ha podido archivar la sala. | No se han podido archivar las salas.",
+	"pages.rooms.groups.selection.archivedPartial":
+		"Se han archivado {count} de {total} salas. Las demás siguen seleccionadas.",
+	"pages.rooms.groups.selection.moveLimit": "Puedes mover como máximo {max} salas a la vez.",
+	"pages.rooms.groups.selection.end": "Terminar la selección",
 	"pages.rooms.groups.undo.groupMoved": "Se ha movido el grupo «{name}».",
 	"pages.rooms.archived.title": "Salas archivadas",
 	"pages.rooms.archived.chip": "Sala archivada",

@@ -17,6 +17,7 @@ export {
 } from "./room-group-name";
 export {
 	applyRoomMove,
+	MAX_ROOM_GROUPS,
 	type RoomArrangement,
 	type RoomArrangementLoadStatus,
 	type RoomArrangementMutationResult,

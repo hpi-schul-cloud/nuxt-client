@@ -401,6 +401,49 @@ describe("@feature-room/RoomMenu", () => {
 		});
 	});
 
+	describe("when moving a room into a room group", () => {
+		const findMoveAction = (wrapper: VueWrapper) =>
+			wrapper
+				.findAllComponents(KebabMenuAction)
+				.find((action) => action.attributes("data-testid") === "kebab-menu-action-move");
+
+		const allOperations = { arrangeRooms: true, updateRoom: true, viewMemberlist: true };
+
+		it("should show the move menu item right after the edit menu item", async () => {
+			const { wrapper, menuBtn } = setup({ FEATURE_ROOM_GROUPING_ENABLED: true }, { allowedOperations: allOperations });
+			await menuBtn.trigger("click");
+
+			const moveAction = findMoveAction(wrapper);
+			const { kebabActionEdit, kebabActionRoomMembers } = findKebabActions(wrapper);
+
+			expect(moveAction?.text()).toBe("pages.rooms.groups.roomMenu.moveToGroup");
+			const isAfter = (first: Element, second: Element) =>
+				(first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+			expect(isAfter(kebabActionEdit.element, moveAction!.element)).toBe(true);
+			expect(isAfter(moveAction!.element, kebabActionRoomMembers.element)).toBe(true);
+		});
+
+		it.each([
+			["the feature is disabled", { FEATURE_ROOM_GROUPING_ENABLED: false }, allOperations, false],
+			["the room is archived", { FEATURE_ROOM_GROUPING_ENABLED: true }, allOperations, true],
+			["the user may not arrange rooms", { FEATURE_ROOM_GROUPING_ENABLED: true }, { updateRoom: true }, false],
+		])("should NOT show the move menu item when %s", async (_, envs, allowedOperations, isArchived) => {
+			const { wrapper, menuBtn } = setup(envs, { allowedOperations, isArchived });
+			await menuBtn.trigger("click");
+
+			expect(findMoveAction(wrapper)).toBeUndefined();
+		});
+
+		it("should emit 'room:move' when the move menu item is clicked", async () => {
+			const { wrapper, menuBtn } = setup({ FEATURE_ROOM_GROUPING_ENABLED: true }, { allowedOperations: allOperations });
+			await menuBtn.trigger("click");
+
+			await findMoveAction(wrapper)?.trigger("click");
+
+			expect(wrapper.emitted("room:move")).toHaveLength(1);
+		});
+	});
+
 	describe("when clicking on menu button", () => {
 		describe("and clicking on edit menu item", () => {
 			it("should emit 'room:edit' event", async () => {
@@ -457,8 +500,8 @@ describe("@feature-room/RoomMenu", () => {
 		});
 
 		describe("and clicking on delete menu item", () => {
-			it("should emit 'room:delete' event if confirmed", async () => {
-				vi.spyOn(confirmDialogUtils, "askDeletionForItem").mockResolvedValue(true);
+			it("should emit 'room:delete' without asking, because the deletion can be undone", async () => {
+				const askDeletion = vi.spyOn(confirmDialogUtils, "askDeletionForItem");
 				const { wrapper, menuBtn } = setup(
 					{},
 					{ allowedOperations: { deleteRoom: true, updateRoom: true, viewMemberlist: true } }
@@ -469,22 +512,8 @@ describe("@feature-room/RoomMenu", () => {
 				await kebabActionDelete.trigger("click");
 				await flushPromises();
 
+				expect(askDeletion).not.toHaveBeenCalled();
 				expect(wrapper.emitted()).toHaveProperty("room:delete");
-			});
-
-			it("should not emit 'room:delete' if not confirmed ", async () => {
-				vi.spyOn(confirmDialogUtils, "askDeletionForItem").mockResolvedValue(false);
-				const { wrapper, menuBtn } = setup(
-					{},
-					{ allowedOperations: { deleteRoom: true, updateRoom: true, viewMemberlist: true } }
-				);
-				await menuBtn.trigger("click");
-
-				const { kebabActionDelete } = findKebabActions(wrapper);
-				await kebabActionDelete.trigger("click");
-				await flushPromises();
-
-				expect(wrapper.emitted()).not.toHaveProperty("room:delete");
 			});
 		});
 

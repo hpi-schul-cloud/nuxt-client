@@ -1,20 +1,25 @@
 <template>
 	<section
+		:id="`room-group-${sectionKey}`"
 		ref="sectionRef"
 		class="room-group-section"
 		:class="{
-			'room-group-sortable-item': group,
+			'room-group-sortable-item': true,
 			'room-group-section--compact': isCompactUngrouped,
 			'room-group-section--collapsed': isCollapsed,
 		}"
-		:data-testid="group && !isUngrouped ? `room-group-${groupIndex}` : 'room-group-ungrouped'"
-		:data-group-id="group?.id"
+		:data-testid="isUngrouped ? 'room-group-ungrouped' : `room-group-${groupIndex}`"
+		:data-group-id="group.id"
 		:aria-labelledby="showHeading ? headingId : undefined"
 		:aria-label="showHeading ? undefined : t('pages.rooms.title')"
 	>
 		<div v-if="showHeading" class="room-group-header d-flex align-center ga-2">
 			<div class="room-group-heading">
-				<h2 v-if="group" :id="headingId" class="room-group-heading-title text-h4 ma-0">
+				<h2
+					:id="headingId"
+					class="room-group-heading-title text-h3 ma-0"
+					:class="{ 'room-group-heading-title--ungrouped': isUngrouped }"
+				>
 					<button
 						type="button"
 						class="room-group-toggle"
@@ -23,6 +28,7 @@
 						data-testid="room-group-toggle"
 						@click="onToggle"
 					>
+						<VIcon class="room-group-chevron" :icon="mdiChevronDown" size="small" aria-hidden="true" />
 						<span class="room-group-title" data-testid="room-group-title">{{ title }}</span>
 						<span
 							v-if="isCountVisible"
@@ -32,41 +38,22 @@
 							{{ roomCountText }}
 						</span>
 						<span
-							v-if="selectable"
+							v-if="selectable && rooms.length > 0"
 							class="room-group-selected-count text-body-2 text-medium-emphasis text-no-wrap"
 							data-testid="room-group-selected-count"
 						>
 							{{ t("pages.rooms.groups.selection.selectedOfTotal", { selected: selectedCount, total: rooms.length }) }}
 						</span>
-						<VIcon class="room-group-chevron" :icon="mdiChevronDown" size="small" aria-hidden="true" />
 					</button>
 				</h2>
-				<template v-else>
-					<h2
-						:id="headingId"
-						tabindex="-1"
-						class="room-group-heading-title room-group-heading-title--ungrouped text-h4 ma-0"
-					>
-						<span class="room-group-title" data-testid="room-group-title">{{ title }}</span>
-					</h2>
-					<span
-						v-if="isCountVisible"
-						class="room-group-count text-body-2 text-medium-emphasis text-no-wrap"
-						data-testid="room-group-count"
-					>
-						{{ roomCountText }}
-					</span>
-					<span v-if="selectable" class="text-body-2" data-testid="room-group-selected-count">{{
-						t("pages.rooms.groups.selection.selectedOfTotal", { selected: selectedCount, total: rooms.length })
-					}}</span>
-				</template>
 			</div>
 			<VCheckbox
 				v-if="selectable && rooms.length > 0"
+				ref="selectAllRef"
 				class="room-group-select-all flex-grow-0"
 				:model-value="isAllSelected"
 				:indeterminate="isSomeSelected"
-				:disabled="selectableRoomIds.length === 0"
+				:disabled="disabled || selectableRoomIds.length === 0"
 				:label="xs ? undefined : t('pages.rooms.groups.selection.selectAllShort')"
 				:aria-label="t('pages.rooms.groups.selection.selectAll', { name: title })"
 				hide-details
@@ -74,19 +61,19 @@
 				@update:model-value="onSelectAll($event === true)"
 			/>
 			<span
-				v-if="group && !selectable"
+				v-if="!selectable"
 				class="room-group-drag-handle d-flex align-center justify-center"
 				:class="{ 'room-group-drag-handle--disabled': isGroupActionDisabled }"
 				data-testid="room-group-drag-handle"
-				:title="t('pages.rooms.groups.dragHandle', { name: group.name })"
+				:title="t('pages.rooms.groups.dragHandle', { name: title })"
 				aria-hidden="true"
 			>
 				<VIcon :icon="mdiDrag" />
 			</span>
 			<KebabMenu
-				v-if="group && !selectable"
+				v-if="!selectable"
 				data-testid="room-group-menu"
-				:aria-label="t('pages.rooms.groups.menu.ariaLabel', { name: group.name })"
+				:aria-label="t('pages.rooms.groups.menu.ariaLabel', { name: title })"
 			>
 				<KebabMenuAction
 					v-if="!isUngrouped"
@@ -134,7 +121,6 @@
 					:disabled
 					:title-tag="showHeading ? 'h3' : 'h2'"
 					:labelled-by="showHeading ? headingId : undefined"
-					:can-move-to-group="hasMoveTargets"
 					:selectable
 					:selected-room-ids="selectedRoomIds"
 					@drop="emit('drop', $event)"
@@ -177,6 +163,7 @@
 <script setup lang="ts">
 import { ROOM_SORTABLE_GROUP, RoomDrop, UNGROUPED_SECTION_KEY } from "./room-arrangement-drop";
 import RoomGrid from "./RoomGrid.vue";
+import { useIndeterminateCheckbox } from "./useIndeterminateCheckbox";
 import { useAriaLiveNotifier } from "@/composables/ariaLiveNotifier";
 import { RoomItem } from "@/types/room/Room";
 import { RoomGroupView } from "@data-room";
@@ -197,8 +184,8 @@ import { useDisplay } from "vuetify";
 const props = withDefaults(
 	defineProps<{
 		rooms: RoomItem[];
-		/** Named group; omitted for the fixed "Ungrouped" section. */
-		group?: RoomGroupView;
+		/** Named group, or the fixed "Ungrouped" section with isUngrouped set. */
+		group: RoomGroupView;
 		isUngrouped?: boolean;
 		groupIndex?: number;
 		sectionIndex?: number;
@@ -207,7 +194,6 @@ const props = withDefaults(
 		showHeading?: boolean;
 		disabled?: boolean;
 		isDraggingRoom?: boolean;
-		hasMoveTargets?: boolean;
 		/** Selection mode for moving several rooms at once. */
 		selectable?: boolean;
 		selectedRoomIds?: string[];
@@ -215,8 +201,6 @@ const props = withDefaults(
 	{
 		selectable: false,
 		selectedRoomIds: () => [],
-		hasMoveTargets: true,
-		group: undefined,
 		isUngrouped: false,
 		groupIndex: 0,
 		sectionIndex: undefined,
@@ -253,25 +237,27 @@ const contentRef = useTemplateRef("contentRef");
 
 const noRooms: RoomItem[] = [];
 
-const sectionKey = computed(() => props.group?.id ?? UNGROUPED_SECTION_KEY);
+const sectionKey = computed(() => (props.isUngrouped ? UNGROUPED_SECTION_KEY : props.group.id));
 const headingId = computed(() => `room-group-heading-${sectionKey.value}`);
 const contentId = computed(() => `room-group-content-${sectionKey.value}`);
-const title = computed(() => props.group?.name ?? t("pages.rooms.groups.ungrouped"));
-const isCollapsed = computed(() => props.group?.collapsed === true);
+const title = computed(() => (props.isUngrouped ? t("pages.rooms.groups.ungrouped") : props.group.name));
+const isCollapsed = computed(() => props.group.collapsed);
 const roomCountText = computed(() =>
 	t("pages.rooms.groups.roomCount", { count: props.rooms.length }, props.rooms.length)
 );
-// An empty group shows its hint instead of "0 rooms"; a collapsed one keeps the count as its only content hint.
-const isCountVisible = computed(() => !props.selectable);
+// While selecting, the count of selected rooms replaces the room count; an empty group keeps "0 rooms".
+const isCountVisible = computed(() => !props.selectable || props.rooms.length === 0);
 
 const selectableRoomIds = computed(() =>
 	props.rooms.filter((room) => room.allowedOperations?.arrangeRooms === true).map((room) => room.id)
 );
-const selectedCount = computed(() => selectableRoomIds.value.filter((id) => props.selectedRoomIds.includes(id)).length);
+const selectedIds = computed(() => new Set(props.selectedRoomIds));
+const selectedCount = computed(() => selectableRoomIds.value.filter((id) => selectedIds.value.has(id)).length);
 const isAllSelected = computed(
 	() => selectableRoomIds.value.length > 0 && selectedCount.value === selectableRoomIds.value.length
 );
 const isSomeSelected = computed(() => selectedCount.value > 0 && !isAllSelected.value);
+useIndeterminateCheckbox(useTemplateRef("selectAllRef"), isSomeSelected);
 
 // Rooms of a collapsed group are not visible, so their selection is confirmed for screen readers.
 const onSelectAll = (selected: boolean) => {
@@ -286,9 +272,10 @@ const onSelectAll = (selected: boolean) => {
 const isGroupActionDisabled = computed(() => props.disabled || props.selectable);
 const isFirstGroup = computed(() => (props.sectionIndex ?? props.groupIndex) === 0);
 const isLastGroup = computed(() => (props.sectionIndex ?? props.groupIndex) >= props.groupCount - 1);
-const isCompactUngrouped = computed(() => !props.group && props.rooms.length === 0);
+const isCompactUngrouped = computed(() => props.isUngrouped && props.rooms.length === 0);
 const emptyHintKey = computed(() => {
-	if (props.group) return "pages.rooms.groups.empty";
+	// Room menus are hidden while selecting, so the hint must not point to them.
+	if (!props.isUngrouped) return props.selectable ? "pages.rooms.groups.emptySelecting" : "pages.rooms.groups.empty";
 	return props.isDraggingRoom ? "pages.rooms.groups.ungroupedEmpty" : "pages.rooms.groups.ungroupedAllAssigned";
 });
 
@@ -311,6 +298,10 @@ const onToggle = async () => {
 </script>
 
 <style scoped>
+.room-group-section {
+	scroll-margin-block-start: calc(var(--topbar-height, 0px) + 6rem);
+}
+
 .room-group-header {
 	min-height: 48px;
 }
@@ -328,13 +319,11 @@ const onToggle = async () => {
 	display: flex;
 	flex: 1 1 auto;
 	min-width: 0;
-	font-weight: 700;
+	font-weight: 400;
 }
 
 /* The fixed inbox reads quieter than the user's own groups. */
 .room-group-heading-title--ungrouped {
-	flex: 0 1 auto;
-	font-weight: 400;
 	color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 
@@ -351,9 +340,10 @@ const onToggle = async () => {
 	flex-wrap: wrap;
 	align-items: baseline;
 	column-gap: 8px;
-	row-gap: 4px;
-	min-height: 40px;
-	padding: 0 4px;
+	row-gap: 0;
+	min-height: 44px;
+	padding-block: 6px;
+	padding-inline: 4px;
 	margin-inline-start: -4px;
 	font: inherit;
 	color: inherit;
@@ -366,6 +356,8 @@ const onToggle = async () => {
 
 .room-group-toggle:hover .room-group-title {
 	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 4px;
 }
 
 .room-group-toggle:focus-visible {
@@ -374,12 +366,13 @@ const onToggle = async () => {
 }
 
 .room-group-chevron {
+	transform: rotate(-90deg);
 	flex-shrink: 0;
 	align-self: center;
 }
 
 .room-group-toggle[aria-expanded="true"] .room-group-chevron {
-	transform: rotate(180deg);
+	transform: rotate(0deg);
 }
 @media (prefers-reduced-motion: no-preference) {
 	.room-group-chevron {
@@ -390,8 +383,28 @@ const onToggle = async () => {
 .room-group-drag-handle {
 	min-width: 40px;
 	min-height: 40px;
+	color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 	cursor: grab;
 	touch-action: none;
+}
+
+/* With a mouse the handle appears where the pointer is; touch screens keep it visible. */
+@media (hover: hover) and (pointer: fine) {
+	.room-group-drag-handle {
+		opacity: 0;
+	}
+
+	.room-group-header:hover .room-group-drag-handle,
+	.room-group-header:has(:focus-visible) .room-group-drag-handle,
+	.sortable-chosen .room-group-drag-handle {
+		opacity: 1;
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.room-group-drag-handle {
+		transition: opacity 120ms ease-out;
+	}
 }
 
 .room-group-drag-handle--disabled {

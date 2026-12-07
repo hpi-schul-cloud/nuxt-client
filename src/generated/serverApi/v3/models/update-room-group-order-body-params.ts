@@ -15,13 +15,13 @@
 
 
 export interface UpdateRoomGroupOrderBodyParams {
-    'ungroupedIndex'?: number;
     /**
      * The revision of the arrangement the change is based on. A stale revision is rejected with 409.
      */
     'expectedRevision': number;
+    'ungroupedIndex'?: number;
     /**
-     * All group ids of the arrangement in their new order.
+     * All group ids of the arrangement in their new order. Each id may occur only once.
      */
     'groupIds': Array<string>;
 }

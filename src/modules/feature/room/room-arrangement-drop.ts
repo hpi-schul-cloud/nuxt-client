@@ -53,6 +53,31 @@ export const toRoomMoveCommand = (view: RoomArrangementView, drop: RoomDrop): Ro
 	};
 };
 
+/**
+ * Moves a section within the complete page order (group ids, null for "Ungrouped") to the place it got among the
+ * visible sections. Sections that are hidden right now, like an empty "Ungrouped", keep their saved place.
+ * Returns undefined when the index is out of range or nothing changes.
+ */
+export const moveSectionInOrder = (
+	order: (string | null)[],
+	visibleOrder: (string | null)[],
+	movedId: string | null,
+	newVisibleIndex: number
+): (string | null)[] | undefined => {
+	if (!order.includes(movedId) || !visibleOrder.includes(movedId)) return undefined;
+	const visibleOthers = visibleOrder.filter((id) => id !== movedId);
+	if (newVisibleIndex < 0 || newVisibleIndex > visibleOthers.length) return undefined;
+
+	const result = order.filter((id) => id !== movedId);
+	if (newVisibleIndex < visibleOthers.length) {
+		result.splice(result.indexOf(visibleOthers[newVisibleIndex]), 0, movedId);
+	} else {
+		const previous = visibleOthers[visibleOthers.length - 1];
+		result.splice(previous === undefined ? result.length : result.indexOf(previous) + 1, 0, movedId);
+	}
+	return result.every((id, index) => id === order[index]) ? undefined : result;
+};
+
 export const toRoomDrop = (event: SortableEvent): RoomDrop | undefined => {
 	const { item, from, to, oldIndex, newIndex } = event;
 	const roomId = item?.dataset.roomId;

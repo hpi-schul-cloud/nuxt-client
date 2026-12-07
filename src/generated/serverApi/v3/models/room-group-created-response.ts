@@ -18,8 +18,6 @@
 import type { RoomGroupResponse } from './room-group-response';
 
 export interface RoomGroupCreatedResponse {
-    'ungroupedIndex'?: number;
-    'ungroupedCollapsed'?: boolean;
     /**
      * Revision to send as expectedRevision with the next change.
      */
@@ -34,6 +32,14 @@ export interface RoomGroupCreatedResponse {
      * Whether the user dismissed the first-run hint about room groups.
      */
     'groupingHintDismissed': boolean;
+    /**
+     * Whether the section of the ungrouped rooms is collapsed.
+     */
+    'ungroupedCollapsed': boolean;
+    /**
+     * Position of the section of the ungrouped rooms among the groups (0 = before the first group).
+     */
+    'ungroupedIndex': number;
     'createdGroupId': string;
 }
 

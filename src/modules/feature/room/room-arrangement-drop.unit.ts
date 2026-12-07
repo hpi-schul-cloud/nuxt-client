@@ -1,5 +1,6 @@
 import {
 	findRoomSectionKey,
+	moveSectionInOrder,
 	rememberDomPosition,
 	restoreDomPosition,
 	toRoomDrop,
@@ -161,6 +162,27 @@ describe("room-arrangement-drop", () => {
 			expect(findRoomSectionKey(view, r1.id)).toBe(UNGROUPED_SECTION_KEY);
 			expect(findRoomSectionKey(view, r5.id)).toBe("group-a");
 			expect(findRoomSectionKey(view, "unknown")).toBeUndefined();
+		});
+	});
+	describe("moveSectionInOrder", () => {
+		it.each([
+			{ name: "moves a group up", visible: ["a", null, "b"], moved: "b", index: 1, expected: ["a", "b", null] },
+			{ name: "moves a group to the end", visible: ["a", null, "b"], moved: "a", index: 2, expected: [null, "b", "a"] },
+			{ name: "moves ungrouped down", visible: ["a", null, "b"], moved: null, index: 2, expected: ["a", "b", null] },
+		])("$name", ({ visible, moved, index, expected }) => {
+			expect(moveSectionInOrder(["a", null, "b"], visible, moved, index)).toEqual(expected);
+		});
+
+		it("keeps a hidden ungrouped section at its place between the visible ones", () => {
+			expect(moveSectionInOrder(["a", null, "b", "c"], ["a", "b", "c"], "c", 1)).toEqual(["a", null, "c", "b"]);
+			expect(moveSectionInOrder(["a", null, "b"], ["a", "b"], "a", 1)).toEqual([null, "b", "a"]);
+		});
+
+		it("returns nothing for an unchanged order or an index out of range", () => {
+			expect(moveSectionInOrder(["a", "b"], ["a", "b"], "a", 0)).toBeUndefined();
+			expect(moveSectionInOrder(["a", "b"], ["a", "b"], "a", 2)).toBeUndefined();
+			expect(moveSectionInOrder(["a", "b"], ["a", "b"], "a", -1)).toBeUndefined();
+			expect(moveSectionInOrder(["a", "b"], ["a", "b"], "x", 0)).toBeUndefined();
 		});
 	});
 });

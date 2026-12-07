@@ -16,7 +16,7 @@
 				max-width="400"
 				min-width="200"
 				border="start"
-				@click:close="removeNotifier(notification.id)"
+				@click:close="onClose(notification)"
 			>
 				<div class="alert-text mr-2" data-testId="alert-text">
 					<i18n-t
@@ -82,6 +82,10 @@ const statusIcons: { [status in AlertStatus]: string } = {
 };
 
 const getNotificationText = (text: string) => (i18nKeyExists(text) ? t(text) : text);
+const onClose = (notification: Alert) => {
+	removeNotifier(notification.id);
+	notification.onClose?.();
+};
 const onAction = (notification: Alert) => {
 	removeNotifier(notification.id);
 	notification.action?.handler();
@@ -91,6 +95,7 @@ const onAction = (notification: Alert) => {
 <style lang="scss" scoped>
 .alert-wrapper {
 	position: fixed;
+	top: var(--alert-wrapper-top, auto);
 	right: 0;
 	z-index: var(--z-notification);
 	overflow: visible;

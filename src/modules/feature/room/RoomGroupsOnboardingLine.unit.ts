@@ -13,7 +13,7 @@ describe("RoomGroupsOnboardingLine", () => {
 
 		expect(wrapper.get("h2").text()).toBe("pages.rooms.groups.onboarding.title");
 		expect(wrapper.get(".room-groups-onboarding-text").text()).toBe("pages.rooms.groups.onboarding.text");
-		expect(wrapper.find("[role='alert']").exists()).toBe(true);
+		expect(wrapper.attributes("role")).toBe("note");
 		expect(wrapper.attributes("data-testid")).toBe("room-groups-onboarding");
 	});
 

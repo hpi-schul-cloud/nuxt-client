@@ -58,8 +58,9 @@ export type RoomArrangementMutationKind =
 export type RoomArrangementUndoDescription =
 	| { kind: "moveRoom"; roomName: string; targetName: string | null; targetCollapsed: boolean; reordered: boolean }
 	| { kind: "moveRooms"; count: number; targetName: string | null; targetCollapsed: boolean }
-	| { kind: "deleteGroup"; groupName: string }
-	| { kind: "reorderGroups"; groupName: string };
+	| { kind: "deleteGroup"; groupName: string; roomCount: number }
+	/** groupId null: the section of the ungrouped rooms was moved. */
+	| { kind: "reorderGroups"; groupId: string | null; groupName: string | null };
 
 type UndoRestore =
 	| { type: "restoreRooms"; placements: RoomPlacement[] }
@@ -75,9 +76,19 @@ type UndoRestore =
 
 type UndoAction = { id: number; revision: number; description: RoomArrangementUndoDescription } & UndoRestore;
 
+/** true: restored; "limit": a deleted group cannot be created again; false: failed, the arrangement needs a reload. */
+type UndoRestoreOutcome = boolean | "limit";
+
 type MutationOptions = {
 	/** Step of an undo sequence: no notifications and no refetch, the sequence handles failures itself. */
 	undoStep?: boolean;
+};
+
+type InternalMutationOptions = MutationOptions & {
+	/** Changes nothing an undo restores (collapse state, hints): an offered undo stays valid. */
+	keepsUndo?: boolean;
+	/** Runs right after a successful response, before collapse toggles queued meanwhile are sent. */
+	onSuccess?: (arrangement: RoomArrangement, base: RoomArrangement) => void;
 };
 
 export type RoomArrangementMutationResult =
@@ -85,8 +96,12 @@ export type RoomArrangementMutationResult =
 	| { success: false; failure: "busy" | "stale" | "rejected" | "uncertain" }
 	| { success: false; failure: "name"; nameError: RoomGroupNameErrorReason };
 
+/** Mirrors the server limit; the server stays authoritative. */
+export const MAX_ROOM_GROUPS = 100;
+
 const ROOM_GROUP_NAME_INVALID = "ROOM_GROUP_NAME_INVALID";
 const ROOM_GROUP_NAME_DUPLICATE = "ROOM_GROUP_NAME_DUPLICATE";
+const ROOM_GROUP_LIMIT_REACHED = "ROOM_GROUP_LIMIT_REACHED";
 
 const nameInvalidDetailsSchema = z.object({
 	details: z.object({ reason: z.enum(["REQUIRED", "TOO_LONG", "INVALID_CHARACTERS"]) }),
@@ -97,24 +112,37 @@ const getNameError = (error: unknown): RoomGroupNameErrorReason | undefined => {
 
 	const { type } = mapAxiosErrorToResponseError(error);
 	if (type === ROOM_GROUP_NAME_DUPLICATE) return "DUPLICATE";
+	if (type === ROOM_GROUP_LIMIT_REACHED) return "LIMIT";
 	if (type !== ROOM_GROUP_NAME_INVALID) return undefined;
 
 	const parsed = nameInvalidDetailsSchema.safeParse(error.response.data);
 	return parsed.success ? parsed.data.details.reason : undefined;
 };
 
-// 409, a request without response (network error, timeout) or a server error leave the saved state unknown.
-const isOutcomeUncertain = (error: unknown) => {
-	if (!isAxiosError(error) || !error.response) return true;
-
-	const status = error.response.status || mapAxiosErrorToResponseError(error).code;
-	return status === HttpStatusCode.Conflict || status >= HttpStatusCode.InternalServerError;
+const getStatus = (error: unknown) => {
+	if (!isAxiosError(error) || !error.response) return undefined;
+	return error.response.status || mapAxiosErrorToResponseError(error).code;
 };
+
+// The arrangement was changed elsewhere: the request was rejected, the saved state is known to the server only.
+const isConflict = (error: unknown) => getStatus(error) === HttpStatusCode.Conflict;
+
+// A request without response (network error, timeout), a server error or an unusable response: saved or not is unknown.
+const isOutcomeUnknown = (error: unknown) => {
+	const status = getStatus(error);
+	return status === undefined || status >= HttpStatusCode.InternalServerError;
+};
+
+// Both cases are reported as "uncertain" and lead to a refetch.
+const isOutcomeUncertain = (error: unknown) => isConflict(error) || isOutcomeUnknown(error);
+
+// Preferences that change nothing an undo restores.
+const UNDO_NEUTRAL_PREFERENCES = new Set(["ungroupedCollapsed", "groupingHintDismissed"]);
 
 const toSnapshot = (response: RoomArrangementResponse): RoomArrangement => ({
 	revision: response.revision,
-	ungroupedCollapsed: response.ungroupedCollapsed ?? false,
-	ungroupedIndex: response.ungroupedIndex ?? 0,
+	ungroupedCollapsed: response.ungroupedCollapsed,
+	ungroupedIndex: response.ungroupedIndex,
 	ungroupedRoomIds: [...response.ungroupedRoomIds],
 	groups: response.groups.map((group) => ({ ...group, roomIds: [...group.roomIds] })),
 	confirmGroupDeletion: response.confirmGroupDeletion,
@@ -167,6 +195,8 @@ export const useRoomArrangementStore = defineStore("room-arrangement-store", () 
 	// Collapse toggles made while another change is saved: shown at once, persisted afterwards.
 	const queuedCollapse = new Map<string, boolean>();
 	let undoActionId = 0;
+	// Error of the last mutation request, so a failed undo sequence can tell a conflict from an unknown outcome.
+	let lastMutationError: Error | undefined;
 
 	// Incremented on reset: responses of requests started before are ignored.
 	let epoch = 0;
@@ -185,6 +215,18 @@ export const useRoomArrangementStore = defineStore("room-arrangement-store", () 
 
 	const confirmGroupDeletion = computed(() => confirmed.value?.confirmGroupDeletion ?? true);
 	const groups = computed(() => working.value?.groups ?? []);
+
+	/** Position of the ungrouped section among the groups, as shown. */
+	const ungroupedIndex = computed(() => Math.max(0, Math.min(working.value?.ungroupedIndex ?? 0, groups.value.length)));
+	const ungroupedCollapsed = computed(() => working.value?.ungroupedCollapsed ?? false);
+
+	/** All sections in page order: group ids and null for the ungrouped section, which is always included. */
+	const sectionOrder = computed<(string | null)[]>(() => {
+		if (!working.value) return [];
+		const order: (string | null)[] = groups.value.map((group) => group.id);
+		order.splice(ungroupedIndex.value, 0, null);
+		return order;
+	});
 
 	const roomsById = computed(() => new Map(roomStore.rooms.map((room) => [room.id, room])));
 
@@ -239,24 +281,32 @@ export const useRoomArrangementStore = defineStore("room-arrangement-store", () 
 		}
 	};
 
-	const fetchArrangement = async () => {
+	const fetchArrangement = async (silent: boolean) => {
 		const { success, result } = await executeLoad(
 			async () => toSnapshot((await arrangementApi.roomArrangementControllerGetArrangement()).data),
-			t("common.notifications.errors.notLoaded", { type: t("pages.rooms.groups.label", 2) }, 2)
+			silent ? undefined : t("common.notifications.errors.notLoaded", { type: t("pages.rooms.groups.label", 2) }, 2)
 		);
 		return success ? result : undefined;
 	};
 
-	// Loads GET /rooms and the arrangement together; editing is only possible when both succeeded.
-	const loadOverview = async (options: { reconcileUnknownRooms?: boolean } = {}): Promise<boolean> => {
-		const { reconcileUnknownRooms = true } = options;
+	/**
+	 * Loads GET /rooms and the arrangement together; editing is only possible when both succeeded.
+	 * silent: failures are not notified, for pages that only show the arrangement as additional information.
+	 */
+	const loadOverview = async (
+		options: { reconcileUnknownRooms?: boolean; silent?: boolean } = {}
+	): Promise<boolean> => {
+		const { reconcileUnknownRooms = true, silent = false } = options;
 		const loadId = ++latestLoadId;
 		const requestEpoch = epoch;
 
 		arrangementStatus.value = "loading";
 		roomsStatus.value = "loading";
 
-		const [roomsLoaded, arrangement] = await Promise.all([roomStore.fetchRooms(), fetchArrangement()]);
+		const [roomsLoaded, arrangement] = await Promise.all([
+			silent ? roomStore.fetchRooms({ silent }) : roomStore.fetchRooms(),
+			fetchArrangement(silent),
+		]);
 
 		if (loadId !== latestLoadId || requestEpoch !== epoch) return false;
 
@@ -275,7 +325,7 @@ export const useRoomArrangementStore = defineStore("room-arrangement-store", () 
 		if (!roomsLoaded) return false;
 
 		if (reconcileUnknownRooms && unknownRoomIds.value.length > 0) {
-			return loadOverview({ reconcileUnknownRooms: false });
+			return loadOverview({ reconcileUnknownRooms: false, silent });
 		}
 
 		return true;
@@ -287,7 +337,7 @@ export const useRoomArrangementStore = defineStore("room-arrangement-store", () 
 		errorMessage: string,
 		applyOptimistic?: (draft: RoomArrangement) => void,
 		getCreatedGroupId?: (data: T) => string,
-		options: MutationOptions = {}
+		options: InternalMutationOptions = {}
 	): Promise<RoomArrangementMutationResult> => {
 		const base = confirmed.value;
 		const isAllowed = isReady.value && !isMutating.value && (!isUndoing.value || options.undoStep === true);
@@ -319,7 +369,15 @@ export const useRoomArrangementStore = defineStore("room-arrangement-store", () 
 		}
 
 		pendingMutation.value = null;
+		lastMutationError = success ? undefined : error;
 
+		// The undo bookkeeping comes before the new revision is confirmed: watchers of isUndoOffered must never see
+		// the offer end for a change that keeps it. It also comes before the queued toggles are sent, which keep an
+		// undo offer only once it is recorded.
+		if (success && result) {
+			if (options.keepsUndo) keepUndoOffered(base.revision, result.arrangement.revision);
+			options.onSuccess?.(result.arrangement, base);
+		}
 		const outcome = await settleMutation(success ? result : undefined, error, options);
 		if (!isUndoing.value) {
 			await flushQueuedCollapse();
@@ -330,7 +388,7 @@ export const useRoomArrangementStore = defineStore("room-arrangement-store", () 
 	const settleMutation = async (
 		result: { arrangement: RoomArrangement; createdGroupId?: string } | undefined,
 		error: Error | undefined,
-		options: MutationOptions
+		options: InternalMutationOptions
 	): Promise<RoomArrangementMutationResult> => {
 		if (result) {
 			confirmed.value = result.arrangement;
@@ -348,25 +406,29 @@ export const useRoomArrangementStore = defineStore("room-arrangement-store", () 
 		}
 
 		if (isOutcomeUncertain(error)) {
-			if (!options.undoStep) await handleUnknownOutcome();
+			if (!options.undoStep) await reloadAfterUncertainOutcome(isConflict(error));
 			return { success: false, failure: "uncertain" };
 		}
 
 		return { success: false, failure: "rejected" };
 	};
 
-	const handleUnknownOutcome = async () => {
-		notifyError(t("pages.rooms.groups.notification.outcomeUnknown"));
+	const reloadAfterUncertainOutcome = async (conflict: boolean) => {
+		notifyError(
+			t(conflict ? "pages.rooms.groups.notification.conflict" : "pages.rooms.groups.notification.outcomeUnknown")
+		);
 		await loadOverview();
 	};
 
 	let isFlushingCollapse = false;
 
+	// Drains the live queue: a toggle made while an earlier one is sent is read when its turn comes.
 	const flushQueuedCollapse = async () => {
 		if (isFlushingCollapse) return;
 		isFlushingCollapse = true;
 		try {
-			for (const [groupId, collapsed] of [...queuedCollapse]) {
+			for (let next = queuedCollapse.entries().next(); !next.done; next = queuedCollapse.entries().next()) {
+				const [groupId, collapsed] = next.value;
 				queuedCollapse.delete(groupId);
 				if (groupId === "ungrouped") {
 					if (confirmed.value?.ungroupedCollapsed !== collapsed)
@@ -385,8 +447,14 @@ export const useRoomArrangementStore = defineStore("room-arrangement-store", () 
 
 	const groupLabel = () => t("pages.rooms.groups.label");
 
-	const createGroup = (name: string, options: MutationOptions = {}) =>
-		runMutation(
+	/** No further group can be created; a new one is only possible after deleting one. */
+	const isGroupLimitReached = computed(() => (confirmed.value?.groups.length ?? 0) >= MAX_ROOM_GROUPS);
+
+	const createGroup = (name: string, options: MutationOptions = {}): Promise<RoomArrangementMutationResult> => {
+		if (isGroupLimitReached.value) {
+			return Promise.resolve({ success: false, failure: "name", nameError: "LIMIT" });
+		}
+		return runMutation(
 			"createGroup",
 			(expectedRevision) => arrangementApi.roomArrangementControllerCreateGroup({ expectedRevision, name }),
 			t("common.notifications.errors.notCreated", { type: groupLabel() }),
@@ -394,6 +462,7 @@ export const useRoomArrangementStore = defineStore("room-arrangement-store", () 
 			(data: RoomGroupCreatedResponse) => data.createdGroupId,
 			options
 		);
+	};
 
 	const renameGroup = (groupId: string, name: string) =>
 		runMutation(
@@ -417,7 +486,7 @@ export const useRoomArrangementStore = defineStore("room-arrangement-store", () 
 				if (group) group.collapsed = collapsed;
 			},
 			undefined,
-			options
+			{ ...options, keepsUndo: true }
 		);
 
 	const queueCollapse = (groupIds: string[], collapsed: boolean) => {
@@ -468,16 +537,15 @@ export const useRoomArrangementStore = defineStore("room-arrangement-store", () 
 				draft.groups.forEach((group) => {
 					group.collapsed = collapsed;
 				});
-			}
+			},
+			undefined,
+			{ keepsUndo: true }
 		);
 		return result.success;
 	};
 
-	const deleteGroup = async (groupId: string, disableFutureConfirmation = false) => {
-		const base = confirmed.value;
-		const index = base?.groups.findIndex((g) => g.id === groupId) ?? -1;
-		const deleted = base?.groups[index];
-		const result = await runMutation(
+	const deleteGroup = (groupId: string, disableFutureConfirmation = false) =>
+		runMutation(
 			"deleteGroup",
 			(expectedRevision) =>
 				arrangementApi.roomArrangementControllerDeleteGroup(
@@ -488,30 +556,38 @@ export const useRoomArrangementStore = defineStore("room-arrangement-store", () 
 			(draft) => {
 				const index = draft.groups.findIndex((g) => g.id === groupId);
 				if (index < 0) return;
-				if (index < (draft.ungroupedIndex ?? 0)) draft.ungroupedIndex = (draft.ungroupedIndex ?? 0) - 1;
+				if (index < draft.ungroupedIndex) draft.ungroupedIndex--;
 				const [removed] = draft.groups.splice(index, 1);
 				draft.ungroupedRoomIds.push(...removed.roomIds);
 				if (disableFutureConfirmation) draft.confirmGroupDeletion = false;
+			},
+			undefined,
+			{
+				onSuccess: (arrangement, base) => {
+					const index = base.groups.findIndex((g) => g.id === groupId);
+					const deleted = base.groups[index];
+					if (!deleted || arrangement.revision === base.revision) return;
+					recordUndo(
+						arrangement.revision,
+						{ kind: "deleteGroup", groupName: deleted.name, roomCount: deleted.roomIds.length },
+						{
+							type: "restoreGroup",
+							name: deleted.name,
+							collapsed: deleted.collapsed,
+							index,
+							ungroupedIndex: base.ungroupedIndex,
+							roomIds: [...deleted.roomIds],
+						}
+					);
+				},
 			}
 		);
-		if (result.success && base && deleted && result.arrangement.revision !== base.revision) {
-			recordUndo(
-				result.arrangement.revision,
-				{ kind: "deleteGroup", groupName: deleted.name },
-				{
-					type: "restoreGroup",
-					name: deleted.name,
-					collapsed: deleted.collapsed,
-					index,
-					ungroupedIndex: base.ungroupedIndex,
-					roomIds: [...deleted.roomIds],
-				}
-			);
-		}
-		return result;
-	};
 
-	const updateGroupOrderCommand = (groupIds: string[], options: MutationOptions = {}, ungroupedIndex?: number) =>
+	const updateGroupOrderCommand = (
+		groupIds: string[],
+		options: InternalMutationOptions = {},
+		ungroupedIndex?: number
+	) =>
 		runMutation(
 			"reorderGroups",
 			(expectedRevision) =>
@@ -528,29 +604,36 @@ export const useRoomArrangementStore = defineStore("room-arrangement-store", () 
 		);
 
 	/** Saves a new group order; the moved group names the change in the undo offer. */
-	const updateGroupOrder = async (groupIds: string[], movedGroupId?: string, ungroupedIndex?: number) => {
-		const base = confirmed.value;
-		const result = await updateGroupOrderCommand(groupIds, {}, ungroupedIndex);
-		if (result.success && base && result.arrangement.revision !== base.revision) {
-			const movedGroup = result.arrangement.groups.find((g) => g.id === movedGroupId);
-			recordUndo(
-				result.arrangement.revision,
-				{ kind: "reorderGroups", groupName: movedGroup?.name ?? "" },
-				{ type: "restoreGroupOrder", groupIds: base.groups.map((g) => g.id), ungroupedIndex: base.ungroupedIndex }
-			);
-		}
-		return result;
-	};
+	const updateGroupOrder = (groupIds: string[], movedGroupId?: string, ungroupedIndex?: number) =>
+		updateGroupOrderCommand(
+			groupIds,
+			{
+				onSuccess: (arrangement, base) => {
+					if (arrangement.revision === base.revision) return;
+					const movedGroup = arrangement.groups.find((g) => g.id === movedGroupId);
+					recordUndo(
+						arrangement.revision,
+						{ kind: "reorderGroups", groupId: movedGroup?.id ?? null, groupName: movedGroup?.name ?? null },
+						{
+							type: "restoreGroupOrder",
+							groupIds: base.groups.map((g) => g.id),
+							ungroupedIndex: base.ungroupedIndex,
+						}
+					);
+				},
+			},
+			ungroupedIndex
+		);
 
-	const moveGroup = (groupId: string, offset: -1 | 1) => {
-		const ids = (confirmed.value?.groups ?? []).map((g) => g.id);
-		const index = ids.indexOf(groupId);
-		const targetIndex = index + offset;
-		if (index < 0 || targetIndex < 0 || targetIndex >= ids.length) {
-			return Promise.resolve<RoomArrangementMutationResult>({ success: false, failure: "rejected" });
-		}
-		[ids[index], ids[targetIndex]] = [ids[targetIndex], ids[index]];
-		return updateGroupOrder(ids, groupId);
+	/**
+	 * Saves a new section order given in page order, null standing for the ungrouped section.
+	 * Without null (ungrouped section not shown) the ungrouped section keeps its saved index.
+	 */
+	const reorderSections = (sectionIds: (string | null)[], movedGroupId: string) => {
+		const groupIds = sectionIds.filter((id): id is string => id !== null);
+		const index = sectionIds.indexOf(null);
+		const newUngroupedIndex = index >= 0 ? index : (working.value?.ungroupedIndex ?? 0);
+		return updateGroupOrder(groupIds, movedGroupId, newUngroupedIndex);
 	};
 
 	const sectionName = (arrangement: RoomArrangement, groupId: string | null) =>
@@ -559,7 +642,7 @@ export const useRoomArrangementStore = defineStore("room-arrangement-store", () 
 	const isSectionCollapsed = (arrangement: RoomArrangement, groupId: string | null) =>
 		groupId !== null && arrangement.groups.some((g) => g.id === groupId && g.collapsed);
 
-	const moveRoomCommand = (command: RoomMoveCommand, options: MutationOptions = {}) =>
+	const moveRoomCommand = (command: RoomMoveCommand, options: InternalMutationOptions = {}) =>
 		runMutation(
 			"moveRoom",
 			(expectedRevision) =>
@@ -576,26 +659,25 @@ export const useRoomArrangementStore = defineStore("room-arrangement-store", () 
 			options
 		);
 
-	const moveRoom = async (command: RoomMoveCommand) => {
-		const base = confirmed.value;
-		const result = await moveRoomCommand(command);
-		if (result.success && base && result.arrangement.revision !== base.revision) {
-			recordUndo(
-				result.arrangement.revision,
-				{
-					kind: "moveRoom",
-					roomName: roomsById.value.get(command.roomId)?.name ?? "",
-					targetName: sectionName(result.arrangement, command.targetGroupId),
-					targetCollapsed: isSectionCollapsed(result.arrangement, command.targetGroupId),
-					reordered: command.sourceGroupId === command.targetGroupId,
-				},
-				{ type: "restoreRooms", placements: getRestorePlacements(base, [command.roomId]) }
-			);
-		}
-		return result;
-	};
+	const moveRoom = (command: RoomMoveCommand) =>
+		moveRoomCommand(command, {
+			onSuccess: (arrangement, base) => {
+				if (arrangement.revision === base.revision) return;
+				recordUndo(
+					arrangement.revision,
+					{
+						kind: "moveRoom",
+						roomName: roomsById.value.get(command.roomId)?.name ?? "",
+						targetName: sectionName(arrangement, command.targetGroupId),
+						targetCollapsed: isSectionCollapsed(arrangement, command.targetGroupId),
+						reordered: command.sourceGroupId === command.targetGroupId,
+					},
+					{ type: "restoreRooms", placements: getRestorePlacements(base, [command.roomId]) }
+				);
+			},
+		});
 
-	const moveRoomsCommand = (roomIds: string[], targetGroupId: string | null, options: MutationOptions = {}) =>
+	const moveRoomsCommand = (roomIds: string[], targetGroupId: string | null, options: InternalMutationOptions = {}) =>
 		runMutation(
 			"moveRooms",
 			(expectedRevision) =>
@@ -606,28 +688,36 @@ export const useRoomArrangementStore = defineStore("room-arrangement-store", () 
 			options
 		);
 
-	const moveRooms = async (roomIds: string[], targetGroupId: string | null) => {
-		const base = confirmed.value;
-		const result = await moveRoomsCommand(roomIds, targetGroupId);
-		if (result.success && base && result.arrangement.revision !== base.revision) {
-			recordUndo(
-				result.arrangement.revision,
-				{
-					kind: "moveRooms",
-					count: roomIds.length,
-					targetName: sectionName(result.arrangement, targetGroupId),
-					targetCollapsed: isSectionCollapsed(result.arrangement, targetGroupId),
-				},
-				{ type: "restoreRooms", placements: getRestorePlacements(base, roomIds) }
-			);
-		}
-		return result;
-	};
+	const moveRooms = (roomIds: string[], targetGroupId: string | null) =>
+		moveRoomsCommand(roomIds, targetGroupId, {
+			onSuccess: (arrangement, base) => {
+				if (arrangement.revision === base.revision) return;
+				recordUndo(
+					arrangement.revision,
+					{
+						kind: "moveRooms",
+						count: roomIds.length,
+						targetName: sectionName(arrangement, targetGroupId),
+						targetCollapsed: isSectionCollapsed(arrangement, targetGroupId),
+					},
+					{ type: "restoreRooms", placements: getRestorePlacements(base, roomIds) }
+				);
+			},
+		});
 
 	// Undo
 	const recordUndo = (revision: number, description: RoomArrangementUndoDescription, action: UndoRestore) => {
 		undoActionId++;
 		undoAction.value = { id: undoActionId, revision, description, ...action };
+	};
+
+	// A change that leaves everything an undo restores as it was moves the offer along to the new revision,
+	// as long as nothing else was saved in between (the revision increases by exactly one).
+	const keepUndoOffered = (baseRevision: number, newRevision: number) => {
+		const action = undoAction.value;
+		if (action && action.revision === baseRevision && newRevision === baseRevision + 1) {
+			undoAction.value = { ...action, revision: newRevision };
+		}
 	};
 
 	// Only offered while nothing changed since the action: the confirmed revision is still the one it produced.
@@ -667,8 +757,10 @@ export const useRoomArrangementStore = defineStore("room-arrangement-store", () 
 		index: number;
 		roomIds: string[];
 		ungroupedIndex?: number;
-	}) => {
+	}): Promise<UndoRestoreOutcome> => {
+		// The group is created first, so at the limit nothing has been changed yet.
 		const created = await createGroup(action.name, { undoStep: true });
+		if (!created.success && created.failure === "name" && created.nameError === "LIMIT") return "limit";
 		if (!created.success || !created.createdGroupId) return false;
 		const groupId = created.createdGroupId;
 
@@ -705,7 +797,7 @@ export const useRoomArrangementStore = defineStore("room-arrangement-store", () 
 		return result.success;
 	};
 
-	const runUndoRestore = (action: UndoRestore) => {
+	const runUndoRestore = (action: UndoRestore): Promise<UndoRestoreOutcome> => {
 		switch (action.type) {
 			case "restoreRooms":
 				return restoreRooms(action.placements);
@@ -724,22 +816,33 @@ export const useRoomArrangementStore = defineStore("room-arrangement-store", () 
 		const requestEpoch = epoch;
 		isUndoing.value = true;
 		undoAction.value = null;
-		let success: boolean;
+		lastMutationError = undefined;
+		let outcome: UndoRestoreOutcome;
 		try {
-			success = await runUndoRestore(action);
+			outcome = await runUndoRestore(action);
 		} finally {
 			if (requestEpoch === epoch) isUndoing.value = false;
 		}
 		if (requestEpoch !== epoch) return false;
 
-		if (!success) {
-			await handleUnknownOutcome();
+		if (outcome === "limit") {
+			notifyError(t("pages.rooms.groups.validation.LIMIT", { max: MAX_ROOM_GROUPS }));
+			await flushQueuedCollapse();
+			return false;
+		}
+		if (!outcome) {
+			// Without a failed request a precondition did not hold: the arrangement was changed elsewhere.
+			const isUnknown = lastMutationError !== undefined && isOutcomeUnknown(lastMutationError);
+			await reloadAfterUncertainOutcome(!isUnknown);
+			// Toggles made while undoing were held back; sent now, they cannot later override a newer toggle.
+			await flushQueuedCollapse();
 			return false;
 		}
 		await flushQueuedCollapse();
 		return true;
 	};
 
+	/** Withdraws the undo offer, e.g. when the page offering it is left. */
 	const dismissUndo = () => {
 		undoAction.value = null;
 	};
@@ -755,10 +858,10 @@ export const useRoomArrangementStore = defineStore("room-arrangement-store", () 
 			t("common.notification.error.preferences.update"),
 			(draft) => {
 				Object.assign(draft, preferences);
-			}
+			},
+			undefined,
+			{ keepsUndo: Object.keys(preferences).every((key) => UNDO_NEUTRAL_PREFERENCES.has(key)) }
 		);
-
-	const setConfirmGroupDeletion = (value: boolean) => updatePreferences({ confirmGroupDeletion: value });
 
 	// Saved per user like the other preferences; the working snapshot reflects the optimistic state.
 	const isOnboardingDismissed = computed(() => working.value?.groupingHintDismissed === true);
@@ -808,6 +911,10 @@ export const useRoomArrangementStore = defineStore("room-arrangement-store", () 
 		canEdit,
 		confirmGroupDeletion,
 		groups,
+		isGroupLimitReached,
+		sectionOrder,
+		ungroupedIndex,
+		ungroupedCollapsed,
 		unknownRoomIds,
 		view,
 		isEmpty,
@@ -819,13 +926,11 @@ export const useRoomArrangementStore = defineStore("room-arrangement-store", () 
 		setAllGroupsCollapsed,
 		deleteGroup,
 		updateGroupOrder,
-		moveGroup,
+		reorderSections,
 		moveRoom,
 		moveRooms,
-		setConfirmGroupDeletion,
 		isUndoing,
 		isUndoOffered,
-		canUndo,
 		undoDescription,
 		undoId,
 		undo,
