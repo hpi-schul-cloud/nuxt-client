@@ -111,6 +111,7 @@ describe("useBoardImportMessages", () => {
 				BoardImportNoteType.BOARD_TITLE_REPLACED,
 				BoardImportNoteType.BOARD_DESCRIPTION_LEFT_OUT,
 				BoardImportNoteType.TEXT_FORMATTING_LOST,
+				BoardImportNoteType.MAP_VIEW_LEFT_OUT,
 			].map((type) => getNoteMessage({ type }));
 
 			expect(messages).toEqual([
@@ -118,6 +119,7 @@ describe("useBoardImportMessages", () => {
 				"feature-board-import.dialog.notes.boardTitleReplaced",
 				"feature-board-import.dialog.notes.boardDescriptionLeftOut",
 				"feature-board-import.dialog.notes.textFormattingLost",
+				"feature-board-import.dialog.notes.mapViewLeftOut",
 			]);
 		});
 

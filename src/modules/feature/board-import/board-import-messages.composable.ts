@@ -88,6 +88,9 @@ export const useBoardImportMessages = () => {
 		if (note.type === BoardImportNoteType.TEXT_FORMATTING_LOST) {
 			return t("feature-board-import.dialog.notes.textFormattingLost");
 		}
+		if (note.type === BoardImportNoteType.MAP_VIEW_LEFT_OUT) {
+			return t("feature-board-import.dialog.notes.mapViewLeftOut");
+		}
 		// A card title is also sent for a card without title, so only a note for a section has none.
 		const isSectionAccessNote =
 			note.type === BoardImportNoteType.ACCESS_RESTRICTION_LEFT_OUT && note.cardTitle === undefined;
