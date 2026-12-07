@@ -112,6 +112,8 @@ describe("useBoardImportMessages", () => {
 				BoardImportNoteType.BOARD_DESCRIPTION_LEFT_OUT,
 				BoardImportNoteType.TEXT_FORMATTING_LOST,
 				BoardImportNoteType.MAP_VIEW_LEFT_OUT,
+				BoardImportNoteType.FREE_ARRANGEMENT_LEFT_OUT,
+				BoardImportNoteType.CONNECTIONS_LEFT_OUT,
 			].map((type) => getNoteMessage({ type }));
 
 			expect(messages).toEqual([
@@ -120,6 +122,8 @@ describe("useBoardImportMessages", () => {
 				"feature-board-import.dialog.notes.boardDescriptionLeftOut",
 				"feature-board-import.dialog.notes.textFormattingLost",
 				"feature-board-import.dialog.notes.mapViewLeftOut",
+				"feature-board-import.dialog.notes.freeArrangementLeftOut",
+				"feature-board-import.dialog.notes.connectionsLeftOut",
 			]);
 		});
 
