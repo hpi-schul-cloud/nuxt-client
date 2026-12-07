@@ -1,0 +1,256 @@
+import { useBoardImportMessages } from "./board-import-messages.composable";
+import { mountComposable } from "@@/tests/test-utils";
+import { createTestingI18n } from "@@/tests/test-utils/setup";
+import { BoardImportJobFailureReason, BoardImportNoteType } from "@api-board-import";
+
+describe("useBoardImportMessages", () => {
+	const setup = () =>
+		mountComposable(() => useBoardImportMessages(), {
+			global: {
+				plugins: [
+					createTestingI18n({
+						messages: {
+							en: {
+								"feature-board-import.dialog.failure.other": "other failure {reason}",
+								"feature-board-import.dialog.fileTooLarge": "too large {maxSize}",
+								"feature-board-import.dialog.notes.elementLeftOut": "{element} / {section} / {card}",
+								"feature-board-import.dialog.notes.elementSimplified": "{element} simplified / {section} / {card}",
+								"feature-board-import.dialog.notes.element.other": "other element {kind}",
+								"feature-board-import.dialog.notes.fileReplacedByLink": "link / {section} / {card}",
+								"feature-board-import.dialog.notes.sectionDescriptionLeftOut": "description / {section}",
+								"feature-board-import.dialog.notes.cardLabelLeftOut": "label / {section} / {card}",
+								"feature-board-import.dialog.notes.sectionAccessRestrictionLeftOut": "section access / {section}",
+								"feature-board-import.dialog.notes.cardAccessRestrictionLeftOut": "card access / {section} / {card}",
+								"feature-board-import.dialog.notes.withoutTitle": "without title",
+								"feature-board-import.dialog.notes.other": "other note {type}",
+								"components.cardElement.LinkElement": "Link",
+								"components.cardElement.videoConferenceElement": "Video conference",
+							},
+						},
+					}),
+				],
+			},
+		});
+
+	describe("getFailureMessage", () => {
+		it.each([
+			[BoardImportJobFailureReason.SOURCE_NOT_READABLE, "feature-board-import.dialog.failure.sourceNotReadable"],
+			[
+				BoardImportJobFailureReason.SOURCE_FILE_NOT_READABLE,
+				"feature-board-import.dialog.failure.sourceFileNotReadable",
+			],
+		])("should return the text of the reason %s that the user can understand", (reason, expectedKey) => {
+			const { getFailureMessage } = setup();
+
+			const message = getFailureMessage(reason);
+
+			expect(message).toBe(expectedKey);
+		});
+
+		it("should return the general text with the reason for another reason", () => {
+			const { getFailureMessage } = setup();
+			const reason = BoardImportJobFailureReason.MAX_ATTEMPTS;
+
+			const message = getFailureMessage(reason);
+
+			expect(message).toBe(`other failure ${reason}`);
+		});
+
+		it("should return the general text when there is no reason", () => {
+			const { getFailureMessage } = setup();
+
+			const message = getFailureMessage();
+
+			expect(message).toBe("feature-board-import.dialog.failure.unknown");
+		});
+	});
+
+	describe("getErrorMessage", () => {
+		it.each([
+			["BOARD_IMPORT_EDUMAPS_FILE_NOT_JSON", "feature-board-import.dialog.fileRejected.notJson"],
+			[
+				"BOARD_IMPORT_EDUMAPS_FORMAT_VERSION_NOT_SUPPORTED",
+				"feature-board-import.dialog.fileRejected.formatVersionNotSupported",
+			],
+			["BOARD_IMPORT_EDUMAPS_MAP_TITLE_MISSING", "feature-board-import.dialog.fileRejected.mapTitleMissing"],
+			["BOARD_IMPORT_EDUMAPS_MAP_TYPE_NOT_SUPPORTED", "feature-board-import.dialog.fileRejected.mapTypeNotSupported"],
+			["BOARD_IMPORT_LINK_INVALID", "feature-board-import.dialog.linkRejected.invalid"],
+			["BOARD_IMPORT_SOURCE_UNKNOWN", "feature-board-import.dialog.linkRejected.sourceUnknown"],
+			["BOARD_IMPORT_SOURCE_DISABLED", "feature-board-import.dialog.linkRejected.sourceDisabled"],
+		])("should return the text of the error type %s", (errorType, expectedKey) => {
+			const { getErrorMessage } = setup();
+
+			const message = getErrorMessage(errorType);
+
+			expect(message).toBe(expectedKey);
+		});
+
+		it("should return the text with the maximum size for a file that is too large", () => {
+			const { getErrorMessage } = setup();
+
+			const message = getErrorMessage("BOARD_IMPORT_FILE_TOO_LARGE");
+
+			expect(message).toBe("too large 2 MB");
+		});
+
+		it.each([["FORBIDDEN"], [undefined]])("should return no text for the error type %s", (errorType) => {
+			const { getErrorMessage } = setup();
+
+			const message = getErrorMessage(errorType);
+
+			expect(message).toBeUndefined();
+		});
+	});
+
+	describe("getNoteMessage", () => {
+		it("should return the text of a board note", () => {
+			const { getNoteMessage } = setup();
+
+			const messages = [
+				BoardImportNoteType.BOARD_TITLE_SHORTENED,
+				BoardImportNoteType.BOARD_TITLE_REPLACED,
+				BoardImportNoteType.BOARD_DESCRIPTION_LEFT_OUT,
+				BoardImportNoteType.TEXT_FORMATTING_LOST,
+				BoardImportNoteType.MAP_VIEW_LEFT_OUT,
+				BoardImportNoteType.FREE_ARRANGEMENT_LEFT_OUT,
+				BoardImportNoteType.CONNECTIONS_LEFT_OUT,
+			].map((type) => getNoteMessage({ type }));
+
+			expect(messages).toEqual([
+				"feature-board-import.dialog.notes.boardTitleShortened",
+				"feature-board-import.dialog.notes.boardTitleReplaced",
+				"feature-board-import.dialog.notes.boardDescriptionLeftOut",
+				"feature-board-import.dialog.notes.textFormattingLost",
+				"feature-board-import.dialog.notes.mapViewLeftOut",
+				"feature-board-import.dialog.notes.freeArrangementLeftOut",
+				"feature-board-import.dialog.notes.connectionsLeftOut",
+			]);
+		});
+
+		it("should return the section of a section description that was left out", () => {
+			const { getNoteMessage } = setup();
+
+			const message = getNoteMessage({
+				type: BoardImportNoteType.SECTION_DESCRIPTION_LEFT_OUT,
+				sectionTitle: "Section",
+			});
+
+			expect(message).toBe("description / Section");
+		});
+
+		it("should return the section and the card of a card label that was left out", () => {
+			const { getNoteMessage } = setup();
+
+			const message = getNoteMessage({
+				type: BoardImportNoteType.CARD_LABEL_LEFT_OUT,
+				sectionTitle: "Section",
+				cardTitle: "",
+			});
+
+			expect(message).toBe("label / Section / without title");
+		});
+
+		it("should return the section of a section that was not visible to all readers in the source", () => {
+			const { getNoteMessage } = setup();
+
+			const message = getNoteMessage({
+				type: BoardImportNoteType.ACCESS_RESTRICTION_LEFT_OUT,
+				sectionTitle: "Section",
+			});
+
+			expect(message).toBe("section access / Section");
+		});
+
+		it("should return the section and the card of a card that was not visible to all readers in the source", () => {
+			const { getNoteMessage } = setup();
+
+			const message = getNoteMessage({
+				type: BoardImportNoteType.ACCESS_RESTRICTION_LEFT_OUT,
+				sectionTitle: "Section",
+				cardTitle: "",
+			});
+
+			expect(message).toBe("card access / Section / without title");
+		});
+
+		it("should return the element, the section and the card of an element that was left out", () => {
+			const { getNoteMessage } = setup();
+
+			const message = getNoteMessage({
+				type: BoardImportNoteType.ELEMENT_LEFT_OUT,
+				elementType: "link",
+				sectionTitle: "Section",
+				cardTitle: "Card",
+			});
+
+			expect(message).toBe("Link / Section / Card");
+		});
+
+		it("should return the element, the section and the card of an element that was simplified", () => {
+			const { getNoteMessage } = setup();
+
+			const message = getNoteMessage({
+				type: BoardImportNoteType.ELEMENT_SIMPLIFIED,
+				elementType: "video-conference",
+				sectionTitle: "Section",
+				cardTitle: "Card",
+			});
+
+			expect(message).toBe("Video conference simplified / Section / Card");
+		});
+
+		it("should return the section and the card of a file that was replaced by a link", () => {
+			const { getNoteMessage } = setup();
+
+			const message = getNoteMessage({
+				type: BoardImportNoteType.FILE_REPLACED_BY_LINK,
+				sectionTitle: "Section",
+				cardTitle: "Card",
+				elementType: "file",
+			});
+
+			expect(message).toBe("link / Section / Card");
+		});
+
+		it("should use a placeholder for a missing section or card title", () => {
+			const { getNoteMessage } = setup();
+
+			const message = getNoteMessage({ type: BoardImportNoteType.ELEMENT_LEFT_OUT, elementType: "link" });
+
+			expect(message).toBe("Link / without title / without title");
+		});
+
+		it("should use the kind of an element without its own text", () => {
+			const { getNoteMessage } = setup();
+
+			const message = getNoteMessage({
+				type: BoardImportNoteType.ELEMENT_LEFT_OUT,
+				elementType: "not-supported",
+				elementKind: "ExternalTool",
+			});
+
+			expect(message).toBe("other element ExternalTool / without title / without title");
+		});
+
+		it("should use the element type when the element kind is empty", () => {
+			const { getNoteMessage } = setup();
+
+			const message = getNoteMessage({
+				type: BoardImportNoteType.ELEMENT_LEFT_OUT,
+				elementType: "not-supported",
+				elementKind: "",
+			});
+
+			expect(message).toBe("other element not-supported / without title / without title");
+		});
+
+		it("should return the general text with the type for an unknown note type", () => {
+			const { getNoteMessage } = setup();
+			const type = "card-left-out" as BoardImportNoteType;
+
+			const message = getNoteMessage({ type, sectionTitle: "Section" });
+
+			expect(message).toBe(`other note ${type}`);
+		});
+	});
+});

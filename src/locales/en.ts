@@ -70,7 +70,6 @@ export default {
 	"common.labels.complete.lastName": "Full surname",
 	"common.labels.consent": "Consent",
 	"common.labels.course": "Course",
-	"common.labels.team": "Team",
 	"common.labels.createAt": "Created:",
 	"common.labels.createdAt": "Created At",
 	"common.labels.date": "Date",
@@ -340,7 +339,7 @@ export default {
 	"components.administration.adminMigrationSection.oauthMigrationFinished.textComplete.secondParagraph":
 		"The waiting period has expired. Migration was finally completed on {finishDate} at {finishTime}!",
 	"components.administration.adminMigrationSection.showOutdatedUsers.description":
-		"Outdated student and teacher accounts are displayed in the corresponding selection lists when users are assigned to classes, courses and teams.",
+		"Outdated student and teacher accounts are displayed in the corresponding selection lists when users are assigned to classes and courses.",
 	"components.administration.adminMigrationSection.showOutdatedUsers.label": "Show outdated user accounts",
 	"components.administration.adminMigrationSection.startWarningCard.agree": "Start",
 	"components.administration.adminMigrationSection.startWarningCard.disagree": "Abort",
@@ -899,6 +898,62 @@ export default {
 	"feature-autoLogout.warning.remainingTime": "less than one minute | one minute | {remainingTime} minutes",
 	"feature-autoLogout.warning":
 		"Attention: You will be logged out automatically in {0}. Now extend your session to two hours.",
+	"feature-board-import.dialog.error": "The import could not be started or its status could not be read.",
+	"feature-board-import.dialog.failure.forbidden":
+		"The import failed: You are not allowed to create a board in this room or course.",
+	"feature-board-import.dialog.failure.maxDuration": "The import failed: It took too long.",
+	"feature-board-import.dialog.failure.other": "The import failed (reason: {reason}).",
+	"feature-board-import.dialog.failure.sourceBoardTypeNotSupported":
+		"The import failed: This type of board is not supported.",
+	"feature-board-import.dialog.failure.sourceFileNotReadable":
+		"The import failed: A file of the board could not be loaded.",
+	"feature-board-import.dialog.failure.sourceNotReadable": "The import failed: The board could not be read.",
+	"feature-board-import.dialog.failure.sourceTooLarge": "The import failed: The board is too large.",
+	"feature-board-import.dialog.failure.unknown": "The import failed.",
+	"feature-board-import.dialog.file": "Export file from Edumaps",
+	"feature-board-import.dialog.fileRejected.formatVersionNotSupported":
+		"The file is an export of a version of Edumaps that is not supported.",
+	"feature-board-import.dialog.fileRejected.mapTitleMissing": "The file contains no map with a title.",
+	"feature-board-import.dialog.fileRejected.mapTypeNotSupported":
+		"The map is not a pinboard. Only a pinboard can be imported.",
+	"feature-board-import.dialog.fileRejected.notJson": "The file is not a JSON file. Select the export file of Edumaps.",
+	"feature-board-import.dialog.fileTooLarge": "The file is too large. The maximum size is {maxSize}.",
+	"feature-board-import.dialog.fileUnreadable": "The file could not be read.",
+	"feature-board-import.dialog.jobId": "Job ID",
+	"feature-board-import.dialog.link": "Share link",
+	"feature-board-import.dialog.linkRejected.invalid": "The link is not valid. Use the https share link of the board.",
+	"feature-board-import.dialog.linkRejected.sourceDisabled":
+		"The import from this source is switched off at the moment.",
+	"feature-board-import.dialog.linkRejected.sourceUnknown": "The link does not point to a supported source.",
+	"feature-board-import.dialog.notes.boardDescriptionLeftOut": "The description of the board was not imported.",
+	"feature-board-import.dialog.notes.boardTitleReplaced":
+		'The title of the board was empty after the import and was replaced by "Import".',
+	"feature-board-import.dialog.notes.boardTitleShortened": "The title of the board was shortened.",
+	"feature-board-import.dialog.notes.cardAccessRestrictionLeftOut":
+		"The card or its content was not visible to all readers in the source. Check it before you publish the board (section: {section}, card: {card})",
+	"feature-board-import.dialog.notes.cardLabelLeftOut":
+		"The label of the card was not imported (section: {section}, card: {card})",
+	"feature-board-import.dialog.notes.connectionsLeftOut": "The connections between the cards were not imported.",
+	"feature-board-import.dialog.notes.element.other": "Content ({kind})",
+	"feature-board-import.dialog.notes.elementLeftOut": "{element} not imported (section: {section}, card: {card})",
+	"feature-board-import.dialog.notes.elementSimplified":
+		"{element} imported in a simplified form (section: {section}, card: {card})",
+	"feature-board-import.dialog.notes.fileReplacedByLink":
+		"File not imported. The card has a link to the file in the source instead. The link can expire, so save the file in time (section: {section}, card: {card})",
+	"feature-board-import.dialog.notes.freeArrangementLeftOut": "The free arrangement of the cards was not imported.",
+	"feature-board-import.dialog.notes.mapViewLeftOut":
+		"The map view was not imported. Cards with a place start with the coordinates as a link to OpenStreetMap.",
+	"feature-board-import.dialog.notes.none": "No import notes.",
+	"feature-board-import.dialog.notes.other": "Other import note ({type})",
+	"feature-board-import.dialog.notes.sectionAccessRestrictionLeftOut":
+		"The section was not visible to all readers in the source. Check it before you publish the board (section: {section})",
+	"feature-board-import.dialog.notes.sectionDescriptionLeftOut":
+		"The description of the section was not imported (section: {section})",
+	"feature-board-import.dialog.notes.textFormattingLost": "Some texts had formatting that could not be imported.",
+	"feature-board-import.dialog.notes.title": "Import notes",
+	"feature-board-import.dialog.notes.withoutTitle": "without title",
+	"feature-board-import.dialog.progress": "{imported} of {total} sections and cards created",
+	"feature-board-import.title": "Import board",
 	"feature-loggedout.title": "Session expired",
 	"feature-loggedout.message": "The session has expired for security reasons.",
 	"feature-loggedout.button": "Log in again",
@@ -982,7 +1037,6 @@ export default {
 	"global.sidebar.item.system": "System",
 	"global.sidebar.item.tasks": "Tasks",
 	"global.sidebar.item.teacher": "Teachers",
-	"global.sidebar.item.teams": "Teams",
 	"global.sidebar.item.training": "Advanced trainings",
 	"global.sidebar.item.licenses": "Licenses",
 	"global.skipLink.mainContent": "Skip to main content",
@@ -1014,6 +1068,40 @@ export default {
 		'The school is in user migration mode. To migrate users, please go to <a href="/administration/migration/">this page</a>.',
 	"loggedin.text.schoolInMigrationMode":
 		'The school can import user accounts from Schulportal. To migrate users, please go to <a href="/administration/migration/">this page</a>.',
+	"pages.account.title": "Your account",
+	"pages.account.profile.ssoNotice":
+		"Your user data is automatically synchronized by an identity management (IDM) system. Changes to it can only be made in the source system (e.g. school server or Schulportal) that the data in the IDM is based on. Please contact the local admin of your school to make changes to your user data.",
+	"pages.account.profile.email": "E-mail address",
+	"pages.account.profile.saveButton": "Save account settings",
+	"pages.account.password.headline": "Change password",
+	"pages.account.password.currentPassword": "Current password",
+	"pages.account.password.currentPasswordHint": "Required to save changes",
+	"pages.account.password.newPassword": "New password",
+	"pages.account.password.confirmPassword": "Repeat new password",
+	"pages.account.password.instructions.rules":
+		"At least 8 characters with upper and lower case, including at least one number and one special character.",
+	"pages.account.password.instructions.specialCharacters":
+		"These special characters are allowed: ! § $ % & / ( ) = ? \\ ; : , . # + * ~ -",
+	"pages.account.password.errors.currentRequired": "Please enter your current password.",
+	"pages.account.password.errors.mismatch": "The passwords do not match.",
+	"pages.account.visibility.headline": "Rooms",
+	"pages.account.visibility.subheadline": "Visibility for invitations to rooms",
+	"pages.account.visibility.hint":
+		"Teachers from other schools can easily add you to a cross-school room via the {themeTitle} central directory service. Your name is assigned to your school and can be found in the directory structure under Name of your state » Name of your school » your name.",
+	"pages.account.visibility.checkboxLabel": "Activate visibility in the central directory",
+	"pages.account.visibility.saveButton": "Save settings for rooms",
+	"pages.account.thirdParty.headline": "Third party logins",
+	"pages.account.thirdParty.empty": "No third party providers used",
+	"pages.account.thirdParty.loadError": "Your third party logins could not be loaded.",
+	"pages.account.thirdParty.revoke": "Revoke access",
+	"pages.account.thirdParty.revokeLabel": "Revoke access for {clientName}",
+	"pages.account.thirdParty.dialogText": 'Do you really want to revoke access for "{clientName}"?',
+	"pages.account.notifications.success": "Changes saved successfully.",
+	"pages.account.notifications.visibilitySuccess": "Settings for rooms saved successfully.",
+	"pages.account.notifications.revokeSuccess": "Access revoked successfully.",
+	"pages.account.notifications.revokeError": "Error revoking access.",
+	"pages.account.notifications.loadError": "Your account data could not be loaded. Please reload the page.",
+	"pages.account.notifications.error": "Error saving changes.",
 	"pages.dashboard.title": "Dashboard",
 	"pages.dashboard.empty.news": "So far there is no news.",
 	"pages.dashboard.new.features": "There are new features in the {instanceTitle}.",
@@ -1048,6 +1136,28 @@ export default {
 	"pages.administration.classes.deleteDialog.content": 'Are you sure you want to delete class "{itemName}"?',
 	"pages.administration.classes.deleteDialog.title": "Delete class?",
 	"pages.administration.classes.edit": "Edit class",
+	"pages.administration.classes.new.title": "Add class",
+	"pages.administration.classes.form.schoolYear": "School year",
+	"pages.administration.classes.form.chooseSchoolYear": "Select school year",
+	"pages.administration.classes.form.teachers": "Teachers",
+	"pages.administration.classes.form.selectTeacher": "Select teacher",
+	"pages.administration.classes.form.grade": "Grade level",
+	"pages.administration.classes.form.selectGrade": "Select grade level",
+	"pages.administration.classes.form.classSuffix": "Class suffix",
+	"pages.administration.classes.form.classSuffixPlaceholder": "e.g. a, b, c",
+	"pages.administration.classes.form.customName": "Custom class name",
+	"pages.administration.classes.form.customNamePlaceholder": "e.g. Frog class 3-4",
+	"pages.administration.classes.form.customNameHint":
+		"You can create year-independent classes with a custom name. These classes cannot be moved up by the admin, they must be updated manually.",
+	"pages.administration.classes.form.isCustom": "Year-independent class with custom name",
+	"pages.administration.classes.form.modeStandard": "Grade level (e.g. 5a)",
+	"pages.administration.classes.form.modeCustom": "Custom name",
+	"pages.administration.classes.form.teachersHint": "Assign at least one teacher so they can manage this class.",
+	"pages.administration.classes.form.sectionGeneral": "General Information",
+	"pages.administration.classes.form.sectionTeachers": "Class Teachers",
+	"pages.administration.classes.form.keepYear": "Maintain school year assignment",
+	"pages.administration.classes.form.previewTitle": "Preview",
+	"pages.administration.classes.form.previewClassName": "Class name:",
 	"pages.administration.common.hint":
 		"With all changes and settings in the administration area, it is confirmed that these are carried out by a school admin with authority to make adjustments to the school in the cloud. Adjustments made by the school admin are deemed to be instructions from the school to the cloud operator {institute_title}.",
 	"pages.administration.classes.index.add": "Add class",
@@ -1058,6 +1168,36 @@ export default {
 	"pages.administration.common.label.archive": "Archive",
 	"pages.administration.common.label.active": "Current",
 	"pages.administration.classes.manage": "Manage class",
+	"pages.administration.classes.rename": "Rename class",
+	"pages.administration.classes.manageTeachers": "Teachers",
+	"pages.administration.classes.manageTeachersPlaceholder": "Select teacher",
+	"pages.administration.classes.manageStudents": "Students",
+	"pages.administration.classes.manageStudentsPlaceholder": "Select student",
+	"pages.administration.classes.studentsNotInSystem": "Students not yet in the system?",
+	"pages.administration.classes.noConsentNecessary.n21.headline":
+		"Students not yet in the Niedersächsische Bildungscloud?",
+	"pages.administration.classes.noConsentNecessary.n21.firstParagraph":
+		"A declaration of consent does {0} need to be obtained when registering students. The use of the Niedersächsischen Bildungscloud is regulated in the Lower Saxony Schools Act (Section 31 Para. 5 NSchG).",
+	"pages.administration.classes.noConsentNecessary.brb.headline": "Students not yet in the Schul-Cloud Brandenburg?",
+	"pages.administration.classes.noConsentNecessary.brb.firstParagraph":
+		"A declaration of consent does {0} need to be obtained when registering students. The use of the Schul-Cloud Brandenburg is regulated in the Brandenburg School Act (Section 65 Para. 2 BbGSchulG).",
+	"pages.administration.classes.inviteParentsViaLink": "Invite legal guardians or students via a registration link.",
+	"pages.administration.classes.obtainConsent": "Obtain declaration of consent",
+	"pages.administration.classes.ldapLoginPresence": "Students log in in the presence of legal guardians.",
+	"pages.administration.classes.sendRegistrationLinks": "Send registration links to student email addresses",
+	"pages.administration.classes.pleaseNote": "Please note",
+	"pages.administration.classes.noteAnalogueConsentTitle": "Analogue declaration of consent",
+	"pages.administration.classes.noteAnalogueConsentText":
+		"If you wish to obtain consent in paper form, you can activate students in student administration and retrieve start passwords.",
+	"pages.administration.classes.noteUnder16Title": "Students under 16 years old",
+	"pages.administration.classes.noteUnder16Text":
+		"For students under 16 years of age, parental consent is required during registration.",
+	"pages.administration.classes.noteOver16Title": "Students 16 years and older",
+	"pages.administration.classes.noteOver16Text":
+		"Students aged 16 and older can receive the registration link directly and register independently.",
+	"pages.administration.classes.notePasswordTitle": "Change password",
+	"pages.administration.classes.notePasswordText":
+		"When logging in for the first time, students will be prompted to set their own password.",
 	"pages.administration.classes.header.sync": "Synchronized with",
 	"pages.administration.courses.delete": "Delete course",
 	"pages.administration.courses.deleteDialog.content": 'Do you really want this course "{itemName}" to delete?',
@@ -1287,7 +1427,7 @@ export default {
 	"pages.administration.school.index.privacySettings.labels.videoConference": "Activate video conferencing",
 	"pages.administration.school.index.privacySettings.labels.aiTutor": "Activate AI tutor at school",
 	"pages.administration.school.index.privacySettings.longText.chatFunction":
-		"If chats are enabled at your school, team administrators can selectively unlock the chat function respectively for their team.",
+		"If chats are enabled at your school, teachers can enable the chat function in their courses.",
 	"pages.administration.school.index.privacySettings.longText.configurabilityInfoText":
 		"This is an instance-wide, non-editable setting that controls the visibility of students to teachers.",
 	"pages.administration.school.index.privacySettings.longText.studentVisibility":
@@ -1297,7 +1437,7 @@ export default {
 	"pages.administration.school.index.privacySettings.longText.studentVisibilityNiedersachsen":
 		"If this option is not enabled, teachers can only see the classes and their students in which they are members.",
 	"pages.administration.school.index.privacySettings.longText.videoConference":
-		"If video conferencing is activated at your school, teachers can start video conferences for all course participants in rooms, courses and teams. In rooms and courses, video conferences can be added as an element to sections (single-column and multi-column), in courses video conferences can be used under 'Tools' and in teams within the appointment function.",
+		"If video conferencing is enabled at your school, teachers can start conferences in rooms and courses. Conferences can be added as board elements and are also available under Tools in courses.",
 	"pages.administration.school.index.privacySettings.longText.aiTutor":
 		"If AI Tutor is activated at your school, teachers can add the AI Tutor in their areas.",
 	"pages.administration.school.index.privacySettings": "Privacy Settings",
@@ -1528,7 +1668,6 @@ export default {
 	"pages.files.overview.favorites": "Favourites",
 	"pages.files.overview.personalFiles": "My personal files",
 	"pages.files.overview.sharedFiles": "Files shared with me",
-	"pages.files.overview.teamFiles": "Team files",
 	"pages.h5p.api.success.save": "Content was successfully saved.",
 	"pages.impressum.title": "Imprint",
 	"pages.licenseList.title": "Open Source License List",
@@ -1744,16 +1883,14 @@ export default {
 	"pages.roomDetails.ariaLabels.menu.action.edit": "Edit room",
 	"pages.roomDetails.ariaLabels.menu.action.delete": "Delete room",
 	"pages.roomDetails.fab.add.board": "Create board",
+	"pages.roomDetails.fab.add.newBoard": "New board",
 	"pages.roomDetails.archived.info": "This room is archived and read-only. Restore it to make changes.",
 	"pages.roomDetails.board.defaultName": "Room Board",
 	"pages.roomDetails.emptyState": "Currently there is no learning content in this room",
 	"pages.rooms.emptyState": "Currently there are no rooms",
 	"pages.rooms.fab.title": "Create room",
 	"pages.rooms.infoAlert.welcome": "Welcome to the new Rooms!",
-	"pages.rooms.infoAlert.welcome.collaboration":
-		"Rooms will combine functions from courses and teams in the future to provide more opportunities for cross-school working.",
-	"pages.rooms.infoAlert.welcome.teamsAndCourses":
-		"Rooms will be further developed. Teams and courses will remain until the content can be transferred to rooms.",
+	"pages.rooms.infoAlert.welcome.collaboration": "Rooms allow you to organize content and collaborate across schools.",
 	"pages.rooms.infoAlert.welcome.furtherInformation":
 		"Further information can be found on our {helpLink}. We look forward to receiving {feedbackLink} on the current status.",
 	"pages.rooms.infoAlert.welcome.furtherInformation.help": "help page",

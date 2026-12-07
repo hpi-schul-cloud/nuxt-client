@@ -72,7 +72,6 @@ export default {
 	"common.labels.complete.lastName": "Apellido completo",
 	"common.labels.consent": "Consentimiento",
 	"common.labels.course": "Curso",
-	"common.labels.team": "Equipo",
 	"common.labels.createAt": "Creado:",
 	"common.labels.createdAt": "Creado en",
 	"common.labels.date": "Fecha",
@@ -344,7 +343,7 @@ export default {
 	"components.administration.adminMigrationSection.oauthMigrationFinished.textComplete.secondParagraph":
 		"El periodo de espera ha expirado. ¡La migración se completó finalmente el {finishDate} a las {finishTime}!",
 	"components.administration.adminMigrationSection.showOutdatedUsers.description":
-		"Las cuentas de estudiantes y profesores obsoletas se muestran en las listas de selección correspondientes cuando los usuarios se asignan a clases, cursos y equipos.",
+		"Las cuentas obsoletas de estudiantes y profesores aparecen en las listas correspondientes al asignar usuarios a clases y cursos.",
 	"components.administration.adminMigrationSection.showOutdatedUsers.label": "Mostrar cuentas de usuario obsoletas",
 	"components.administration.adminMigrationSection.startWarningCard.agree": "Comenzar",
 	"components.administration.adminMigrationSection.startWarningCard.disagree": "Desgaje",
@@ -919,6 +918,66 @@ export default {
 	"feature-autoLogout.message.extending-session-success": "Sesión ampliada correctamente.",
 	"feature-autoLogout.warning.remainingTime": "menos de un minuto | un minuto | {remainingTime} minutos",
 	"feature-autoLogout.warning": "Atención: te desconectarás automáticamente en {0}. Amplía ahora tu sesión dos horas.",
+	"feature-board-import.dialog.error": "No se pudo iniciar la importación o no se pudo consultar su estado.",
+	"feature-board-import.dialog.failure.forbidden":
+		"La importación ha fallado: No tienes permiso para crear un tablero en esta sala o curso.",
+	"feature-board-import.dialog.failure.maxDuration": "La importación ha fallado: Ha tardado demasiado.",
+	"feature-board-import.dialog.failure.other": "La importación ha fallado (motivo: {reason}).",
+	"feature-board-import.dialog.failure.sourceBoardTypeNotSupported":
+		"La importación ha fallado: Este tipo de tablero no es compatible.",
+	"feature-board-import.dialog.failure.sourceFileNotReadable":
+		"La importación ha fallado: No se pudo cargar un archivo del tablero.",
+	"feature-board-import.dialog.failure.sourceNotReadable": "La importación ha fallado: No se pudo leer el tablero.",
+	"feature-board-import.dialog.failure.sourceTooLarge": "La importación ha fallado: El tablero es demasiado grande.",
+	"feature-board-import.dialog.failure.unknown": "La importación ha fallado.",
+	"feature-board-import.dialog.file": "Archivo de exportación de Edumaps",
+	"feature-board-import.dialog.fileRejected.formatVersionNotSupported":
+		"El archivo es una exportación de una versión de Edumaps que no es compatible.",
+	"feature-board-import.dialog.fileRejected.mapTitleMissing": "El archivo no contiene ningún mapa con título.",
+	"feature-board-import.dialog.fileRejected.mapTypeNotSupported":
+		"El mapa no es un tablón. Solo se puede importar un tablón.",
+	"feature-board-import.dialog.fileRejected.notJson":
+		"El archivo no es un archivo JSON. Selecciona el archivo de exportación de Edumaps.",
+	"feature-board-import.dialog.fileTooLarge": "El archivo es demasiado grande. El tamaño máximo es {maxSize}.",
+	"feature-board-import.dialog.fileUnreadable": "No se pudo leer el archivo.",
+	"feature-board-import.dialog.jobId": "ID del trabajo",
+	"feature-board-import.dialog.link": "Enlace para compartir",
+	"feature-board-import.dialog.linkRejected.invalid":
+		"El enlace no es válido. Usa el enlace https para compartir el tablero.",
+	"feature-board-import.dialog.linkRejected.sourceDisabled":
+		"La importación desde esta fuente está desactivada en este momento.",
+	"feature-board-import.dialog.linkRejected.sourceUnknown": "El enlace no lleva a ninguna fuente compatible.",
+	"feature-board-import.dialog.notes.boardDescriptionLeftOut": "La descripción del tablero no se ha importado.",
+	"feature-board-import.dialog.notes.boardTitleReplaced":
+		'El título del tablero quedó vacío tras la importación y se ha sustituido por "Import".',
+	"feature-board-import.dialog.notes.boardTitleShortened": "El título del tablero se ha acortado.",
+	"feature-board-import.dialog.notes.cardAccessRestrictionLeftOut":
+		"La tarjeta o su contenido no era visible para todos los lectores en el origen. Revísala antes de publicar el tablero (sección: {section}, tarjeta: {card})",
+	"feature-board-import.dialog.notes.cardLabelLeftOut":
+		"La etiqueta de la tarjeta no se ha importado (sección: {section}, tarjeta: {card})",
+	"feature-board-import.dialog.notes.connectionsLeftOut": "Las conexiones entre las tarjetas no se han importado.",
+	"feature-board-import.dialog.notes.element.other": "Contenido ({kind})",
+	"feature-board-import.dialog.notes.elementLeftOut":
+		"No se ha importado: {element} (sección: {section}, tarjeta: {card})",
+	"feature-board-import.dialog.notes.elementSimplified":
+		"Se ha importado de forma simplificada: {element} (sección: {section}, tarjeta: {card})",
+	"feature-board-import.dialog.notes.fileReplacedByLink":
+		"Archivo no importado. En su lugar, la tarjeta contiene un enlace al archivo en la fuente. El enlace puede caducar, guarde el archivo a tiempo (sección: {section}, tarjeta: {card})",
+	"feature-board-import.dialog.notes.freeArrangementLeftOut":
+		"La disposición libre de las tarjetas no se ha importado.",
+	"feature-board-import.dialog.notes.mapViewLeftOut":
+		"La vista de mapa no se ha importado. Las tarjetas con un lugar empiezan con las coordenadas como enlace a OpenStreetMap.",
+	"feature-board-import.dialog.notes.none": "No hay notas de importación.",
+	"feature-board-import.dialog.notes.other": "Otra nota de importación ({type})",
+	"feature-board-import.dialog.notes.sectionAccessRestrictionLeftOut":
+		"La sección no era visible para todos los lectores en el origen. Revísala antes de publicar el tablero (sección: {section})",
+	"feature-board-import.dialog.notes.sectionDescriptionLeftOut":
+		"La descripción de la sección no se ha importado (sección: {section})",
+	"feature-board-import.dialog.notes.textFormattingLost": "Algunos textos tenían un formato que no se pudo importar.",
+	"feature-board-import.dialog.notes.title": "Notas de importación",
+	"feature-board-import.dialog.notes.withoutTitle": "sin título",
+	"feature-board-import.dialog.progress": "{imported} de {total} secciones y tarjetas creadas",
+	"feature-board-import.title": "Importar tablero",
 	"feature-loggedout.title": "Sesión expirada",
 	"feature-loggedout.message": "La sesión ha expirado por razones de seguridad.",
 	"feature-loggedout.button": "Iniciar sesión de nuevo",
@@ -1003,7 +1062,6 @@ export default {
 	"global.sidebar.item.system": "Sistema",
 	"global.sidebar.item.tasks": "Tareas",
 	"global.sidebar.item.teacher": "Profesores",
-	"global.sidebar.item.teams": "Equipos",
 	"global.sidebar.item.training": "Formaciones avanzadas",
 	"global.sidebar.item.licenses": "Licencias",
 	"global.skipLink.mainContent": "Saltar al contenido principal",
@@ -1036,6 +1094,41 @@ export default {
 		'La escuela está en modo de migración de usuarios. Para migrar los usuarios, por favor vaya a <a href="/administration/migration/">esta página</a>.',
 	"loggedin.text.schoolInMigrationMode":
 		'La escuela puede importar cuentas de usuario de Schulportal. Para migrar los usuarios, por favor vaya a <a href="/administration/migration/">esta página</a>.',
+	"pages.account.title": "Tu cuenta",
+	"pages.account.profile.ssoNotice":
+		"Los datos de usuario se sincronizan automáticamente mediante una administración de identidades (IDM). Los cambios solo se pueden realizar en el sistema de origen (por ejemplo, el servidor escolar o Schulportal) en el que se basan los datos en el IDM. Ponte en contacto con el administrador local de tu escuela para realizar cambios en tus datos de usuario.",
+	"pages.account.profile.email": "Dirección de correo electrónico",
+	"pages.account.profile.saveButton": "Guardar la configuración de la cuenta",
+	"pages.account.password.headline": "Cambiar contraseña",
+	"pages.account.password.currentPassword": "Contraseña actual",
+	"pages.account.password.currentPasswordHint": "Necesaria para guardar los cambios",
+	"pages.account.password.newPassword": "Nueva contraseña",
+	"pages.account.password.confirmPassword": "Repetir nueva contraseña",
+	"pages.account.password.instructions.rules":
+		"Al menos 8 caracteres con mayúsculas y minúsculas, incluyendo al menos un número y un carácter especial.",
+	"pages.account.password.instructions.specialCharacters":
+		"Se permiten estos caracteres especiales: ! § $ % & / ( ) = ? \\ ; : , . # + * ~ -",
+	"pages.account.password.errors.currentRequired": "Por favor, introduce tu contraseña actual.",
+	"pages.account.password.errors.mismatch": "Las contraseñas no coinciden.",
+	"pages.account.visibility.headline": "Salas",
+	"pages.account.visibility.subheadline": "Visibilidad de las invitaciones a salas",
+	"pages.account.visibility.hint":
+		"Los profesores de otros centros pueden añadirte fácilmente a una sala intercolegial a través del servicio de directorio central {themeTitle}. Tu nombre se asigna a tu centro educativo y puede consultarse en la estructura del directorio bajo Nombre de tu estado federado » nombre de tu centro educativo » tu nombre.",
+	"pages.account.visibility.checkboxLabel": "Activar visibilidad en el directorio central",
+	"pages.account.visibility.saveButton": "Guardar la configuración de salas",
+	"pages.account.thirdParty.headline": "Inicios de sesión de terceros",
+	"pages.account.thirdParty.empty": "No se utilizan proveedores de terceros",
+	"pages.account.thirdParty.loadError": "No se pudieron cargar tus inicios de sesión de terceros.",
+	"pages.account.thirdParty.revoke": "Revocar acceso",
+	"pages.account.thirdParty.revokeLabel": "Revocar acceso para {clientName}",
+	"pages.account.thirdParty.dialogText": '¿Realmente quieres revocar el acceso para "{clientName}"?',
+	"pages.account.notifications.success": "Cambios guardados correctamente.",
+	"pages.account.notifications.visibilitySuccess": "Configuración de salas guardada correctamente.",
+	"pages.account.notifications.revokeSuccess": "Acceso revocado correctamente.",
+	"pages.account.notifications.revokeError": "Error al revocar el acceso.",
+	"pages.account.notifications.loadError":
+		"No se pudieron cargar los datos de tu cuenta. Por favor, recarga la página.",
+	"pages.account.notifications.error": "Error al guardar los cambios.",
 	"pages.dashboard.title": "Panel",
 	"pages.dashboard.empty.news": "Hasta el momento no hay noticias.",
 	"pages.dashboard.new.features": "Hay nuevas funciones en {instanceTitle}.",
@@ -1071,6 +1164,28 @@ export default {
 	"pages.administration.classes.deleteDialog.content": '¿Está seguro de que desea eliminar la clase "{itemName}"?',
 	"pages.administration.classes.deleteDialog.title": "¿Eliminar clase?",
 	"pages.administration.classes.edit": "Editar clase",
+	"pages.administration.classes.new.title": "Agregar clase",
+	"pages.administration.classes.form.schoolYear": "Año escolar",
+	"pages.administration.classes.form.chooseSchoolYear": "Seleccionar año escolar",
+	"pages.administration.classes.form.teachers": "Docentes",
+	"pages.administration.classes.form.selectTeacher": "Seleccionar docente",
+	"pages.administration.classes.form.grade": "Nivel de grado",
+	"pages.administration.classes.form.selectGrade": "Seleccionar nivel de grado",
+	"pages.administration.classes.form.classSuffix": "Sufijo de clase",
+	"pages.administration.classes.form.classSuffixPlaceholder": "p. ej. a, b, c",
+	"pages.administration.classes.form.customName": "Nombre de clase personalizado",
+	"pages.administration.classes.form.customNamePlaceholder": "p. ej. Clase de ranas 3-4",
+	"pages.administration.classes.form.customNameHint":
+		"Puedes crear clases independientes del año con nombres libres. El administrador no puede 'mover' estas clases, sino que deben actualizarse manualmente.",
+	"pages.administration.classes.form.isCustom": "Clase independiente del año con nombre personalizado",
+	"pages.administration.classes.form.modeStandard": "Nivel de grado (p. ej. 5a)",
+	"pages.administration.classes.form.modeCustom": "Nombre personalizado",
+	"pages.administration.classes.form.teachersHint": "Asigne al menos un docente para que pueda administrar esta clase.",
+	"pages.administration.classes.form.sectionGeneral": "Información general",
+	"pages.administration.classes.form.sectionTeachers": "Docentes de la clase",
+	"pages.administration.classes.form.keepYear": "Mantener asignación de año escolar",
+	"pages.administration.classes.form.previewTitle": "Vista previa",
+	"pages.administration.classes.form.previewClassName": "Nombre de la clase:",
 	"pages.administration.common.hint":
 		"Con todos los cambios y ajustes en el área de administración, se confirma que estos son llevados a cabo por un administrador de la escuela autorizado para hacer ajustes en la escuela en la nube. Los ajustes realizados por el administrador de la escuela se consideran instrucciones de la escuela al operador de la nube {institute_title}.",
 	"pages.administration.classes.index.add": "Agregar clase",
@@ -1081,6 +1196,37 @@ export default {
 	"pages.administration.common.label.archive": "Archivo",
 	"pages.administration.common.label.active": "Actual",
 	"pages.administration.classes.manage": "Administrar clase",
+	"pages.administration.classes.rename": "Renombrar clase",
+	"pages.administration.classes.manageTeachers": "Profesorado",
+	"pages.administration.classes.manageTeachersPlaceholder": "Seleccionar profesor/a",
+	"pages.administration.classes.manageStudents": "Alumnado",
+	"pages.administration.classes.manageStudentsPlaceholder": "Seleccionar alumno/a",
+	"pages.administration.classes.studentsNotInSystem": "¿Estudiantes aún no en el sistema?",
+	"pages.administration.classes.noConsentNecessary.n21.headline":
+		"¿Estudiantes aún no en la Niedersächsische Bildungscloud?",
+	"pages.administration.classes.noConsentNecessary.n21.firstParagraph":
+		"No es necesario obtener una declaración de consentimiento al registrar estudiantes. El uso de la Niedersächsischen Bildungscloud está regulado por la Ley de escuelas de Baja Sajonia (artículo 31, párrafo 5 de la NSchG).",
+	"pages.administration.classes.noConsentNecessary.brb.headline": "¿Estudiantes aún no en la Schul-Cloud Brandenburg?",
+	"pages.administration.classes.noConsentNecessary.brb.firstParagraph":
+		"No es necesario obtener una declaración de consentimiento al registrar estudiantes. El uso de la Schul-Cloud Brandenburg está regulado por la Ley de escuelas de Brandeburgo (artículo 65, párrafo 2, BbGSchulG).",
+	"pages.administration.classes.inviteParentsViaLink":
+		"Invite a los tutores legales o estudiantes a través de un enlace de registro.",
+	"pages.administration.classes.obtainConsent": "Obtener declaración de consentimiento",
+	"pages.administration.classes.ldapLoginPresence": "Los estudiantes inician sesión en presencia de tutores legales.",
+	"pages.administration.classes.sendRegistrationLinks": "Enviar enlaces de registro a correos de estudiantes",
+	"pages.administration.classes.pleaseNote": "Por favor tenga en cuenta",
+	"pages.administration.classes.noteAnalogueConsentTitle": "Consentimiento analógico",
+	"pages.administration.classes.noteAnalogueConsentText":
+		"Si desea obtener el consentimiento en papel, puede activar a los estudiantes en la administración de estudiantes y obtener las contraseñas iniciales.",
+	"pages.administration.classes.noteUnder16Title": "Estudiantes menores de 16 años",
+	"pages.administration.classes.noteUnder16Text":
+		"Para estudiantes menores de 16 años, se requiere el consentimiento de los tutores durante el registro.",
+	"pages.administration.classes.noteOver16Title": "Estudiantes de 16 años o más",
+	"pages.administration.classes.noteOver16Text":
+		"Los estudiantes de 16 años o más pueden recibir el enlace directamente y registrarse de forma independiente.",
+	"pages.administration.classes.notePasswordTitle": "Cambiar contraseña",
+	"pages.administration.classes.notePasswordText":
+		"Al iniciar sesión por primera vez, se pedirá a los estudiantes que establezcan su propia contraseña.",
 	"pages.administration.classes.header.sync": "Sincronizado con",
 	"pages.administration.courses.delete": "Eliminar curso",
 	"pages.administration.courses.deleteDialog.content": '¿Realmente quieres este curso? "{itemName}" eliminar?',
@@ -1313,7 +1459,7 @@ export default {
 	"pages.administration.school.index.privacySettings.labels.videoConference": "Activar la videoconferencia",
 	"pages.administration.school.index.privacySettings.labels.aiTutor": "Activar tutor de IA en la escuela",
 	"pages.administration.school.index.privacySettings.longText.chatFunction":
-		"Si los chats están habilitados en tu escuela, los administradores del equipo pueden desbloquear la función de chat de manera selectiva y respectivamente para su equipo.",
+		"Si los chats están habilitados en tu escuela, los profesores pueden activar la función de chat en sus cursos.",
 	"pages.administration.school.index.privacySettings.longText.configurabilityInfoText":
 		"Se trata de un ajuste no editable que controla la visibilidad de los alumnos para los profesores.",
 	"pages.administration.school.index.privacySettings.longText.studentVisibility":
@@ -1323,7 +1469,7 @@ export default {
 	"pages.administration.school.index.privacySettings.longText.studentVisibilityNiedersachsen":
 		"Si esta opción no está activada, los profesores sólo podrán ver las clases y sus alumnos de las que son miembros.",
 	"pages.administration.school.index.privacySettings.longText.videoConference":
-		"Si la videoconferencia está activada en su centro, los profesores pueden iniciar videoconferencias para todos los participantes del curso en aulas, cursos y equipos. En las aulas y los cursos, las videoconferencias pueden añadirse como elemento a las secciones (de una columna y de varias columnas), en los cursos las videoconferencias pueden utilizarse en «Herramientas» y en los equipos dentro de la función de cita.",
+		"Si las videoconferencias están habilitadas en tu escuela, los profesores pueden iniciarlas en salas y cursos. Se pueden añadir como elementos de los tableros y también están disponibles en Herramientas dentro de los cursos.",
 	"pages.administration.school.index.privacySettings.longText.aiTutor":
 		"Si AI Tutor está activado en tu escuela, los profesores pueden agregar AI Tutor en sus áreas.",
 	"pages.administration.school.index.privacySettings": "Configuración de la privacidad",
@@ -1561,7 +1707,6 @@ export default {
 	"pages.files.overview.favorites": "Favoritos",
 	"pages.files.overview.personalFiles": "Archivos personales",
 	"pages.files.overview.sharedFiles": "Archivos compartidos",
-	"pages.files.overview.teamFiles": "Archivos de equipo",
 	"pages.h5p.api.success.save": "El contenido se ha guardado correctamente.",
 	"pages.impressum.title": "Impresión",
 	"pages.licenseList.title": "Lista de licencias de código abierto",
@@ -1778,16 +1923,14 @@ export default {
 	"pages.roomDetails.ariaLabels.menu.action.edit": "Editar sala",
 	"pages.roomDetails.ariaLabels.menu.action.delete": "Eliminar sala",
 	"pages.roomDetails.fab.add.board": "Crear tablero",
+	"pages.roomDetails.fab.add.newBoard": "Nuevo tablero",
 	"pages.roomDetails.archived.info": "Esta sala está archivada y es de solo lectura. Restáurala para realizar cambios.",
 	"pages.roomDetails.board.defaultName": "Tablero de la sala",
 	"pages.roomDetails.emptyState": "Actualmente no hay contenidos de aprendizaje en esta sala",
 	"pages.rooms.emptyState": "Actualmente no hay salas",
 	"pages.rooms.fab.title": "Crear sala",
 	"pages.rooms.infoAlert.welcome": "¡Bienvenidos a las nuevas Salas!",
-	"pages.rooms.infoAlert.welcome.collaboration":
-		"En el futuro, las salas combinarán funciones de cursos y equipos para ofrecer más oportunidades de colaboración entre escuelas.",
-	"pages.rooms.infoAlert.welcome.teamsAndCourses":
-		"Las salas se seguirán desarrollando. Los equipos y cursos seguirán existiendo hasta que el contenido pueda ser transferido a las salas.",
+	"pages.rooms.infoAlert.welcome.collaboration": "Las salas permiten organizar contenidos y colaborar entre escuelas.",
 	"pages.rooms.infoAlert.welcome.furtherInformation":
 		"Puede encontrar más información en nuestro {helpLink}. Agradecemos sus {feedbackLink} sobre el estado actual.",
 	"pages.rooms.infoAlert.welcome.furtherInformation.help": "página de ayuda",
