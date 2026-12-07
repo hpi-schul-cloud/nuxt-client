@@ -966,6 +966,8 @@ export default {
 		"Archivo no importado. En su lugar, la tarjeta contiene un enlace al archivo en la fuente. El enlace puede caducar, guarde el archivo a tiempo (sección: {section}, tarjeta: {card})",
 	"feature-board-import.dialog.notes.freeArrangementLeftOut":
 		"La disposición libre de las tarjetas no se ha importado.",
+	"feature-board-import.dialog.notes.h5pKeptAsFile":
+		"No se ha podido migrar el contenido interactivo (H5P). El archivo original está en la tarjeta como archivo (sección: {section}, tarjeta: {card})",
 	"feature-board-import.dialog.notes.mapViewLeftOut":
 		"La vista de mapa no se ha importado. Las tarjetas con un lugar empiezan con las coordenadas como enlace a OpenStreetMap.",
 	"feature-board-import.dialog.notes.none": "No hay notas de importación.",

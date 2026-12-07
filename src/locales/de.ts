@@ -974,6 +974,8 @@ export default {
 	"feature-board-import.dialog.notes.fileReplacedByLink":
 		"Datei nicht übernommen. Die Karte enthält stattdessen einen Link auf die Datei in der Quelle. Der Link kann ablaufen, bitte die Datei rechtzeitig sichern (Abschnitt: {section}, Karte: {card})",
 	"feature-board-import.dialog.notes.freeArrangementLeftOut": "Die freie Anordnung der Karten wurde nicht übernommen.",
+	"feature-board-import.dialog.notes.h5pKeptAsFile":
+		"Interaktiver Inhalt (H5P) konnte nicht migriert werden. Die Originaldatei liegt als Datei in der Karte (Abschnitt: {section}, Karte: {card})",
 	"feature-board-import.dialog.notes.mapViewLeftOut":
 		"Die Kartenansicht wurde nicht übernommen. Karten mit einem Ort beginnen mit den Koordinaten als Link auf OpenStreetMap.",
 	"feature-board-import.dialog.notes.none": "Keine Importhinweise.",

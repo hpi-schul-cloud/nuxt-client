@@ -957,6 +957,8 @@ export default {
 	"feature-board-import.dialog.notes.fileReplacedByLink":
 		"Файл не імпортовано. Натомість картка містить посилання на файл у джерелі. Термін дії посилання може закінчитися, тому вчасно збережіть файл (розділ: {section}, картка: {card})",
 	"feature-board-import.dialog.notes.freeArrangementLeftOut": "Вільне розташування карток не імпортовано.",
+	"feature-board-import.dialog.notes.h5pKeptAsFile":
+		"Інтерактивний вміст (H5P) не вдалося перенести. Оригінальний файл є в картці як файл (розділ: {section}, картка: {card})",
 	"feature-board-import.dialog.notes.mapViewLeftOut":
 		"Подання карти не імпортовано. Картки з місцем починаються з координат як посилання на OpenStreetMap.",
 	"feature-board-import.dialog.notes.none": "Немає приміток до імпорту.",

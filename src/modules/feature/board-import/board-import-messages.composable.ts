@@ -38,8 +38,10 @@ const elementKeys: Record<string, string> = {
 };
 
 // The kind of an element says more than its type, so its name comes first.
+const H5P_ELEMENT_KIND = "h5p";
+
 const elementKindKeys: Record<string, string> = {
-	h5p: "components.cardElement.h5pElement",
+	[H5P_ELEMENT_KIND]: "components.cardElement.h5pElement",
 };
 
 // The texts of these notes name the place of the note. A text uses only the parameters that it needs.
@@ -108,9 +110,14 @@ export const useBoardImportMessages = () => {
 		// A card title is also sent for a card without title, so only a note for a section has none.
 		const isSectionAccessNote =
 			note.type === BoardImportNoteType.ACCESS_RESTRICTION_LEFT_OUT && note.cardTitle === undefined;
-		const placedNoteKey = isSectionAccessNote
-			? "feature-board-import.dialog.notes.sectionAccessRestrictionLeftOut"
-			: placedNoteKeys[note.type];
+		// The board has an H5P file of the source only as a file.
+		const isH5pFileNote = note.type === BoardImportNoteType.ELEMENT_SIMPLIFIED && note.elementKind === H5P_ELEMENT_KIND;
+		let placedNoteKey = placedNoteKeys[note.type];
+		if (isSectionAccessNote) {
+			placedNoteKey = "feature-board-import.dialog.notes.sectionAccessRestrictionLeftOut";
+		} else if (isH5pFileNote) {
+			placedNoteKey = "feature-board-import.dialog.notes.h5pKeptAsFile";
+		}
 		if (placedNoteKey) {
 			const withoutTitle = t("feature-board-import.dialog.notes.withoutTitle");
 

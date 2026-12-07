@@ -942,6 +942,8 @@ export default {
 	"feature-board-import.dialog.notes.fileReplacedByLink":
 		"File not imported. The card has a link to the file in the source instead. The link can expire, so save the file in time (section: {section}, card: {card})",
 	"feature-board-import.dialog.notes.freeArrangementLeftOut": "The free arrangement of the cards was not imported.",
+	"feature-board-import.dialog.notes.h5pKeptAsFile":
+		"Interactive content (H5P) could not be migrated. The original file is in the card as a file (section: {section}, card: {card})",
 	"feature-board-import.dialog.notes.mapViewLeftOut":
 		"The map view was not imported. Cards with a place start with the coordinates as a link to OpenStreetMap.",
 	"feature-board-import.dialog.notes.none": "No import notes.",
