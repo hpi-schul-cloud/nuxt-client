@@ -77,6 +77,7 @@ describe("useBoardImportMessages", () => {
 			["BOARD_IMPORT_LINK_INVALID", "feature-board-import.dialog.linkRejected.invalid"],
 			["BOARD_IMPORT_SOURCE_UNKNOWN", "feature-board-import.dialog.linkRejected.sourceUnknown"],
 			["BOARD_IMPORT_SOURCE_DISABLED", "feature-board-import.dialog.linkRejected.sourceDisabled"],
+			["BOARD_IMPORT_JOB_LIMIT_REACHED", "feature-board-import.dialog.jobLimitReached"],
 		])("should return the text of the error type %s", (errorType, expectedKey) => {
 			const { getErrorMessage } = setup();
 
