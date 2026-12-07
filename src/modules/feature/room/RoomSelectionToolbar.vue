@@ -6,6 +6,7 @@
 		:rounded="isActive ? 'lg' : 0"
 		:border="isActive ? false : 'b'"
 		class="room-selection-toolbar"
+		:style="floatingActionInset ? { paddingInlineEnd: `${floatingActionInset}px` } : undefined"
 		:class="isActive ? 'room-selection-toolbar--active' : 'room-selection-toolbar--idle'"
 		role="region"
 		:aria-label="t('pages.rooms.groups.selection.label')"
@@ -152,8 +153,8 @@ import {
 	mdiTrashCanOutline,
 } from "@icons/material";
 import { KebabMenu, KebabMenuAction } from "@ui-kebab-menu";
-import { useElementSize, useEventListener } from "@vueuse/core";
-import { computed, nextTick, onBeforeUnmount, ref, useId, useTemplateRef, watch } from "vue";
+import { useElementBounding, useElementSize, useEventListener } from "@vueuse/core";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useId, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useDisplay } from "vuetify";
 
@@ -208,10 +209,36 @@ const { xs } = useDisplay();
 // One row where all controls fit; otherwise the actions get a row of their own.
 // Measured, because the navigation drawer takes a varying part of the window.
 const ROW_MIN_WIDTH = 760;
-const { width: toolbarWidth, height: toolbarHeight } = useElementSize(useTemplateRef("toolbarRef"), undefined, {
+const toolbarRef = useTemplateRef("toolbarRef");
+const { width: toolbarWidth, height: toolbarHeight } = useElementSize(toolbarRef, undefined, {
 	box: "border-box",
 });
-const isStacked = computed(() => xs.value || (toolbarWidth.value > 0 && toolbarWidth.value < ROW_MIN_WIDTH));
+
+// On wide screens the page's floating "Raum erstellen" button sticks at the top right. When the bar is stuck below the
+// top bar as well, the bar keeps clear of the button instead of letting it cover the actions.
+const FLOATING_ACTION_GAP = 16;
+const floatingAction = shallowRef<HTMLElement | null>(null);
+// The button may render after the bar, so it is looked up again whenever the bar moves, e.g. when the page scrolls.
+const findFloatingAction = () => {
+	if (floatingAction.value?.isConnected) return;
+	floatingAction.value = document.querySelector<HTMLElement>(".wireframe-menu-container .v-btn");
+};
+onMounted(findFloatingAction);
+const toolbarBox = useElementBounding(toolbarRef);
+watch(toolbarBox.top, findFloatingAction);
+const floatingActionBox = useElementBounding(floatingAction);
+const floatingActionInset = computed(() => {
+	if (!floatingAction.value || floatingActionBox.width.value === 0) return 0;
+	const overlapsVertically =
+		floatingActionBox.top.value < toolbarBox.bottom.value && floatingActionBox.bottom.value > toolbarBox.top.value;
+	const overlapsHorizontally = floatingActionBox.left.value < toolbarBox.right.value;
+	if (!overlapsVertically || !overlapsHorizontally) return 0;
+	return Math.ceil(toolbarBox.right.value - floatingActionBox.left.value + FLOATING_ACTION_GAP);
+});
+
+const isStacked = computed(
+	() => xs.value || (toolbarWidth.value > 0 && toolbarWidth.value - floatingActionInset.value < ROW_MIN_WIDTH)
+);
 
 const isAllSelected = computed(() => props.selectableCount > 0 && props.selectedCount >= props.selectableCount);
 const isSomeSelected = computed(() => props.selectedCount > 0 && !isAllSelected.value);

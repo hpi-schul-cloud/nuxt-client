@@ -419,4 +419,50 @@ describe("RoomSelectionToolbar", () => {
 			expect(wrapper!.emitted("end")).toBeUndefined();
 		});
 	});
+	describe("next to the page's floating create button", () => {
+		const rect = (left: number, top: number, width: number, height: number) =>
+			({ left, top, width, height, right: left + width, bottom: top + height, x: left, y: top }) as DOMRect;
+		let floatingButton: HTMLElement;
+
+		beforeEach(() => {
+			const container = document.createElement("div");
+			container.className = "wireframe-menu-container";
+			floatingButton = document.createElement("a");
+			floatingButton.className = "v-btn";
+			container.appendChild(floatingButton);
+			document.body.appendChild(container);
+		});
+
+		afterEach(() => {
+			floatingButton.parentElement?.remove();
+			vi.restoreAllMocks();
+		});
+
+		const layout = (buttonTop: number) =>
+			vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+				if (this === floatingButton) return rect(1260, buttonTop, 160, 44);
+				if (this.dataset.testid === "room-selection-bar") return rect(280, 50, 1136, 56);
+				return rect(0, 0, 0, 0);
+			});
+		const inset = () => wrapper!.get<HTMLElement>("[data-testid='room-selection-bar']").element.style.paddingInlineEnd;
+
+		it("keeps clear of the button when both stick at the top", async () => {
+			layout(72);
+			selecting({ selectedCount: 1 });
+			window.dispatchEvent(new Event("scroll"));
+			await flushPromises();
+
+			// 1416 - 1260 + 16
+			expect(inset()).toBe("172px");
+		});
+
+		it("uses its normal padding when the button is elsewhere, e.g. in the page header", async () => {
+			layout(400);
+			selecting({ selectedCount: 1 });
+			window.dispatchEvent(new Event("scroll"));
+			await flushPromises();
+
+			expect(inset()).toBe("");
+		});
+	});
 });
