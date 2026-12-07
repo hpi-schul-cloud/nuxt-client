@@ -38,7 +38,13 @@
 				</VBadge>
 				<div>
 					<VCardTitle class="mb-1" :data-testid="`room--title-${index}`">
-						<component :is="titleTag" class="text-break text-body-1 font-weight-bold ma-0">{{ room.name }}</component>
+						<!-- In compact cards long names are cut after two lines; the title shows them in full on hover. -->
+						<component
+							:is="titleTag"
+							class="room-grid-item__name text-break text-body-1 font-weight-bold ma-0"
+							:title="compact ? room.name : undefined"
+							>{{ room.name }}</component
+						>
 					</VCardTitle>
 					<!-- Keeps name and member count apart in the link's accessible name. -->
 					<span class="d-sr-only">, </span>
@@ -253,8 +259,9 @@ const isArrangeMenuVisible = computed(
 .room-grid-item--compact .v-card-item {
 	padding-block: 16px;
 }
+/* Every compact card has the same height: two lines for the name, the room icon at the top. */
 .room-grid-item--compact .room-link-item {
-	align-items: center;
+	align-items: flex-start;
 	gap: 12px;
 	min-block-size: 48px;
 }
@@ -262,6 +269,16 @@ const isArrangeMenuVisible = computed(
 	min-inline-size: 0;
 	overflow-wrap: anywhere;
 }
+.room-grid-item--compact .room-grid-item__name {
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	line-clamp: 2;
+	overflow: hidden;
+	min-block-size: calc(2 * 1.5em);
+	line-height: 1.5;
+}
+
 .room-grid-item--compact .room-grid-avatar {
 	width: 48px;
 	height: 48px;

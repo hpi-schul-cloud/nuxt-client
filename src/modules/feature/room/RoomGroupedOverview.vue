@@ -70,6 +70,7 @@
 						:disabled="!canEdit || isActing"
 						:is-dragging-room="isDraggingRoom"
 						:is-drop-target="isDraggingSelection && dropTargetKey === element.id"
+						:is-new="newGroupId === element.id"
 						:selectable="selection.isActive"
 						:selected-room-ids="selection.roomIds"
 						@drop="onRoomDrop"
@@ -622,9 +623,25 @@ const onNameSubmit = async (name: string) => {
 		})
 	);
 	if (targetGroupId) {
+		if (result.createdGroupId) await showNewGroup(result.createdGroupId);
 		await focusAfterDialog(headingSelector(targetGroupId));
 	}
 };
+
+// A new group is added at the end of the list, usually out of sight: it is scrolled into view and briefly highlighted.
+const NEW_GROUP_HIGHLIGHT_MS = 2600;
+const newGroupId = ref<string>();
+let newGroupTimer: ReturnType<typeof setTimeout> | undefined;
+const showNewGroup = async (groupId: string) => {
+	clearTimeout(newGroupTimer);
+	newGroupId.value = groupId;
+	newGroupTimer = setTimeout(() => (newGroupId.value = undefined), NEW_GROUP_HIGHLIGHT_MS);
+	await nextTick();
+	document
+		.getElementById(`room-group-${groupId}`)
+		?.scrollIntoView({ block: "center", behavior: reducedMotion.value === "reduce" ? "auto" : "smooth" });
+};
+onBeforeUnmount(() => clearTimeout(newGroupTimer));
 
 // Delete
 const deleteDialog = reactive<{ isOpen: boolean; group?: RoomGroupView; isDeleting: boolean }>({
@@ -684,14 +701,13 @@ const onDeleteConfirm = (disableFutureConfirmation: boolean) => {
 };
 
 // Onboarding while no group exists
+// Shown on every visit until "Nicht mehr anzeigen" is checked (SVSDEV-582), also once groups exist; grouping needs at
+// least two rooms.
 const isOnboardingVisible = computed(() => {
 	const current = view.value;
-	return (
-		current !== undefined &&
-		current.groups.length === 0 &&
-		current.ungrouped.length >= 2 &&
-		!isOnboardingDismissed.value
-	);
+	if (current === undefined || isOnboardingDismissed.value) return false;
+	const roomCount = current.ungrouped.length + current.groups.reduce((sum, group) => sum + group.rooms.length, 0);
+	return roomCount >= 2;
 });
 
 const dismissOnboarding = async () => {

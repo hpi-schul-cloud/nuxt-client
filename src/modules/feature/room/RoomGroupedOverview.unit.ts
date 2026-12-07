@@ -639,10 +639,19 @@ describe("RoomGroupedOverview", () => {
 			expect(wrapper?.findComponent(RoomGroupNameDialog).props("modelValue")).toBe(true);
 		});
 
-		it("hides the hint once a group exists", async () => {
+		it("keeps the hint once groups exist, until it is dismissed", async () => {
 			await setup();
+			expect(wrapper?.find("[data-testid='room-groups-onboarding']").exists()).toBe(true);
 
-			expect(wrapper?.find("[data-testid='room-groups-onboarding-add']").exists()).toBe(false);
+			await wrapper?.get("[data-testid='room-groups-onboarding-dismiss'] input").setValue(true);
+			await flushPromises();
+			expect(wrapper?.find("[data-testid='room-groups-onboarding']").exists()).toBe(false);
+		});
+
+		it("does not show the hint again on a later visit once it was dismissed", async () => {
+			await setup({ groupingHintDismissed: true });
+
+			expect(wrapper?.find("[data-testid='room-groups-onboarding']").exists()).toBe(false);
 		});
 
 		it("hides the hint with fewer than two rooms", async () => {
@@ -1038,7 +1047,9 @@ describe("RoomGroupedOverview", () => {
 	});
 
 	describe("focus targets", () => {
-		it("focuses the accordion button of a newly created group", async () => {
+		it("scrolls to a newly created group, highlights it and focuses its accordion button", async () => {
+			const scrollIntoView = vi.fn();
+			HTMLElement.prototype.scrollIntoView = scrollIntoView;
 			await setup();
 			wrapper?.vm.openCreateDialog();
 			await flushPromises();
@@ -1048,6 +1059,10 @@ describe("RoomGroupedOverview", () => {
 
 			expect(document.activeElement?.getAttribute("data-testid")).toBe("room-group-toggle");
 			expect(document.activeElement?.querySelector("[data-testid='room-group-title']")?.textContent).toBe("Mathe");
+			const section = document.activeElement?.closest("section");
+			expect(section?.classList).toContain("room-group-section--new");
+			expect(scrollIntoView).toHaveBeenCalledWith(expect.objectContaining({ block: "center" }));
+			Reflect.deleteProperty(HTMLElement.prototype, "scrollIntoView");
 		});
 
 		it("focuses the accordion button of the neighbouring group after a delete", async () => {

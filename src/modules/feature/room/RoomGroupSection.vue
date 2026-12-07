@@ -8,6 +8,7 @@
 			'room-group-section--compact': isCompactUngrouped,
 			'room-group-section--collapsed': isCollapsed,
 			'room-group-section--drop-target': isDropTarget,
+			'room-group-section--new': isNew,
 		}"
 		:data-testid="isUngrouped ? 'room-group-ungrouped' : `room-group-${groupIndex}`"
 		:data-group-id="group.id"
@@ -198,6 +199,8 @@ const props = withDefaults(
 		isDraggingRoom?: boolean;
 		/** Selected rooms are dragged over this section, which takes them when they are dropped. */
 		isDropTarget?: boolean;
+		/** Just created: highlighted for a moment, so it is found at the end of the list. */
+		isNew?: boolean;
 		/** Selection mode for moving several rooms at once. */
 		selectable?: boolean;
 		selectedRoomIds?: string[];
@@ -214,6 +217,7 @@ const props = withDefaults(
 		disabled: false,
 		isDraggingRoom: false,
 		isDropTarget: false,
+		isNew: false,
 	}
 );
 
@@ -304,6 +308,34 @@ const onToggle = async () => {
 </script>
 
 <style scoped>
+/* A just created group lights up and fades back into the page. */
+.room-group-section--new {
+	border-radius: 8px;
+	outline: 2px solid transparent;
+	outline-offset: 8px;
+	animation: room-group-new 2.4s cubic-bezier(0.2, 0, 0, 1);
+}
+
+@keyframes room-group-new {
+	0%,
+	40% {
+		outline-color: rgb(var(--v-theme-primary));
+		background-color: rgba(var(--v-theme-primary), 0.08);
+	}
+	100% {
+		outline-color: transparent;
+		background-color: transparent;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.room-group-section--new {
+		animation: none;
+		outline-color: rgb(var(--v-theme-primary));
+		background-color: rgba(var(--v-theme-primary), 0.08);
+	}
+}
+
 /* Selected rooms being dragged land in the whole section under the pointer, heading included. */
 .room-group-section--drop-target {
 	border-radius: 8px;
