@@ -339,16 +339,24 @@ const isArrangeMenuVisible = computed(
 	cursor: grab;
 }
 
+/* Several selected rooms: an opaque card on top of the stack, with the number of rooms on its corner. */
+.room-grid-item.sortable-fallback[data-drag-count] {
+	opacity: 1 !important;
+	overflow: visible;
+}
+
 .room-grid-item.sortable-fallback[data-drag-count]::before {
 	content: attr(data-drag-count);
 	position: absolute;
-	inset-block-end: 4px;
-	inset-inline-end: 4px;
-	padding: 2px 8px;
-	border-radius: 4px;
+	inset-block-start: -12px;
+	inset-inline-end: -12px;
+	padding: 2px 10px;
+	border-radius: 999px;
 	background-color: rgb(var(--v-theme-primary));
 	color: rgb(var(--v-theme-on-primary));
-	z-index: 1;
+	font-weight: 700;
+	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+	z-index: 2;
 }
 
 .room-grid-item--selected .room-grid-item__content--with-menu {

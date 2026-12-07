@@ -147,6 +147,7 @@ import RoomGroupSection from "./RoomGroupSection.vue";
 import RoomGroupsOnboardingLine from "./RoomGroupsOnboardingLine.vue";
 import RoomMoveDialog from "./RoomMoveDialog.vue";
 import RoomSelectionToolbar from "./RoomSelectionToolbar.vue";
+import { useSelectedRoomsDragStack } from "./useSelectedRoomsDragStack";
 import { useAriaLiveNotifier } from "@/composables/ariaLiveNotifier";
 import { RoomItem } from "@/types/room/Room";
 import { notifyError, notifySuccess, notifyWarning, useNotificationStore } from "@data-app";
@@ -376,8 +377,12 @@ const dropTargetKey = ref<string>();
 const sectionKeyAt = (x: number, y: number) =>
 	document.elementFromPoint(x, y)?.closest<HTMLElement>("[data-drop-section-key]")?.dataset.dropSectionKey;
 
+const dragStack = useSelectedRoomsDragStack();
+
 const trackDropTarget = (x: number, y: number) => {
-	if (isDraggingSelection.value) dropTargetKey.value = sectionKeyAt(x, y);
+	if (!isDraggingSelection.value) return;
+	dropTargetKey.value = sectionKeyAt(x, y);
+	dragStack.follow(selectedRoomIds.value);
 };
 useEventListener(document, "pointermove", (event: PointerEvent) => trackDropTarget(event.clientX, event.clientY));
 useEventListener(document, "mousemove", (event: MouseEvent) => trackDropTarget(event.clientX, event.clientY));
@@ -393,6 +398,7 @@ useEventListener(
 
 const onRoomDragEnd = async () => {
 	const targetKey = isDraggingSelection.value ? dropTargetKey.value : undefined;
+	dragStack.stop();
 	isDraggingRoom.value = false;
 	dropTargetKey.value = undefined;
 
@@ -1145,5 +1151,37 @@ defineExpose({ openCreateDialog, startSelection });
 
 .room-grouped-overview :deep(.room-group-section--collapsed) {
 	margin-bottom: 8px;
+}
+</style>
+
+<style>
+/* The stack behind the dragged card when several selected rooms are dragged (useSelectedRoomsDragStack). */
+.room-drag-stack {
+	position: fixed;
+	z-index: 99999;
+	pointer-events: none;
+}
+
+.room-drag-stack__layer {
+	position: absolute;
+	inset: 0;
+	margin: 0;
+	opacity: 1 !important;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+	transition: transform 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.room-drag-stack--gathered .room-drag-stack__layer--1 {
+	transform: translate(8px, 8px) rotate(2.5deg);
+}
+
+.room-drag-stack--gathered .room-drag-stack__layer--2 {
+	transform: translate(16px, 14px) rotate(-2deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.room-drag-stack__layer {
+		transition: none;
+	}
 }
 </style>
