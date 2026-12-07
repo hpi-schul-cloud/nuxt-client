@@ -956,6 +956,7 @@ export default {
 	"feature-board-import.dialog.notes.cardLabelLeftOut":
 		"La etiqueta de la tarjeta no se ha importado (sección: {section}, tarjeta: {card})",
 	"feature-board-import.dialog.notes.connectionsLeftOut": "Las conexiones entre las tarjetas no se han importado.",
+	"feature-board-import.dialog.notes.element.location": "Ubicación",
 	"feature-board-import.dialog.notes.element.other": "Contenido ({kind})",
 	"feature-board-import.dialog.notes.elementLeftOut":
 		"No se ha importado: {element} (sección: {section}, tarjeta: {card})",

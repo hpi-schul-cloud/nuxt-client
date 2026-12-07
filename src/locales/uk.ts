@@ -949,6 +949,7 @@ export default {
 	"feature-board-import.dialog.notes.cardLabelLeftOut":
 		"Мітку картки не імпортовано (розділ: {section}, картка: {card})",
 	"feature-board-import.dialog.notes.connectionsLeftOut": "З’єднання між картками не імпортовано.",
+	"feature-board-import.dialog.notes.element.location": "Місце",
 	"feature-board-import.dialog.notes.element.other": "Вміст ({kind})",
 	"feature-board-import.dialog.notes.elementLeftOut": "{element} не імпортовано (розділ: {section}, картка: {card})",
 	"feature-board-import.dialog.notes.elementSimplified":
