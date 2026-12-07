@@ -259,11 +259,13 @@ const isArrangeMenuVisible = computed(
 .room-grid-item--compact .v-card-item {
 	padding-block: 16px;
 }
-/* Every compact card has the same height: two lines for the name, the room icon at the top. */
+/* Every compact card has the same height: room for a two-line name above the member count, the icon at the top. The
+   space is kept below the text, so a short name keeps its member count right beneath it. */
 .room-grid-item--compact .room-link-item {
+	--room-name-line: 1.5rem;
 	align-items: flex-start;
 	gap: 12px;
-	min-block-size: 48px;
+	min-block-size: calc(3 * var(--room-name-line) + 4px);
 }
 .room-grid-item--compact .room-link-item > div:last-child {
 	min-inline-size: 0;
@@ -275,8 +277,7 @@ const isArrangeMenuVisible = computed(
 	-webkit-line-clamp: 2;
 	line-clamp: 2;
 	overflow: hidden;
-	min-block-size: calc(2 * 1.5em);
-	line-height: 1.5;
+	line-height: var(--room-name-line);
 }
 
 .room-grid-item--compact .room-grid-avatar {
