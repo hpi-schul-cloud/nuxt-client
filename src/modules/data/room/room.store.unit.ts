@@ -17,7 +17,7 @@ import {
 	RoomCreatedResponse,
 	RoomListResponse,
 } from "@api-server";
-import { useNotificationStore } from "@data-app";
+import { runBeforeLogoutTasks, useNotificationStore } from "@data-app";
 import { createTestingPinia } from "@pinia/testing";
 import { logger } from "@util-logger";
 import { AxiosResponse } from "axios";
@@ -255,6 +255,8 @@ describe("useRoomStore", () => {
 		});
 
 		afterEach(() => {
+			// Removes its window listeners and logout hook, so later tests do not reach this store.
+			useRoomStore().$dispose();
 			vi.useRealTimers();
 		});
 
@@ -536,6 +538,26 @@ describe("useRoomStore", () => {
 			expect(fetchCallsFor(fetchMock, items[0].id)).toHaveLength(0);
 			expect(fetchCallsFor(fetchMock, items[1].id)).toHaveLength(1);
 			vi.unstubAllGlobals();
+		});
+
+		describe("when the user logs out", () => {
+			it("sends scheduled deletions while the session is still valid", async () => {
+				const { store, items } = setupRooms();
+
+				const outcome = store.scheduleDeletion(target(items[1]));
+				const logout = runBeforeLogoutTasks();
+
+				expect(logout).toBeDefined();
+				expect(roomApiMock.roomControllerDeleteRoom).toHaveBeenCalledWith(items[1].id);
+				await logout;
+				await expect(outcome).resolves.toMatchObject({ deleted: [items[1].id] });
+			});
+
+			it("does not hold up the logout without pending deletions", async () => {
+				setupRooms();
+
+				expect(runBeforeLogoutTasks()).toBeUndefined();
+			});
 		});
 
 		describe("when the page enters the back/forward cache", () => {

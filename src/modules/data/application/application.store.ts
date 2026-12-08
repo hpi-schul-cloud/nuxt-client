@@ -1,3 +1,4 @@
+import { runBeforeLogoutTasks } from "./before-logout";
 import { notifySuccess } from "./notification-store";
 import { useSchoolStore } from "./school.store";
 import { ApplicationError } from "./types/application-error";
@@ -92,10 +93,19 @@ export const useAppStore = defineStore("applicationStore", () => {
 		logoutWithoutBroadcast(redirectUrl);
 	};
 
+	let isLoggingOut = false;
+	// Work registered with onBeforeLogout gets a moment to finish while the session is still valid.
 	const logoutWithoutBroadcast = (redirectUrl = "/logout") => {
-		clearUserSession();
-		close();
-		globalThis.location.replace(redirectUrl);
+		if (isLoggingOut) return;
+		isLoggingOut = true;
+		const leave = () => {
+			clearUserSession();
+			close();
+			globalThis.location.replace(redirectUrl);
+		};
+		const pending = runBeforeLogoutTasks();
+		if (pending) void pending.then(leave);
+		else leave();
 	};
 
 	const externalLogout = () => logout("/logout/external");

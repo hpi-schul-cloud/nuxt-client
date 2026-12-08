@@ -3,9 +3,10 @@ import { useI18nGlobal } from "@/plugins/i18n";
 import { RoomCreateParams, RoomItem } from "@/types/room/Room";
 import { $axios } from "@/utils/api";
 import { MoveItemBodyParams, RoomApiFactory, RoomArchivedItemResponse } from "@api-server";
-import { notifyError, useNotificationStore } from "@data-app";
+import { notifyError, onBeforeLogout, useNotificationStore } from "@data-app";
+import { useEventListener } from "@vueuse/core";
 import { defineStore } from "pinia";
-import { computed, Ref, ref } from "vue";
+import { computed, onScopeDispose, Ref, ref } from "vue";
 
 /** How long a deletion can be undone before it is sent. */
 export const ROOM_DELETION_DELAY_MS = 10000;
@@ -356,10 +357,20 @@ export const useRoomStore = defineStore("room-store", () => {
 		await Promise.all(unsettled.map((pending) => finishDeletion(pending, { reload: false })));
 		await reloadLists({ rooms: true, archived: true });
 	};
-	if (typeof window !== "undefined") {
-		window.addEventListener("pagehide", sendPendingDeletionsOnPageHide);
-		window.addEventListener("pageshow", (event) => void reconcileDeletionsOnPageShow(event));
-	}
+	useEventListener("pagehide", sendPendingDeletionsOnPageHide);
+	useEventListener("pageshow", (event) => void reconcileDeletionsOnPageShow(event));
+
+	// A logout ends the session before pagehide could send anything, so pending deletions are sent before it.
+	const commitPendingDeletions = () => {
+		if (pendingDeletions.size === 0) return undefined;
+		return Promise.all(
+			[...pendingDeletions].map((pending) => {
+				void commitDeletion(pending);
+				return pending.finished;
+			})
+		);
+	};
+	onScopeDispose(onBeforeLogout(commitPendingDeletions));
 
 	return {
 		rooms,
