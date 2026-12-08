@@ -3,7 +3,12 @@ import QuickNavDialog from "./QuickNavDialog.vue";
 import { useQuickNavSourcesStore } from "./QuickNavSources.store";
 import { QuickNavEntry, QuickNavKind } from "./types";
 import en from "@/locales/en";
-import { createTestAppStoreWithPermissions, createTestEnvStore, mountComposable } from "@@/tests/test-utils";
+import {
+	createTestAppStoreWithPermissions,
+	createTestEnvStore,
+	mockedPiniaStoreTyping,
+	mountComposable,
+} from "@@/tests/test-utils";
 import { createTestingI18n, createTestingVuetify } from "@@/tests/test-utils/setup";
 import { Permission, SchulcloudTheme } from "@api-server";
 import { createTestingPinia } from "@pinia/testing";
@@ -57,7 +62,7 @@ describe("QuickNavDialog", () => {
 		const palette = mountComposable(() => useQuickNav(), { global: { plugins: [i18n] } });
 		palette.close();
 
-		const sourcesStore = useQuickNavSourcesStore();
+		const sourcesStore = mockedPiniaStoreTyping(useQuickNavSourcesStore);
 
 		const wrapper = mount(QuickNavDialog, {
 			attachTo: document.body,

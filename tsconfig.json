@@ -39,6 +39,7 @@
 			"@data-ldap": ["./src/modules/data/ldap"],
 			"@data-license": ["./src/modules/data/license"],
 			"@data-oauth": ["./src/modules/data/oauth"],
+			"@data-quick-nav": ["./src/modules/data/quick-nav"],
 			"@data-room": ["./src/modules/data/room"],
 			"@data-school": ["./src/modules/data/school"],
 			"@data-user-login-migration": ["./src/modules/data/user-login-migration"],

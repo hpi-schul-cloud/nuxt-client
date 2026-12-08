@@ -1,41 +1,16 @@
 import { QuickNavEntry, QuickNavKind, QuickNavScope } from "./types";
-import { $axios } from "@/utils/api";
 import {
 	CourseMetadataResponse,
-	CoursesApiFactory,
-	RoomApiFactory,
 	RoomArchivedItemResponse,
 	RoomColor,
 	RoomItemResponse,
-	TaskApiFactory,
 	TaskResponse,
 } from "@api-server";
 import { useSchoolStore } from "@data-app";
-import { useEnvConfig } from "@data-env";
+import { useQuickNavDataStore } from "@data-quick-nav";
 import { mdiAccountSupervisorCircleOutline, mdiFormatListChecks, mdiSchoolOutline } from "@icons/material";
-import { logger } from "@util-logger";
 import { defineStore } from "pinia";
-import { ref } from "vue";
-
-const PAGE_SIZE = 99; // the server's maximum page size
-const MAX_ITEMS_PER_KIND = 500;
-
-type Page<T> = { data: { data: T[]; total: number } };
-
-const fetchAllPages = async <T>(fetchPage: (skip: number, limit: number) => Promise<Page<T>>): Promise<T[]> => {
-	const items: T[] = [];
-	let total = Infinity;
-
-	while (items.length < Math.min(total, MAX_ITEMS_PER_KIND)) {
-		const { data } = await fetchPage(items.length, PAGE_SIZE);
-		if (data.data.length === 0) break;
-
-		items.push(...data.data);
-		total = data.total;
-	}
-
-	return items.slice(0, MAX_ITEMS_PER_KIND);
-};
+import { computed } from "vue";
 
 const isExpired = (course: CourseMetadataResponse): boolean =>
 	course.untilDate !== undefined && new Date(course.untilDate) < new Date();
@@ -159,96 +134,30 @@ const toTaskEntry = (task: TaskResponse): QuickNavEntry => ({
 	href: `/homework/${task.id}`,
 });
 
+/**
+ * The loaded rooms, courses and tasks as palette entries. Loading and keeping them is the data
+ * module's job; this store only decides how they are shown.
+ */
 export const useQuickNavSourcesStore = defineStore("quickNavSources", () => {
-	const roomApi = RoomApiFactory(undefined, "/v3", $axios);
-	const courseApi = CoursesApiFactory(undefined, "/v3", $axios);
-	const taskApi = TaskApiFactory(undefined, "/v3", $axios);
+	const dataStore = useQuickNavDataStore();
 
-	const rooms = ref<QuickNavEntry[]>([]);
-	const courses = ref<QuickNavEntry[]>([]);
-	const tasks = ref<QuickNavEntry[]>([]);
-	const isLoading = ref(false);
-	/** which categories could not be loaded, so the palette can say what is missing */
-	const failedScopes = ref<QuickNavScope[]>([]);
-
-	let pendingLoad: Promise<void> | undefined;
-
-	/** the two room lists as last loaded; each is kept when its request fails */
-	let activeRooms: QuickNavEntry[] = [];
-	let archivedRooms: QuickNavEntry[] = [];
-
-	const combineRooms = (): void => {
-		// a room archived or restored between the two requests would otherwise be listed twice
-		const activeIds = new Set(activeRooms.map((room) => room.id));
-		rooms.value = [...activeRooms, ...archivedRooms.filter((room) => !activeIds.has(room.id))];
-	};
-
-	// the member count comes with the room list, so no member list has to be asked for
-	const loadRooms = async (): Promise<void> => {
+	const rooms = computed((): QuickNavEntry[] => {
 		const ownSchoolId = useSchoolStore().schoolDetails?.id;
-		const { data } = await roomApi.roomControllerGetRooms();
+		const active = dataStore.rooms.map((room) => toRoomEntry(room, ownSchoolId));
+		// a room archived or restored between the two requests would otherwise be listed twice
+		const activeIds = new Set(active.map((room) => room.id));
+		const archived = dataStore.archivedRooms.map(toArchivedRoomEntry).filter((room) => !activeIds.has(room.id));
 
-		activeRooms = data.data.map((room) => toRoomEntry(room, ownSchoolId));
-		combineRooms();
-	};
+		return [...active, ...archived];
+	});
 
-	/**
-	 * With the archive feature on, the room list leaves archived rooms out and they come from a list of
-	 * their own. They are extras: they are added when they arrive, without holding up the rooms people
-	 * work in, and when that list fails the archived rooms from before stay and the rooms are not
-	 * reported as missing. Never rejects.
-	 */
-	const loadArchivedRooms = async (): Promise<void> => {
-		if (!useEnvConfig().value.FEATURE_ROOM_ARCHIVE_ENABLED) {
-			archivedRooms = [];
-			return;
-		}
+	const courses = computed(() => dataStore.courses.filter((course) => !isExpired(course)).map(toCourseEntry));
+	const tasks = computed(() => dataStore.tasks.map(toTaskEntry));
+	const isLoading = computed(() => dataStore.isLoading);
+	/** which categories could not be loaded, so the palette can say what is missing */
+	const failedScopes = computed((): QuickNavScope[] => dataStore.failedSources);
 
-		try {
-			const { data } = await roomApi.roomControllerGetArchivedRooms();
-			archivedRooms = data.data.map(toArchivedRoomEntry);
-			combineRooms();
-		} catch (error) {
-			logger.error("Quick navigation could not load the archived rooms", error);
-		}
-	};
-
-	const loadCourses = async (): Promise<void> => {
-		const items = await fetchAllPages((skip, limit) => courseApi.courseControllerFindForUser(skip, limit));
-		courses.value = items.filter((course) => !isExpired(course)).map(toCourseEntry);
-	};
-
-	const loadTasks = async (): Promise<void> => {
-		const items = await fetchAllPages((skip, limit) => taskApi.taskControllerFindAll(skip, limit));
-		tasks.value = items.map(toTaskEntry);
-	};
-
-	const fetchAll = async (): Promise<void> => {
-		isLoading.value = true;
-
-		const archived = loadArchivedRooms();
-		const sources: QuickNavScope[] = ["rooms", "courses", "tasks"];
-		const results = await Promise.allSettled([loadRooms(), loadCourses(), loadTasks()]);
-
-		failedScopes.value = sources.filter((_source, index) => results[index].status === "rejected");
-		results.forEach((result) => {
-			if (result.status === "rejected") logger.error("Quick navigation could not load its entries", result.reason);
-		});
-		// the spinner is for what people came for; archived rooms that are still on their way just appear
-		isLoading.value = false;
-
-		// still part of this load, so a load that overlaps it cannot write older archived rooms over newer ones
-		await archived;
-	};
-
-	// runs on every open; the previous entries stay visible until the new ones arrive
-	const load = (): Promise<void> => {
-		pendingLoad ??= fetchAll().finally(() => {
-			pendingLoad = undefined;
-		});
-
-		return pendingLoad;
-	};
+	const load = (): Promise<void> => dataStore.load();
 
 	return { rooms, courses, tasks, isLoading, failedScopes, load };
 });

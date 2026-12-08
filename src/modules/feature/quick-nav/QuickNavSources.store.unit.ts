@@ -26,8 +26,6 @@ import {
 	TaskResponse,
 } from "@api-server";
 import { createTestingPinia } from "@pinia/testing";
-import { logger } from "@util-logger";
-import { flushPromises } from "@vue/test-utils";
 import { setActivePinia } from "pinia";
 import { Mocked } from "vitest";
 
@@ -110,17 +108,6 @@ describe("QuickNavSources Store", () => {
 			await store.load();
 
 			expect(store.rooms[0].memberCount).toBe(12);
-		});
-
-		it("does not ask for the member list of any room, as people are not searched", async () => {
-			const store = setup({
-				rooms: [roomItemResponseFactory.build({ allowedOperations: { getRoomMembers: true } })],
-			});
-
-			await store.load();
-
-			expect(roomApiMock.roomControllerGetMembers).not.toHaveBeenCalled();
-			expect(store).not.toHaveProperty("people");
 		});
 
 		describe("external rooms", () => {
@@ -232,102 +219,6 @@ describe("QuickNavSources Store", () => {
 					expect(store.rooms[0].isArchived).toBe(false);
 					expect(store.rooms[0].avatar).toBeDefined();
 				});
-
-				it("shows the rooms in use before the archived rooms have arrived", async () => {
-					const store = setupWithArchive();
-					let answerArchive: (response: ReturnType<typeof mockApiResponse<RoomArchivedListResponse>>) => void = () =>
-						undefined;
-					roomApiMock.roomControllerGetArchivedRooms.mockReturnValueOnce(
-						new Promise((resolve) => {
-							answerArchive = resolve;
-						})
-					);
-
-					const loading = store.load();
-					await flushPromises();
-
-					expect(store.rooms.map((room) => room.title)).toEqual(["Theater-AG"]);
-					expect(store.isLoading).toBe(false);
-
-					answerArchive(mockApiResponse<RoomArchivedListResponse>({ data: { data: [archivedRoom()] } }));
-					await loading;
-
-					expect(store.rooms.map((room) => room.title)).toEqual(["Theater-AG", "Theater-AG 2023"]);
-				});
-
-				describe("when the rooms in use cannot be loaded but the archived rooms can", () => {
-					const setupWithFailingRooms = async () => {
-						const store = setupWithArchive();
-						await store.load();
-						roomApiMock.roomControllerGetRooms.mockRejectedValueOnce(new Error("offline"));
-
-						await store.load();
-
-						return store;
-					};
-
-					it("reports the rooms as missing", async () => {
-						const store = await setupWithFailingRooms();
-
-						expect(store.failedScopes).toContain("rooms");
-					});
-
-					it("keeps the rooms loaded before", async () => {
-						const store = await setupWithFailingRooms();
-
-						expect(store.rooms.map((room) => room.title)).toEqual(["Theater-AG", "Theater-AG 2023"]);
-					});
-				});
-
-				it("keeps the archived rooms loaded before when they cannot be loaded again", async () => {
-					const store = setupWithArchive();
-					await store.load();
-					roomApiMock.roomControllerGetArchivedRooms.mockRejectedValueOnce(new Error("offline"));
-
-					await store.load();
-
-					expect(store.rooms.map((room) => room.title)).toEqual(["Theater-AG", "Theater-AG 2023"]);
-				});
-
-				describe("when the archived rooms cannot be loaded", () => {
-					const setupWithFailingArchive = async () => {
-						const store = setupWithArchive();
-						roomApiMock.roomControllerGetArchivedRooms.mockRejectedValueOnce(new Error("offline"));
-
-						await store.load();
-
-						return store;
-					};
-
-					it("still shows the rooms in use", async () => {
-						const store = await setupWithFailingArchive();
-
-						expect(store.rooms.map((room) => room.title)).toEqual(["Theater-AG"]);
-					});
-
-					it("does not report the rooms as missing", async () => {
-						const store = await setupWithFailingArchive();
-
-						expect(store.failedScopes).toEqual([]);
-					});
-
-					it("logs the error", async () => {
-						await setupWithFailingArchive();
-
-						expect(logger.error).toHaveBeenCalledWith(
-							"Quick navigation could not load the archived rooms",
-							expect.any(Error)
-						);
-					});
-				});
-			});
-
-			it("does not ask for the archived rooms when the room archive is disabled", async () => {
-				const store = setup({ isArchiveEnabled: false });
-
-				await store.load();
-
-				expect(roomApiMock.roomControllerGetArchivedRooms).not.toHaveBeenCalled();
 			});
 		});
 
@@ -492,18 +383,6 @@ describe("QuickNavSources Store", () => {
 				return { store, firstPage };
 			};
 
-			it("asks for the next page", async () => {
-				await setupWithTwoPages();
-
-				expect(taskApiMock.taskControllerFindAll).toHaveBeenNthCalledWith(2, 99, 99);
-			});
-
-			it("keeps the tasks of every page", async () => {
-				const { store } = await setupWithTwoPages();
-
-				expect(store.tasks).toHaveLength(100);
-			});
-
 			it("links each task to its legacy page", async () => {
 				const { store, firstPage } = await setupWithTwoPages();
 
@@ -511,65 +390,6 @@ describe("QuickNavSources Store", () => {
 					expect.objectContaining({ kind: QuickNavKind.TASK, href: `/homework/${firstPage[0].id}` })
 				);
 			});
-		});
-
-		describe("when one source fails", () => {
-			const setupWithFailingTasks = async () => {
-				const store = setup({ rooms: [roomItemResponseFactory.build({ name: "Theater-AG" })] });
-				taskApiMock.taskControllerFindAll.mockRejectedValue(new Error("network"));
-
-				await store.load();
-
-				return store;
-			};
-
-			it("reports which category is missing", async () => {
-				const store = await setupWithFailingTasks();
-
-				expect(store.failedScopes).toEqual(["tasks"]);
-			});
-
-			it("keeps the results of the other sources", async () => {
-				const store = await setupWithFailingTasks();
-
-				expect(store.rooms).toHaveLength(1);
-			});
-
-			it("stops loading", async () => {
-				const store = await setupWithFailingTasks();
-
-				expect(store.isLoading).toBe(false);
-			});
-		});
-
-		it("reports the rooms as missing when they cannot be loaded", async () => {
-			const store = setup();
-			roomApiMock.roomControllerGetRooms.mockRejectedValueOnce(new Error("offline"));
-
-			await store.load();
-
-			expect(store.failedScopes).toEqual(["rooms"]);
-		});
-
-		it("shares one request between calls that overlap", async () => {
-			const store = setup();
-
-			await Promise.all([store.load(), store.load()]);
-
-			expect(roomApiMock.roomControllerGetRooms).toHaveBeenCalledTimes(1);
-		});
-	});
-
-	describe("when loading again", () => {
-		it("loads rooms, courses and tasks again every time", async () => {
-			const store = setup();
-
-			await store.load();
-			await store.load();
-
-			expect(roomApiMock.roomControllerGetRooms).toHaveBeenCalledTimes(2);
-			expect(courseApiMock.courseControllerFindForUser).toHaveBeenCalledTimes(2);
-			expect(taskApiMock.taskControllerFindAll).toHaveBeenCalledTimes(2);
 		});
 	});
 });

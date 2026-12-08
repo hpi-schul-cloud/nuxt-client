@@ -3,7 +3,13 @@ import { useQuickNavSourcesStore } from "./QuickNavSources.store";
 import { QuickNavEntry, QuickNavGroup, QuickNavKind } from "./types";
 import de from "@/locales/de";
 import { initializeAxios } from "@/utils/api";
-import { createTestAppStore, createTestEnvStore, mockAxiosInstance, mountComposable } from "@@/tests/test-utils";
+import {
+	createTestAppStore,
+	createTestEnvStore,
+	mockAxiosInstance,
+	mockedPiniaStoreTyping,
+	mountComposable,
+} from "@@/tests/test-utils";
 import { createTestingI18n } from "@@/tests/test-utils/setup";
 import { Permission, RoleName, SchulcloudTheme } from "@api-server";
 import { createTestingPinia } from "@pinia/testing";
@@ -412,7 +418,7 @@ describe("QuickNav Composable", () => {
 	describe("when the palette opens", () => {
 		it("loads the rooms, courses and tasks to search", () => {
 			const { quickNav } = setup();
-			const sourcesStore = useQuickNavSourcesStore();
+			const sourcesStore = mockedPiniaStoreTyping(useQuickNavSourcesStore);
 
 			quickNav.open();
 
@@ -431,7 +437,7 @@ describe("QuickNav Composable", () => {
 
 		const setupWithSources = () => {
 			const result = setup();
-			const sourcesStore = useQuickNavSourcesStore();
+			const sourcesStore = mockedPiniaStoreTyping(useQuickNavSourcesStore);
 			sourcesStore.rooms = [entry(QuickNavKind.ROOM, "Biologie AG"), entry(QuickNavKind.ROOM, "Theater")];
 			sourcesStore.courses = [entry(QuickNavKind.COURSE, "Biologie 7a")];
 			sourcesStore.tasks = [entry(QuickNavKind.TASK, "Biologie Hausaufgabe")];
@@ -452,7 +458,7 @@ describe("QuickNav Composable", () => {
 
 		it("does not let many matching rooms hide the matching courses", () => {
 			const { quickNav } = setupWithSources();
-			const sourcesStore = useQuickNavSourcesStore();
+			const sourcesStore = mockedPiniaStoreTyping(useQuickNavSourcesStore);
 			sourcesStore.rooms = Array.from({ length: 8 }, (_, index) => entry(QuickNavKind.ROOM, `Biologie ${index}`));
 
 			quickNav.query.value = "Bio";
@@ -470,7 +476,7 @@ describe("QuickNav Composable", () => {
 
 		it("finds rooms regardless of umlauts", () => {
 			const { quickNav } = setupWithSources();
-			useQuickNavSourcesStore().rooms = [entry(QuickNavKind.ROOM, "Müller-Lyer AG")];
+			mockedPiniaStoreTyping(useQuickNavSourcesStore).rooms = [entry(QuickNavKind.ROOM, "Müller-Lyer AG")];
 
 			quickNav.query.value = "muller";
 
@@ -488,7 +494,7 @@ describe("QuickNav Composable", () => {
 
 		it("shows at most five entries per group", () => {
 			const { quickNav } = setup();
-			const sourcesStore = useQuickNavSourcesStore();
+			const sourcesStore = mockedPiniaStoreTyping(useQuickNavSourcesStore);
 			sourcesStore.tasks = Array.from({ length: 8 }, (_, index) => entry(QuickNavKind.TASK, `Aufgabe ${index}`));
 
 			quickNav.query.value = "Aufgabe";
@@ -501,7 +507,7 @@ describe("QuickNav Composable", () => {
 		describe("when a group is cut short", () => {
 			const setupWithManyTasks = () => {
 				const result = setup();
-				useQuickNavSourcesStore().tasks = Array.from({ length: 8 }, (_, index) =>
+				mockedPiniaStoreTyping(useQuickNavSourcesStore).tasks = Array.from({ length: 8 }, (_, index) =>
 					entry(QuickNavKind.TASK, `Aufgabe ${index}`)
 				);
 				result.quickNav.query.value = "Aufgabe";
@@ -533,7 +539,7 @@ describe("QuickNav Composable", () => {
 
 		it("counts the matches of each category before any group is cut short", () => {
 			const { quickNav } = setup();
-			useQuickNavSourcesStore().tasks = Array.from({ length: 8 }, (_, index) =>
+			mockedPiniaStoreTyping(useQuickNavSourcesStore).tasks = Array.from({ length: 8 }, (_, index) =>
 				entry(QuickNavKind.TASK, `Aufgabe ${index}`)
 			);
 
@@ -545,7 +551,7 @@ describe("QuickNav Composable", () => {
 
 		it("ranks a title start above a word start above a match inside a word", () => {
 			const { quickNav } = setup();
-			const sourcesStore = useQuickNavSourcesStore();
+			const sourcesStore = mockedPiniaStoreTyping(useQuickNavSourcesStore);
 			sourcesStore.rooms = [
 				entry(QuickNavKind.ROOM, "Mikrobiologie"),
 				entry(QuickNavKind.ROOM, "AG Biologie"),
@@ -577,7 +583,7 @@ describe("QuickNav Composable", () => {
 
 		it("is not offered when a room of that name exists, however it is spelled", () => {
 			const { quickNav } = setup([Permission.SCHOOL_CREATE_ROOM]);
-			useQuickNavSourcesStore().rooms = [room("Theater-Ä")];
+			mockedPiniaStoreTyping(useQuickNavSourcesStore).rooms = [room("Theater-Ä")];
 
 			quickNav.query.value = "theater-a";
 
@@ -586,7 +592,7 @@ describe("QuickNav Composable", () => {
 
 		it("is still offered when only an archived room has that name", () => {
 			const { quickNav } = setup([Permission.SCHOOL_CREATE_ROOM]);
-			useQuickNavSourcesStore().rooms = [{ ...room("Theater AG"), isArchived: true }];
+			mockedPiniaStoreTyping(useQuickNavSourcesStore).rooms = [{ ...room("Theater AG"), isArchived: true }];
 
 			quickNav.query.value = "Theater AG";
 
@@ -624,7 +630,7 @@ describe("QuickNav Composable", () => {
 
 		it("leads the overview with what was opened last", () => {
 			const { quickNav } = setup();
-			useQuickNavSourcesStore().courses = [course("Biologie"), course("Chemie")];
+			mockedPiniaStoreTyping(useQuickNavSourcesStore).courses = [course("Biologie"), course("Chemie")];
 
 			quickNav.remember(course("Biologie"));
 			quickNav.remember(course("Chemie"));
@@ -639,7 +645,7 @@ describe("QuickNav Composable", () => {
 		it("shows only the last two", () => {
 			const { quickNav } = setup();
 			const courses = ["Biologie", "Chemie", "Physik"].map(course);
-			useQuickNavSourcesStore().courses = courses;
+			mockedPiniaStoreTyping(useQuickNavSourcesStore).courses = courses;
 
 			courses.forEach((entry) => quickNav.remember(entry));
 
@@ -648,7 +654,7 @@ describe("QuickNav Composable", () => {
 
 		it("forgets everything when cleared, also for the next time", () => {
 			const { quickNav } = setup();
-			useQuickNavSourcesStore().courses = [course("Chemie")];
+			mockedPiniaStoreTyping(useQuickNavSourcesStore).courses = [course("Chemie")];
 			quickNav.remember(course("Chemie"));
 
 			quickNav.clearRecent();
@@ -659,7 +665,7 @@ describe("QuickNav Composable", () => {
 
 		it("leaves out what no longer exists", () => {
 			const { quickNav } = setup();
-			useQuickNavSourcesStore().courses = [course("Chemie")];
+			mockedPiniaStoreTyping(useQuickNavSourcesStore).courses = [course("Chemie")];
 
 			quickNav.remember(course("Gelöscht"));
 
@@ -690,7 +696,11 @@ describe("QuickNav Composable", () => {
 
 		it("orders equally good matches by name, with numbers in their natural order", () => {
 			const { quickNav } = setup();
-			useQuickNavSourcesStore().rooms = [room("Biologie 10a"), room("Biologie 5a"), room("Biologie 7a")];
+			mockedPiniaStoreTyping(useQuickNavSourcesStore).rooms = [
+				room("Biologie 10a"),
+				room("Biologie 5a"),
+				room("Biologie 7a"),
+			];
 
 			quickNav.query.value = "Bio";
 
@@ -699,7 +709,7 @@ describe("QuickNav Composable", () => {
 
 		it("puts what was opened recently ahead of equally good matches", () => {
 			const { quickNav } = setup();
-			useQuickNavSourcesStore().rooms = [room("Biologie 5a"), room("Biologie 7a")];
+			mockedPiniaStoreTyping(useQuickNavSourcesStore).rooms = [room("Biologie 5a"), room("Biologie 7a")];
 			quickNav.remember(room("Biologie 7a"));
 
 			quickNav.query.value = "Bio";
@@ -709,7 +719,7 @@ describe("QuickNav Composable", () => {
 
 		it("puts the room whose whole name was typed ahead of a recent one that starts the same", () => {
 			const { quickNav } = setup();
-			useQuickNavSourcesStore().rooms = [room("Mathematik Leistungskurs"), room("Mathe")];
+			mockedPiniaStoreTyping(useQuickNavSourcesStore).rooms = [room("Mathematik Leistungskurs"), room("Mathe")];
 			quickNav.remember(room("Mathematik Leistungskurs"));
 
 			quickNav.query.value = "mathe";
@@ -719,7 +729,7 @@ describe("QuickNav Composable", () => {
 
 		it("keeps a better match ahead of a recent one", () => {
 			const { quickNav } = setup();
-			useQuickNavSourcesStore().rooms = [room("Biologie"), room("AG Biologie")];
+			mockedPiniaStoreTyping(useQuickNavSourcesStore).rooms = [room("Biologie"), room("AG Biologie")];
 			quickNav.remember(room("AG Biologie"));
 
 			quickNav.query.value = "Bio";
@@ -729,7 +739,11 @@ describe("QuickNav Composable", () => {
 
 		it("sorts a whole category by name when nothing is typed", () => {
 			const { quickNav } = setup();
-			useQuickNavSourcesStore().rooms = [room("Deutsch 7a"), room("Biologie 10a"), room("Biologie 5a")];
+			mockedPiniaStoreTyping(useQuickNavSourcesStore).rooms = [
+				room("Deutsch 7a"),
+				room("Biologie 10a"),
+				room("Biologie 5a"),
+			];
 
 			quickNav.scope.value = "rooms";
 
@@ -741,7 +755,7 @@ describe("QuickNav Composable", () => {
 
 			it("puts an archived room after an equally good match that is in use", () => {
 				const { quickNav } = setup();
-				useQuickNavSourcesStore().rooms = [archived("Biologie 5a"), room("Biologie 7a")];
+				mockedPiniaStoreTyping(useQuickNavSourcesStore).rooms = [archived("Biologie 5a"), room("Biologie 7a")];
 
 				quickNav.query.value = "Bio";
 
@@ -750,7 +764,7 @@ describe("QuickNav Composable", () => {
 
 			it("puts an archived room after one in use even when it was opened more recently", () => {
 				const { quickNav } = setup();
-				useQuickNavSourcesStore().rooms = [archived("Biologie 5a"), room("Biologie 7a")];
+				mockedPiniaStoreTyping(useQuickNavSourcesStore).rooms = [archived("Biologie 5a"), room("Biologie 7a")];
 				quickNav.remember(archived("Biologie 5a"));
 
 				quickNav.query.value = "Bio";
@@ -760,7 +774,7 @@ describe("QuickNav Composable", () => {
 
 			it("keeps an archived room ahead of a worse match", () => {
 				const { quickNav } = setup();
-				useQuickNavSourcesStore().rooms = [archived("Biologie 5a"), room("AG Biologie")];
+				mockedPiniaStoreTyping(useQuickNavSourcesStore).rooms = [archived("Biologie 5a"), room("AG Biologie")];
 
 				quickNav.query.value = "Bio";
 
@@ -769,7 +783,11 @@ describe("QuickNav Composable", () => {
 
 			it("lists the archived rooms after the rooms in use when the category is opened", () => {
 				const { quickNav } = setup();
-				useQuickNavSourcesStore().rooms = [archived("Biologie 5a"), room("Deutsch 7a"), room("Chemie 9b")];
+				mockedPiniaStoreTyping(useQuickNavSourcesStore).rooms = [
+					archived("Biologie 5a"),
+					room("Deutsch 7a"),
+					room("Chemie 9b"),
+				];
 
 				quickNav.scope.value = "rooms";
 
@@ -778,14 +796,14 @@ describe("QuickNav Composable", () => {
 
 			it("does not suggest an archived room before anything is typed, unless it was opened", () => {
 				const { quickNav } = setup();
-				useQuickNavSourcesStore().rooms = [archived("Biologie 5a")];
+				mockedPiniaStoreTyping(useQuickNavSourcesStore).rooms = [archived("Biologie 5a")];
 
 				expect(titlesOf(quickNav.groups.value)).not.toContain("Biologie 5a");
 			});
 
 			it("keeps the label of an archived room among the recently opened", () => {
 				const { quickNav } = setup();
-				useQuickNavSourcesStore().rooms = [archived("Biologie 5a")];
+				mockedPiniaStoreTyping(useQuickNavSourcesStore).rooms = [archived("Biologie 5a")];
 				quickNav.remember(archived("Biologie 5a"));
 
 				expect(quickNav.groups.value[0].entries[0]).toEqual(
@@ -796,7 +814,7 @@ describe("QuickNav Composable", () => {
 
 		it("gives each room its number of members as a second line", () => {
 			const { quickNav } = setup();
-			useQuickNavSourcesStore().rooms = [room("Theater", 3)];
+			mockedPiniaStoreTyping(useQuickNavSourcesStore).rooms = [room("Theater", 3)];
 
 			quickNav.query.value = "Theater";
 
@@ -805,7 +823,7 @@ describe("QuickNav Composable", () => {
 
 		it("says in the recently opened group which lines are courses or tasks rather than rooms", () => {
 			const { quickNav } = setup();
-			const sourcesStore = useQuickNavSourcesStore();
+			const sourcesStore = mockedPiniaStoreTyping(useQuickNavSourcesStore);
 			sourcesStore.rooms = [room("Theater", 1)];
 			sourcesStore.courses = [{ id: "course:Mathe", kind: QuickNavKind.COURSE, title: "Mathe", icon: "" }];
 			quickNav.remember(sourcesStore.rooms[0]);
@@ -829,7 +847,7 @@ describe("QuickNav Composable", () => {
 
 		it("lists the next tasks with a deadline in the coming two weeks, soonest first, at most three", () => {
 			const { quickNav } = setup();
-			useQuickNavSourcesStore().tasks = [
+			mockedPiniaStoreTyping(useQuickNavSourcesStore).tasks = [
 				task("Referat", inDays(5)),
 				task("Vokabeltest", inDays(1)),
 				task("Projekt", inDays(20)),
@@ -844,21 +862,21 @@ describe("QuickNav Composable", () => {
 
 		it("says which course a task belongs to and when it is due", () => {
 			const { quickNav } = setup();
-			useQuickNavSourcesStore().tasks = [task("Referat", inDays(1))];
+			mockedPiniaStoreTyping(useQuickNavSourcesStore).tasks = [task("Referat", inDays(1))];
 
 			expect(upcomingOf(quickNav.groups.value)?.entries[0].subtitle).toMatch(/^Biologie 7a · fällig \S+/);
 		});
 
 		it("is left out when nothing is due soon", () => {
 			const { quickNav } = setup();
-			useQuickNavSourcesStore().tasks = [task("Projekt", inDays(30))];
+			mockedPiniaStoreTyping(useQuickNavSourcesStore).tasks = [task("Projekt", inDays(30))];
 
 			expect(upcomingOf(quickNav.groups.value)).toBeUndefined();
 		});
 
 		it("comes before what can be created", () => {
 			const { quickNav } = setup([Permission.SCHOOL_CREATE_ROOM]);
-			useQuickNavSourcesStore().tasks = [task("Referat", inDays(1))];
+			mockedPiniaStoreTyping(useQuickNavSourcesStore).tasks = [task("Referat", inDays(1))];
 
 			expect(quickNav.groups.value.map((group) => group.label)).toEqual(["Bald fällig", "Aktionen"]);
 		});
@@ -867,7 +885,7 @@ describe("QuickNav Composable", () => {
 	describe("a group with one entry more than it shows", () => {
 		it("shows that entry instead of a line that opens the category", () => {
 			const { quickNav } = setup();
-			useQuickNavSourcesStore().tasks = Array.from({ length: 6 }, (_, index) => ({
+			mockedPiniaStoreTyping(useQuickNavSourcesStore).tasks = Array.from({ length: 6 }, (_, index) => ({
 				id: `task:${index}`,
 				kind: QuickNavKind.TASK,
 				title: `Aufgabe ${index}`,
