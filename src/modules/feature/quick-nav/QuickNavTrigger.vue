@@ -63,8 +63,9 @@ const label = computed(() =>
 const isApple = computed(() => /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent));
 const shortcutLabel = computed(() => (isApple.value ? "⌘K" : t("feature.quickNav.shortcut.ctrlK")));
 
+// with Caps Lock on, the key arrives as "K"
 onKeyStroke(
-	"k",
+	["k", "K"],
 	(event) => {
 		if (!(event.metaKey || event.ctrlKey)) return;
 

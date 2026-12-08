@@ -137,7 +137,7 @@ const titleParts = computed((): TitlePart[] => {
 	margin-inline-end: 6px;
 	border-radius: 6px;
 	color: #fff;
-	font-size: 11px;
+	font-size: var(--text-xs);
 	font-weight: bold;
 	line-height: 1;
 	white-space: nowrap;
@@ -217,7 +217,7 @@ const titleParts = computed((): TitlePart[] => {
 	background: rgba(var(--v-theme-error), 0.1);
 	/* the theme's red is too light for small text on its own tint; a darker shade of it reads */
 	color: color-mix(in srgb, rgb(var(--v-theme-error)) 75%, black);
-	font-size: 0.75rem;
+	font-size: var(--text-xs);
 	font-weight: bold;
 	line-height: 18px;
 	vertical-align: 1px;

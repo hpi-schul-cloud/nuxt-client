@@ -76,11 +76,43 @@ describe("matchRange", () => {
 	it("counts an emoji before the match as one character", () => {
 		expect(matchRange("😀 See", "See")).toEqual([2, 5]);
 	});
+
+	describe("when the umlaut is written as a letter and a combining accent", () => {
+		const decomposed = "Mu\u0308ller";
+
+		it("finds the name spelled without the umlaut", () => {
+			expect(matchRange(decomposed, "muller")).toEqual([0, 7]);
+		});
+
+		it("finds the name spelled with a composed umlaut", () => {
+			expect(matchRange(decomposed, "Müller")).toEqual([0, 7]);
+		});
+
+		it("finds a composed name with a decomposed query", () => {
+			expect(matchRange("Müller", decomposed)).toEqual([0, 6]);
+		});
+
+		it("marks the accent together with its letter", () => {
+			expect(matchRange(decomposed, "Mu")).toEqual([0, 3]);
+		});
+
+		it("counts in characters of the title after the accent", () => {
+			expect(matchRange(decomposed, "ller")).toEqual([3, 7]);
+		});
+	});
+
+	it("still finds a spacing accent, which is a character of its own", () => {
+		expect(matchRange("C^2", "^2")).toEqual([1, 3]);
+	});
 });
 
 describe("score", () => {
 	it("ranks a word after an emoji as a word start", () => {
 		expect(score("😀 See", "See")).toBe(2);
+	});
+
+	it("ranks a decomposed title like the composed one", () => {
+		expect(score("Frau Mu\u0308ller", "muller")).toBe(score("Frau Müller", "muller"));
 	});
 });
 

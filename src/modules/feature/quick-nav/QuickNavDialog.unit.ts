@@ -599,18 +599,77 @@ describe("QuickNavDialog", () => {
 		it("opens the selected entry on Enter", async () => {
 			const { router, input } = await setupWithRooms();
 
-			await input.trigger("keydown.enter");
+			await input.trigger("keydown", { key: "Enter" });
 
 			expect(router.push).toHaveBeenCalledWith("/room/Theater A");
+		});
+
+		describe("while an input method composes a character", () => {
+			it("does not open a result when Enter confirms the character", async () => {
+				const { router, palette, input } = await setupWithRooms();
+
+				input.element.dispatchEvent(
+					new KeyboardEvent("keydown", { key: "Enter", isComposing: true, bubbles: true, cancelable: true })
+				);
+				await nextTick();
+
+				expect(router.push).not.toHaveBeenCalled();
+				expect(palette.isOpen.value).toBe(true);
+			});
+
+			it("does not open a result on the key Safari ends a composition with", async () => {
+				const { router, input } = await setupWithRooms();
+
+				input.element.dispatchEvent(
+					new KeyboardEvent("keydown", { key: "Enter", keyCode: 229, bubbles: true, cancelable: true })
+				);
+				await nextTick();
+
+				expect(router.push).not.toHaveBeenCalled();
+			});
+
+			it("keeps Esc, which cancels the character, from closing the palette", async () => {
+				const { palette, input } = await setupWithRooms();
+				const reachedWindow = vi.fn();
+				window.addEventListener("keydown", reachedWindow);
+
+				const escape = new KeyboardEvent("keydown", {
+					key: "Escape",
+					isComposing: true,
+					bubbles: true,
+					cancelable: true,
+				});
+				input.element.dispatchEvent(escape);
+				await nextTick();
+				window.removeEventListener("keydown", reachedWindow);
+
+				expect(reachedWindow).not.toHaveBeenCalled();
+				expect(escape.defaultPrevented).toBe(false);
+				expect(palette.isOpen.value).toBe(true);
+			});
+
+			it("leaves the arrow keys to the input method", async () => {
+				const { input } = await setupWithRooms();
+
+				const down = new KeyboardEvent("keydown", {
+					key: "ArrowDown",
+					isComposing: true,
+					bubbles: true,
+					cancelable: true,
+				});
+				input.element.dispatchEvent(down);
+
+				expect(down.defaultPrevented).toBe(false);
+			});
 		});
 
 		it("moves the selection down and up with the arrow keys", async () => {
 			const { router, input } = await setupWithRooms();
 
-			await input.trigger("keydown.down");
-			await input.trigger("keydown.down");
-			await input.trigger("keydown.up");
-			await input.trigger("keydown.enter");
+			await input.trigger("keydown", { key: "ArrowDown" });
+			await input.trigger("keydown", { key: "ArrowDown" });
+			await input.trigger("keydown", { key: "ArrowUp" });
+			await input.trigger("keydown", { key: "Enter" });
 
 			expect(router.push).toHaveBeenCalledWith("/room/Theater B");
 		});
@@ -620,7 +679,7 @@ describe("QuickNavDialog", () => {
 			const scrollIntoView = vi.mocked(Element.prototype.scrollIntoView);
 			scrollIntoView.mockClear();
 
-			await input.trigger("keydown.down");
+			await input.trigger("keydown", { key: "ArrowDown" });
 			await flushPromises();
 
 			expect(scrollIntoView).toHaveBeenCalledWith({ block: "nearest" });
@@ -632,7 +691,7 @@ describe("QuickNavDialog", () => {
 		it("closes on Escape", async () => {
 			const { palette, input } = await setupWithRooms();
 
-			await input.trigger("keydown.esc");
+			await input.trigger("keydown", { key: "Escape" });
 
 			expect(palette.isOpen.value).toBe(false);
 		});

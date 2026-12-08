@@ -38,11 +38,7 @@
 						:aria-label="placeholder"
 						:aria-describedby="`quick-nav-${uid}-hint`"
 						data-testid="quick-nav-input"
-						@keydown.down.prevent="moveSelection(1)"
-						@keydown.up.prevent="moveSelection(-1)"
-						@keydown.enter.prevent="openSelected"
-						@keydown.esc.stop.prevent="stepBack"
-						@keydown.backspace="leaveScopeWhenEmpty"
+						@keydown="onInputKeydown"
 					/>
 					<!-- stays in view while typing: what is not searched matters most when nothing is found -->
 					<p :id="`quick-nav-${uid}-hint`" class="quick-nav-hint" data-testid="quick-nav-hint">
@@ -472,6 +468,44 @@ const openEntry = (entry: QuickNavEntry): void => {
 const openSelected = (): void => {
 	if (selectedEntry.value) openEntry(selectedEntry.value);
 };
+
+/**
+ * While an input method composes a character, Enter, Esc and the arrows confirm or cancel it, so
+ * they must not open a result or close the palette. Safari reports the key that ends a composition
+ * with `isComposing` false, but with the key code 229.
+ */
+const isComposing = (event: KeyboardEvent): boolean => event.isComposing || event.keyCode === 229;
+
+const onInputKeydown = (event: KeyboardEvent): void => {
+	if (isComposing(event)) {
+		// the dialog closes on Esc, which here only cancels the character
+		if (event.key === "Escape") event.stopPropagation();
+		return;
+	}
+
+	switch (event.key) {
+		case "ArrowDown":
+			event.preventDefault();
+			moveSelection(1);
+			break;
+		case "ArrowUp":
+			event.preventDefault();
+			moveSelection(-1);
+			break;
+		case "Enter":
+			event.preventDefault();
+			openSelected();
+			break;
+		case "Escape":
+			event.preventDefault();
+			event.stopPropagation();
+			stepBack();
+			break;
+		case "Backspace":
+			leaveScopeWhenEmpty(event);
+			break;
+	}
+};
 </script>
 
 <style scoped>
@@ -540,7 +574,7 @@ const openSelected = (): void => {
 	flex-shrink: 0;
 	font-family: var(--font-primary);
 	font-weight: normal;
-	font-size: 0.875rem;
+	font-size: var(--text-sm);
 	letter-spacing: normal;
 }
 
@@ -612,7 +646,7 @@ const openSelected = (): void => {
 	margin: 0;
 	font-family: var(--font-primary);
 	padding: 16px 0 8px;
-	font-size: 0.75rem;
+	font-size: var(--text-xs);
 	font-weight: bold;
 	line-height: 16px;
 	letter-spacing: 0.02em;
@@ -628,7 +662,7 @@ const openSelected = (): void => {
 .quick-nav-placeholder-line {
 	margin: 0;
 	padding-block: 2px 8px;
-	font-size: 0.875rem;
+	font-size: var(--text-sm);
 	color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 
@@ -665,7 +699,7 @@ const openSelected = (): void => {
 	padding-top: 16px;
 	padding-bottom: 8px;
 	line-height: 16px;
-	font-size: 0.75rem;
+	font-size: var(--text-xs);
 	font-weight: bold;
 	letter-spacing: 0.02em;
 	color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
@@ -686,7 +720,7 @@ const openSelected = (): void => {
 	height: 20px !important;
 	padding-inline: 6px !important;
 	font-family: var(--font-primary);
-	font-size: 0.75rem;
+	font-size: var(--text-xs);
 	font-weight: normal;
 	letter-spacing: normal;
 	color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));

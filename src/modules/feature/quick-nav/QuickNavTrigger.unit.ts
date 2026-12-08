@@ -143,6 +143,14 @@ describe("QuickNavTrigger", () => {
 			expect(palette.scope.value).toBe("tasks");
 		});
 
+		it("opens the palette with Caps Lock on, where the key arrives as K", () => {
+			const { palette } = setup();
+
+			window.dispatchEvent(new KeyboardEvent("keydown", { key: "K", ctrlKey: true, bubbles: true, cancelable: true }));
+
+			expect(palette.isOpen.value).toBe(true);
+		});
+
 		it("closes the palette when Ctrl+K is pressed again", () => {
 			const { palette } = setup();
 
