@@ -20,10 +20,16 @@ import { nextTick } from "vue";
 
 vi.mock("@util-logger");
 
-const setup = (permissions: Permission[] = [], roles: RoleName[] = []) => {
+const setup = (
+	permissions: Permission[] = [],
+	roles: RoleName[] = [],
+	taskPermission: Permission | null = Permission.TASK_DASHBOARD_VIEW_V3
+) => {
 	const pinia = createTestingPinia();
 	setActivePinia(pinia);
-	createTestAppStore({ me: { permissions, roles: roles.map((name) => ({ id: name, name })) }, pinia });
+	// the task permission by default, as most users have tasks; tests about users without them pass `null`
+	const granted = taskPermission === null ? permissions : [taskPermission, ...permissions];
+	createTestAppStore({ me: { permissions: granted, roles: roles.map((name) => ({ id: name, name })) }, pinia });
 	createTestEnvStore({
 		ALERT_STATUS_URL: "https://status.dbildungscloud.de",
 		ACCESSIBILITY_REPORT_EMAIL: "email",
@@ -117,6 +123,14 @@ describe("score", () => {
 });
 
 describe("QuickNav Composable", () => {
+	describe("for a user without tasks", () => {
+		it("has no task category, as the server would refuse the task list", () => {
+			const { quickNav } = setup([], [], null);
+
+			expect(quickNav.categories.value.map((category) => category.scope)).toEqual(["rooms", "courses"]);
+		});
+	});
+
 	describe("opening", () => {
 		it("starts in the given category", () => {
 			const { quickNav } = setup();
@@ -613,6 +627,15 @@ describe("QuickNav Composable", () => {
 			);
 		});
 
+		it("does not cut an emoji in half at the length limit", () => {
+			const { quickNav } = setup([Permission.SCHOOL_CREATE_ROOM]);
+
+			quickNav.query.value = `${"a".repeat(99)}😀`;
+
+			const entry = quickNav.flatEntries.value.find((candidate) => candidate.id === "action:create-room-named");
+			expect(entry?.to).toBe(`/rooms/new?name=${"a".repeat(99)}`);
+		});
+
 		it("is not offered when a room of that name exists, however it is spelled", () => {
 			const { quickNav } = setup([Permission.SCHOOL_CREATE_ROOM]);
 			mockedPiniaStoreTyping(useQuickNavSourcesStore).rooms = [room("Theater-Ä")];
@@ -904,6 +927,19 @@ describe("QuickNav Composable", () => {
 			mockedPiniaStoreTyping(useQuickNavSourcesStore).tasks = [task("Projekt", inDays(30))];
 
 			expect(upcomingOf(quickNav.groups.value)).toBeUndefined();
+		});
+
+		it("leaves out a task that is already in recently opened, so no line appears twice", () => {
+			const { quickNav } = setup();
+			const referat = task("Referat", inDays(1));
+			mockedPiniaStoreTyping(useQuickNavSourcesStore).tasks = [referat, task("Protokoll", inDays(2))];
+			quickNav.remember(referat);
+
+			const ids = quickNav.flatEntries.value.map((entry) => entry.id);
+			expect(titlesOf([upcomingOf(quickNav.groups.value)!])).toEqual(["Protokoll"]);
+			expect(new Set(ids).size).toBe(ids.length);
+
+			quickNav.clearRecent();
 		});
 
 		it("comes before what can be created", () => {

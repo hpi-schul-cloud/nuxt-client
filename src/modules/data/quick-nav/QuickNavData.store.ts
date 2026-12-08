@@ -3,20 +3,24 @@ import { $axios } from "@/utils/api";
 import {
 	CourseMetadataResponse,
 	CoursesApiFactory,
+	Permission,
 	RoomApiFactory,
 	RoomArchivedItemResponse,
 	RoomItemResponse,
 	TaskApiFactory,
 	TaskResponse,
 } from "@api-server";
+import { useAppStore } from "@data-app";
 import { useEnvConfig } from "@data-env";
 import { defineStore } from "pinia";
-import { ref } from "vue";
+import { computed, ref } from "vue";
 
 export type QuickNavSource = "rooms" | "courses" | "tasks";
 
 const PAGE_SIZE = 99; // the server's maximum page size
 const MAX_ITEMS_PER_KIND = 500;
+/** the server answers the task list only with one of these, the same ones the sidebar asks for the task page */
+const TASK_PERMISSIONS = [Permission.TASK_DASHBOARD_VIEW_V3, Permission.TASK_DASHBOARD_TEACHER_VIEW_V3];
 
 type Page<T> = { data: { data: T[]; total: number } };
 
@@ -54,6 +58,11 @@ export const useQuickNavDataStore = defineStore("quickNavData", () => {
 	/** which sources could not be loaded, so the palette can say what is missing */
 	const failedSources = ref<QuickNavSource[]>([]);
 
+	/** admins and external persons, for example, have no tasks; asking for them would only fail */
+	const canLoadTasks = computed(() =>
+		TASK_PERMISSIONS.some((permission) => useAppStore().userPermissions.includes(permission))
+	);
+
 	let pendingLoad: Promise<void> | undefined;
 
 	/** resolves to whether the request succeeded; a failed request leaves the previous result in place */
@@ -69,36 +78,49 @@ export const useQuickNavDataStore = defineStore("quickNavData", () => {
 	const loadCourses = () =>
 		loadInto(courses, () => fetchAllPages((skip, limit) => courseApi.courseControllerFindForUser(skip, limit)));
 
-	const loadTasks = () =>
-		loadInto(tasks, () => fetchAllPages((skip, limit) => taskApi.taskControllerFindAll(skip, limit)));
+	const loadTasks = async (): Promise<boolean> => {
+		if (!canLoadTasks.value) {
+			tasks.value = [];
+			return true;
+		}
+
+		return loadInto(tasks, () => fetchAllPages((skip, limit) => taskApi.taskControllerFindAll(skip, limit)));
+	};
+
+	/** counts the requests for archived rooms, so only the answer to the latest one is kept */
+	let archiveRequest = 0;
 
 	/**
 	 * With the archive feature on, the room list leaves archived rooms out and they come from a list of
-	 * their own. They are extras: they do not hold up the rooms people work in, and a failure is not
-	 * reported as missing rooms.
+	 * their own. They are extras: they do not hold up the rooms people work in, a failure is not
+	 * reported as missing rooms, and a slow answer does not keep the next load (or a retry) waiting.
 	 */
 	const loadArchivedRooms = async (): Promise<void> => {
+		const request = ++archiveRequest;
 		if (!useEnvConfig().value.FEATURE_ROOM_ARCHIVE_ENABLED) {
 			archivedRooms.value = [];
 			return;
 		}
 
-		await loadInto(archivedRooms, async () => (await roomApi.roomControllerGetArchivedRooms()).data.data);
+		const { success, result } = await execute(
+			async () => (await roomApi.roomControllerGetArchivedRooms()).data.data,
+			undefined,
+			noDebounceLoadingOptions
+		);
+		// an answer that arrives after a newer request was sent is older than what that one will bring
+		if (success && request === archiveRequest) archivedRooms.value = result;
 	};
 
 	const fetchAll = async (): Promise<void> => {
 		isLoading.value = true;
 
-		const archived = loadArchivedRooms();
+		void loadArchivedRooms();
 		const sources: QuickNavSource[] = ["rooms", "courses", "tasks"];
 		const succeeded = await Promise.all([loadRooms(), loadCourses(), loadTasks()]);
 
 		failedSources.value = sources.filter((_source, index) => !succeeded[index]);
 		// the spinner is for what people came for; archived rooms that are still on their way just appear
 		isLoading.value = false;
-
-		// still part of this load, so a load that overlaps it cannot write older archived rooms over newer ones
-		await archived;
 	};
 
 	/** runs on every open; overlapping calls share one load, and the previous lists stay until the new ones arrive */
@@ -110,5 +132,5 @@ export const useQuickNavDataStore = defineStore("quickNavData", () => {
 		return pendingLoad;
 	};
 
-	return { rooms, archivedRooms, courses, tasks, isLoading, failedSources, load };
+	return { rooms, archivedRooms, courses, tasks, canLoadTasks, isLoading, failedSources, load };
 });

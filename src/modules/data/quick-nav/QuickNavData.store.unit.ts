@@ -1,6 +1,7 @@
 import { useQuickNavDataStore } from "./QuickNavData.store";
 import {
 	courseMetadataResponseFactory,
+	createTestAppStoreWithPermissions,
 	createTestEnvStore,
 	mockApi,
 	mockApiResponse,
@@ -12,6 +13,7 @@ import * as serverApi from "@api-server";
 import {
 	CourseMetadataListResponse,
 	CoursesApiInterface,
+	Permission,
 	RoomApiInterface,
 	RoomArchivedItemResponse,
 	RoomArchivedListResponse,
@@ -35,10 +37,16 @@ describe("QuickNavData Store", () => {
 	let taskApiMock: Mocked<TaskApiInterface>;
 
 	const setup = (
-		options: { rooms?: RoomItemResponse[]; archivedRooms?: RoomArchivedItemResponse[]; isArchiveEnabled?: boolean } = {}
+		options: {
+			rooms?: RoomItemResponse[];
+			archivedRooms?: RoomArchivedItemResponse[];
+			isArchiveEnabled?: boolean;
+			permissions?: Permission[];
+		} = {}
 	) => {
 		const pinia = createTestingPinia({ stubActions: false });
 		setActivePinia(pinia);
+		createTestAppStoreWithPermissions(options.permissions ?? [Permission.TASK_DASHBOARD_VIEW_V3], pinia);
 		createTestEnvStore({ FEATURE_ROOM_ARCHIVE_ENABLED: options.isArchiveEnabled ?? false }, undefined, pinia);
 
 		roomApiMock = mockApi<RoomApiInterface>();
@@ -96,6 +104,33 @@ describe("QuickNavData Store", () => {
 			await store.load();
 
 			expect(roomApiMock.roomControllerGetMembers).not.toHaveBeenCalled();
+		});
+
+		describe("for a user who has no tasks, like an admin or an external person", () => {
+			it("does not ask for tasks, as the server would refuse", async () => {
+				const store = setup({ permissions: [] });
+
+				await store.load();
+
+				expect(taskApiMock.taskControllerFindAll).not.toHaveBeenCalled();
+				expect(store.canLoadTasks).toBe(false);
+			});
+
+			it("does not report tasks as missing", async () => {
+				const store = setup({ permissions: [] });
+
+				await store.load();
+
+				expect(store.failedSources).toEqual([]);
+			});
+		});
+
+		it("asks for tasks with the teacher's task permission, too", async () => {
+			const store = setup({ permissions: [Permission.TASK_DASHBOARD_TEACHER_VIEW_V3] });
+
+			await store.load();
+
+			expect(taskApiMock.taskControllerFindAll).toHaveBeenCalled();
 		});
 
 		it("does not notify, as the palette shows what is missing itself", async () => {
@@ -261,11 +296,47 @@ describe("QuickNavData Store", () => {
 				expect(store.archivedRooms).toEqual([]);
 				expect(store.isLoading).toBe(false);
 
+				await loading;
 				const archivedRoom = archived();
 				answerArchive(mockApiResponse<RoomArchivedListResponse>({ data: { data: [archivedRoom] } }));
-				await loading;
+				await flushPromises();
 
 				expect(store.archivedRooms).toEqual([archivedRoom]);
+			});
+
+			it("does not keep a retry waiting while they are still on their way", async () => {
+				const store = setup({ isArchiveEnabled: true });
+				roomApiMock.roomControllerGetArchivedRooms.mockReturnValueOnce(new Promise(() => undefined));
+				roomApiMock.roomControllerGetRooms.mockRejectedValueOnce(new Error("offline"));
+				await store.load();
+
+				await store.load();
+
+				expect(roomApiMock.roomControllerGetRooms).toHaveBeenCalledTimes(2);
+				expect(store.failedSources).toEqual([]);
+			});
+
+			it("drops an answer that arrives after a newer one", async () => {
+				const store = setup({ isArchiveEnabled: true });
+				let answerFirst: (response: ReturnType<typeof mockApiResponse<RoomArchivedListResponse>>) => void = () =>
+					undefined;
+				roomApiMock.roomControllerGetArchivedRooms.mockReturnValueOnce(
+					new Promise((resolve) => {
+						answerFirst = resolve;
+					})
+				);
+				const newer = archived();
+				roomApiMock.roomControllerGetArchivedRooms.mockResolvedValueOnce(
+					mockApiResponse<RoomArchivedListResponse>({ data: { data: [newer] } })
+				);
+
+				await store.load();
+				await store.load();
+				await flushPromises();
+				answerFirst(mockApiResponse<RoomArchivedListResponse>({ data: { data: [archived()] } }));
+				await flushPromises();
+
+				expect(store.archivedRooms).toEqual([newer]);
 			});
 
 			describe("when they cannot be loaded", () => {

@@ -2,7 +2,7 @@ import { useQuickNavSourcesStore } from "./QuickNavSources.store";
 import { QuickNavKind } from "./types";
 import {
 	courseMetadataResponseFactory,
-	createTestAppStoreWithUser,
+	createTestAppStore,
 	createTestEnvStore,
 	createTestSchoolStore,
 	mockApi,
@@ -15,6 +15,7 @@ import {
 	CourseMetadataListResponse,
 	CourseMetadataResponse,
 	CoursesApiInterface,
+	Permission,
 	RoomApiInterface,
 	RoomArchivedItemResponse,
 	RoomArchivedListResponse,
@@ -61,7 +62,10 @@ describe("QuickNavSources Store", () => {
 	) => {
 		const pinia = createTestingPinia({ stubActions: false });
 		setActivePinia(pinia);
-		createTestAppStoreWithUser(CURRENT_USER_ID, pinia);
+		createTestAppStore({
+			me: { user: { id: CURRENT_USER_ID }, permissions: [Permission.TASK_DASHBOARD_VIEW_V3] },
+			pinia,
+		});
 		createTestEnvStore({ FEATURE_ROOM_ARCHIVE_ENABLED: options.isArchiveEnabled ?? false }, undefined, pinia);
 		if (options.hasSchool !== false) createTestSchoolStore({ schoolDetails: { id: OWN_SCHOOL_ID }, pinia });
 

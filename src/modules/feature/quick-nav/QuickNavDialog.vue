@@ -31,7 +31,7 @@
 						autocomplete="off"
 						spellcheck="false"
 						role="combobox"
-						aria-expanded="true"
+						:aria-expanded="flatEntries.length > 0"
 						:aria-controls="`quick-nav-${uid}-results`"
 						:aria-activedescendant="selectedEntry ? `quick-nav-${uid}-${selectedEntry.id}` : undefined"
 						:placeholder="placeholder"
@@ -135,14 +135,17 @@
 						{{ t("feature.quickNav.emptyHelp", { hint: contentHint }) }}
 					</p>
 				</template>
+				<!-- focus stays in the field: the list is not a tab stop, and clicking it does not take focus away -->
 				<VList
 					:id="`quick-nav-${uid}-results`"
 					ref="list"
 					role="listbox"
+					tabindex="-1"
 					:aria-busy="isLoading"
 					:aria-label="t('feature.quickNav.results')"
 					density="compact"
 					class="px-2 pt-0 pb-2"
+					@mousedown.prevent
 				>
 					<div
 						v-if="selectionBox"

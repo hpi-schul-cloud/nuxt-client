@@ -153,11 +153,13 @@ export const useQuickNavSourcesStore = defineStore("quickNavSources", () => {
 
 	const courses = computed(() => dataStore.courses.filter((course) => !isExpired(course)).map(toCourseEntry));
 	const tasks = computed(() => dataStore.tasks.map(toTaskEntry));
+	/** whether the user has tasks at all; without, the palette has no task category */
+	const hasTasks = computed(() => dataStore.canLoadTasks);
 	const isLoading = computed(() => dataStore.isLoading);
 	/** which categories could not be loaded, so the palette can say what is missing */
 	const failedScopes = computed((): QuickNavScope[] => dataStore.failedSources);
 
 	const load = (): Promise<void> => dataStore.load();
 
-	return { rooms, courses, tasks, isLoading, failedScopes, load };
+	return { rooms, courses, tasks, hasTasks, isLoading, failedScopes, load };
 });

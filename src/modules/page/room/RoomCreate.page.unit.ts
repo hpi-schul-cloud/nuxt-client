@@ -67,6 +67,15 @@ describe("@pages/RoomCreate.page.vue", () => {
 		expect(roomFormComponent.props("room").name).toBe("Theater-AG");
 	});
 
+	it("should take a new name passed while the page is open", async () => {
+		const { wrapper } = setup("/rooms/new?name=Theater-AG");
+
+		await getRouter().setQuery({ name: "Physik 7b" });
+		await flushPromises();
+
+		expect(wrapper.findComponent(RoomForm).props("room").name).toBe("Physik 7b");
+	});
+
 	it("should start with an empty name otherwise", () => {
 		const { roomFormComponent } = setup();
 

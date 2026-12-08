@@ -92,14 +92,17 @@ type Comparator = (a: QuickNavEntry, b: QuickNavEntry) => number;
 const byQuery = (entries: QuickNavEntry[], query: string, tieBreak: Comparator = () => 0): QuickNavEntry[] => {
 	if (query.length === 0) return [...entries].sort(tieBreak);
 
-	// typing a whole title means that one, before anything recent that merely starts the same way
-	const isExact = (entry: QuickNavEntry) => (isWholeTitle(entry.title, query) ? 0 : 1);
-
+	// typing a whole title means that one, before anything recent that merely starts the same way;
+	// worked out once per entry, as the sort would otherwise fold the titles again for every comparison
 	return entries
-		.map((entry): [number, QuickNavEntry] => [score(entry.title, query), entry])
+		.map((entry): [number, number, QuickNavEntry] => [
+			score(entry.title, query),
+			isWholeTitle(entry.title, query) ? 0 : 1,
+			entry,
+		])
 		.filter(([hit]) => hit > 0)
-		.sort(([a, first], [b, second]) => b - a || isExact(first) - isExact(second) || tieBreak(first, second))
-		.map(([, entry]) => entry);
+		.sort(([a, aExact, first], [b, bExact, second]) => b - a || aExact - bExact || tieBreak(first, second))
+		.map(([, , entry]) => entry);
 };
 
 const RESULTS_PER_GROUP = 5;
@@ -147,7 +150,7 @@ export const useQuickNav = () => {
 	const { t, locale } = useI18n();
 	const { actionEntries, helpEntries } = useQuickNavEntries();
 	const sourcesStore = useQuickNavSourcesStore();
-	const { rooms, courses, tasks, isLoading, failedScopes } = storeToRefs(sourcesStore);
+	const { rooms, courses, tasks, hasTasks, isLoading, failedScopes } = storeToRefs(sourcesStore);
 
 	const userId = useAppStore().user?.id;
 	// per user, because school computers are shared
@@ -187,18 +190,29 @@ export const useQuickNav = () => {
 		)
 	);
 
-	const categories = computed(() => [
-		{ scope: "rooms" as const, label: t("common.labels.room", 2), entries: roomsWithMembers.value },
-		{ scope: "courses" as const, label: t("feature.quickNav.group.courses"), entries: courses.value },
-		{ scope: "tasks" as const, label: t("feature.quickNav.group.tasks"), entries: tasks.value },
-	]);
+	const categories = computed(() =>
+		[
+			{ scope: "rooms" as const, label: t("common.labels.room", 2), entries: roomsWithMembers.value },
+			{ scope: "courses" as const, label: t("feature.quickNav.group.courses"), entries: courses.value },
+			{ scope: "tasks" as const, label: t("feature.quickNav.group.tasks"), entries: tasks.value },
+		].filter((category) => category.scope !== "tasks" || hasTasks.value)
+	);
 	const activeCategory = computed(() => categories.value.find((category) => category.scope === scope.value));
 
-	/** how many entries of a category match the query, before any group is cut short */
-	const countIn = (value: QuickNavScope): number => {
-		const category = categories.value.find((candidate) => candidate.scope === value);
-		return category ? rank(category.entries, trimmedQuery.value).length : 0;
-	};
+	/**
+	 * How many entries of each category match the query, before any group is cut short. Counted once
+	 * per query and without sorting: the filter chips ask for it on every render, i.e. on every arrow key.
+	 */
+	const matchCounts = computed(() => {
+		const q = trimmedQuery.value;
+		return new Map(
+			categories.value.map((category) => [
+				category.scope,
+				category.entries.filter((entry) => q.length === 0 || score(entry.title, q) > 0).length,
+			])
+		);
+	});
+	const countIn = (value: QuickNavScope): number => matchCounts.value.get(value) ?? 0;
 
 	const recentEntries = computed(() => {
 		// rooms, courses and tasks share this group, so courses and tasks say what they are; a room
@@ -227,11 +241,13 @@ export const useQuickNav = () => {
 	const upcomingEntries = computed(() => {
 		const now = Date.now();
 		const horizon = now + UPCOMING_DAYS * 24 * 60 * 60 * 1000;
+		// a task that is already in "recently opened" would be listed twice, and the arrow keys need unique lines
+		const recent = new Set(recentEntries.value.map((entry) => entry.id));
 
 		return tasks.value
 			.filter((task) => {
 				const due = task.dueDate ? new Date(task.dueDate).getTime() : NaN;
-				return due >= now && due <= horizon;
+				return due >= now && due <= horizon && !recent.has(task.id);
 			})
 			.sort((a, b) => new Date(a.dueDate as string).getTime() - new Date(b.dueDate as string).getTime())
 			.slice(0, UPCOMING_COUNT)
@@ -248,7 +264,8 @@ export const useQuickNav = () => {
 
 	// a search for a room that does not exist yet is often the moment someone wants to create it
 	const createRoomEntry = computed((): QuickNavEntry | undefined => {
-		const name = trimmedQuery.value.slice(0, ROOM_NAME_MAX_LENGTH);
+		// cut like the form's maxlength, in code units, but not through the middle of an emoji
+		const name = trimmedQuery.value.slice(0, ROOM_NAME_MAX_LENGTH).replace(/[\uD800-\uDBFF]$/, "");
 		const mayCreateRoom = actionEntries.value.some((entry) => entry.id === "action:create-room");
 		// an archived room of that name is no reason not to start a new one, e.g. for the next school year
 		const exists = rooms.value.some((room) => !room.isArchived && isWholeTitle(room.title, name));

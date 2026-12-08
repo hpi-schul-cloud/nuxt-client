@@ -47,7 +47,7 @@ describe("QuickNavDialog", () => {
 	const setup = (permissions: Permission[] = []) => {
 		const pinia = createTestingPinia();
 		setActivePinia(pinia);
-		createTestAppStoreWithPermissions(permissions, pinia);
+		createTestAppStoreWithPermissions([Permission.TASK_DASHBOARD_VIEW_V3, ...permissions], pinia);
 		createTestEnvStore({ SC_THEME: SchulcloudTheme.BRB });
 
 		const router = createRouterMock();
@@ -587,6 +587,36 @@ describe("QuickNavDialog", () => {
 		});
 	});
 
+	describe("when Vuetify closes the dialog itself", () => {
+		const dialogOf = (wrapper: ReturnType<typeof setup>["wrapper"]) => wrapper.findComponent({ name: "VDialog" });
+
+		it("starts empty and in all categories the next time, after a click outside", async () => {
+			const { wrapper, palette, openWith } = setup();
+			await openWith("Theater");
+			await wrapper.get("[data-testid=quick-nav-filter-rooms]").trigger("click");
+
+			dialogOf(wrapper).vm.$emit("click:outside");
+			await nextTick();
+
+			expect(palette.isOpen.value).toBe(false);
+			expect(palette.query.value).toBe("");
+			expect(palette.scope.value).toBeUndefined();
+		});
+
+		it("starts empty the next time, once the closing animation has ended", async () => {
+			const { wrapper, palette, openWith } = setup();
+			await openWith("Theater");
+
+			// e.g. Esc pressed while the focus was outside the field
+			dialogOf(wrapper).vm.$emit("update:modelValue", false);
+			dialogOf(wrapper).vm.$emit("after-leave");
+			await nextTick();
+
+			expect(palette.isOpen.value).toBe(false);
+			expect(palette.query.value).toBe("");
+		});
+	});
+
 	describe("keyboard", () => {
 		const setupWithRooms = async () => {
 			const result = setup();
@@ -849,6 +879,36 @@ describe("QuickNavDialog", () => {
 			await nextTick();
 
 			expect(wrapper.get(".v-dialog-stub").attributes("aria-label")).toBe("Quick navigation");
+		});
+
+		it("keeps the result list out of the tab order, so focus stays in the field", async () => {
+			const { wrapper, sourcesStore, openWith } = setup();
+			sourcesStore.rooms = [entry(QuickNavKind.ROOM, "Theater")];
+			await openWith("Theater");
+
+			expect(wrapper.get("[role=listbox]").attributes("tabindex")).toBe("-1");
+		});
+
+		it("does not take focus from the field when the list is clicked", async () => {
+			const { wrapper, sourcesStore, openWith } = setup();
+			sourcesStore.rooms = [entry(QuickNavKind.ROOM, "Theater")];
+			await openWith("Theater");
+
+			const mousedown = new MouseEvent("mousedown", { bubbles: true, cancelable: true });
+			wrapper.get("[role=listbox] [role=group]").element.dispatchEvent(mousedown);
+
+			expect(mousedown.defaultPrevented).toBe(true);
+		});
+
+		it("says whether the field has results to choose from", async () => {
+			const { wrapper, sourcesStore, openWith } = setup();
+			sourcesStore.rooms = [entry(QuickNavKind.ROOM, "Theater")];
+
+			await openWith("Theater");
+			expect(wrapper.get("[data-testid=quick-nav-input]").attributes("aria-expanded")).toBe("true");
+
+			await openWith("Chemie");
+			expect(wrapper.get("[data-testid=quick-nav-input]").attributes("aria-expanded")).toBe("false");
 		});
 
 		it("describes the field with the hint below it", async () => {

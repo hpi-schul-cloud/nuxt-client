@@ -5,7 +5,8 @@
 				{{ $t("pages.rooms.fab.title") }}
 			</h1>
 		</template>
-		<RoomForm :room="roomData" @save="onSave" @cancel="onCancel" />
+		<!-- a new suggestion starts a new form, so leaving it afterwards does not count the name as a change -->
+		<RoomForm :key="suggestedName" :room="roomData" @save="onSave" @cancel="onCancel" />
 	</DefaultWireframe>
 </template>
 
@@ -18,7 +19,7 @@ import { useRoomStore } from "@data-room";
 import { RoomForm } from "@feature-room";
 import { Breadcrumb, DefaultWireframe } from "@ui-layout";
 import { useTitle } from "@vueuse/core";
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
 
@@ -28,12 +29,19 @@ const router = useRouter();
 const route = useRoute();
 
 // the quick navigation offers to create a room under the name that was searched for
-const suggestedName = typeof route.query.name === "string" ? route.query.name.trim() : "";
+const suggestedName = computed(() => (typeof route.query.name === "string" ? route.query.name.trim() : ""));
 
-const roomData = ref<RoomCreateParams>({
-	name: suggestedName,
+const newRoomData = (): RoomCreateParams => ({
+	name: suggestedName.value,
 	color: RoomColor.BLUE_GREY,
 	features: [],
+});
+
+const roomData = ref<RoomCreateParams>(newRoomData());
+
+// the page stays mounted when only the query changes, e.g. when the palette is used on this very page
+watch(suggestedName, () => {
+	roomData.value = newRoomData();
 });
 
 const { createRoom } = useRoomStore();
