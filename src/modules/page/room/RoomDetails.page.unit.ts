@@ -208,6 +208,7 @@ describe("@pages/RoomsDetails.page.vue", () => {
 		it("should schedule the undoable deletion and reroute to the rooms overview page", async () => {
 			const { wrapper, router, roomStore, room } = setup({
 				allowedOperations: { accessRoom: true, deleteRoom: true },
+				isGroupingEnabled: true,
 			});
 			roomStore.scheduleDeletion.mockResolvedValue({ undone: false, deleted: [room.id], failed: [], unknown: [] });
 
@@ -219,10 +220,25 @@ describe("@pages/RoomsDetails.page.vue", () => {
 			expect(router.push).toHaveBeenCalledWith({ name: "rooms" });
 		});
 
+		it("should delete the room at once without room grouping", async () => {
+			const { wrapper, router, roomStore, room } = setup({
+				allowedOperations: { accessRoom: true, deleteRoom: true },
+				isGroupingEnabled: false,
+			});
+
+			await wrapper.getComponent({ name: "RoomMenu" }).vm.$emit("room:delete");
+			await flushPromises();
+
+			expect(roomStore.deleteRoom).toHaveBeenCalledWith(room.id);
+			expect(roomStore.scheduleDeletion).not.toHaveBeenCalled();
+			expect(router.push).toHaveBeenCalledWith({ name: "rooms" });
+		});
+
 		it("should return to the archive when an archived room is deleted", async () => {
 			const { wrapper, router, roomStore } = setup({
 				allowedOperations: { accessRoom: true, deleteRoom: true },
 				isArchived: true,
+				isGroupingEnabled: true,
 			});
 			roomStore.scheduleDeletion.mockResolvedValue({ undone: false, deleted: [], failed: [], unknown: [] });
 

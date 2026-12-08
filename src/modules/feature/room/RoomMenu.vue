@@ -44,6 +44,7 @@
 </template>
 
 <script setup lang="ts">
+import { askDeletionForItem } from "@/utils/confirmation-dialog.utils";
 import { useEnvConfig } from "@data-env";
 import { useRoomAllowedOperations } from "@data-room";
 import { mdiArchiveOutline, mdiFolderMoveOutline, mdiRestore } from "@icons/material";
@@ -60,7 +61,7 @@ import {
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
-defineProps({
+const props = defineProps({
 	roomName: { type: String, required: true },
 	isArchived: { type: Boolean, default: false },
 });
@@ -90,6 +91,12 @@ const membersInfoText = computed(() =>
 	allowedOperations.value.addMembers ? t("pages.rooms.members.manage") : t("pages.rooms.members.view")
 );
 
-// No confirmation: the deletion is delayed and can be undone from its notification.
-const onDeleteRoom = () => emit("room:delete");
+// With room grouping the deletion is delayed and can be undone from its notification, so it asks no confirmation.
+const onDeleteRoom = async () => {
+	if (!isRoomGroupingEnabled.value) {
+		const shouldDelete = await askDeletionForItem(props.roomName, "common.labels.room");
+		if (!shouldDelete) return;
+	}
+	emit("room:delete");
+};
 </script>

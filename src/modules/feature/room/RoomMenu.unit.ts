@@ -500,20 +500,39 @@ describe("@feature-room/RoomMenu", () => {
 		});
 
 		describe("and clicking on delete menu item", () => {
-			it("should emit 'room:delete' without asking, because the deletion can be undone", async () => {
-				const askDeletion = vi.spyOn(confirmDialogUtils, "askDeletionForItem");
-				const { wrapper, menuBtn } = setup(
-					{},
-					{ allowedOperations: { deleteRoom: true, updateRoom: true, viewMemberlist: true } }
-				);
+			const clickDelete = async (envs: Parameters<typeof setup>[0]) => {
+				const { wrapper, menuBtn } = setup(envs, {
+					allowedOperations: { deleteRoom: true, updateRoom: true, viewMemberlist: true },
+				});
 				await menuBtn.trigger("click");
-
-				const { kebabActionDelete } = findKebabActions(wrapper);
-				await kebabActionDelete.trigger("click");
+				await findKebabActions(wrapper).kebabActionDelete.trigger("click");
 				await flushPromises();
+				return wrapper;
+			};
+
+			it("should emit 'room:delete' without asking when room grouping makes the deletion undoable", async () => {
+				const askDeletion = vi.spyOn(confirmDialogUtils, "askDeletionForItem");
+
+				const wrapper = await clickDelete({ FEATURE_ROOM_GROUPING_ENABLED: true });
 
 				expect(askDeletion).not.toHaveBeenCalled();
 				expect(wrapper.emitted()).toHaveProperty("room:delete");
+			});
+
+			it("should emit 'room:delete' if confirmed without room grouping", async () => {
+				vi.spyOn(confirmDialogUtils, "askDeletionForItem").mockResolvedValue(true);
+
+				const wrapper = await clickDelete({ FEATURE_ROOM_GROUPING_ENABLED: false });
+
+				expect(wrapper.emitted()).toHaveProperty("room:delete");
+			});
+
+			it("should not emit 'room:delete' if not confirmed without room grouping", async () => {
+				vi.spyOn(confirmDialogUtils, "askDeletionForItem").mockResolvedValue(false);
+
+				const wrapper = await clickDelete({ FEATURE_ROOM_GROUPING_ENABLED: false });
+
+				expect(wrapper.emitted()).not.toHaveProperty("room:delete");
 			});
 		});
 

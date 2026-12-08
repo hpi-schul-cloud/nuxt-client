@@ -167,7 +167,7 @@ const onMoveDialogAfterLeave = () => {
 	returnFocusIfLost();
 	requestAnimationFrame(returnFocusIfLost);
 };
-const { leaveRoom, scheduleDeletion, archiveRoom, unarchiveRoom } = useRoomStore();
+const { leaveRoom, deleteRoom, scheduleDeletion, archiveRoom, unarchiveRoom } = useRoomStore();
 
 const { roomBoards, room: currentRoom } = storeToRefs(roomDetailsStore);
 const { createBoard, updateBoardVisibility, deleteBoard, fetchRoomAndBoards } = roomDetailsStore;
@@ -339,13 +339,14 @@ const onShare = () => {
 	}
 };
 
-// Confirmed by the RoomMenu before the event is emitted; the deletion is final.
-// The room disappears at once and is deleted after a delay; its notification offers to undo it on the next page.
-const onDelete = () => {
+// With room grouping the room disappears at once and is deleted after a delay; its notification offers to undo it on
+// the next page. Without it, the RoomMenu has asked for confirmation and the deletion is final.
+const onDelete = async () => {
 	if (!allowedOperations.value.deleteRoom) return;
 
 	const { id, name, isArchived } = room.value;
-	void scheduleDeletion([{ id, name }]);
+	if (groupingEnabled.value) void scheduleDeletion([{ id, name }]);
+	else await deleteRoom(id);
 	router.push({ name: isArchived ? "rooms-archive" : "rooms" });
 };
 
