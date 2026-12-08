@@ -4,12 +4,38 @@
 			<div class="d-flex align-center">
 				<h1>{{ t("pages.rooms.title") }}</h1>
 				<KebabMenu
-					v-if="isRoomArchiveFeatureEnabled"
+					v-if="isRoomArchiveFeatureEnabled || isRoomGroupingEnabled"
 					class="mx-2"
 					:aria-label="t('pages.rooms.menu.ariaLabel')"
 					data-testid="rooms-menu"
 				>
 					<KebabMenuAction
+						v-if="isRoomGroupingEnabled"
+						:icon="mdiPlus"
+						:disabled="!isArrangementReady || isSelectingRooms"
+						data-testid="rooms-menu-add-group"
+						@click="groupedOverview?.openCreateDialog(roomsMenuSelector)"
+					>
+						{{ t("pages.rooms.groups.add") }}
+					</KebabMenuAction>
+					<KebabMenuAction
+						v-if="isCollapseAllVisible"
+						:icon="mdiArrowCollapseUp"
+						data-testid="rooms-menu-collapse-all-groups"
+						@click="setAllGroupsCollapsed(true)"
+					>
+						{{ t("pages.rooms.menu.collapseAllGroups") }}
+					</KebabMenuAction>
+					<KebabMenuAction
+						v-if="isExpandAllVisible"
+						:icon="mdiArrowExpandDown"
+						data-testid="rooms-menu-expand-all-groups"
+						@click="setAllGroupsCollapsed(false)"
+					>
+						{{ t("pages.rooms.menu.expandAllGroups") }}
+					</KebabMenuAction>
+					<KebabMenuAction
+						v-if="isRoomArchiveFeatureEnabled"
 						:icon="mdiArchiveOutline"
 						data-testid="rooms-menu-archived-rooms"
 						@click="router.push({ name: 'rooms-archive' })"
@@ -20,34 +46,50 @@
 			</div>
 		</template>
 		<RoomsWelcomeInfo class="mt-8" />
-		<VContainer v-if="isLoading && isEmpty" class="loader">
-			<VSkeletonLoader ref="skeleton-loader" type="date-picker-days" class="mt-6" />
-		</VContainer>
-		<EmptyState v-else-if="isEmpty" :title="t('pages.rooms.emptyState')">
-			<template #media>
-				<RoomsEmptyStateSvg />
+		<template v-if="isRoomGroupingEnabled">
+			<VContainer v-if="isArrangementInitialLoading" class="loader">
+				<VSkeletonLoader ref="skeleton-loader" type="date-picker-days" class="mt-6" />
+			</VContainer>
+			<template v-else>
+				<EmptyState v-if="isArrangementEmpty" :title="t('pages.rooms.emptyState')">
+					<template #media>
+						<RoomsEmptyStateSvg />
+					</template>
+				</EmptyState>
+				<RoomGroupedOverview ref="groupedOverview" @selection-change="isSelectingRooms = $event" />
 			</template>
-		</EmptyState>
-		<RoomGrid v-else :rooms />
+		</template>
+		<template v-else>
+			<VContainer v-if="isLoading && isEmpty" class="loader">
+				<VSkeletonLoader ref="skeleton-loader" type="date-picker-days" class="mt-6" />
+			</VContainer>
+			<EmptyState v-else-if="isEmpty" :title="t('pages.rooms.emptyState')">
+				<template #media>
+					<RoomsEmptyStateSvg />
+				</template>
+			</EmptyState>
+			<RoomGrid v-else :rooms />
+		</template>
 	</DefaultWireframe>
 </template>
 
 <script setup lang="ts">
+import { useAriaLiveNotifier } from "@/composables/ariaLiveNotifier";
 import { buildPageTitle } from "@/utils/pageTitle";
 import { Permission } from "@api-server";
 import { useAppStore } from "@data-app";
 import { useEnvConfig } from "@data-env";
-import { useRoomStore } from "@data-room";
+import { useRoomArrangementStore, useRoomStore } from "@data-room";
 import { useImportFlow } from "@feature-import";
-import { RoomGrid, RoomsWelcomeInfo } from "@feature-room";
-import { mdiArchiveOutline, mdiPlus } from "@icons/material";
+import { RoomGrid, RoomGroupedOverview, RoomsWelcomeInfo } from "@feature-room";
+import { mdiArchiveOutline, mdiArrowCollapseUp, mdiArrowExpandDown, mdiPlus } from "@icons/material";
 import { EmptyState, RoomsEmptyStateSvg } from "@ui-empty-state";
 import { KebabMenu, KebabMenuAction } from "@ui-kebab-menu";
 import { DefaultWireframe } from "@ui-layout";
 import { useTitle } from "@vueuse/core";
 import { sortBy } from "lodash-es";
 import { storeToRefs } from "pinia";
-import { computed, onMounted, toValue, watch } from "vue";
+import { computed, nextTick, onMounted, ref, toValue, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
 
@@ -58,14 +100,56 @@ const { rooms, isLoading, isEmpty } = storeToRefs(useRoomStore());
 
 const { fetchRooms } = useRoomStore();
 
+const arrangementStore = useRoomArrangementStore();
+const groupedOverview = useTemplateRef("groupedOverview");
+const {
+	isInitialLoading: isArrangementInitialLoading,
+	isEmpty: isArrangementEmpty,
+	isReady: isArrangementReady,
+	groups: arrangementGroups,
+	view: arrangementView,
+	ungroupedCollapsed,
+} = storeToRefs(arrangementStore);
+const { notifyOnScreenReader } = useAriaLiveNotifier();
+
 const pageTitle = computed(() => buildPageTitle(t("pages.rooms.title")));
 useTitle(pageTitle);
 
 const isRoomArchiveFeatureEnabled = computed(() => useEnvConfig().value.FEATURE_ROOM_ARCHIVE_ENABLED);
+const isRoomGroupingEnabled = computed(() => useEnvConfig().value.FEATURE_ROOM_GROUPING_ENABLED);
+
+// Collapsed states of all shown sections; "Ungrouped" is only shown while it has rooms.
+const sectionCollapsedStates = computed(() => {
+	if (!isRoomGroupingEnabled.value || !isArrangementReady.value) return [];
+	const states = arrangementGroups.value.map((group) => group.collapsed);
+	if ((arrangementView.value?.ungrouped.length ?? 0) > 0) states.push(ungroupedCollapsed.value);
+	return states;
+});
+// Without named groups, "Ungrouped" only gets a heading to expand it again once it is collapsed.
+const isCollapseAllVisible = computed(
+	() => arrangementGroups.value.length > 0 && sectionCollapsedStates.value.some((collapsed) => !collapsed)
+);
+const isExpandAllVisible = computed(() => sectionCollapsedStates.value.some((collapsed) => collapsed));
+
+const setAllGroupsCollapsed = async (collapsed: boolean) => {
+	const isApplied = await arrangementStore.setAllGroupsCollapsed(collapsed);
+	if (isApplied) {
+		notifyOnScreenReader(
+			t(collapsed ? "pages.rooms.groups.announce.allCollapsed" : "pages.rooms.groups.announce.allExpanded")
+		);
+	}
+};
+
+const loadRooms = () => (isRoomGroupingEnabled.value ? arrangementStore.loadOverview() : fetchRooms());
+
+const isSelectingRooms = ref(false);
+// The create dialog returns focus to the page menu trigger when it was opened from there.
+const roomsMenuSelector = "[data-testid='rooms-menu']";
+
+const canCreateRoom = computed(() => toValue(useAppStore().hasPermission(Permission.SCHOOL_CREATE_ROOM)));
 
 const fabAction = computed(() => {
-	const canCreateRoom = toValue(useAppStore().hasPermission(Permission.SCHOOL_CREATE_ROOM));
-	if (!canCreateRoom) return;
+	if (!canCreateRoom.value) return;
 
 	return [
 		{
@@ -106,7 +190,7 @@ const executeImportFlow = async (token: string) => {
 		router.replace({ name: "boards-id", params: { id: destinations[0].id } });
 	} else {
 		router.replace({ name: "rooms" });
-		fetchRooms();
+		loadRooms();
 	}
 };
 
@@ -121,7 +205,11 @@ watch(
 	{ immediate: true }
 );
 
-onMounted(() => {
-	fetchRooms();
+onMounted(async () => {
+	await loadRooms();
+	if (route.hash?.startsWith("#room-group-")) {
+		await nextTick();
+		document.getElementById(route.hash.slice(1))?.scrollIntoView({ block: "start" });
+	}
 });
 </script>

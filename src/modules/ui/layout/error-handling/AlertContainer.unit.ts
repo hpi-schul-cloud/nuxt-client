@@ -117,6 +117,42 @@ describe("AlertContainer", () => {
 		});
 	});
 
+	describe("when the user closes a notification", () => {
+		it("should remove it and call its close callback, but not its action", async () => {
+			const onClose = vi.fn();
+			const handler = vi.fn();
+			useNotificationStore().notify({
+				text: "hello world",
+				status: "success",
+				onClose,
+				action: { text: "Undo", handler },
+			});
+			const { wrapper } = getWrapper();
+
+			wrapper.findComponent(VAlert).vm.$emit("click:close");
+			await nextTick();
+
+			expect(onClose).toHaveBeenCalledTimes(1);
+			expect(handler).not.toHaveBeenCalled();
+			expect(useNotificationStore().notifierItems).toHaveLength(0);
+		});
+
+		it("should not call the close callback when the action is used", async () => {
+			const onClose = vi.fn();
+			useNotificationStore().notify({
+				text: "hello world",
+				status: "success",
+				onClose,
+				action: { text: "Undo", handler: vi.fn() },
+			});
+			const { wrapper } = getWrapper();
+
+			await wrapper.find("[data-testId='alert-action']").trigger("click");
+
+			expect(onClose).not.toHaveBeenCalled();
+		});
+	});
+
 	it("should not render an action button when the notification has none", () => {
 		useNotificationStore().notify({ text: "hello world", status: "info" });
 		const { wrapper } = getWrapper();

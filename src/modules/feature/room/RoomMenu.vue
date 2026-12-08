@@ -1,6 +1,14 @@
 <template>
 	<KebabMenu class="mx-2" :aria-label="t('pages.roomDetails.ariaLabels.menu')" data-testid="room-menu">
 		<KebabMenuActionEdit v-if="allowedOperations.updateRoom" @click="() => $emit('room:edit')" />
+		<KebabMenuAction
+			v-if="isRoomGroupingEnabled && !isArchived && allowedOperations.arrangeRooms"
+			:icon="mdiFolderMoveOutline"
+			data-testid="kebab-menu-action-move"
+			@click="() => $emit('room:move')"
+		>
+			{{ t("pages.rooms.groups.roomMenu.moveToGroup") }}
+		</KebabMenuAction>
 		<KebabMenuActionRoomMembers
 			v-if="allowedOperations.viewMemberlist"
 			:members-info-text="membersInfoText"
@@ -39,7 +47,7 @@
 import { askDeletionForItem } from "@/utils/confirmation-dialog.utils";
 import { useEnvConfig } from "@data-env";
 import { useRoomAllowedOperations } from "@data-room";
-import { mdiArchiveOutline, mdiRestore } from "@icons/material";
+import { mdiArchiveOutline, mdiFolderMoveOutline, mdiRestore } from "@icons/material";
 import {
 	KebabMenu,
 	KebabMenuAction,
@@ -59,6 +67,7 @@ const props = defineProps({
 });
 
 const emit = defineEmits([
+	"room:move",
 	"room:edit",
 	"room:manage-members",
 	"room:delete",
@@ -74,6 +83,7 @@ const { t } = useI18n();
 const isRoomCopyFeatureEnabled = computed(() => useEnvConfig().value.FEATURE_ROOM_COPY_ENABLED);
 const isRoomShareFeatureEnabled = computed(() => useEnvConfig().value.FEATURE_ROOM_SHARE);
 const isRoomArchiveFeatureEnabled = computed(() => useEnvConfig().value.FEATURE_ROOM_ARCHIVE_ENABLED);
+const isRoomGroupingEnabled = computed(() => useEnvConfig().value.FEATURE_ROOM_GROUPING_ENABLED);
 
 const { allowedOperations } = useRoomAllowedOperations();
 
@@ -81,11 +91,12 @@ const membersInfoText = computed(() =>
 	allowedOperations.value.addMembers ? t("pages.rooms.members.manage") : t("pages.rooms.members.view")
 );
 
+// With room grouping the deletion is delayed and can be undone from its notification, so it asks no confirmation.
 const onDeleteRoom = async () => {
-	const shouldDelete = await askDeletionForItem(props.roomName, "common.labels.room");
-
-	if (shouldDelete) {
-		emit("room:delete");
+	if (!isRoomGroupingEnabled.value) {
+		const shouldDelete = await askDeletionForItem(props.roomName, "common.labels.room");
+		if (!shouldDelete) return;
 	}
+	emit("room:delete");
 };
 </script>

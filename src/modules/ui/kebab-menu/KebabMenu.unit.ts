@@ -63,4 +63,15 @@ describe("@ui-kebab-menu", () => {
 			});
 		});
 	});
+
+	describe("when it is disabled", () => {
+		it("should disable its button with the standard disabled look", () => {
+			const wrapper = setup({ props: { disabled: true }, slots: { default: "<span>item</span>" } });
+
+			const button = wrapper.findComponent({ name: "VBtn" });
+			expect(button.props("disabled")).toBe(true);
+			expect(button.classes()).toContain("v-btn--disabled");
+			expect(wrapper.findComponent({ name: "VMenu" }).props("disabled")).toBe(true);
+		});
+	});
 });

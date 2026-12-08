@@ -1,4 +1,5 @@
 import { useAppStore, useAppStoreRefs } from "./application.store";
+import { BEFORE_LOGOUT_TIMEOUT_MS, onBeforeLogout } from "./before-logout";
 import { HttpStatusCode } from "@/types/enum/http-status-code.enum";
 import { initializeAxios } from "@/utils/api";
 import {
@@ -25,7 +26,7 @@ import { logger } from "@util-logger";
 import { AxiosInstance, AxiosPromise } from "axios";
 import { DeepPartial } from "fishery";
 import { setActivePinia } from "pinia";
-import { beforeEach, describe, expect, Mocked, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, Mocked, vi } from "vitest";
 
 const broadcastChannelMock = mockBroadcastChannel();
 
@@ -243,6 +244,45 @@ describe("useApplicationStore", () => {
 
 			expect(broadcastChannelMock.close).toHaveBeenCalled();
 			expect(localStorage.clear).toHaveBeenCalled();
+		});
+
+		describe("when work is registered to finish before the logout", () => {
+			afterEach(() => {
+				vi.useRealTimers();
+			});
+
+			it("should keep the session until the work is done", async () => {
+				let finish: () => void = () => undefined;
+				const remove = onBeforeLogout(() => new Promise<void>((resolve) => (finish = resolve)));
+
+				useAppStore().logout();
+				expect(globalThis.location.replace).not.toHaveBeenCalled();
+				expect(localStorage.clear).not.toHaveBeenCalled();
+
+				finish();
+				await vi.waitFor(() => expect(globalThis.location.replace).toHaveBeenCalledWith("/logout"));
+				remove();
+			});
+
+			it("should not wait longer than the timeout", async () => {
+				vi.useFakeTimers();
+				const remove = onBeforeLogout(() => new Promise(() => undefined));
+
+				useAppStore().logout();
+				await vi.advanceTimersByTimeAsync(BEFORE_LOGOUT_TIMEOUT_MS);
+
+				expect(globalThis.location.replace).toHaveBeenCalledWith("/logout");
+				remove();
+			});
+
+			it("should log out at once when the registered work has nothing to do", () => {
+				const remove = onBeforeLogout(() => undefined);
+
+				useAppStore().logout();
+
+				expect(globalThis.location.replace).toHaveBeenCalledWith("/logout");
+				remove();
+			});
 		});
 	});
 

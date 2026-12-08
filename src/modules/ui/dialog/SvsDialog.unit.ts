@@ -11,7 +11,7 @@ import { VCard, VCardTitle, VDialog } from "vuetify/components";
 // Create a stub for VDialog that includes the proper emits
 const VDialogStub = {
 	name: "VDialog",
-	emits: ["update:modelValue", "click:outside", "after-leave", "keydown"],
+	emits: ["update:modelValue", "click:outside", "after-enter", "after-leave", "keydown"],
 	props: VDialog.props,
 	template: `
 		<div v-if="modelValue" class="v-dialog-stub" @keydown.esc="$emit('keydown', $event)">
@@ -32,6 +32,8 @@ describe("SvsDialog", () => {
 			noConfirm?: boolean;
 			noActions?: boolean;
 			isOpenStateManagedExternally?: boolean;
+			persistent?: boolean;
+			scrollable?: boolean;
 		} = {}
 	) => {
 		const title = "title of dialog";
@@ -47,6 +49,8 @@ describe("SvsDialog", () => {
 				noConfirm: props.noConfirm ?? false,
 				noCancel: props.noCancel ?? false,
 				isOpenStateManagedExternally: props.isOpenStateManagedExternally ?? false,
+				persistent: props.persistent ?? false,
+				scrollable: props.scrollable ?? false,
 			},
 			slots: {
 				content: slotContent,
@@ -139,6 +143,14 @@ describe("SvsDialog", () => {
 			});
 		});
 
+		describe("when the dialog has finished transition in", () => {
+			it("should emit after-enter", () => {
+				const { wrapper, dialog } = setup();
+				dialog.vm.$emit("after-enter");
+				expect(wrapper.emitted("after-enter")).toHaveLength(1);
+			});
+		});
+
 		describe("when the dialog has finished transition out", () => {
 			it("should emit after-leave", () => {
 				const { wrapper, dialog } = setup();
@@ -199,6 +211,45 @@ describe("SvsDialog", () => {
 			await wrapper.vm.$nextTick();
 
 			expect(wrapper.emitted("cancel")).toBeTruthy();
+		});
+
+		describe("when the dialog is scrollable", () => {
+			it("should pass scrollable to VDialog", () => {
+				const { dialog } = setup({ scrollable: true });
+
+				expect(dialog.props("scrollable")).toBe(true);
+			});
+
+			it("should not be scrollable by default", () => {
+				const { dialog } = setup();
+
+				expect(dialog.props("scrollable")).toBe(false);
+			});
+		});
+
+		describe("when the dialog is persistent", () => {
+			it("should pass persistent to VDialog", () => {
+				const { dialog } = setup({ persistent: true });
+
+				expect(dialog.props("persistent")).toBe(true);
+			});
+
+			it("should not emit cancel when clicking outside", () => {
+				const { wrapper, dialog } = setup({ persistent: true });
+
+				dialog.vm.$emit("click:outside");
+
+				expect(wrapper.emitted("cancel")).toBeUndefined();
+			});
+
+			it("should not emit cancel on escape keydown", async () => {
+				const { wrapper, dialog } = setup({ persistent: true });
+
+				dialog.vm.$emit("keydown", new KeyboardEvent("keydown", { key: "Escape", keyCode: 27 }));
+				await wrapper.vm.$nextTick();
+
+				expect(wrapper.emitted("cancel")).toBeUndefined();
+			});
 		});
 	});
 });

@@ -2081,6 +2081,118 @@ export default {
 	"pages.rooms.menu.ariaLabel": "Räume-Menü",
 	"pages.rooms.archive.menu": "Archivieren",
 	"pages.rooms.archive.success": "Raum „{roomName}“ wurde archiviert.",
+	"pages.rooms.deletion.pendingOne": "„{name}“ wird gelöscht.",
+	"pages.rooms.deletion.pendingMany": "{count} Raum wird gelöscht. | {count} Räume werden gelöscht.",
+	"pages.rooms.deletion.failed":
+		"{count} Raum konnte nicht gelöscht werden. | {count} Räume konnten nicht gelöscht werden.",
+	"pages.rooms.groups.label": "Raumgruppe | Raumgruppen",
+	"pages.rooms.groups.ungrouped": "Nicht gruppiert",
+	"pages.rooms.groups.add": "Raumgruppe hinzufügen",
+	"pages.rooms.groups.roomCount": "{count} Raum | {count} Räume",
+	"pages.rooms.groups.menu.ariaLabel": "Aktionsmenü für die Raumgruppe „{name}“",
+	"pages.rooms.groups.menu.moveUp": "Nach oben verschieben",
+	"pages.rooms.groups.menu.moveDown": "Nach unten verschieben",
+	"pages.rooms.groups.dragHandle": "Raumgruppe „{name}“ ziehen, um sie zu verschieben",
+	"pages.rooms.groups.empty":
+		"Diese Raumgruppe ist leer. Ziehe Räume hierher oder verschiebe sie über das Menü eines Raums.",
+	"pages.rooms.groups.ungroupedEmpty": "Hier ablegen, um Räume aus Raumgruppen zu entfernen.",
+	"pages.rooms.groups.ungroupedAllAssigned": "Alle Räume sind einer Raumgruppe zugeordnet.",
+	"pages.rooms.groups.collapsedDrop": "Hier ablegen, um den Raum am Ende der Raumgruppe einzufügen.",
+	"pages.rooms.groups.dialog.create.title": "Raumgruppe hinzufügen",
+	"pages.rooms.groups.dialog.rename.title": "Raumgruppe umbenennen",
+	"pages.rooms.groups.dialog.name.label": "Name der Raumgruppe",
+	"pages.rooms.groups.validation.REQUIRED": "Bitte gib einen Namen ein.",
+	"pages.rooms.groups.validation.TOO_LONG": "Der Name darf höchstens {max} Zeichen lang sein.",
+	"pages.rooms.groups.validation.LIMIT":
+		"Es sind höchstens {max} Raumgruppen möglich. Lösche eine Raumgruppe, um eine neue anzulegen.",
+	"pages.rooms.groups.validation.INVALID_CHARACTERS":
+		"Der Name darf keine Zeilenumbrüche oder Steuerzeichen enthalten.",
+	"pages.rooms.groups.validation.DUPLICATE": "Es gibt bereits eine Raumgruppe mit diesem Namen.",
+	"pages.rooms.groups.deleteDialog.title": "Raumgruppe löschen?",
+	"pages.rooms.groups.deleteDialog.text":
+		"Die Raumgruppe „{name}“ wird gelöscht. Der Raum darin wird nicht gelöscht, sondern nach „Nicht gruppiert“ verschoben. | Die Raumgruppe „{name}“ wird gelöscht. Die {count} Räume darin werden nicht gelöscht, sondern nach „Nicht gruppiert“ verschoben.",
+	"pages.rooms.groups.deleteDialog.dontAskAgain": "Nicht mehr nachfragen",
+	"pages.rooms.groups.moveDialog.title": "Raum verschieben",
+	"pages.rooms.groups.moveDialog.text": "Wohin soll der Raum „{name}“ verschoben werden?",
+	"pages.rooms.groups.moveDialog.current": "{name} (aktueller Ort)",
+	"pages.rooms.groups.roomMenu.ariaLabel": "Aktionsmenü für den Raum „{name}“",
+	"pages.rooms.groups.roomMenu.moveToGroup": "Verschieben nach …",
+	"pages.rooms.groups.roomMenu.moveEarlier": "Nach vorne verschieben",
+	"pages.rooms.groups.roomMenu.moveLater": "Nach hinten verschieben",
+	"pages.rooms.groups.announce.created": "Die Raumgruppe „{name}“ wurde hinzugefügt.",
+	"pages.rooms.groups.announce.renamed": "Die Raumgruppe heißt jetzt „{name}“.",
+	"pages.rooms.groups.announce.deleted":
+		"Die Raumgruppe „{name}“ wurde gelöscht. Ihre Räume befinden sich jetzt unter „Nicht gruppiert“.",
+	"pages.rooms.groups.announce.deletedEmpty": "Die Raumgruppe „{name}“ wurde gelöscht.",
+	"pages.rooms.groups.announce.collapsed": "Die Raumgruppe „{name}“ wurde eingeklappt.",
+	"pages.rooms.groups.announce.expanded": "Die Raumgruppe „{name}“ wurde ausgeklappt.",
+	"pages.rooms.groups.announce.groupMoved": "Die Raumgruppe „{name}“ wurde an Position {position} verschoben.",
+	"pages.rooms.groups.announce.roomMoved":
+		"Der Raum „{name}“ wurde von „{source}“ nach „{target}“ an Position {position} verschoben.",
+	"pages.rooms.groups.announce.roomReordered":
+		"Der Raum „{name}“ wurde in „{target}“ an Position {position} verschoben.",
+	"pages.rooms.groups.notification.movedIntoCollapsed":
+		"„{name}“ wurde in die eingeklappte Raumgruppe „{target}“ verschoben.",
+	"pages.rooms.groups.notification.outcomeUnknown":
+		"Die Änderung konnte nicht bestätigt werden. Die aktuelle Anordnung wurde neu geladen – bitte prüfe sie und versuche es bei Bedarf noch einmal.",
+	"pages.rooms.groups.notification.conflict":
+		"Die Raumgruppen wurden zwischenzeitlich an anderer Stelle geändert. Die Ansicht ist aktualisiert – bitte versuche es noch einmal.",
+	"pages.rooms.groups.loadError":
+		"Die Raumgruppen konnten nicht geladen werden. Die Räume werden ohne Raumgruppen angezeigt und können gerade nicht sortiert werden.",
+	"pages.rooms.groups.retry": "Erneut laden",
+	"pages.rooms.groups.undo.roomMoved": "„{name}“ wurde nach „{target}“ verschoben.",
+	"pages.rooms.groups.undo.roomReordered": "„{name}“ wurde verschoben.",
+	"pages.rooms.groups.undo.roomsMoved":
+		"{count} Raum wurde nach „{target}“ verschoben. | {count} Räume wurden nach „{target}“ verschoben.",
+	"pages.rooms.groups.undo.done": "Die Änderung wurde rückgängig gemacht.",
+	"pages.rooms.groups.selection.ownerHint": "Nur eigene Räume können archiviert oder gelöscht werden.",
+	"pages.rooms.groups.selection.archived": "Raum archiviert. | {count} Räume archiviert.",
+	"pages.rooms.groups.selection.all": "Alle",
+	"pages.rooms.groups.selection.selectRoom": "Raum „{name}“ auswählen",
+	"pages.rooms.groups.selection.count": "{count} Raum ausgewählt | {count} Räume ausgewählt",
+	"pages.rooms.groups.selection.label": "Raumauswahl",
+	"pages.rooms.groups.selection.started":
+		"Auswahlmodus: Wähle Räume über ihr Kontrollkästchen aus. Zum Verschieben kannst du die Auswahl auch ziehen. Mit Escape beendest du die Auswahl.",
+	"pages.rooms.groups.moveDialog.titleMany": "Räume verschieben",
+	"pages.rooms.groups.moveDialog.textMany":
+		"Wohin soll der ausgewählte Raum verschoben werden? | Wohin sollen die {count} ausgewählten Räume verschoben werden?",
+	"pages.rooms.groups.onboarding.title": "Räume gruppieren",
+	"pages.rooms.groups.onboarding.text":
+		"Lege Raumgruppen an, z. B. für deine Fächer. Ziehe Räume in eine Raumgruppe oder verschiebe sie über das Menü eines Raums.",
+	"pages.rooms.groups.announce.allCollapsed": "Alle Raumgruppen wurden eingeklappt.",
+	"pages.rooms.groups.announce.allExpanded": "Alle Raumgruppen wurden ausgeklappt.",
+	"pages.rooms.menu.collapseAllGroups": "Alle Raumgruppen einklappen",
+	"pages.rooms.menu.expandAllGroups": "Alle Raumgruppen ausklappen",
+	"pages.rooms.groups.deleteDialog.textEmpty":
+		"Die Raumgruppe „{name}“ wird gelöscht. Diese Raumgruppe ist leer, es werden keine Räume verschoben.",
+	"pages.rooms.groups.onboarding.dontShowAgain": "Nicht mehr anzeigen",
+	"pages.rooms.groups.selection.selectAll": "Alle auswählen: Räume in „{name}“",
+	"pages.rooms.groups.selection.actions": "Weitere Aktionen für ausgewählte Räume",
+	"pages.rooms.groups.selection.ended": "Auswahl beendet.",
+	"pages.rooms.groups.moveDialog.createAndMove": "Erstellen und verschieben",
+	"pages.rooms.groups.notification.roomsMovedIntoCollapsed":
+		"{count} Raum wurde in die eingeklappte Raumgruppe „{target}“ verschoben. | {count} Räume wurden in die eingeklappte Raumgruppe „{target}“ verschoben.",
+	"pages.rooms.groups.selection.restoreFailed":
+		"Der Raum konnte nicht wiederhergestellt werden. | Die Räume konnten nicht wiederhergestellt werden.",
+	"pages.rooms.groups.emptySelecting":
+		"Diese Raumgruppe ist leer. Ziehe ausgewählte Räume hierher oder nutze „Verschieben nach …“.",
+	"pages.rooms.groups.moveDialog.createdNotMoved":
+		"Die Raumgruppe „{name}“ wurde angelegt, der Raum wurde aber nicht verschoben. | Die Raumgruppe „{name}“ wurde angelegt, die Räume wurden aber nicht verschoben.",
+	"pages.rooms.groups.selection.selectAllShort": "Alle auswählen",
+	"pages.rooms.groups.selection.selectedOfTotal": "{selected} von {total} ausgewählt",
+	"pages.rooms.groups.selection.hiddenSelected":
+		"{count} ausgeblendeter Raum in „{name}“ ausgewählt. | {count} ausgeblendete Räume in „{name}“ ausgewählt.",
+	"pages.rooms.groups.selection.startShort": "Auswählen",
+	"pages.rooms.groups.moveDialog.newGroup": "Neue Raumgruppe …",
+	"pages.rooms.groups.roomMenu.delete": "Raum löschen",
+	"pages.rooms.groups.roomMenu.archive": "Raum archivieren",
+	"pages.rooms.groups.selection.archiveFailed":
+		"Der Raum konnte nicht archiviert werden. | Die Räume konnten nicht archiviert werden.",
+	"pages.rooms.groups.selection.archivedPartial":
+		"{count} von {total} Räumen archiviert. Die übrigen sind weiterhin ausgewählt.",
+	"pages.rooms.groups.selection.moveLimit": "Du kannst höchstens {max} Räume auf einmal verschieben.",
+	"pages.rooms.groups.selection.end": "Auswahl beenden",
+	"pages.rooms.groups.undo.groupMoved": "Die Raumgruppe „{name}“ wurde verschoben.",
 	"pages.rooms.archived.title": "Archivierte Räume",
 	"pages.rooms.archived.chip": "Archivierter Raum",
 	"pages.rooms.archived.emptyState": "Aktuell gibt es keine archivierten Räume",

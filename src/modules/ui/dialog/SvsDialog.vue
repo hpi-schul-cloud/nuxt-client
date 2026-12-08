@@ -4,10 +4,13 @@
 		capture-focus
 		:data-testid="testId"
 		:max-width="maxWidth"
+		:persistent
+		:scrollable
 		:aria-labelledby="`dialog-${uid}-title`"
+		@after-enter="emit('after-enter')"
 		@after-leave="emit('after-leave')"
-		@click:outside="emit('cancel')"
-		@keydown.esc="emit('cancel')"
+		@click:outside="onDismiss"
+		@keydown.esc="onDismiss"
 	>
 		<VCard :loading="isLoading">
 			<VCardItem class="pa-4">
@@ -64,6 +67,10 @@ const props = withDefaults(
 		noConfirm?: boolean;
 		noCancel?: boolean;
 		isOpenStateManagedExternally?: boolean;
+		/** Prevents closing by outside click or Escape, e.g. while a request is pending. */
+		persistent?: boolean;
+		/** Keeps title and actions visible and scrolls only the content when it is taller than the viewport. */
+		scrollable?: boolean;
 	}>(),
 	{
 		isLoading: false,
@@ -76,12 +83,15 @@ const props = withDefaults(
 		noConfirm: false,
 		noCancel: false,
 		isOpenStateManagedExternally: false,
+		persistent: false,
+		scrollable: false,
 	}
 );
 
 const emit = defineEmits<{
 	(e: "cancel"): void;
 	(e: "confirm"): void;
+	(e: "after-enter"): void;
 	(e: "after-leave"): void;
 }>();
 
@@ -97,6 +107,12 @@ const attrs = useAttrs();
 
 const testId = attrs["data-testid"] ?? "dialog";
 const titleString = computed(() => (i18nKeyExists(props.title) ? t(props.title) : props.title));
+
+const onDismiss = () => {
+	if (!props.persistent) {
+		emit("cancel");
+	}
+};
 
 const onCancel = () => {
 	emit("cancel");

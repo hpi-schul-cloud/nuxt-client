@@ -10,6 +10,7 @@
 					class="pt-1"
 					:room-name="room.name"
 					:is-archived="room.isArchived"
+					@room:move="openMoveDialog"
 					@room:edit="onEdit"
 					@room:manage-members="onManageMembers"
 					@room:copy="onCopy"
@@ -45,6 +46,16 @@
 			v-model="boardLayoutDialogIsOpen"
 			@select="onCreateBoard"
 		/>
+		<RoomMoveDialog
+			v-model="isMoveOpen"
+			:room-name="room.name"
+			:targets="moveTargets"
+			:current-key="moveSource"
+			:is-moving="isMoving"
+			@confirm="moveToGroup"
+			@cancel="isMoveOpen = false"
+			@after-leave="onMoveDialogAfterLeave"
+		/>
 		<BoardImportDialog
 			v-if="canImportBoard"
 			v-model="boardImportDialogIsOpen"
@@ -66,10 +77,17 @@ import { BoardImportTargetType } from "@api-board-import";
 import { RoomBoardItemResponse } from "@api-server";
 import { notifySuccess, useAppStoreRefs, useNotificationStore } from "@data-app";
 import { useEnvConfig } from "@data-env";
-import { useRoomAllowedOperations, useRoomDetailsStore, useRoomStore } from "@data-room";
+import { useRoomAllowedOperations, useRoomArrangementStore, useRoomDetailsStore, useRoomStore } from "@data-room";
 import { BoardImportDialog } from "@feature-board-import";
 import { useCopyFlow } from "@feature-copy";
-import { RoomBoardGrid, RoomMenu } from "@feature-room";
+import {
+	findRoomSectionKey,
+	RoomBoardGrid,
+	RoomMenu,
+	RoomMoveDialog,
+	sectionKeyToGroupId,
+	UNGROUPED_SECTION_KEY,
+} from "@feature-room";
 import { useShareFlow } from "@feature-share";
 import { mdiImport, mdiPlus, mdiViewGridPlusOutline } from "@icons/material";
 import { InfoAlert } from "@ui-alert";
@@ -79,7 +97,7 @@ import { LeaveRoomProhibitedDialog, SelectBoardLayoutDialog } from "@ui-room-det
 import { FabAction } from "@ui-speed-dial-menu";
 import { useTitle } from "@vueuse/core";
 import { storeToRefs } from "pinia";
-import { computed, ComputedRef, ref, toRef } from "vue";
+import { computed, ComputedRef, onMounted, ref, toRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
 
@@ -90,7 +108,66 @@ const router = useRouter();
 const { t } = useI18n();
 
 const roomDetailsStore = useRoomDetailsStore();
-const { leaveRoom, deleteRoom, archiveRoom, unarchiveRoom } = useRoomStore();
+const arrangementStore = useRoomArrangementStore();
+const isMoveOpen = ref(false);
+const isMoving = ref(false);
+const moveSource = computed(() =>
+	arrangementStore.view ? findRoomSectionKey(arrangementStore.view, room.value.id) : undefined
+);
+// In page order, like the sections of the rooms overview.
+const moveTargets = computed(() =>
+	arrangementStore.sectionOrder.map((groupId) => {
+		if (groupId === null) {
+			return {
+				key: UNGROUPED_SECTION_KEY,
+				label: t("pages.rooms.groups.ungrouped"),
+				testId: "room-move-target-ungrouped",
+			};
+		}
+		const index = arrangementStore.groups.findIndex((group) => group.id === groupId);
+		return { key: groupId, label: arrangementStore.groups[index].name, testId: `room-move-target-${index}` };
+	})
+);
+const openMoveDialog = async () => {
+	await arrangementStore.loadOverview();
+	if (arrangementStore.canEdit && moveSource.value) isMoveOpen.value = true;
+};
+const moveToGroup = async (target: string) => {
+	const source = moveSource.value;
+	if (isMoving.value || !source || target === source || !allowedOperations.value.arrangeRooms) return;
+	// Also a group the dialog has just created: it is part of the targets by now.
+	const targetLabel = moveTargets.value.find((item) => item.key === target)?.label ?? "";
+	isMoving.value = true;
+	const result = await arrangementStore.moveRoom({
+		roomId: room.value.id,
+		sourceGroupId: sectionKeyToGroupId(source),
+		targetGroupId: sectionKeyToGroupId(target),
+		beforeRoomId: null,
+	});
+	// Changed together with closing, so a failed move is only reported in the dialog when it stays open.
+	isMoving.value = false;
+	if (result.success || result.failure === "uncertain" || result.failure === "stale") {
+		isMoveOpen.value = false;
+	}
+	if (result.success) {
+		// No undo on this page: the offer would otherwise surface later on the rooms overview.
+		arrangementStore.dismissUndo();
+		notifySuccess(t("pages.rooms.groups.undo.roomMoved", { name: room.value.name, target: targetLabel }));
+	}
+};
+// The menu item that opened the dialog is gone, so focus returns to the room menu instead of the page. Checked again
+// after the next frame: the dialog's own focus return may still run after its leave transition.
+const onMoveDialogAfterLeave = () => {
+	const returnFocusIfLost = () => {
+		const active = document.activeElement;
+		if (active === null || active === document.body) {
+			document.querySelector<HTMLElement>("[data-testid='room-menu']")?.focus();
+		}
+	};
+	returnFocusIfLost();
+	requestAnimationFrame(returnFocusIfLost);
+};
+const { leaveRoom, deleteRoom, scheduleDeletion, archiveRoom, unarchiveRoom } = useRoomStore();
 
 const { roomBoards, room: currentRoom } = storeToRefs(roomDetailsStore);
 const { createBoard, updateBoardVisibility, deleteBoard, fetchRoomAndBoards } = roomDetailsStore;
@@ -117,6 +194,17 @@ const canImportBoard = computed(
 	() => useEnvConfig().value.FEATURE_BOARD_IMPORT_ENABLED && allowedOperations.value.editContent
 );
 
+const groupingEnabled = computed(() => useEnvConfig().value.FEATURE_ROOM_GROUPING_ENABLED);
+// Only for the group in the breadcrumb: a failure must not be reported on this page.
+onMounted(() => {
+	if (groupingEnabled.value && !room.value.isArchived && !arrangementStore.isReady && !arrangementStore.isLoading)
+		void arrangementStore.loadOverview({ silent: true });
+});
+const roomGroup = computed(() =>
+	groupingEnabled.value && !room.value.isArchived
+		? arrangementStore.groups.find((group) => group.roomIds.includes(room.value.id))
+		: undefined
+);
 const breadcrumbs: ComputedRef<Breadcrumb[]> = computed(() => [
 	{
 		title: t("pages.rooms.title"),
@@ -130,6 +218,7 @@ const breadcrumbs: ComputedRef<Breadcrumb[]> = computed(() => [
 				},
 			]
 		: []),
+	...(roomGroup.value ? [{ title: roomGroup.value.name, to: "/rooms#room-group-" + roomGroup.value.id }] : []),
 	{
 		title: roomTitle.value,
 		disabled: true,
@@ -250,11 +339,15 @@ const onShare = () => {
 	}
 };
 
+// With room grouping the room disappears at once and is deleted after a delay; its notification offers to undo it on
+// the next page. Without it, the RoomMenu has asked for confirmation and the deletion is final.
 const onDelete = async () => {
 	if (!allowedOperations.value.deleteRoom) return;
 
-	await deleteRoom(room.value.id);
-	router.push({ name: "rooms" });
+	const { id, name, isArchived } = room.value;
+	if (groupingEnabled.value) void scheduleDeletion([{ id, name }]);
+	else await deleteRoom(id);
+	router.push({ name: isArchived ? "rooms-archive" : "rooms" });
 };
 
 const { user } = useAppStoreRefs();
