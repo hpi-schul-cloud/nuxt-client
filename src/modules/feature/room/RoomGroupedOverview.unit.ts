@@ -60,6 +60,8 @@ describe("RoomGroupedOverview", () => {
 		vi.spyOn(logger, "error").mockImplementation(vi.fn());
 		vi.mocked(askDeletion).mockClear();
 		vi.mocked(askDeletionForItem).mockClear();
+		// jsdom has no scrollIntoView; a new group is scrolled into view after every creation.
+		HTMLElement.prototype.scrollIntoView = vi.fn();
 
 		rooms = roomItemFactory.buildList(3, { allowedOperations: arrangeable });
 		roomApi.roomControllerGetRooms.mockImplementation(async () =>
@@ -70,6 +72,7 @@ describe("RoomGroupedOverview", () => {
 	afterEach(() => {
 		wrapper?.unmount();
 		vi.useRealTimers();
+		Reflect.deleteProperty(HTMLElement.prototype, "scrollIntoView");
 	});
 
 	const respond = (arrangement: RoomArrangementResponse) => mockApiResponse({ data: arrangement });
@@ -1048,8 +1051,6 @@ describe("RoomGroupedOverview", () => {
 
 	describe("focus targets", () => {
 		it("scrolls to a newly created group, highlights it and focuses its accordion button", async () => {
-			const scrollIntoView = vi.fn();
-			HTMLElement.prototype.scrollIntoView = scrollIntoView;
 			await setup();
 			wrapper?.vm.openCreateDialog();
 			await flushPromises();
@@ -1061,8 +1062,7 @@ describe("RoomGroupedOverview", () => {
 			expect(document.activeElement?.querySelector("[data-testid='room-group-title']")?.textContent).toBe("Mathe");
 			const section = document.activeElement?.closest("section");
 			expect(section?.classList).toContain("room-group-section--new");
-			expect(scrollIntoView).toHaveBeenCalledWith(expect.objectContaining({ block: "center" }));
-			Reflect.deleteProperty(HTMLElement.prototype, "scrollIntoView");
+			expect(HTMLElement.prototype.scrollIntoView).toHaveBeenCalledWith(expect.objectContaining({ block: "center" }));
 		});
 
 		it("focuses the accordion button of the neighbouring group after a delete", async () => {

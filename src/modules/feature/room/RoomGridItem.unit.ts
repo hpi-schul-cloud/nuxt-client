@@ -254,6 +254,17 @@ describe("@feature-room/RoomGridItem", () => {
 			expect(wrapper.emitted("select")).toBeUndefined();
 		});
 
+		it("toggles once when the checkbox input is clicked", async () => {
+			const { wrapper } = setup({ room: arrangeable, index: 0, selectable: true, selected: false });
+
+			// The checkbox reports its change, then its click bubbles up to the card body.
+			const input = wrapper.get("[data-testid=room-card-select] input");
+			await input.setValue(true);
+			await input.trigger("click");
+
+			expect(wrapper.emitted("select")).toEqual([[true]]);
+		});
+
 		it("makes the room link inert and hides the open button", () => {
 			const { wrapper } = setup({ room: arrangeable, index: 0, selectable: true });
 

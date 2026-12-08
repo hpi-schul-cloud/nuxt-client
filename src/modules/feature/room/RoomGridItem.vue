@@ -77,7 +77,7 @@
 					</div>
 				</div>
 			</component>
-			<div v-if="isSelectable" class="room-card-menu d-flex align-center" @click.stop>
+			<div v-if="isSelectable" class="room-card-menu d-flex align-center">
 				<VIcon
 					v-if="selected && showDragHandle && !arrangeDisabled"
 					:icon="mdiDrag"
@@ -241,6 +241,8 @@ const linkAttrs = computed(() =>
 // Focus goes to the checkbox, so keyboard users continue where the selection changed.
 const onCardBodyClick = (event: MouseEvent) => {
 	if (!isSelectable.value || props.arrangeDisabled) return;
+	// The checkbox reports its own change; a click on it must not toggle the selection a second time.
+	if (event.target instanceof Element && event.target.closest(".room-card-menu")) return;
 	emit("select", !props.selected);
 	const card = event.currentTarget instanceof HTMLElement ? event.currentTarget.closest(".room-grid-item") : null;
 	card?.querySelector<HTMLInputElement>("[data-testid='room-card-select'] input")?.focus();
