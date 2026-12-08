@@ -209,7 +209,7 @@ describe("@pages/RoomsDetails.page.vue", () => {
 			const { wrapper, router, roomStore, room } = setup({
 				allowedOperations: { accessRoom: true, deleteRoom: true },
 			});
-			roomStore.scheduleDeletion.mockResolvedValue({ undone: false, deleted: [room.id], failed: [] });
+			roomStore.scheduleDeletion.mockResolvedValue({ undone: false, deleted: [room.id], failed: [], unknown: [] });
 
 			await wrapper.getComponent({ name: "RoomMenu" }).vm.$emit("room:delete");
 			await flushPromises();
@@ -224,7 +224,7 @@ describe("@pages/RoomsDetails.page.vue", () => {
 				allowedOperations: { accessRoom: true, deleteRoom: true },
 				isArchived: true,
 			});
-			roomStore.scheduleDeletion.mockResolvedValue({ undone: false, deleted: [], failed: [] });
+			roomStore.scheduleDeletion.mockResolvedValue({ undone: false, deleted: [], failed: [], unknown: [] });
 
 			await wrapper.getComponent({ name: "RoomMenu" }).vm.$emit("room:delete");
 			await flushPromises();

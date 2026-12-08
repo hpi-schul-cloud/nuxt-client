@@ -1,4 +1,4 @@
-import { ROOM_DELETION_DELAY_MS, useRoomStore } from "./room.store";
+import { ROOM_DELETION_DELAY_MS, ROOM_DELETION_RECONCILE_MS, useRoomStore } from "./room.store";
 import { RoomCreateParams, RoomItem } from "@/types/room/Room";
 import {
 	createTestRoomStore,
@@ -271,7 +271,7 @@ describe("useRoomStore", () => {
 			await vi.advanceTimersByTimeAsync(ROOM_DELETION_DELAY_MS);
 
 			expect(roomApiMock.roomControllerDeleteRoom).toHaveBeenCalledWith(items[1].id);
-			await expect(outcome).resolves.toEqual({ undone: false, deleted: [items[1].id], failed: [] });
+			await expect(outcome).resolves.toEqual({ undone: false, deleted: [items[1].id], failed: [], unknown: [] });
 			expect(useNotificationStore().notifierItems).toHaveLength(0);
 		});
 
@@ -287,7 +287,7 @@ describe("useRoomStore", () => {
 
 			expect(store.rooms.map((room) => room.id)).toEqual(items.map((room) => room.id));
 			expect(roomApiMock.roomControllerDeleteRoom).not.toHaveBeenCalled();
-			await expect(outcome).resolves.toEqual({ undone: true, deleted: [], failed: [] });
+			await expect(outcome).resolves.toEqual({ undone: true, deleted: [], failed: [], unknown: [] });
 		});
 
 		it("deletes at once when the notification is closed", async () => {
@@ -324,7 +324,7 @@ describe("useRoomStore", () => {
 			const outcome = store.scheduleDeletion([{ id: items[0].id, name: items[0].name }]);
 			await vi.advanceTimersByTimeAsync(ROOM_DELETION_DELAY_MS);
 
-			await expect(outcome).resolves.toEqual({ undone: false, deleted: [], failed: [items[0].id] });
+			await expect(outcome).resolves.toEqual({ undone: false, deleted: [], failed: [items[0].id], unknown: [] });
 			expectNotification("error");
 			expect(store.rooms.map((room) => room.id)).toEqual(items.map((room) => room.id));
 		});
@@ -391,7 +391,7 @@ describe("useRoomStore", () => {
 			expect(ids(store.archivedRooms)).toEqual([archived[0].id, archived[2].id]);
 			lastNotification().action?.handler();
 
-			await expect(outcome).resolves.toEqual({ undone: true, deleted: [], failed: [] });
+			await expect(outcome).resolves.toEqual({ undone: true, deleted: [], failed: [], unknown: [] });
 			expect(ids(store.archivedRooms)).toEqual(ids(archived));
 			expect(ids(store.rooms)).toEqual(ids(items));
 		});
@@ -437,7 +437,7 @@ describe("useRoomStore", () => {
 			const outcome = store.scheduleDeletion(target(archived[0]));
 			await vi.advanceTimersByTimeAsync(ROOM_DELETION_DELAY_MS);
 
-			await expect(outcome).resolves.toEqual({ undone: false, deleted: [], failed: [archived[0].id] });
+			await expect(outcome).resolves.toEqual({ undone: false, deleted: [], failed: [archived[0].id], unknown: [] });
 			expect(roomApiMock.roomControllerGetArchivedRooms).toHaveBeenCalled();
 			expect(ids(store.archivedRooms)).toEqual(ids(archived));
 			expect(store.pendingDeletionIds.size).toBe(0);
@@ -457,8 +457,40 @@ describe("useRoomStore", () => {
 			expect(store.pendingDeletionIds.has(items[0].id)).toBe(true);
 
 			request.resolve(mockApiResponse<void>({ data: undefined }));
-			await expect(outcome).resolves.toEqual({ undone: false, deleted: [items[0].id], failed: [] });
+			await expect(outcome).resolves.toEqual({ undone: false, deleted: [items[0].id], failed: [], unknown: [] });
 			expect(store.pendingDeletionIds.size).toBe(0);
+		});
+
+		it("keeps a deleted room out of a list requested before its deletion completed", async () => {
+			const { store, items } = setupRooms();
+			const list = deferred<AxiosResponse<RoomListResponse>>();
+			roomApiMock.roomControllerGetRooms.mockReturnValue(list.promise);
+
+			const outcome = store.scheduleDeletion(target(items[0]));
+			const loading = store.fetchRooms();
+			await vi.advanceTimersByTimeAsync(ROOM_DELETION_DELAY_MS);
+			await outcome;
+			list.resolve(mockApiResponse<RoomListResponse>({ data: { data: items } }));
+			await loading;
+
+			expect(ids(store.rooms)).toEqual([items[1].id, items[2].id]);
+		});
+
+		it("keeps a deleted archived room out of an archived list requested before its deletion completed", async () => {
+			const { store } = setupRooms();
+			const archived = roomArchivedItemResponseFactory.buildList(2);
+			store.archivedRooms = [...archived];
+			const list = deferred<AxiosResponse<RoomArchivedListResponse>>();
+			roomApiMock.roomControllerGetArchivedRooms.mockReturnValue(list.promise);
+
+			const outcome = store.scheduleDeletion(target(archived[0]));
+			const loading = store.fetchArchivedRooms();
+			await vi.advanceTimersByTimeAsync(ROOM_DELETION_DELAY_MS);
+			await outcome;
+			list.resolve(mockApiResponse<RoomArchivedListResponse>({ data: { data: archived } }));
+			await loading;
+
+			expect(ids(store.archivedRooms)).toEqual([archived[1].id]);
 		});
 
 		it("sends each request once when the timer, the notification and pagehide all commit the deletion", async () => {
@@ -493,7 +525,12 @@ describe("useRoomStore", () => {
 			window.dispatchEvent(new Event("pagehide"));
 			request.resolve(mockApiResponse<void>({ data: undefined }));
 
-			await expect(outcome).resolves.toEqual({ undone: false, deleted: [items[0].id, items[1].id], failed: [] });
+			await expect(outcome).resolves.toEqual({
+				undone: false,
+				deleted: [items[0].id, items[1].id],
+				failed: [],
+				unknown: [],
+			});
 			expect(roomApiMock.roomControllerDeleteRoom).toHaveBeenCalledTimes(1);
 			expect(roomApiMock.roomControllerDeleteRoom).toHaveBeenCalledWith(items[0].id);
 			expect(fetchCallsFor(fetchMock, items[0].id)).toHaveLength(0);
@@ -515,26 +552,84 @@ describe("useRoomStore", () => {
 				const outcome = store.scheduleDeletion(target(items[1]));
 				window.dispatchEvent(new PageTransitionEvent("pagehide", { persisted: true }));
 
-				await expect(outcome).resolves.toEqual({ undone: false, deleted: [], failed: [items[1].id] });
+				await expect(outcome).resolves.toEqual({ undone: false, deleted: [], failed: [items[1].id], unknown: [] });
 				expectNotification("error");
 				expect(ids(store.rooms)).toEqual(ids(items));
 				expect(store.pendingDeletionIds.size).toBe(0);
 			});
 
-			it("settles deletions without an outcome and loads the lists again when the page is shown again", async () => {
-				vi.stubGlobal("fetch", vi.fn().mockReturnValue(new Promise(() => undefined)));
+			it("awaits outcomes arriving after the page is shown again", async () => {
+				const response = deferred<Response>();
+				vi.stubGlobal("fetch", vi.fn().mockReturnValue(response.promise));
 				const { store, items } = setupRooms();
 				mockLists([items[0], items[2]]);
 
 				const outcome = store.scheduleDeletion(target(items[1]));
 				window.dispatchEvent(new PageTransitionEvent("pagehide", { persisted: true }));
 				window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+				response.resolve(new Response(null, { status: 204 }));
 
-				await expect(outcome).resolves.toEqual({ undone: false, deleted: [items[1].id], failed: [] });
-				await vi.advanceTimersByTimeAsync(0);
+				await expect(outcome).resolves.toEqual({ undone: false, deleted: [items[1].id], failed: [], unknown: [] });
+				expect(store.pendingDeletionIds.size).toBe(0);
+			});
+
+			it("settles deletions still without an outcome as unknown and loads the lists from the server", async () => {
+				vi.stubGlobal("fetch", vi.fn().mockReturnValue(new Promise(() => undefined)));
+				const { store, items } = setupRooms();
+				mockLists(items);
+
+				const outcome = store.scheduleDeletion(target(items[1]));
+				window.dispatchEvent(new PageTransitionEvent("pagehide", { persisted: true }));
+				window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+				await vi.advanceTimersByTimeAsync(ROOM_DELETION_RECONCILE_MS);
+
+				await expect(outcome).resolves.toEqual({ undone: false, deleted: [], failed: [], unknown: [items[1].id] });
 				expect(store.pendingDeletionIds.size).toBe(0);
 				expect(roomApiMock.roomControllerGetRooms).toHaveBeenCalled();
 				expect(roomApiMock.roomControllerGetArchivedRooms).toHaveBeenCalled();
+				expect(ids(store.rooms)).toEqual(ids(items));
+			});
+
+			it("removes a room whose deletion succeeds after it was settled as unknown", async () => {
+				const response = deferred<Response>();
+				vi.stubGlobal("fetch", vi.fn().mockReturnValue(response.promise));
+				const { store, items } = setupRooms();
+				mockLists(items);
+
+				const outcome = store.scheduleDeletion(target(items[1]));
+				window.dispatchEvent(new PageTransitionEvent("pagehide", { persisted: true }));
+				window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+				await vi.advanceTimersByTimeAsync(ROOM_DELETION_RECONCILE_MS);
+				await outcome;
+				expect(ids(store.rooms)).toEqual(ids(items));
+
+				response.resolve(new Response(null, { status: 204 }));
+				await vi.advanceTimersByTimeAsync(0);
+				expect(ids(store.rooms)).toEqual([items[0].id, items[2].id]);
+
+				await store.fetchRooms();
+				expect(ids(store.rooms)).toEqual([items[0].id, items[2].id]);
+			});
+
+			it("reports a room whose deletion fails after it was settled as unknown", async () => {
+				const response = deferred<Response>();
+				vi.stubGlobal("fetch", vi.fn().mockReturnValue(response.promise));
+				const { store, items } = setupRooms();
+				mockLists(items);
+
+				const outcome = store.scheduleDeletion(target(items[1]));
+				window.dispatchEvent(new PageTransitionEvent("pagehide", { persisted: true }));
+				window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+				await vi.advanceTimersByTimeAsync(ROOM_DELETION_RECONCILE_MS);
+				await outcome;
+				roomApiMock.roomControllerGetRooms.mockClear();
+
+				response.resolve(new Response(null, { status: 500 }));
+				await vi.advanceTimersByTimeAsync(0);
+
+				expectNotification("error");
+				expect(roomApiMock.roomControllerGetRooms).toHaveBeenCalled();
+				expect(ids(store.rooms)).toEqual(ids(items));
 			});
 		});
 	});

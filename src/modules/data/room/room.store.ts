@@ -10,7 +10,16 @@ import { computed, Ref, ref } from "vue";
 /** How long a deletion can be undone before it is sent. */
 export const ROOM_DELETION_DELAY_MS = 10000;
 
-export type RoomDeletionOutcome = { undone: boolean; deleted: string[]; failed: string[] };
+/** How long, once the page is shown again from the back/forward cache, outcomes of deletions sent before are awaited. */
+export const ROOM_DELETION_RECONCILE_MS = 5000;
+
+export type RoomDeletionOutcome = {
+	undone: boolean;
+	deleted: string[];
+	failed: string[];
+	/** Sent, but no outcome arrived in time, e.g. after the back/forward cache; a later outcome is still handled. */
+	unknown: string[];
+};
 
 export const useRoomStore = defineStore("room-store", () => {
 	const PLURAL_COUNT = 2;
@@ -23,6 +32,8 @@ export const useRoomStore = defineStore("room-store", () => {
 
 	/** Rooms waiting for their deletion, from scheduling until their requests have completed; lists keep them hidden. */
 	const pendingDeletionIds = ref(new Set<string>());
+	/** Rooms known to be deleted. A list requested before their deletion completed may still contain them. */
+	const deletedRoomIds = new Set<string>();
 
 	// Remembers the rooms hidden from a list and the list's order including them, so undo puts every room back at its
 	// original place, also when several deletions overlap and are undone in any order.
@@ -31,7 +42,8 @@ export const useRoomStore = defineStore("room-store", () => {
 		let order: string[] = [];
 
 		// A loaded list still contains the rooms waiting for their deletion: remember them and hide them.
-		const load = (loaded: T[]) => {
+		const load = (response: T[]) => {
+			const loaded = response.filter((room) => !deletedRoomIds.has(room.id));
 			order = loaded.map((room) => room.id);
 			for (const room of loaded) if (pendingDeletionIds.value.has(room.id)) items.set(room.id, room);
 			list.value = loaded.filter((room) => !pendingDeletionIds.value.has(room.id));
@@ -60,7 +72,12 @@ export const useRoomStore = defineStore("room-store", () => {
 
 		const forget = (ids: string[]) => ids.forEach((id) => items.delete(id));
 
-		return { load, hide, restore, forget, has: (id: string) => items.has(id) };
+		const drop = (ids: string[]) => {
+			forget(ids);
+			list.value = list.value.filter((room) => !ids.includes(room.id));
+		};
+
+		return { load, hide, restore, forget, drop, has: (id: string) => items.has(id) };
 	};
 	const hiddenRooms = createHiddenRooms(rooms);
 	const hiddenArchivedRooms = createHiddenRooms(archivedRooms);
@@ -143,7 +160,7 @@ export const useRoomStore = defineStore("room-store", () => {
 	// the notification is closed, or when the page is hidden. Navigating inside the app does not stop it.
 	type PendingDeletion = {
 		rooms: { id: string; name: string }[];
-		/** scheduled: can be undone; committing: requests are sent; done: undone or every outcome handled. */
+		/** scheduled: can be undone; committing: requests are sent; done: undone, or settled with its outcomes. */
 		state: "scheduled" | "committing" | "done";
 		/** At most one request per room, whoever sends it: timer, notification or pagehide. */
 		requests: Map<string, Promise<boolean>>;
@@ -152,6 +169,8 @@ export const useRoomStore = defineStore("room-store", () => {
 		timer: ReturnType<typeof setTimeout>;
 		closeNotification: () => void;
 		settle: (outcome: RoomDeletionOutcome) => void;
+		/** Resolves with the outcome once the deletion is settled. */
+		finished: Promise<RoomDeletionOutcome>;
 	};
 	const pendingDeletions = new Set<PendingDeletion>();
 
@@ -192,7 +211,7 @@ export const useRoomStore = defineStore("room-store", () => {
 		pendingDeletions.delete(pending);
 		const from = showAgain(pending.rooms.map(({ id }) => id));
 		if (from.unknown) void reloadLists({ rooms: true, archived: true });
-		pending.settle({ undone: true, deleted: [], failed: [] });
+		pending.settle({ undone: true, deleted: [], failed: [], unknown: [] });
 	};
 
 	// Sent with keepalive, so the request outlives the page.
@@ -219,24 +238,50 @@ export const useRoomStore = defineStore("room-store", () => {
 		return request;
 	};
 
-	// The rooms stay hidden until every request has completed. reload: false when the caller reloads the lists itself.
+	const markDeleted = (ids: string[]) => {
+		ids.forEach((id) => deletedRoomIds.add(id));
+		unhide(ids);
+		hiddenRooms.drop(ids);
+		hiddenArchivedRooms.drop(ids);
+	};
+
+	const notifyDeletionFailed = (failed: string[]) =>
+		notifyError(t("pages.rooms.deletion.failed", { count: failed.length }, failed.length));
+
+	// An outcome that arrives after its deletion was settled without it: a deleted room leaves the lists, which may show
+	// it again since they were reloaded; a room that was not deleted is reported, and the lists show it after a reload.
+	const handleLateOutcome = (roomId: string, request: Promise<boolean> | undefined) =>
+		void request?.then(async (success) => {
+			if (success) {
+				markDeleted([roomId]);
+				return;
+			}
+			notifyDeletionFailed([roomId]);
+			await reloadLists({ rooms: true, archived: true });
+		});
+
+	// The rooms stay hidden until every request has completed, or, after the back/forward cache, until their outcomes are
+	// given up on. reload: false when the caller reloads the lists itself.
 	const finishDeletion = async (pending: PendingDeletion, options: { reload: boolean }) => {
 		if (pending.state === "done") return;
 		pending.state = "done";
 		pendingDeletions.delete(pending);
 		const ids = pending.rooms.map(({ id }) => id);
-		// A room without a result only occurs after returning from the back/forward cache; the lists are reloaded then.
+		const deleted = ids.filter((id) => pending.results.get(id) === true);
 		const failed = ids.filter((id) => pending.results.get(id) === false);
-		const deleted = ids.filter((id) => !failed.includes(id));
-		unhide(deleted);
-		hiddenRooms.forget(deleted);
-		hiddenArchivedRooms.forget(deleted);
-		if (failed.length > 0) {
-			notifyError(t("pages.rooms.deletion.failed", { count: failed.length }, failed.length));
-			const from = showAgain(failed);
-			if (options.reload) await reloadLists({ rooms: true, archived: from.archived || from.unknown });
+		const unknown = ids.filter((id) => !pending.results.has(id));
+		markDeleted(deleted);
+		// Whether these rooms still exist is left to the lists loaded from the server; their outcomes count on arrival.
+		unhide(unknown);
+		hiddenRooms.forget(unknown);
+		hiddenArchivedRooms.forget(unknown);
+		unknown.forEach((id) => handleLateOutcome(id, pending.requests.get(id)));
+		const from = showAgain(failed);
+		if (failed.length > 0) notifyDeletionFailed(failed);
+		if (options.reload && (failed.length > 0 || unknown.length > 0)) {
+			await reloadLists({ rooms: true, archived: from.archived || from.unknown || unknown.length > 0 });
 		}
-		pending.settle({ undone: false, deleted, failed });
+		pending.settle({ undone: false, deleted, failed, unknown });
 	};
 
 	const commitDeletion = async (pending: PendingDeletion, options: { onPageHide: boolean } = { onPageHide: false }) => {
@@ -249,46 +294,48 @@ export const useRoomStore = defineStore("room-store", () => {
 	};
 
 	/** Hides the rooms and deletes them after a delay unless the deletion is undone. Resolves once it is decided. */
-	const scheduleDeletion = (targets: { id: string; name: string }[]) =>
-		new Promise<RoomDeletionOutcome>((resolve) => {
-			const fresh = targets.filter((target) => !pendingDeletionIds.value.has(target.id));
-			if (fresh.length === 0) {
-				resolve({ undone: false, deleted: [], failed: [] });
-				return;
-			}
-			const ids = new Set(fresh.map((target) => target.id));
-			hiddenRooms.hide(ids);
-			hiddenArchivedRooms.hide(ids);
-			pendingDeletionIds.value = new Set([...pendingDeletionIds.value, ...ids]);
+	const scheduleDeletion = (targets: { id: string; name: string }[]): Promise<RoomDeletionOutcome> => {
+		const fresh = targets.filter((target) => !pendingDeletionIds.value.has(target.id));
+		if (fresh.length === 0) return Promise.resolve({ undone: false, deleted: [], failed: [], unknown: [] });
 
-			const pending: PendingDeletion = {
-				rooms: fresh,
-				state: "scheduled",
-				requests: new Map(),
-				results: new Map(),
-				timer: setTimeout(() => void commitDeletion(pending), ROOM_DELETION_DELAY_MS),
-				closeNotification: () => undefined,
-				settle: resolve,
-			};
-			pendingDeletions.add(pending);
-			const text =
-				fresh.length === 1
-					? t("pages.rooms.deletion.pendingOne", { name: fresh[0].name })
-					: t("pages.rooms.deletion.pendingMany", { count: fresh.length }, fresh.length);
-			pending.closeNotification = useNotificationStore().notify({
-				text,
-				status: "success",
-				autoClose: false,
-				action: { text: t("common.actions.undo"), handler: () => undoDeletion(pending) },
-				// Closing the notification confirms the deletion right away.
-				onClose: () => void commitDeletion(pending),
-			});
+		const ids = new Set(fresh.map((target) => target.id));
+		hiddenRooms.hide(ids);
+		hiddenArchivedRooms.hide(ids);
+		pendingDeletionIds.value = new Set([...pendingDeletionIds.value, ...ids]);
+
+		let settle: PendingDeletion["settle"] = () => undefined;
+		const finished = new Promise<RoomDeletionOutcome>((resolve) => (settle = resolve));
+		const pending: PendingDeletion = {
+			rooms: fresh,
+			state: "scheduled",
+			requests: new Map(),
+			results: new Map(),
+			timer: setTimeout(() => void commitDeletion(pending), ROOM_DELETION_DELAY_MS),
+			closeNotification: () => undefined,
+			settle,
+			finished,
+		};
+		pendingDeletions.add(pending);
+		const text =
+			fresh.length === 1
+				? t("pages.rooms.deletion.pendingOne", { name: fresh[0].name })
+				: t("pages.rooms.deletion.pendingMany", { count: fresh.length }, fresh.length);
+		pending.closeNotification = useNotificationStore().notify({
+			text,
+			status: "success",
+			autoClose: false,
+			action: { text: t("common.actions.undo"), handler: () => undoDeletion(pending) },
+			// Closing the notification confirms the deletion right away.
+			onClose: () => void commitDeletion(pending),
 		});
+		return finished;
+	};
 
 	// pagehide may be the last chance to send anything, also when the page only enters the back/forward cache
 	// (event.persisted): the deletion was intended, so every request not sent yet goes out with keepalive. The state is
-	// kept, so if the page lives on the outcomes are handled as usual. On pageshow from the cache, deletions whose
-	// outcome never arrived count as done and the lists are reloaded, so nothing waits forever or stays hidden.
+	// kept, so if the page lives on the outcomes are handled as usual. On pageshow from the cache, outcomes are awaited
+	// for a while; deletions still without one are settled with those rooms as unknown, not as deleted, and the lists are
+	// reloaded from the server, so nothing waits forever or stays hidden. Outcomes arriving later are still handled.
 	const sendPendingDeletionsOnPageHide = () => {
 		for (const pending of [...pendingDeletions]) {
 			if (pending.state === "scheduled") void commitDeletion(pending, { onPageHide: true });
@@ -298,7 +345,15 @@ export const useRoomStore = defineStore("room-store", () => {
 	const reconcileDeletionsOnPageShow = async (event: PageTransitionEvent) => {
 		const committing = [...pendingDeletions].filter((pending) => pending.state === "committing");
 		if (!event.persisted || committing.length === 0) return;
-		await Promise.all(committing.map((pending) => finishDeletion(pending, { reload: false })));
+		let timer: ReturnType<typeof setTimeout> | undefined;
+		await Promise.race([
+			Promise.all(committing.map((pending) => pending.finished)),
+			new Promise<void>((resolve) => (timer = setTimeout(resolve, ROOM_DELETION_RECONCILE_MS))),
+		]);
+		clearTimeout(timer);
+		const unsettled = committing.filter((pending) => pending.state !== "done");
+		if (unsettled.length === 0) return;
+		await Promise.all(unsettled.map((pending) => finishDeletion(pending, { reload: false })));
 		await reloadLists({ rooms: true, archived: true });
 	};
 	if (typeof window !== "undefined") {

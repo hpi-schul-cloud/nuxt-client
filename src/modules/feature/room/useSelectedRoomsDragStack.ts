@@ -3,7 +3,8 @@ import { onScopeDispose } from "vue";
 const MAX_LAYERS = 2;
 const GHOST_SELECTOR = ".room-grid-item.sortable-fallback";
 
-// Copies of selected room cards that only show what is being dragged; nothing in them can be found or focused.
+// Copies of selected room cards that only show what is being dragged; their container is inert, so nothing in them can
+// be found or focused, and the copies carry no ids or test ids.
 const toLayer = (source: HTMLElement, depth: number) => {
 	const layer = source.cloneNode(true) as HTMLElement;
 	for (const element of [layer, ...layer.querySelectorAll<HTMLElement>("*")]) {
@@ -39,6 +40,8 @@ export const useSelectedRoomsDragStack = () => {
 		const container = document.createElement("div");
 		container.className = "room-drag-stack";
 		container.setAttribute("aria-hidden", "true");
+		// inert also takes the cloned checkboxes and buttons out of the tab order and away from pointer interaction.
+		container.setAttribute("inert", "");
 		// The deepest card first, so the nearest one is painted above it.
 		sources
 			.map((source, index) => toLayer(source, index + 1))

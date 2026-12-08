@@ -66,6 +66,8 @@ describe("useSelectedRoomsDragStack", () => {
 		const [layer] = layers();
 		expect(layer.querySelector("[id], [data-testid], [data-room-id], [tabindex]")).toBeNull();
 		expect(layer.hasAttribute("data-testid")).toBe(false);
+		// Native controls such as the selection checkboxes stay focusable without a tabindex; inert excludes them.
+		expect(layer.closest(".room-drag-stack")?.hasAttribute("inert")).toBe(true);
 	});
 
 	it("shows no stack for a single selected room", () => {
