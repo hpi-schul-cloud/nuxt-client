@@ -965,6 +965,7 @@ export default {
 		"Das Etikett der Karte wurde nicht übernommen (Abschnitt: {section}, Karte: {card})",
 	"feature-board-import.dialog.notes.connectionsLeftOut":
 		"Die Verbindungen zwischen den Karten wurden nicht übernommen.",
+	"feature-board-import.dialog.notes.element.location": "Ort",
 	"feature-board-import.dialog.notes.element.other": "Inhalt ({kind})",
 	"feature-board-import.dialog.notes.elementLeftOut":
 		"{element} nicht übernommen (Abschnitt: {section}, Karte: {card})",
