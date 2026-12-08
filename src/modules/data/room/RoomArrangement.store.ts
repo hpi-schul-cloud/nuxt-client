@@ -236,7 +236,10 @@ export const useRoomArrangementStore = defineStore("room-arrangement-store", () 
 		return [...arrangement.ungroupedRoomIds, ...arrangement.groups.flatMap((group) => group.roomIds)];
 	});
 
-	const unknownRoomIds = computed(() => arrangedRoomIds.value.filter((id) => !roomsById.value.has(id)));
+	// Rooms waiting for their deletion are hidden from the room list, but not unknown.
+	const unknownRoomIds = computed(() =>
+		arrangedRoomIds.value.filter((id) => !roomsById.value.has(id) && !roomStore.pendingDeletionIds.has(id))
+	);
 
 	const view = computed<RoomArrangementView | undefined>(() => {
 		const arrangement = working.value;
@@ -300,8 +303,12 @@ export const useRoomArrangementStore = defineStore("room-arrangement-store", () 
 		const loadId = ++latestLoadId;
 		const requestEpoch = epoch;
 
-		arrangementStatus.value = "loading";
-		roomsStatus.value = "loading";
+		// A refresh keeps the loaded state, so editing and undo stay possible meanwhile; the revision decides whether its
+		// result is applied.
+		if (!isReady.value) {
+			arrangementStatus.value = "loading";
+			roomsStatus.value = "loading";
+		}
 
 		const [roomsLoaded, arrangement] = await Promise.all([
 			silent ? roomStore.fetchRooms({ silent }) : roomStore.fetchRooms(),

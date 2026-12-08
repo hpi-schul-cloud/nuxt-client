@@ -1,3 +1,4 @@
+import { useRoomStore } from "./room.store";
 import { MAX_ROOM_GROUPS, ROOM_ARRANGEMENT_REQUEST_TIMEOUT_MS, useRoomArrangementStore } from "./RoomArrangement.store";
 import { useI18nGlobal } from "@/plugins/i18n";
 import { RoomItem } from "@/types/room/Room";
@@ -107,6 +108,33 @@ describe("useRoomArrangementStore", () => {
 			expect(store.view?.ungrouped.map((r) => r.id)).toEqual([rooms[0].id]);
 			expect(store.view?.groups.map((g) => g.rooms.map((r) => r.id))).toEqual([[rooms[1].id, rooms[2].id], []]);
 			expect(useNotificationStore().notify).not.toHaveBeenCalled();
+		});
+
+		it("keeps editing possible while a loaded overview is refreshed", async () => {
+			const { store } = await setupLoaded();
+			const list = deferred<AxiosResponse<RoomListResponse>>();
+			roomApi.roomControllerGetRooms.mockReturnValue(list.promise);
+
+			const refresh = store.loadOverview({ silent: true });
+
+			expect(store.isReady).toBe(true);
+			expect(store.canEdit).toBe(true);
+			list.resolve(respond<RoomListResponse>({ data: rooms }));
+			await expect(refresh).resolves.toBe(true);
+		});
+
+		it("does not load again for rooms that are waiting for their deletion", async () => {
+			vi.useFakeTimers();
+			const { store } = await setupLoaded();
+			void useRoomStore().scheduleDeletion([{ id: rooms[1].id, name: rooms[1].name }]);
+			roomApi.roomControllerGetRooms.mockClear();
+
+			await store.loadOverview();
+
+			expect(roomApi.roomControllerGetRooms).toHaveBeenCalledTimes(1);
+			useRoomStore().$dispose();
+			vi.clearAllTimers();
+			vi.useRealTimers();
 		});
 
 		it("keeps empty groups", async () => {
@@ -483,7 +511,7 @@ describe("useRoomArrangementStore", () => {
 		});
 	});
 
-	describe("round 3 commands", () => {
+	describe("bulk commands", () => {
 		it("collapses all groups with one request", async () => {
 			const { store } = await setupLoaded();
 
@@ -700,7 +728,7 @@ describe("useRoomArrangementStore", () => {
 		});
 	});
 
-	describe("round 6", () => {
+	describe("group order undo and preferences", () => {
 		it("offers undo for a group move and restores the previous order", async () => {
 			const { store, initial } = await setupLoaded();
 			const swapped = { ...initial, revision: 4, groups: [initial.groups[1], initial.groups[0]] };
