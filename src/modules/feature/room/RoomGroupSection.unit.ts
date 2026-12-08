@@ -287,7 +287,7 @@ describe("RoomGroupSection", () => {
 		});
 	});
 
-	describe("round 4 header", () => {
+	describe("header", () => {
 		it("reads name and room count from the accordion button, with a leading decorative chevron", () => {
 			const rooms = roomItemFactory.buildList(3);
 			setup({ rooms, group: group({ name: "Mathematik", rooms }) });
@@ -313,7 +313,7 @@ describe("RoomGroupSection", () => {
 		});
 	});
 
-	describe("round 5", () => {
+	describe("select all and section headings", () => {
 		const arrangeable = { arrangeRooms: true } as unknown as RoomItemResponseAllowedOperations;
 		const mountSelecting = (rooms: RoomItem[], selectedRoomIds: string[]) =>
 			mount(RoomGroupSection, {
@@ -393,7 +393,7 @@ describe("RoomGroupSection", () => {
 		});
 	});
 
-	describe("round 6", () => {
+	describe("selection counts", () => {
 		const arrangeable = { arrangeRooms: true } as unknown as RoomItemResponseAllowedOperations;
 		const mountSelecting = (rooms: RoomItem[], selectedRoomIds: string[], collapsed = false) =>
 			mount(RoomGroupSection, {

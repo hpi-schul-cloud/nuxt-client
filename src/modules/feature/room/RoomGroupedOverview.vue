@@ -44,7 +44,7 @@
 			<RoomGroupsOnboardingLine
 				v-if="isOnboardingVisible"
 				class="mb-4"
-				:disabled="!isReady"
+				:disabled="!canEdit"
 				@add="openCreateDialog(onboardingAddSelector)"
 				@dismiss="dismissOnboarding"
 			/>
@@ -666,7 +666,15 @@ const performDelete = async (group: RoomGroupView, disableFutureConfirmation: bo
 	deleteDialog.isDeleting = false;
 
 	if (!result.success) {
-		if (result.failure !== "busy") deleteDialog.isOpen = false;
+		if (result.failure === "busy") return;
+		// The menu item that started the deletion is gone: focus returns to the group, or a fallback if it no longer exists.
+		pendingFocusSelector = groupMenuSelector(group.id);
+		if (withDialog) {
+			deleteDialog.isOpen = false;
+		} else {
+			await applyPendingFocus();
+			pendingFocusSelector = undefined;
+		}
 		return;
 	}
 

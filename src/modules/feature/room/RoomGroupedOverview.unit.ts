@@ -3,6 +3,7 @@ import RoomGroupDeleteDialog from "./RoomGroupDeleteDialog.vue";
 import RoomGroupedOverview from "./RoomGroupedOverview.vue";
 import RoomGroupNameDialog from "./RoomGroupNameDialog.vue";
 import RoomGroupSection from "./RoomGroupSection.vue";
+import RoomGroupsOnboardingLine from "./RoomGroupsOnboardingLine.vue";
 import RoomMoveDialog from "./RoomMoveDialog.vue";
 import { RoomItem } from "@/types/room/Room";
 import { askDeletion, askDeletionForItem } from "@/utils/confirmation-dialog.utils";
@@ -212,7 +213,6 @@ describe("RoomGroupedOverview", () => {
 			});
 
 			expect(wrapper.find("[data-testid='room-groups-load-error']").exists()).toBe(true);
-			expect(wrapper.find("[data-testid='room-group-add']").exists()).toBe(false);
 			expect(wrapper.findAll("[data-testid^='board-grid-item-']")).toHaveLength(3);
 			expect(wrapper.find("[data-testid='room-group-grid']").exists()).toBe(false);
 
@@ -448,6 +448,41 @@ describe("RoomGroupedOverview", () => {
 				expect(focusedGroup?.getAttribute("data-group-id")).toBe(groupA.id);
 			});
 
+			it.each([
+				{ withDialog: true, confirmGroupDeletion: true },
+				{ withDialog: false, confirmGroupDeletion: false },
+			])(
+				"returns focus to the group menu when deleting fails (dialog: $withDialog)",
+				async ({ withDialog, confirmGroupDeletion }) => {
+					await setup({ confirmGroupDeletion });
+					arrangementApi.roomArrangementControllerDeleteGroup.mockRejectedValue(
+						new AxiosError("Server Error", "ERR_BAD_RESPONSE", undefined, undefined, {
+							status: 500,
+							statusText: "",
+							headers: {},
+							config: { headers: new AxiosHeaders() },
+							data: { code: 500, type: "INTERNAL", title: "", message: "" },
+						})
+					);
+					(document.activeElement as HTMLElement | null)?.blur();
+
+					sections()[1].vm.$emit("delete");
+					await flushPromises();
+					const dialog = wrapper?.findComponent(RoomGroupDeleteDialog);
+					if (withDialog) {
+						dialog?.vm.$emit("confirm", false);
+						await flushPromises();
+						dialog?.vm.$emit("after-leave");
+						await flushPromises();
+					}
+
+					expect(dialog?.props("modelValue")).toBe(false);
+					const focusedGroup = document.activeElement?.closest("[data-group-id]");
+					expect(document.activeElement?.getAttribute("data-testid")).toBe("room-group-menu");
+					expect(focusedGroup?.getAttribute("data-group-id")).toBe(groupA.id);
+				}
+			);
+
 			it("returns focus to the room menu after cancelling the move dialog", async () => {
 				await setup();
 
@@ -560,6 +595,16 @@ describe("RoomGroupedOverview", () => {
 			expect(wrapper?.findComponent(RoomGroupNameDialog).props("modelValue")).toBe(false);
 			expect(arrangementApi.roomArrangementControllerUpdateGroup).toHaveBeenCalledTimes(1);
 			expect(arrangementApi.roomArrangementControllerUpdateGroupOrder).not.toHaveBeenCalled();
+		});
+
+		it("disables the first-run hint, so dismissing it is not silently dropped", async () => {
+			await setup({ groupingHintDismissed: false });
+			arrangementApi.roomArrangementControllerUpdateGroup.mockReturnValue(keepPending());
+
+			sections()[1].vm.$emit("toggle", true);
+			await flushPromises();
+
+			expect(wrapper?.findComponent(RoomGroupsOnboardingLine).props("disabled")).toBe(true);
 		});
 
 		it("keeps the delete dialog open and not dismissible until the request finished", async () => {
@@ -1076,7 +1121,7 @@ describe("RoomGroupedOverview", () => {
 		});
 	});
 
-	describe("round 4", () => {
+	describe("first-run hint and selection mode", () => {
 		it("uses the standard information alert for the first-run hint", async () => {
 			await setup({ ungroupedRoomIds: rooms.map((room) => room.id), groups: [] });
 
@@ -1085,7 +1130,7 @@ describe("RoomGroupedOverview", () => {
 			expect(hint?.classes()).toContain("v-alert");
 		});
 
-		it("hides the first-run hint for this page session and moves focus to adding a group", async () => {
+		it("dismisses the first-run hint for good and moves focus to starting the selection", async () => {
 			await setup({ ungroupedRoomIds: rooms.map((room) => room.id), groups: [] });
 
 			await wrapper?.get("[data-testid='room-groups-onboarding-dismiss'] input").setValue(true);
@@ -1119,7 +1164,7 @@ describe("RoomGroupedOverview", () => {
 		});
 	});
 
-	describe("round 5", () => {
+	describe("first-run guidance and selection hints", () => {
 		const setWindowWidth = (width: number) =>
 			Object.defineProperty(window, "innerWidth", { writable: true, configurable: true, value: width });
 
@@ -1148,7 +1193,7 @@ describe("RoomGroupedOverview", () => {
 			]);
 		});
 
-		it("selects all arrangeable rooms of a section and disables adding groups while selecting", async () => {
+		it("selects all arrangeable rooms of a section and reports the selection so the page disables adding groups", async () => {
 			await setup();
 			wrapper?.vm.startSelection();
 			await flushPromises();
@@ -1157,7 +1202,7 @@ describe("RoomGroupedOverview", () => {
 
 			expect(wrapper?.get("[data-testid='room-selection-move']").attributes("disabled")).toBeUndefined();
 			expect(wrapper?.findAll(".room-grid-item--selected")).toHaveLength(2);
-			expect(wrapper?.find("[data-testid='room-group-add']").exists()).toBe(false);
+			expect(wrapper?.emitted("selection-change")?.at(-1)).toEqual([true]);
 		});
 
 		it("shows a hint only when something blocks an action", async () => {
@@ -1173,7 +1218,7 @@ describe("RoomGroupedOverview", () => {
 			expect(wrapper?.find("[data-testid='room-selection-hint']").exists()).toBe(false);
 		});
 
-		it("shows no hint and keeps the toolbar sticky on phones", async () => {
+		it("shows no selection hint on phones", async () => {
 			setWindowWidth(400);
 			rooms.forEach((room) => {
 				room.allowedOperations = { ...arrangeable, archiveRoom: true, deleteRoom: true };
@@ -1184,11 +1229,11 @@ describe("RoomGroupedOverview", () => {
 
 			await wrapper!.get("[data-testid='room-selection-all'] input").setValue(true);
 			expect(wrapper?.find("[data-testid='room-selection-hint']").exists()).toBe(false);
-			expect(wrapper?.get("[data-testid='room-selection-band']").classes()).toContain("room-selection-band");
+			expect(wrapper?.find("[data-testid='room-selection-band']").exists()).toBe(true);
 		});
 	});
 
-	describe("round 5 addendum", () => {
+	describe("focus after the create dialog closes", () => {
 		const cancelNameDialog = async () => {
 			const dialog = wrapper?.findComponent(RoomGroupNameDialog);
 			dialog?.vm.$emit("cancel");
@@ -1220,14 +1265,7 @@ describe("RoomGroupedOverview", () => {
 		});
 	});
 
-	describe("round 6", () => {
-		it("hides the bottom add row while the first-run line is shown", async () => {
-			await setup({ ungroupedRoomIds: rooms.map((room) => room.id), groups: [] });
-
-			expect(wrapper?.find("[data-testid='room-groups-onboarding']").exists()).toBe(true);
-			expect(wrapper?.find("[data-testid='room-group-add']").exists()).toBe(false);
-		});
-
+	describe("group menu undo and first-run hint preferences", () => {
 		it("offers undo after moving a group via its menu", async () => {
 			const { server } = await setup();
 
@@ -1279,7 +1317,6 @@ describe("RoomGroupedOverview", () => {
 			await setup({ ungroupedRoomIds: rooms.map((room) => room.id), groups: [], groupingHintDismissed: true });
 
 			expect(wrapper?.find("[data-testid='room-groups-onboarding']").exists()).toBe(false);
-			expect(wrapper?.find("[data-testid='room-group-add']").exists()).toBe(false);
 		});
 	});
 
