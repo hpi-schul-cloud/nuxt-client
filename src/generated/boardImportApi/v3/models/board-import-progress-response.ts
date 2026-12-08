@@ -14,10 +14,14 @@
 
 
 
-export interface TeamCreateRoomResponse {
+export interface BoardImportProgressResponse {
     /**
-     * The id of the exported room.
+     * The number of sections, cards and files that the import processes.
      */
-    'roomId': string;
+    'total': number;
+    /**
+     * The number of sections, cards and files that the import has processed.
+     */
+    'imported': number;
 }
 

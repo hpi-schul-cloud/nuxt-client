@@ -1,0 +1,122 @@
+import { formatBytes } from "@/utils/fileSize";
+import { BoardImportJobFailureReason, BoardImportNoteResponse, BoardImportNoteType } from "@api-board-import";
+import { useI18n } from "vue-i18n";
+
+// Must match the limit of the Edumaps source in the server.
+export const MAX_FILE_SIZE_BYTES = 2 * 1024 * 1024;
+
+const FILE_TOO_LARGE_ERROR_TYPE = "BOARD_IMPORT_FILE_TOO_LARGE";
+
+const errorTypeKeys: Record<string, string> = {
+	BOARD_IMPORT_EDUMAPS_FILE_NOT_JSON: "feature-board-import.dialog.fileRejected.notJson",
+	BOARD_IMPORT_EDUMAPS_FORMAT_VERSION_NOT_SUPPORTED:
+		"feature-board-import.dialog.fileRejected.formatVersionNotSupported",
+	BOARD_IMPORT_EDUMAPS_MAP_TITLE_MISSING: "feature-board-import.dialog.fileRejected.mapTitleMissing",
+	BOARD_IMPORT_EDUMAPS_MAP_TYPE_NOT_SUPPORTED: "feature-board-import.dialog.fileRejected.mapTypeNotSupported",
+	BOARD_IMPORT_LINK_INVALID: "feature-board-import.dialog.linkRejected.invalid",
+	BOARD_IMPORT_SOURCE_UNKNOWN: "feature-board-import.dialog.linkRejected.sourceUnknown",
+	BOARD_IMPORT_SOURCE_DISABLED: "feature-board-import.dialog.linkRejected.sourceDisabled",
+};
+
+// Other reasons are internal and get the general text with the reason code.
+const failureReasonKeys: Partial<Record<BoardImportJobFailureReason, string>> = {
+	[BoardImportJobFailureReason.SOURCE_NOT_READABLE]: "feature-board-import.dialog.failure.sourceNotReadable",
+	[BoardImportJobFailureReason.SOURCE_BOARD_TYPE_NOT_SUPPORTED]:
+		"feature-board-import.dialog.failure.sourceBoardTypeNotSupported",
+	[BoardImportJobFailureReason.SOURCE_RESPONSE_TOO_LARGE]: "feature-board-import.dialog.failure.sourceTooLarge",
+	[BoardImportJobFailureReason.SOURCE_FILE_NOT_READABLE]: "feature-board-import.dialog.failure.sourceFileNotReadable",
+	[BoardImportJobFailureReason.BOARD_API_FORBIDDEN]: "feature-board-import.dialog.failure.forbidden",
+	[BoardImportJobFailureReason.MAX_DURATION]: "feature-board-import.dialog.failure.maxDuration",
+};
+
+const elementKeys: Record<string, string> = {
+	link: "components.cardElement.LinkElement",
+	file: "components.cardElement.fileElement",
+	"video-conference": "components.cardElement.videoConferenceElement",
+	"collaborative-text": "components.cardElement.collaborativeTextEditorElement",
+	location: "feature-board-import.dialog.notes.element.location",
+};
+
+// The texts of these notes name the place of the note. A text uses only the parameters that it needs.
+const placedNoteKeys: Partial<Record<BoardImportNoteType, string>> = {
+	[BoardImportNoteType.SECTION_DESCRIPTION_LEFT_OUT]: "feature-board-import.dialog.notes.sectionDescriptionLeftOut",
+	[BoardImportNoteType.CARD_LABEL_LEFT_OUT]: "feature-board-import.dialog.notes.cardLabelLeftOut",
+	[BoardImportNoteType.ACCESS_RESTRICTION_LEFT_OUT]: "feature-board-import.dialog.notes.cardAccessRestrictionLeftOut",
+	[BoardImportNoteType.ELEMENT_LEFT_OUT]: "feature-board-import.dialog.notes.elementLeftOut",
+	[BoardImportNoteType.ELEMENT_SIMPLIFIED]: "feature-board-import.dialog.notes.elementSimplified",
+	[BoardImportNoteType.FILE_REPLACED_BY_LINK]: "feature-board-import.dialog.notes.fileReplacedByLink",
+};
+
+export const useBoardImportMessages = () => {
+	const { t } = useI18n();
+
+	const getFailureMessage = (reason?: BoardImportJobFailureReason): string => {
+		const key = reason ? failureReasonKeys[reason] : undefined;
+		if (key) return t(key);
+		if (reason) return t("feature-board-import.dialog.failure.other", { reason });
+
+		return t("feature-board-import.dialog.failure.unknown");
+	};
+
+	const getFileTooLargeMessage = (): string =>
+		t("feature-board-import.dialog.fileTooLarge", { maxSize: formatBytes(MAX_FILE_SIZE_BYTES) });
+
+	const getErrorMessage = (errorType?: string): string | undefined => {
+		if (errorType === FILE_TOO_LARGE_ERROR_TYPE) return getFileTooLargeMessage();
+		const key = errorType ? errorTypeKeys[errorType] : undefined;
+
+		return key ? t(key) : undefined;
+	};
+
+	const getElementName = (note: BoardImportNoteResponse): string => {
+		const key = note.elementType ? elementKeys[note.elementType] : undefined;
+		if (key) return t(key);
+
+		const kind = note.elementKind || note.elementType || "";
+
+		return t("feature-board-import.dialog.notes.element.other", { kind });
+	};
+
+	const getNoteMessage = (note: BoardImportNoteResponse): string => {
+		if (note.type === BoardImportNoteType.BOARD_TITLE_SHORTENED) {
+			return t("feature-board-import.dialog.notes.boardTitleShortened");
+		}
+		if (note.type === BoardImportNoteType.BOARD_TITLE_REPLACED) {
+			return t("feature-board-import.dialog.notes.boardTitleReplaced");
+		}
+		if (note.type === BoardImportNoteType.BOARD_DESCRIPTION_LEFT_OUT) {
+			return t("feature-board-import.dialog.notes.boardDescriptionLeftOut");
+		}
+		if (note.type === BoardImportNoteType.TEXT_FORMATTING_LOST) {
+			return t("feature-board-import.dialog.notes.textFormattingLost");
+		}
+		if (note.type === BoardImportNoteType.MAP_VIEW_LEFT_OUT) {
+			return t("feature-board-import.dialog.notes.mapViewLeftOut");
+		}
+		if (note.type === BoardImportNoteType.FREE_ARRANGEMENT_LEFT_OUT) {
+			return t("feature-board-import.dialog.notes.freeArrangementLeftOut");
+		}
+		if (note.type === BoardImportNoteType.CONNECTIONS_LEFT_OUT) {
+			return t("feature-board-import.dialog.notes.connectionsLeftOut");
+		}
+		// A card title is also sent for a card without title, so only a note for a section has none.
+		const isSectionAccessNote =
+			note.type === BoardImportNoteType.ACCESS_RESTRICTION_LEFT_OUT && note.cardTitle === undefined;
+		const placedNoteKey = isSectionAccessNote
+			? "feature-board-import.dialog.notes.sectionAccessRestrictionLeftOut"
+			: placedNoteKeys[note.type];
+		if (placedNoteKey) {
+			const withoutTitle = t("feature-board-import.dialog.notes.withoutTitle");
+
+			return t(placedNoteKey, {
+				element: getElementName(note),
+				section: note.sectionTitle || withoutTitle,
+				card: note.cardTitle || withoutTitle,
+			});
+		}
+
+		return t("feature-board-import.dialog.notes.other", { type: note.type });
+	};
+
+	return { getFailureMessage, getNoteMessage, getErrorMessage, getFileTooLargeMessage };
+};
