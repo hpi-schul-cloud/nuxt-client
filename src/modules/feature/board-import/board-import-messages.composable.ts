@@ -12,7 +12,6 @@ const errorTypeKeys: Record<string, string> = {
 	BOARD_IMPORT_EDUMAPS_FORMAT_VERSION_NOT_SUPPORTED:
 		"feature-board-import.dialog.fileRejected.formatVersionNotSupported",
 	BOARD_IMPORT_EDUMAPS_MAP_TITLE_MISSING: "feature-board-import.dialog.fileRejected.mapTitleMissing",
-	BOARD_IMPORT_EDUMAPS_MAP_TYPE_NOT_SUPPORTED: "feature-board-import.dialog.fileRejected.mapTypeNotSupported",
 	BOARD_IMPORT_LINK_INVALID: "feature-board-import.dialog.linkRejected.invalid",
 	BOARD_IMPORT_SOURCE_UNKNOWN: "feature-board-import.dialog.linkRejected.sourceUnknown",
 	BOARD_IMPORT_SOURCE_DISABLED: "feature-board-import.dialog.linkRejected.sourceDisabled",
@@ -103,6 +102,9 @@ export const useBoardImportMessages = () => {
 		}
 		if (note.type === BoardImportNoteType.CONNECTIONS_LEFT_OUT) {
 			return t("feature-board-import.dialog.notes.connectionsLeftOut");
+		}
+		if (note.type === BoardImportNoteType.SOURCE_LAYOUT_NOT_KNOWN) {
+			return t("feature-board-import.dialog.notes.sourceLayoutNotKnown");
 		}
 		// A card title is also sent for a card without title, so only a note for a section has none.
 		const isSectionAccessNote =
