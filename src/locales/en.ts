@@ -932,6 +932,7 @@ export default {
 	"feature-board-import.dialog.notes.cardLabelLeftOut":
 		"The label of the card was not imported (section: {section}, card: {card})",
 	"feature-board-import.dialog.notes.connectionsLeftOut": "Arrows and labels between the cards were not imported.",
+	"feature-board-import.dialog.notes.element.h5p": "Interactive content (H5P)",
 	"feature-board-import.dialog.notes.element.location": "Location",
 	"feature-board-import.dialog.notes.element.other": "Content ({kind})",
 	"feature-board-import.dialog.notes.elementLeftOut": "{element} not imported (section: {section}, card: {card})",
@@ -940,6 +941,8 @@ export default {
 	"feature-board-import.dialog.notes.fileReplacedByLink":
 		"File not imported. The card has a link to the file in the source instead. The link can expire, so save the file in time (section: {section}, card: {card})",
 	"feature-board-import.dialog.notes.freeArrangementLeftOut": "The free arrangement of the cards was not imported.",
+	"feature-board-import.dialog.notes.h5pKeptAsFile":
+		"Interactive content (H5P) imported only as a file (section: {section}, card: {card})",
 	"feature-board-import.dialog.notes.mapViewLeftOut":
 		"The map view was not imported. Cards with a place start with the coordinates as a link to OpenStreetMap.",
 	"feature-board-import.dialog.notes.none": "No import notes.",

@@ -15,9 +15,11 @@ describe("useBoardImportMessages", () => {
 								"feature-board-import.dialog.fileTooLarge": "too large {maxSize}",
 								"feature-board-import.dialog.notes.elementLeftOut": "{element} / {section} / {card}",
 								"feature-board-import.dialog.notes.elementSimplified": "{element} simplified / {section} / {card}",
+								"feature-board-import.dialog.notes.element.h5p": "Interactive content (H5P)",
 								"feature-board-import.dialog.notes.element.location": "Location",
 								"feature-board-import.dialog.notes.element.other": "other element {kind}",
 								"feature-board-import.dialog.notes.fileReplacedByLink": "link / {section} / {card}",
+								"feature-board-import.dialog.notes.h5pKeptAsFile": "only a file / {section} / {card}",
 								"feature-board-import.dialog.notes.sectionDescriptionLeftOut": "description / {section}",
 								"feature-board-import.dialog.notes.cardLabelLeftOut": "label / {section} / {card}",
 								"feature-board-import.dialog.notes.sectionAccessRestrictionLeftOut": "section access / {section}",
@@ -213,6 +215,48 @@ describe("useBoardImportMessages", () => {
 			});
 
 			expect(message).toBe("Etherpad simplified / Section / Card");
+		});
+
+		it("should say that an H5P file is only a file in the board", () => {
+			const { getNoteMessage } = setup();
+
+			const message = getNoteMessage({
+				type: BoardImportNoteType.ELEMENT_SIMPLIFIED,
+				elementType: "file",
+				elementKind: "h5p",
+				sectionTitle: "Section",
+				cardTitle: "Card",
+			});
+
+			expect(message).toBe("only a file / Section / Card");
+		});
+
+		it("should name an H5P file that was left out as interactive content", () => {
+			const { getNoteMessage } = setup();
+
+			const message = getNoteMessage({
+				type: BoardImportNoteType.ELEMENT_LEFT_OUT,
+				elementType: "file",
+				elementKind: "h5p",
+				sectionTitle: "Section",
+				cardTitle: "Card",
+			});
+
+			expect(message).toBe("Interactive content (H5P) / Section / Card");
+		});
+
+		it("should use the texts of the element type when an element that is not a file has the kind h5p", () => {
+			const { getNoteMessage } = setup();
+
+			const message = getNoteMessage({
+				type: BoardImportNoteType.ELEMENT_SIMPLIFIED,
+				elementType: "link",
+				elementKind: "h5p",
+				sectionTitle: "Section",
+				cardTitle: "Card",
+			});
+
+			expect(message).toBe("Link simplified / Section / Card");
 		});
 
 		it("should return the name of a location that was simplified", () => {
