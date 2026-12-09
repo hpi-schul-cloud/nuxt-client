@@ -950,6 +950,8 @@ export default {
 	"feature-board-import.dialog.fileTooLarge": "Die Datei ist zu groß. Die maximale Größe ist {maxSize}.",
 	"feature-board-import.dialog.fileUnreadable": "Die Datei konnte nicht gelesen werden.",
 	"feature-board-import.dialog.jobId": "Job-ID",
+	"feature-board-import.dialog.jobLimitReached":
+		"Es laufen bereits zu viele eigene Importe. Bitte warten, bis ein Import beendet ist.",
 	"feature-board-import.dialog.link": "Freigabelink",
 	"feature-board-import.dialog.linkRejected.invalid":
 		"Der Link ist ungültig. Bitte den https-Freigabelink des Bereichs verwenden.",
