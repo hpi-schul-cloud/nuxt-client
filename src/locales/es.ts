@@ -934,8 +934,6 @@ export default {
 	"feature-board-import.dialog.fileRejected.formatVersionNotSupported":
 		"El archivo es una exportación de una versión de Edumaps que no es compatible.",
 	"feature-board-import.dialog.fileRejected.mapTitleMissing": "El archivo no contiene ningún mapa con título.",
-	"feature-board-import.dialog.fileRejected.mapTypeNotSupported":
-		"El mapa no es un tablón. Solo se puede importar un tablón.",
 	"feature-board-import.dialog.fileRejected.notJson":
 		"El archivo no es un archivo JSON. Selecciona el archivo de exportación de Edumaps.",
 	"feature-board-import.dialog.fileTooLarge": "El archivo es demasiado grande. El tamaño máximo es {maxSize}.",
@@ -957,7 +955,8 @@ export default {
 		"La tarjeta o su contenido no era visible para todos los lectores en el origen. Revísala antes de publicar el tablero (sección: {section}, tarjeta: {card})",
 	"feature-board-import.dialog.notes.cardLabelLeftOut":
 		"La etiqueta de la tarjeta no se ha importado (sección: {section}, tarjeta: {card})",
-	"feature-board-import.dialog.notes.connectionsLeftOut": "Las conexiones entre las tarjetas no se han importado.",
+	"feature-board-import.dialog.notes.connectionsLeftOut":
+		"Las flechas y las etiquetas entre las tarjetas no se han importado.",
 	"feature-board-import.dialog.notes.element.h5p": "Contenido interactivo (H5P)",
 	"feature-board-import.dialog.notes.element.location": "Ubicación",
 	"feature-board-import.dialog.notes.element.other": "Contenido ({kind})",
@@ -979,6 +978,8 @@ export default {
 		"La sección no era visible para todos los lectores en el origen. Revísala antes de publicar el tablero (sección: {section})",
 	"feature-board-import.dialog.notes.sectionDescriptionLeftOut":
 		"La descripción de la sección no se ha importado (sección: {section})",
+	"feature-board-import.dialog.notes.sourceLayoutNotKnown":
+		"No se conoce la disposición en el origen. La organización de las tarjetas puede ser diferente a la del origen.",
 	"feature-board-import.dialog.notes.textFormattingLost": "Algunos textos tenían un formato que no se pudo importar.",
 	"feature-board-import.dialog.notes.title": "Notas de importación",
 	"feature-board-import.dialog.notes.withoutTitle": "sin título",

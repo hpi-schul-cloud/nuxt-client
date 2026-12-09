@@ -943,8 +943,6 @@ export default {
 	"feature-board-import.dialog.fileRejected.formatVersionNotSupported":
 		"Die Datei ist ein Export einer Edumaps-Version, die nicht unterstützt wird.",
 	"feature-board-import.dialog.fileRejected.mapTitleMissing": "Die Datei enthält keine Map mit einem Titel.",
-	"feature-board-import.dialog.fileRejected.mapTypeNotSupported":
-		"Die Map ist keine Pinnwand. Nur eine Pinnwand kann übernommen werden.",
 	"feature-board-import.dialog.fileRejected.notJson":
 		"Die Datei ist keine JSON-Datei. Bitte die Exportdatei von Edumaps auswählen.",
 	"feature-board-import.dialog.fileTooLarge": "Die Datei ist zu groß. Die maximale Größe ist {maxSize}.",
@@ -966,7 +964,7 @@ export default {
 	"feature-board-import.dialog.notes.cardLabelLeftOut":
 		"Das Etikett der Karte wurde nicht übernommen (Abschnitt: {section}, Karte: {card})",
 	"feature-board-import.dialog.notes.connectionsLeftOut":
-		"Die Verbindungen zwischen den Karten wurden nicht übernommen.",
+		"Pfeile und Beschriftungen zwischen den Karten wurden nicht übernommen.",
 	"feature-board-import.dialog.notes.element.h5p": "Interaktiver Inhalt (H5P)",
 	"feature-board-import.dialog.notes.element.location": "Ort",
 	"feature-board-import.dialog.notes.element.other": "Inhalt ({kind})",
@@ -987,6 +985,8 @@ export default {
 		"Der Abschnitt war in der Quelle nicht für alle Lesenden sichtbar. Bitte vor dem Veröffentlichen des Bereichs prüfen (Abschnitt: {section})",
 	"feature-board-import.dialog.notes.sectionDescriptionLeftOut":
 		"Die Beschreibung des Abschnitts wurde nicht übernommen (Abschnitt: {section})",
+	"feature-board-import.dialog.notes.sourceLayoutNotKnown":
+		"Die Darstellung in der Quelle ist nicht bekannt. Die Anordnung der Karten kann von der Quelle abweichen.",
 	"feature-board-import.dialog.notes.textFormattingLost":
 		"Einige Texte enthielten Formatierung, die nicht übernommen werden konnte.",
 	"feature-board-import.dialog.notes.title": "Importhinweise",
