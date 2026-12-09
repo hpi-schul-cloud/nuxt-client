@@ -12,10 +12,10 @@ const errorTypeKeys: Record<string, string> = {
 	BOARD_IMPORT_EDUMAPS_FORMAT_VERSION_NOT_SUPPORTED:
 		"feature-board-import.dialog.fileRejected.formatVersionNotSupported",
 	BOARD_IMPORT_EDUMAPS_MAP_TITLE_MISSING: "feature-board-import.dialog.fileRejected.mapTitleMissing",
-	BOARD_IMPORT_EDUMAPS_MAP_TYPE_NOT_SUPPORTED: "feature-board-import.dialog.fileRejected.mapTypeNotSupported",
 	BOARD_IMPORT_LINK_INVALID: "feature-board-import.dialog.linkRejected.invalid",
 	BOARD_IMPORT_SOURCE_UNKNOWN: "feature-board-import.dialog.linkRejected.sourceUnknown",
 	BOARD_IMPORT_SOURCE_DISABLED: "feature-board-import.dialog.linkRejected.sourceDisabled",
+	BOARD_IMPORT_JOB_LIMIT_REACHED: "feature-board-import.dialog.jobLimitReached",
 };
 
 // Other reasons are internal and get the general text with the reason code.
@@ -36,6 +36,9 @@ const elementKeys: Record<string, string> = {
 	"collaborative-text": "components.cardElement.collaborativeTextEditorElement",
 	location: "feature-board-import.dialog.notes.element.location",
 };
+
+// Other elements also send their kind, for example an element that the board does not support.
+const isH5pFile = (note: BoardImportNoteResponse): boolean => note.elementType === "file" && note.elementKind === "h5p";
 
 // The texts of these notes name the place of the note. A text uses only the parameters that it needs.
 const placedNoteKeys: Partial<Record<BoardImportNoteType, string>> = {
@@ -69,6 +72,7 @@ export const useBoardImportMessages = () => {
 	};
 
 	const getElementName = (note: BoardImportNoteResponse): string => {
+		if (isH5pFile(note)) return t("feature-board-import.dialog.notes.element.h5p");
 		const key = note.elementType ? elementKeys[note.elementType] : undefined;
 		if (key) return t(key);
 
@@ -99,12 +103,20 @@ export const useBoardImportMessages = () => {
 		if (note.type === BoardImportNoteType.CONNECTIONS_LEFT_OUT) {
 			return t("feature-board-import.dialog.notes.connectionsLeftOut");
 		}
+		if (note.type === BoardImportNoteType.SOURCE_LAYOUT_NOT_KNOWN) {
+			return t("feature-board-import.dialog.notes.sourceLayoutNotKnown");
+		}
 		// A card title is also sent for a card without title, so only a note for a section has none.
 		const isSectionAccessNote =
 			note.type === BoardImportNoteType.ACCESS_RESTRICTION_LEFT_OUT && note.cardTitle === undefined;
-		const placedNoteKey = isSectionAccessNote
-			? "feature-board-import.dialog.notes.sectionAccessRestrictionLeftOut"
-			: placedNoteKeys[note.type];
+		// The board has an H5P file of the source only as a file.
+		const isH5pFileNote = note.type === BoardImportNoteType.ELEMENT_SIMPLIFIED && isH5pFile(note);
+		let placedNoteKey = placedNoteKeys[note.type];
+		if (isSectionAccessNote) {
+			placedNoteKey = "feature-board-import.dialog.notes.sectionAccessRestrictionLeftOut";
+		} else if (isH5pFileNote) {
+			placedNoteKey = "feature-board-import.dialog.notes.h5pKeptAsFile";
+		}
 		if (placedNoteKey) {
 			const withoutTitle = t("feature-board-import.dialog.notes.withoutTitle");
 

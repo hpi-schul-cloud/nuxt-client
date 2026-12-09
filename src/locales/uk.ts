@@ -929,12 +929,12 @@ export default {
 	"feature-board-import.dialog.fileRejected.formatVersionNotSupported":
 		"Файл є експортом версії Edumaps, яка не підтримується.",
 	"feature-board-import.dialog.fileRejected.mapTitleMissing": "Файл не містить карти з назвою.",
-	"feature-board-import.dialog.fileRejected.mapTypeNotSupported":
-		"Карта не є дошкою оголошень. Імпортувати можна лише дошку оголошень.",
 	"feature-board-import.dialog.fileRejected.notJson": "Файл не є файлом JSON. Виберіть файл експорту з Edumaps.",
 	"feature-board-import.dialog.fileTooLarge": "Файл занадто великий. Максимальний розмір — {maxSize}.",
 	"feature-board-import.dialog.fileUnreadable": "Не вдалося прочитати файл.",
 	"feature-board-import.dialog.jobId": "ID завдання",
+	"feature-board-import.dialog.jobLimitReached":
+		"Уже виконується забагато ваших імпортів. Зачекайте, доки один імпорт завершиться.",
 	"feature-board-import.dialog.link": "Посилання для спільного доступу",
 	"feature-board-import.dialog.linkRejected.invalid":
 		"Посилання недійсне. Використайте https-посилання для спільного доступу до дошки.",
@@ -948,7 +948,8 @@ export default {
 		"У джерелі картка або її вміст були видимі не всім читачам. Перевірте її перед публікацією дошки (розділ: {section}, картка: {card})",
 	"feature-board-import.dialog.notes.cardLabelLeftOut":
 		"Мітку картки не імпортовано (розділ: {section}, картка: {card})",
-	"feature-board-import.dialog.notes.connectionsLeftOut": "З’єднання між картками не імпортовано.",
+	"feature-board-import.dialog.notes.connectionsLeftOut": "Стрілки та підписи між картками не імпортовано.",
+	"feature-board-import.dialog.notes.element.h5p": "Інтерактивний вміст (H5P)",
 	"feature-board-import.dialog.notes.element.location": "Місце",
 	"feature-board-import.dialog.notes.element.other": "Вміст ({kind})",
 	"feature-board-import.dialog.notes.elementLeftOut": "{element} не імпортовано (розділ: {section}, картка: {card})",
@@ -957,6 +958,8 @@ export default {
 	"feature-board-import.dialog.notes.fileReplacedByLink":
 		"Файл не імпортовано. Натомість картка містить посилання на файл у джерелі. Термін дії посилання може закінчитися, тому вчасно збережіть файл (розділ: {section}, картка: {card})",
 	"feature-board-import.dialog.notes.freeArrangementLeftOut": "Вільне розташування карток не імпортовано.",
+	"feature-board-import.dialog.notes.h5pKeptAsFile":
+		"Інтерактивний вміст (H5P) імпортовано лише як файл (розділ: {section}, картка: {card})",
 	"feature-board-import.dialog.notes.mapViewLeftOut":
 		"Подання карти не імпортовано. Картки з місцем починаються з координат як посилання на OpenStreetMap.",
 	"feature-board-import.dialog.notes.none": "Немає приміток до імпорту.",
@@ -964,6 +967,8 @@ export default {
 	"feature-board-import.dialog.notes.sectionAccessRestrictionLeftOut":
 		"У джерелі розділ був видимий не всім читачам. Перевірте його перед публікацією дошки (розділ: {section})",
 	"feature-board-import.dialog.notes.sectionDescriptionLeftOut": "Опис розділу не імпортовано (розділ: {section})",
+	"feature-board-import.dialog.notes.sourceLayoutNotKnown":
+		"Вигляд у джерелі невідомий. Розташування карток може відрізнятися від джерела.",
 	"feature-board-import.dialog.notes.textFormattingLost": "Деякі тексти мали форматування, яке не вдалося імпортувати.",
 	"feature-board-import.dialog.notes.title": "Примітки до імпорту",
 	"feature-board-import.dialog.notes.withoutTitle": "без назви",
