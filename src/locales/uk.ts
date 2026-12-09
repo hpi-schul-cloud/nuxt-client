@@ -973,6 +973,7 @@ export default {
 	"feature-board-import.dialog.notes.title": "Примітки до імпорту",
 	"feature-board-import.dialog.notes.withoutTitle": "без назви",
 	"feature-board-import.dialog.progress": "Створено {imported} з {total} розділів і карток",
+	"feature-board-import.tile.subtitle": "з TaskCards, Edumaps або Padlet",
 	"feature-board-import.title": "Імпортувати дошку",
 	"feature-loggedout.title": "Термін сеансу минув",
 	"feature-loggedout.message": "Термін дії сеансу минув з міркувань безпеки.",
@@ -1903,7 +1904,6 @@ export default {
 	"pages.roomDetails.ariaLabels.menu.action.edit": "Кімната редагування",
 	"pages.roomDetails.ariaLabels.menu.action.delete": "Видалити кімнату",
 	"pages.roomDetails.fab.add.board": "Створити дошку",
-	"pages.roomDetails.fab.add.newBoard": "Нова дошка",
 	"pages.roomDetails.archived.info":
 		"Ця кімната архівована і доступна лише для перегляду. Відновіть її, щоб вносити зміни.",
 	"pages.roomDetails.board.defaultName": "Космічна дошка",

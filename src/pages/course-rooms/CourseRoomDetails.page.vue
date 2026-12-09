@@ -48,6 +48,11 @@
 				</VTabs>
 			</div>
 		</template>
+		<BoardImportTile
+			v-if="canImportBoard && currentTab.name === 'learn-content'"
+			v-model:is-dialog-open="isBoardImportDialogOpen"
+			class="mb-4"
+		/>
 		<component
 			:is="currentTabComponent"
 			v-if="!!currentTabComponent"
@@ -102,7 +107,7 @@ import { useAppStore } from "@data-app";
 import { useCourseRoomDetailsStore } from "@data-course-rooms";
 import { useEnvConfig } from "@data-env";
 import { RoomVariant, useRoomDetailsStore } from "@data-room";
-import { BoardImportDialog } from "@feature-board-import";
+import { BoardImportDialog, BoardImportTile } from "@feature-board-import";
 import { useCopyFlow } from "@feature-copy";
 import { EndCourseSyncDialog, StartExistingCourseSyncDialog } from "@feature-course-sync";
 import { ShareParams, useShareFlow } from "@feature-share";
@@ -112,7 +117,6 @@ import {
 	mdiExport,
 	mdiFileDocumentOutline,
 	mdiFormatListChecks,
-	mdiImport,
 	mdiPencilOutline,
 	mdiPlus,
 	mdiPuzzleOutline,
@@ -220,17 +224,6 @@ const learnContentFabItems = computed<FabAction[] | undefined>(() => {
 			icon: mdiViewGridPlusOutline,
 			dataTestId: "fab_button_add_board",
 			clickHandler: onOpenBoardLayoutDialog,
-		});
-	}
-
-	if (canImportBoard.value) {
-		actions.push({
-			label: t("feature-board-import.title"),
-			icon: mdiImport,
-			dataTestId: "fab_button_import_board",
-			clickHandler: () => {
-				isBoardImportDialogOpen.value = true;
-			},
 		});
 	}
 

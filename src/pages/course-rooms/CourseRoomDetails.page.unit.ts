@@ -22,7 +22,7 @@ import {
 	ShareTokenBodyParamsParentType,
 } from "@api-server";
 import { useCourseRoomDetailsStore } from "@data-course-rooms";
-import { BoardImportDialog } from "@feature-board-import";
+import { BoardImportDialog, BoardImportTile } from "@feature-board-import";
 import { useCopyFlow } from "@feature-copy";
 import { useShareFlow } from "@feature-share";
 import { createTestingPinia } from "@pinia/testing";
@@ -163,6 +163,7 @@ describe("CourseRoomDetails.page.vue", () => {
 					StartExistingCourseSyncDialog: true,
 					UseFocusTrap: true,
 					CopyInfoDialog: true,
+					BoardImportTile: false,
 				},
 			},
 		});
@@ -235,21 +236,14 @@ describe("CourseRoomDetails.page.vue", () => {
 			});
 		});
 
-		describe("'import board' button", () => {
-			const getImportAction = (wrapper: VueWrapper) => {
-				const fabItems = wrapper.findComponent(DefaultWireframe).props("fabItems") as FabAction[] | undefined;
-				const importAction = fabItems?.find((item) => item.dataTestId === "fab_button_import_board");
-
-				return importAction;
-			};
-
+		describe("'import board' tile", () => {
 			describe("when 'FEATURE_BOARD_IMPORT_ENABLED' is turned off", () => {
 				it("should not offer the import", async () => {
 					createTestEnvStore({ FEATURE_BOARD_IMPORT_ENABLED: false });
 					const { wrapper } = setup({ permissionData: [Permission.COURSE_EDIT] });
 					await flushPromises();
 
-					expect(getImportAction(wrapper)).toBeUndefined();
+					expect(wrapper.findComponent(BoardImportTile).exists()).toBe(false);
 					expect(wrapper.findComponent(BoardImportDialog).exists()).toBe(false);
 				});
 			});
@@ -260,17 +254,39 @@ describe("CourseRoomDetails.page.vue", () => {
 					const { wrapper } = setup({ permissionData: [Permission.HOMEWORK_CREATE] });
 					await flushPromises();
 
-					expect(getImportAction(wrapper)).toBeUndefined();
+					expect(wrapper.findComponent(BoardImportTile).exists()).toBe(false);
 					expect(wrapper.findComponent(BoardImportDialog).exists()).toBe(false);
 				});
 
-				it("should open the import dialog for the course", async () => {
+				it("should not offer the import in the fab", async () => {
 					createTestEnvStore({ FEATURE_BOARD_IMPORT_ENABLED: true });
 					const { wrapper } = setup({ permissionData: [Permission.COURSE_EDIT] });
 					await flushPromises();
 
-					getImportAction(wrapper)?.clickHandler?.();
-					await nextTick();
+					const fabItems = wrapper.findComponent(DefaultWireframe).props("fabItems") as FabAction[];
+					const fabItemLabels = fabItems.map((item) => item.label);
+
+					expect(fabItemLabels).not.toContain("feature-board-import.title");
+				});
+
+				it("should not show the tile in the tools tab", async () => {
+					createTestEnvStore({ FEATURE_BOARD_IMPORT_ENABLED: true });
+					const { wrapper, router } = setup({ permissionData: [Permission.COURSE_EDIT] });
+					await flushPromises();
+
+					await router.push({ query: { tab: "tools" } });
+					window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+					await flushPromises();
+
+					expect(wrapper.findComponent(BoardImportTile).exists()).toBe(false);
+				});
+
+				it("should open the import dialog for the course when the tile is clicked", async () => {
+					createTestEnvStore({ FEATURE_BOARD_IMPORT_ENABLED: true });
+					const { wrapper } = setup({ permissionData: [Permission.COURSE_EDIT] });
+					await flushPromises();
+
+					await wrapper.getComponent(BoardImportTile).trigger("click");
 
 					const dialog = wrapper.findComponent(BoardImportDialog);
 					expect(dialog.props()).toMatchObject({

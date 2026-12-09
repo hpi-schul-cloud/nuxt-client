@@ -10,6 +10,9 @@
 		@end="onDropEnd"
 		@focusin.once="notifyOnScreenReader(t('common.instructions.orderBy.arrowKeys'))"
 	>
+		<template v-if="$slots.prepend" #header>
+			<slot name="prepend" />
+		</template>
 		<template #item="{ element, index }">
 			<RoomBoardGridItem
 				class="draggable user-select-none room-content-grid-item"
@@ -97,10 +100,11 @@ const reorderRoom = (newIndex: number, oldIndex: number) => {
 	});
 };
 
-const onDropEnd = async ({ newIndex, oldIndex }: SortableEvent) => {
+// The plain indexes also count the element of the slot "prepend", which is not a board.
+const onDropEnd = async ({ newDraggableIndex, oldDraggableIndex }: SortableEvent) => {
 	isDragging.value = false;
-	if (newIndex !== undefined && oldIndex !== undefined) {
-		reorderRoom(newIndex, oldIndex);
+	if (newDraggableIndex !== undefined && oldDraggableIndex !== undefined) {
+		reorderRoom(newDraggableIndex, oldDraggableIndex);
 	}
 };
 

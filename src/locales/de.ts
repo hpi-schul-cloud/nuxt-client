@@ -992,6 +992,7 @@ export default {
 	"feature-board-import.dialog.notes.title": "Importhinweise",
 	"feature-board-import.dialog.notes.withoutTitle": "ohne Titel",
 	"feature-board-import.dialog.progress": "{imported} von {total} Abschnitten und Karten angelegt",
+	"feature-board-import.tile.subtitle": "aus TaskCards, Edumaps oder Padlet",
 	"feature-board-import.title": "Bereich importieren",
 	"feature-loggedout.title": "Sitzung abgelaufen",
 	"feature-loggedout.message": "Die Sitzung ist aus Sicherheitsgründen abgelaufen.",
@@ -1932,7 +1933,6 @@ export default {
 	"pages.roomDetails.ariaLabels.menu.action.edit": "Raum bearbeiten",
 	"pages.roomDetails.ariaLabels.menu.action.delete": "Raum löschen",
 	"pages.roomDetails.fab.add.board": "Bereich erstellen",
-	"pages.roomDetails.fab.add.newBoard": "Neuer Bereich",
 	"pages.roomDetails.archived.info":
 		"Dieser Raum ist archiviert und kann nur angesehen werden. Für Änderungen muss er zuerst wiederhergestellt werden.",
 	"pages.roomDetails.board.defaultName": "Raum-Bereich",

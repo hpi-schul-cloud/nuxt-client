@@ -17,6 +17,7 @@ describe("@feature-room/RoomBoardGrid", () => {
 	const setup = (
 		options: Partial<{
 			allowedOperations: Partial<RoomItemResponseAllowedOperations> | undefined;
+			prependSlot: string;
 		}> = {}
 	) => {
 		const boards = roomBoardGridItemFactory.buildList(3);
@@ -44,6 +45,7 @@ describe("@feature-room/RoomBoardGrid", () => {
 				roomId: "test-room",
 				boards,
 			},
+			slots: options.prependSlot ? { prepend: options.prependSlot } : undefined,
 		});
 
 		return { wrapper, boards };
@@ -54,11 +56,20 @@ describe("@feature-room/RoomBoardGrid", () => {
 		expect(wrapper.findAllComponents(RoomBoardGridItem)).toHaveLength(boards.length);
 	});
 
+	it("should render the slot prepend before the boards and not as a draggable element", () => {
+		const { wrapper } = setup({ prependSlot: '<div data-testid="prepended" />' });
+
+		const firstElement = wrapper.findComponent({ name: "Sortable" }).element.firstElementChild;
+
+		expect(firstElement).toBe(wrapper.get("[data-testid='prepended']").element);
+		expect(firstElement?.classList.contains("draggable")).toBe(false);
+	});
+
 	it("should call moveBoard on drag and drop reorder", () => {
 		const { wrapper, boards } = setup();
 
 		const sortable = wrapper.findComponent({ name: "Sortable" });
-		sortable.vm.$emit("end", { oldIndex: 0, newIndex: 2 });
+		sortable.vm.$emit("end", { oldDraggableIndex: 0, newDraggableIndex: 2 });
 
 		expect(useRoomDetailsStore().moveBoard).toHaveBeenCalledWith("test-room", boards[0].id, 2);
 	});
@@ -67,7 +78,7 @@ describe("@feature-room/RoomBoardGrid", () => {
 		const { wrapper } = setup();
 
 		const sortable = wrapper.findComponent({ name: "Sortable" });
-		sortable.vm.$emit("end", { oldIndex: 1, newIndex: 1 });
+		sortable.vm.$emit("end", { oldDraggableIndex: 1, newDraggableIndex: 1 });
 
 		expect(useRoomDetailsStore().moveBoard).not.toHaveBeenCalled();
 	});
