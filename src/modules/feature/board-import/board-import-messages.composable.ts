@@ -37,12 +37,8 @@ const elementKeys: Record<string, string> = {
 	location: "feature-board-import.dialog.notes.element.location",
 };
 
-const H5P_ELEMENT_KIND = "h5p";
-
-// The kind of an element says more than its type, so its name comes first.
-const elementKindKeys: Record<string, string> = {
-	[H5P_ELEMENT_KIND]: "components.cardElement.h5pElement",
-};
+// Other elements also send their kind, for example an element that the board does not support.
+const isH5pFile = (note: BoardImportNoteResponse): boolean => note.elementType === "file" && note.elementKind === "h5p";
 
 // The texts of these notes name the place of the note. A text uses only the parameters that it needs.
 const placedNoteKeys: Partial<Record<BoardImportNoteType, string>> = {
@@ -76,8 +72,8 @@ export const useBoardImportMessages = () => {
 	};
 
 	const getElementName = (note: BoardImportNoteResponse): string => {
-		const kindKey = note.elementKind ? elementKindKeys[note.elementKind] : undefined;
-		const key = kindKey ?? (note.elementType ? elementKeys[note.elementType] : undefined);
+		if (isH5pFile(note)) return t("feature-board-import.dialog.notes.element.h5p");
+		const key = note.elementType ? elementKeys[note.elementType] : undefined;
 		if (key) return t(key);
 
 		const kind = note.elementKind || note.elementType || "";
@@ -111,7 +107,7 @@ export const useBoardImportMessages = () => {
 		const isSectionAccessNote =
 			note.type === BoardImportNoteType.ACCESS_RESTRICTION_LEFT_OUT && note.cardTitle === undefined;
 		// The board has an H5P file of the source only as a file.
-		const isH5pFileNote = note.type === BoardImportNoteType.ELEMENT_SIMPLIFIED && note.elementKind === H5P_ELEMENT_KIND;
+		const isH5pFileNote = note.type === BoardImportNoteType.ELEMENT_SIMPLIFIED && isH5pFile(note);
 		let placedNoteKey = placedNoteKeys[note.type];
 		if (isSectionAccessNote) {
 			placedNoteKey = "feature-board-import.dialog.notes.sectionAccessRestrictionLeftOut";

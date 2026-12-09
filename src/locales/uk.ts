@@ -949,6 +949,7 @@ export default {
 	"feature-board-import.dialog.notes.cardLabelLeftOut":
 		"Мітку картки не імпортовано (розділ: {section}, картка: {card})",
 	"feature-board-import.dialog.notes.connectionsLeftOut": "З’єднання між картками не імпортовано.",
+	"feature-board-import.dialog.notes.element.h5p": "Інтерактивний вміст (H5P)",
 	"feature-board-import.dialog.notes.element.location": "Місце",
 	"feature-board-import.dialog.notes.element.other": "Вміст ({kind})",
 	"feature-board-import.dialog.notes.elementLeftOut": "{element} не імпортовано (розділ: {section}, картка: {card})",
@@ -958,7 +959,7 @@ export default {
 		"Файл не імпортовано. Натомість картка містить посилання на файл у джерелі. Термін дії посилання може закінчитися, тому вчасно збережіть файл (розділ: {section}, картка: {card})",
 	"feature-board-import.dialog.notes.freeArrangementLeftOut": "Вільне розташування карток не імпортовано.",
 	"feature-board-import.dialog.notes.h5pKeptAsFile":
-		"Інтерактивний вміст (H5P) не вдалося перенести. Оригінальний файл є в картці як файл (розділ: {section}, картка: {card})",
+		"Інтерактивний вміст (H5P) імпортовано лише як файл (розділ: {section}, картка: {card})",
 	"feature-board-import.dialog.notes.mapViewLeftOut":
 		"Подання карти не імпортовано. Картки з місцем починаються з координат як посилання на OpenStreetMap.",
 	"feature-board-import.dialog.notes.none": "Немає приміток до імпорту.",
