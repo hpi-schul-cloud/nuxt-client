@@ -15,6 +15,7 @@ const errorTypeKeys: Record<string, string> = {
 	BOARD_IMPORT_LINK_INVALID: "feature-board-import.dialog.linkRejected.invalid",
 	BOARD_IMPORT_SOURCE_UNKNOWN: "feature-board-import.dialog.linkRejected.sourceUnknown",
 	BOARD_IMPORT_SOURCE_DISABLED: "feature-board-import.dialog.linkRejected.sourceDisabled",
+	BOARD_IMPORT_JOB_LIMIT_REACHED: "feature-board-import.dialog.jobLimitReached",
 };
 
 // Other reasons are internal and get the general text with the reason code.

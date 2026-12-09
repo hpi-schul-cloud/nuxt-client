@@ -933,6 +933,8 @@ export default {
 	"feature-board-import.dialog.fileTooLarge": "Файл занадто великий. Максимальний розмір — {maxSize}.",
 	"feature-board-import.dialog.fileUnreadable": "Не вдалося прочитати файл.",
 	"feature-board-import.dialog.jobId": "ID завдання",
+	"feature-board-import.dialog.jobLimitReached":
+		"Уже виконується забагато ваших імпортів. Зачекайте, доки один імпорт завершиться.",
 	"feature-board-import.dialog.link": "Посилання для спільного доступу",
 	"feature-board-import.dialog.linkRejected.invalid":
 		"Посилання недійсне. Використайте https-посилання для спільного доступу до дошки.",
