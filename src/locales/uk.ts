@@ -938,7 +938,6 @@ export default {
 		"Посилання недійсне. Використайте https-посилання для спільного доступу до дошки.",
 	"feature-board-import.dialog.linkRejected.sourceDisabled": "Імпорт із цього джерела зараз вимкнено.",
 	"feature-board-import.dialog.linkRejected.sourceUnknown": "Посилання не веде до підтримуваного джерела.",
-	"feature-board-import.dialog.notes.annotationsLeftOut": "Стрілки та підписи на поверхні джерела не імпортовано.",
 	"feature-board-import.dialog.notes.boardDescriptionLeftOut": "Опис дошки не імпортовано.",
 	"feature-board-import.dialog.notes.boardTitleReplaced":
 		'Назва дошки після імпорту була порожньою, і її замінено на "Import".',
@@ -947,7 +946,7 @@ export default {
 		"У джерелі картка або її вміст були видимі не всім читачам. Перевірте її перед публікацією дошки (розділ: {section}, картка: {card})",
 	"feature-board-import.dialog.notes.cardLabelLeftOut":
 		"Мітку картки не імпортовано (розділ: {section}, картка: {card})",
-	"feature-board-import.dialog.notes.connectionsLeftOut": "З’єднання між картками не імпортовано.",
+	"feature-board-import.dialog.notes.connectionsLeftOut": "Стрілки та підписи між картками не імпортовано.",
 	"feature-board-import.dialog.notes.element.location": "Місце",
 	"feature-board-import.dialog.notes.element.other": "Вміст ({kind})",
 	"feature-board-import.dialog.notes.elementLeftOut": "{element} не імпортовано (розділ: {section}, картка: {card})",

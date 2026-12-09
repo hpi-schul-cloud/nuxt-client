@@ -115,7 +115,6 @@ describe("useBoardImportMessages", () => {
 				BoardImportNoteType.MAP_VIEW_LEFT_OUT,
 				BoardImportNoteType.FREE_ARRANGEMENT_LEFT_OUT,
 				BoardImportNoteType.CONNECTIONS_LEFT_OUT,
-				BoardImportNoteType.ANNOTATIONS_LEFT_OUT,
 				BoardImportNoteType.SOURCE_LAYOUT_NOT_KNOWN,
 			].map((type) => getNoteMessage({ type }));
 
@@ -127,7 +126,6 @@ describe("useBoardImportMessages", () => {
 				"feature-board-import.dialog.notes.mapViewLeftOut",
 				"feature-board-import.dialog.notes.freeArrangementLeftOut",
 				"feature-board-import.dialog.notes.connectionsLeftOut",
-				"feature-board-import.dialog.notes.annotationsLeftOut",
 				"feature-board-import.dialog.notes.sourceLayoutNotKnown",
 			]);
 		});

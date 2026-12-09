@@ -98,9 +98,6 @@ export const useBoardImportMessages = () => {
 		if (note.type === BoardImportNoteType.CONNECTIONS_LEFT_OUT) {
 			return t("feature-board-import.dialog.notes.connectionsLeftOut");
 		}
-		if (note.type === BoardImportNoteType.ANNOTATIONS_LEFT_OUT) {
-			return t("feature-board-import.dialog.notes.annotationsLeftOut");
-		}
 		if (note.type === BoardImportNoteType.SOURCE_LAYOUT_NOT_KNOWN) {
 			return t("feature-board-import.dialog.notes.sourceLayoutNotKnown");
 		}

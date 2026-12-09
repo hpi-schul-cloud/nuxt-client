@@ -945,8 +945,6 @@ export default {
 	"feature-board-import.dialog.linkRejected.sourceDisabled":
 		"La importación desde esta fuente está desactivada en este momento.",
 	"feature-board-import.dialog.linkRejected.sourceUnknown": "El enlace no lleva a ninguna fuente compatible.",
-	"feature-board-import.dialog.notes.annotationsLeftOut":
-		"Las flechas y las etiquetas sobre la superficie del origen no se han importado.",
 	"feature-board-import.dialog.notes.boardDescriptionLeftOut": "La descripción del tablero no se ha importado.",
 	"feature-board-import.dialog.notes.boardTitleReplaced":
 		'El título del tablero quedó vacío tras la importación y se ha sustituido por "Import".',
@@ -955,7 +953,8 @@ export default {
 		"La tarjeta o su contenido no era visible para todos los lectores en el origen. Revísala antes de publicar el tablero (sección: {section}, tarjeta: {card})",
 	"feature-board-import.dialog.notes.cardLabelLeftOut":
 		"La etiqueta de la tarjeta no se ha importado (sección: {section}, tarjeta: {card})",
-	"feature-board-import.dialog.notes.connectionsLeftOut": "Las conexiones entre las tarjetas no se han importado.",
+	"feature-board-import.dialog.notes.connectionsLeftOut":
+		"Las flechas y las etiquetas entre las tarjetas no se han importado.",
 	"feature-board-import.dialog.notes.element.location": "Ubicación",
 	"feature-board-import.dialog.notes.element.other": "Contenido ({kind})",
 	"feature-board-import.dialog.notes.elementLeftOut":

@@ -923,8 +923,6 @@ export default {
 	"feature-board-import.dialog.linkRejected.sourceDisabled":
 		"The import from this source is switched off at the moment.",
 	"feature-board-import.dialog.linkRejected.sourceUnknown": "The link does not point to a supported source.",
-	"feature-board-import.dialog.notes.annotationsLeftOut":
-		"Arrows and labels on the surface of the source were not imported.",
 	"feature-board-import.dialog.notes.boardDescriptionLeftOut": "The description of the board was not imported.",
 	"feature-board-import.dialog.notes.boardTitleReplaced":
 		'The title of the board was empty after the import and was replaced by "Import".',
@@ -933,7 +931,7 @@ export default {
 		"The card or its content was not visible to all readers in the source. Check it before you publish the board (section: {section}, card: {card})",
 	"feature-board-import.dialog.notes.cardLabelLeftOut":
 		"The label of the card was not imported (section: {section}, card: {card})",
-	"feature-board-import.dialog.notes.connectionsLeftOut": "The connections between the cards were not imported.",
+	"feature-board-import.dialog.notes.connectionsLeftOut": "Arrows and labels between the cards were not imported.",
 	"feature-board-import.dialog.notes.element.location": "Location",
 	"feature-board-import.dialog.notes.element.other": "Content ({kind})",
 	"feature-board-import.dialog.notes.elementLeftOut": "{element} not imported (section: {section}, card: {card})",

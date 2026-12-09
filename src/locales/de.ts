@@ -953,8 +953,6 @@ export default {
 		"Der Link ist ungültig. Bitte den https-Freigabelink des Bereichs verwenden.",
 	"feature-board-import.dialog.linkRejected.sourceDisabled": "Der Import aus dieser Quelle ist zurzeit ausgeschaltet.",
 	"feature-board-import.dialog.linkRejected.sourceUnknown": "Der Link führt zu keiner unterstützten Quelle.",
-	"feature-board-import.dialog.notes.annotationsLeftOut":
-		"Pfeile und Beschriftungen auf der Fläche der Quelle wurden nicht übernommen.",
 	"feature-board-import.dialog.notes.boardDescriptionLeftOut": "Die Beschreibung des Bereichs wurde nicht übernommen.",
 	"feature-board-import.dialog.notes.boardTitleReplaced":
 		'Der Titel des Bereichs war nach dem Import leer und wurde durch "Import" ersetzt.',
@@ -964,7 +962,7 @@ export default {
 	"feature-board-import.dialog.notes.cardLabelLeftOut":
 		"Das Etikett der Karte wurde nicht übernommen (Abschnitt: {section}, Karte: {card})",
 	"feature-board-import.dialog.notes.connectionsLeftOut":
-		"Die Verbindungen zwischen den Karten wurden nicht übernommen.",
+		"Pfeile und Beschriftungen zwischen den Karten wurden nicht übernommen.",
 	"feature-board-import.dialog.notes.element.location": "Ort",
 	"feature-board-import.dialog.notes.element.other": "Inhalt ({kind})",
 	"feature-board-import.dialog.notes.elementLeftOut":
