@@ -941,6 +941,8 @@ export default {
 	"feature-board-import.dialog.fileTooLarge": "El archivo es demasiado grande. El tamaño máximo es {maxSize}.",
 	"feature-board-import.dialog.fileUnreadable": "No se pudo leer el archivo.",
 	"feature-board-import.dialog.jobId": "ID del trabajo",
+	"feature-board-import.dialog.jobLimitReached":
+		"Ya hay demasiadas importaciones tuyas en curso. Espera a que termine una importación.",
 	"feature-board-import.dialog.link": "Enlace para compartir",
 	"feature-board-import.dialog.linkRejected.invalid":
 		"El enlace no es válido. Usa el enlace https para compartir el tablero.",
