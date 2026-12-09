@@ -99,6 +99,8 @@ models/class-info-response.ts
 models/class-info-search-list-response.ts
 models/class-response.ts
 models/class-sort-query-type.ts
+models/collaborative-text-editor-content-body.ts
+models/collaborative-text-editor-element-content-body.ts
 models/collaborative-text-editor-element-response.ts
 models/collaborative-text-editor-parent-type.ts
 models/collaborative-text-editor-response.ts
