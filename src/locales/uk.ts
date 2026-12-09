@@ -929,8 +929,6 @@ export default {
 	"feature-board-import.dialog.fileRejected.formatVersionNotSupported":
 		"Файл є експортом версії Edumaps, яка не підтримується.",
 	"feature-board-import.dialog.fileRejected.mapTitleMissing": "Файл не містить карти з назвою.",
-	"feature-board-import.dialog.fileRejected.mapTypeNotSupported":
-		"Карта не є дошкою оголошень. Імпортувати можна лише дошку оголошень.",
 	"feature-board-import.dialog.fileRejected.notJson": "Файл не є файлом JSON. Виберіть файл експорту з Edumaps.",
 	"feature-board-import.dialog.fileTooLarge": "Файл занадто великий. Максимальний розмір — {maxSize}.",
 	"feature-board-import.dialog.fileUnreadable": "Не вдалося прочитати файл.",
@@ -940,6 +938,7 @@ export default {
 		"Посилання недійсне. Використайте https-посилання для спільного доступу до дошки.",
 	"feature-board-import.dialog.linkRejected.sourceDisabled": "Імпорт із цього джерела зараз вимкнено.",
 	"feature-board-import.dialog.linkRejected.sourceUnknown": "Посилання не веде до підтримуваного джерела.",
+	"feature-board-import.dialog.notes.annotationsLeftOut": "Стрілки та підписи на поверхні джерела не імпортовано.",
 	"feature-board-import.dialog.notes.boardDescriptionLeftOut": "Опис дошки не імпортовано.",
 	"feature-board-import.dialog.notes.boardTitleReplaced":
 		'Назва дошки після імпорту була порожньою, і її замінено на "Import".',
@@ -964,6 +963,8 @@ export default {
 	"feature-board-import.dialog.notes.sectionAccessRestrictionLeftOut":
 		"У джерелі розділ був видимий не всім читачам. Перевірте його перед публікацією дошки (розділ: {section})",
 	"feature-board-import.dialog.notes.sectionDescriptionLeftOut": "Опис розділу не імпортовано (розділ: {section})",
+	"feature-board-import.dialog.notes.sourceLayoutNotKnown":
+		"Вигляд у джерелі невідомий. Розташування карток може відрізнятися від джерела.",
 	"feature-board-import.dialog.notes.textFormattingLost": "Деякі тексти мали форматування, яке не вдалося імпортувати.",
 	"feature-board-import.dialog.notes.title": "Примітки до імпорту",
 	"feature-board-import.dialog.notes.withoutTitle": "без назви",

@@ -943,8 +943,6 @@ export default {
 	"feature-board-import.dialog.fileRejected.formatVersionNotSupported":
 		"Die Datei ist ein Export einer Edumaps-Version, die nicht unterstützt wird.",
 	"feature-board-import.dialog.fileRejected.mapTitleMissing": "Die Datei enthält keine Map mit einem Titel.",
-	"feature-board-import.dialog.fileRejected.mapTypeNotSupported":
-		"Die Map ist keine Pinnwand. Nur eine Pinnwand kann übernommen werden.",
 	"feature-board-import.dialog.fileRejected.notJson":
 		"Die Datei ist keine JSON-Datei. Bitte die Exportdatei von Edumaps auswählen.",
 	"feature-board-import.dialog.fileTooLarge": "Die Datei ist zu groß. Die maximale Größe ist {maxSize}.",
@@ -955,6 +953,8 @@ export default {
 		"Der Link ist ungültig. Bitte den https-Freigabelink des Bereichs verwenden.",
 	"feature-board-import.dialog.linkRejected.sourceDisabled": "Der Import aus dieser Quelle ist zurzeit ausgeschaltet.",
 	"feature-board-import.dialog.linkRejected.sourceUnknown": "Der Link führt zu keiner unterstützten Quelle.",
+	"feature-board-import.dialog.notes.annotationsLeftOut":
+		"Pfeile und Beschriftungen auf der Fläche der Quelle wurden nicht übernommen.",
 	"feature-board-import.dialog.notes.boardDescriptionLeftOut": "Die Beschreibung des Bereichs wurde nicht übernommen.",
 	"feature-board-import.dialog.notes.boardTitleReplaced":
 		'Der Titel des Bereichs war nach dem Import leer und wurde durch "Import" ersetzt.',
@@ -982,6 +982,8 @@ export default {
 		"Der Abschnitt war in der Quelle nicht für alle Lesenden sichtbar. Bitte vor dem Veröffentlichen des Bereichs prüfen (Abschnitt: {section})",
 	"feature-board-import.dialog.notes.sectionDescriptionLeftOut":
 		"Die Beschreibung des Abschnitts wurde nicht übernommen (Abschnitt: {section})",
+	"feature-board-import.dialog.notes.sourceLayoutNotKnown":
+		"Die Darstellung in der Quelle ist nicht bekannt. Die Anordnung der Karten kann von der Quelle abweichen.",
 	"feature-board-import.dialog.notes.textFormattingLost":
 		"Einige Texte enthielten Formatierung, die nicht übernommen werden konnte.",
 	"feature-board-import.dialog.notes.title": "Importhinweise",

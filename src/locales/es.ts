@@ -934,8 +934,6 @@ export default {
 	"feature-board-import.dialog.fileRejected.formatVersionNotSupported":
 		"El archivo es una exportación de una versión de Edumaps que no es compatible.",
 	"feature-board-import.dialog.fileRejected.mapTitleMissing": "El archivo no contiene ningún mapa con título.",
-	"feature-board-import.dialog.fileRejected.mapTypeNotSupported":
-		"El mapa no es un tablón. Solo se puede importar un tablón.",
 	"feature-board-import.dialog.fileRejected.notJson":
 		"El archivo no es un archivo JSON. Selecciona el archivo de exportación de Edumaps.",
 	"feature-board-import.dialog.fileTooLarge": "El archivo es demasiado grande. El tamaño máximo es {maxSize}.",
@@ -947,6 +945,8 @@ export default {
 	"feature-board-import.dialog.linkRejected.sourceDisabled":
 		"La importación desde esta fuente está desactivada en este momento.",
 	"feature-board-import.dialog.linkRejected.sourceUnknown": "El enlace no lleva a ninguna fuente compatible.",
+	"feature-board-import.dialog.notes.annotationsLeftOut":
+		"Las flechas y las etiquetas sobre la superficie del origen no se han importado.",
 	"feature-board-import.dialog.notes.boardDescriptionLeftOut": "La descripción del tablero no se ha importado.",
 	"feature-board-import.dialog.notes.boardTitleReplaced":
 		'El título del tablero quedó vacío tras la importación y se ha sustituido por "Import".',
@@ -974,6 +974,8 @@ export default {
 		"La sección no era visible para todos los lectores en el origen. Revísala antes de publicar el tablero (sección: {section})",
 	"feature-board-import.dialog.notes.sectionDescriptionLeftOut":
 		"La descripción de la sección no se ha importado (sección: {section})",
+	"feature-board-import.dialog.notes.sourceLayoutNotKnown":
+		"No se conoce la disposición en el origen. La organización de las tarjetas puede ser diferente a la del origen.",
 	"feature-board-import.dialog.notes.textFormattingLost": "Algunos textos tenían un formato que no se pudo importar.",
 	"feature-board-import.dialog.notes.title": "Notas de importación",
 	"feature-board-import.dialog.notes.withoutTitle": "sin título",

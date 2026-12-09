@@ -75,7 +75,6 @@ describe("useBoardImportMessages", () => {
 				"feature-board-import.dialog.fileRejected.formatVersionNotSupported",
 			],
 			["BOARD_IMPORT_EDUMAPS_MAP_TITLE_MISSING", "feature-board-import.dialog.fileRejected.mapTitleMissing"],
-			["BOARD_IMPORT_EDUMAPS_MAP_TYPE_NOT_SUPPORTED", "feature-board-import.dialog.fileRejected.mapTypeNotSupported"],
 			["BOARD_IMPORT_LINK_INVALID", "feature-board-import.dialog.linkRejected.invalid"],
 			["BOARD_IMPORT_SOURCE_UNKNOWN", "feature-board-import.dialog.linkRejected.sourceUnknown"],
 			["BOARD_IMPORT_SOURCE_DISABLED", "feature-board-import.dialog.linkRejected.sourceDisabled"],
@@ -116,6 +115,8 @@ describe("useBoardImportMessages", () => {
 				BoardImportNoteType.MAP_VIEW_LEFT_OUT,
 				BoardImportNoteType.FREE_ARRANGEMENT_LEFT_OUT,
 				BoardImportNoteType.CONNECTIONS_LEFT_OUT,
+				BoardImportNoteType.ANNOTATIONS_LEFT_OUT,
+				BoardImportNoteType.SOURCE_LAYOUT_NOT_KNOWN,
 			].map((type) => getNoteMessage({ type }));
 
 			expect(messages).toEqual([
@@ -126,6 +127,8 @@ describe("useBoardImportMessages", () => {
 				"feature-board-import.dialog.notes.mapViewLeftOut",
 				"feature-board-import.dialog.notes.freeArrangementLeftOut",
 				"feature-board-import.dialog.notes.connectionsLeftOut",
+				"feature-board-import.dialog.notes.annotationsLeftOut",
+				"feature-board-import.dialog.notes.sourceLayoutNotKnown",
 			]);
 		});
 
