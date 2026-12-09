@@ -4,7 +4,7 @@
 		tag="button"
 		type="button"
 		class="board-import-tile w-100 text-left bg-white"
-		variant="outlined"
+		variant="flat"
 		aria-haspopup="dialog"
 		:aria-labelledby="titleId"
 		:aria-describedby="subtitleId"
