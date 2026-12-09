@@ -66,7 +66,7 @@ import { BoardImportTargetType } from "@api-board-import";
 import { RoomBoardItemResponse } from "@api-server";
 import { notifySuccess, useAppStoreRefs, useNotificationStore } from "@data-app";
 import { useEnvConfig } from "@data-env";
-import { useRoomAllowedOperations, useRoomDetailsStore, useRoomStore } from "@data-room";
+import { useRoomAllowedOperations, useRoomBreadcrumbs, useRoomDetailsStore, useRoomStore } from "@data-room";
 import { BoardImportDialog } from "@feature-board-import";
 import { useCopyFlow } from "@feature-copy";
 import { RoomBoardGrid, RoomMenu } from "@feature-room";
@@ -117,19 +117,10 @@ const canImportBoard = computed(
 	() => useEnvConfig().value.FEATURE_BOARD_IMPORT_ENABLED && allowedOperations.value.editContent
 );
 
+const { getRoomsRootBreadcrumbs } = useRoomBreadcrumbs();
+
 const breadcrumbs: ComputedRef<Breadcrumb[]> = computed(() => [
-	{
-		title: t("pages.rooms.title"),
-		to: "/rooms",
-	},
-	...(room.value.isArchived
-		? [
-				{
-					title: t("pages.rooms.archived.title"),
-					to: "/rooms/archive",
-				},
-			]
-		: []),
+	...getRoomsRootBreadcrumbs(room.value.isArchived),
 	{
 		title: roomTitle.value,
 		disabled: true,

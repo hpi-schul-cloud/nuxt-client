@@ -943,13 +943,13 @@ export default {
 	"feature-board-import.dialog.fileRejected.formatVersionNotSupported":
 		"Die Datei ist ein Export einer Edumaps-Version, die nicht unterstützt wird.",
 	"feature-board-import.dialog.fileRejected.mapTitleMissing": "Die Datei enthält keine Map mit einem Titel.",
-	"feature-board-import.dialog.fileRejected.mapTypeNotSupported":
-		"Die Map ist keine Pinnwand. Nur eine Pinnwand kann übernommen werden.",
 	"feature-board-import.dialog.fileRejected.notJson":
 		"Die Datei ist keine JSON-Datei. Bitte die Exportdatei von Edumaps auswählen.",
 	"feature-board-import.dialog.fileTooLarge": "Die Datei ist zu groß. Die maximale Größe ist {maxSize}.",
 	"feature-board-import.dialog.fileUnreadable": "Die Datei konnte nicht gelesen werden.",
 	"feature-board-import.dialog.jobId": "Job-ID",
+	"feature-board-import.dialog.jobLimitReached":
+		"Es laufen bereits zu viele eigene Importe. Bitte warten, bis ein Import beendet ist.",
 	"feature-board-import.dialog.link": "Freigabelink",
 	"feature-board-import.dialog.linkRejected.invalid":
 		"Der Link ist ungültig. Bitte den https-Freigabelink des Bereichs verwenden.",
@@ -964,7 +964,8 @@ export default {
 	"feature-board-import.dialog.notes.cardLabelLeftOut":
 		"Das Etikett der Karte wurde nicht übernommen (Abschnitt: {section}, Karte: {card})",
 	"feature-board-import.dialog.notes.connectionsLeftOut":
-		"Die Verbindungen zwischen den Karten wurden nicht übernommen.",
+		"Pfeile und Beschriftungen zwischen den Karten wurden nicht übernommen.",
+	"feature-board-import.dialog.notes.element.h5p": "Interaktiver Inhalt (H5P)",
 	"feature-board-import.dialog.notes.element.location": "Ort",
 	"feature-board-import.dialog.notes.element.other": "Inhalt ({kind})",
 	"feature-board-import.dialog.notes.elementLeftOut":
@@ -974,6 +975,8 @@ export default {
 	"feature-board-import.dialog.notes.fileReplacedByLink":
 		"Datei nicht übernommen. Die Karte enthält stattdessen einen Link auf die Datei in der Quelle. Der Link kann ablaufen, bitte die Datei rechtzeitig sichern (Abschnitt: {section}, Karte: {card})",
 	"feature-board-import.dialog.notes.freeArrangementLeftOut": "Die freie Anordnung der Karten wurde nicht übernommen.",
+	"feature-board-import.dialog.notes.h5pKeptAsFile":
+		"Interaktiver Inhalt (H5P) nur als Datei übernommen (Abschnitt: {section}, Karte: {card})",
 	"feature-board-import.dialog.notes.mapViewLeftOut":
 		"Die Kartenansicht wurde nicht übernommen. Karten mit einem Ort beginnen mit den Koordinaten als Link auf OpenStreetMap.",
 	"feature-board-import.dialog.notes.none": "Keine Importhinweise.",
@@ -982,6 +985,8 @@ export default {
 		"Der Abschnitt war in der Quelle nicht für alle Lesenden sichtbar. Bitte vor dem Veröffentlichen des Bereichs prüfen (Abschnitt: {section})",
 	"feature-board-import.dialog.notes.sectionDescriptionLeftOut":
 		"Die Beschreibung des Abschnitts wurde nicht übernommen (Abschnitt: {section})",
+	"feature-board-import.dialog.notes.sourceLayoutNotKnown":
+		"Die Darstellung in der Quelle ist nicht bekannt. Die Anordnung der Karten kann von der Quelle abweichen.",
 	"feature-board-import.dialog.notes.textFormattingLost":
 		"Einige Texte enthielten Formatierung, die nicht übernommen werden konnte.",
 	"feature-board-import.dialog.notes.title": "Importhinweise",
