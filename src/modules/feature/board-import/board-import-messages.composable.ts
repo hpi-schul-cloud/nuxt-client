@@ -34,7 +34,12 @@ const elementKeys: Record<string, string> = {
 	link: "components.cardElement.LinkElement",
 	file: "components.cardElement.fileElement",
 	"video-conference": "components.cardElement.videoConferenceElement",
+	"collaborative-text": "components.cardElement.collaborativeTextEditorElement",
+	location: "feature-board-import.dialog.notes.element.location",
 };
+
+// Other elements also send their kind, for example an element that the board does not support.
+const isH5pFile = (note: BoardImportNoteResponse): boolean => note.elementType === "file" && note.elementKind === "h5p";
 
 // The texts of these notes name the place of the note. A text uses only the parameters that it needs.
 const placedNoteKeys: Partial<Record<BoardImportNoteType, string>> = {
@@ -68,6 +73,7 @@ export const useBoardImportMessages = () => {
 	};
 
 	const getElementName = (note: BoardImportNoteResponse): string => {
+		if (isH5pFile(note)) return t("feature-board-import.dialog.notes.element.h5p");
 		const key = note.elementType ? elementKeys[note.elementType] : undefined;
 		if (key) return t(key);
 
@@ -101,9 +107,14 @@ export const useBoardImportMessages = () => {
 		// A card title is also sent for a card without title, so only a note for a section has none.
 		const isSectionAccessNote =
 			note.type === BoardImportNoteType.ACCESS_RESTRICTION_LEFT_OUT && note.cardTitle === undefined;
-		const placedNoteKey = isSectionAccessNote
-			? "feature-board-import.dialog.notes.sectionAccessRestrictionLeftOut"
-			: placedNoteKeys[note.type];
+		// The board has an H5P file of the source only as a file.
+		const isH5pFileNote = note.type === BoardImportNoteType.ELEMENT_SIMPLIFIED && isH5pFile(note);
+		let placedNoteKey = placedNoteKeys[note.type];
+		if (isSectionAccessNote) {
+			placedNoteKey = "feature-board-import.dialog.notes.sectionAccessRestrictionLeftOut";
+		} else if (isH5pFileNote) {
+			placedNoteKey = "feature-board-import.dialog.notes.h5pKeptAsFile";
+		}
 		if (placedNoteKey) {
 			const withoutTitle = t("feature-board-import.dialog.notes.withoutTitle");
 
