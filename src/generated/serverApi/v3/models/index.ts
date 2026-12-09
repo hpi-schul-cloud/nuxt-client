@@ -40,6 +40,8 @@ export * from './class-info-response';
 export * from './class-info-search-list-response';
 export * from './class-response';
 export * from './class-sort-query-type';
+export * from './collaborative-text-editor-content-body';
+export * from './collaborative-text-editor-element-content-body';
 export * from './collaborative-text-editor-element-response';
 export * from './collaborative-text-editor-parent-type';
 export * from './collaborative-text-editor-response';
