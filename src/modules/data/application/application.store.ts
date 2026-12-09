@@ -140,6 +140,17 @@ export const useAppStore = defineStore("applicationStore", () => {
 		}
 	};
 
+	const updateUserVisibility = async (discoverable: boolean): Promise<boolean> => {
+		const { execute } = useSafeAxiosTask();
+		const { success } = await execute(() => meApi.meControllerUpdateMeVisibility({ discoverable }));
+
+		if (success && meResponse.value) {
+			meResponse.value.user.discoverable = discoverable;
+		}
+
+		return success;
+	};
+
 	const updateUserLanguage = (language: LanguageType) =>
 		userApi
 			.userControllerChangeLanguage({ language })
@@ -293,6 +304,7 @@ export const useAppStore = defineStore("applicationStore", () => {
 		autoLogout,
 		updateUserLanguage,
 		updateUserPreferences,
+		updateUserVisibility,
 		clearApplicationError,
 		handleUnknownError,
 		handleApplicationError,

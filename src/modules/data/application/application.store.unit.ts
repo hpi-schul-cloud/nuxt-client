@@ -74,6 +74,7 @@ describe("useApplicationStore", () => {
 				return Promise.resolve(mockApiResponse({ data }));
 			},
 			meControllerUpdateMePreferences: vi.fn(),
+			meControllerUpdateMeVisibility: vi.fn(),
 		});
 	};
 
@@ -199,6 +200,7 @@ describe("useApplicationStore", () => {
 			mockedMeApi.mockReturnValue({
 				meControllerMe: vi.fn().mockRejectedValue(new Error("Me data not available.")),
 				meControllerUpdateMePreferences: vi.fn(),
+				meControllerUpdateMeVisibility: vi.fn(),
 			});
 
 			expect(store.isLoggedIn).toBe(false);
@@ -344,6 +346,47 @@ describe("useApplicationStore", () => {
 		});
 	});
 
+	describe("updateUserVisibility action", () => {
+		const setup = async ({ updateFails = false } = {}) => {
+			const meResponse = meResponseFactory.build({ user: { discoverable: false } });
+			const mockMe = vi.fn().mockResolvedValue(mockApiResponse({ data: meResponse }));
+			const mockUpdateVisibility = updateFails
+				? vi.fn().mockRejectedValue(new Error("Update failed"))
+				: vi.fn().mockResolvedValue(mockApiResponse({ data: {} }));
+
+			mockedMeApi.mockReturnValue({
+				meControllerMe: mockMe,
+				meControllerUpdateMePreferences: vi.fn(),
+				meControllerUpdateMeVisibility: mockUpdateVisibility,
+			});
+
+			const store = useAppStore();
+			await store.login();
+
+			return { store, mockMe, mockUpdateVisibility };
+		};
+
+		it("should update visibility and set it on the user without reloading /me", async () => {
+			const { store, mockMe, mockUpdateVisibility } = await setup();
+
+			const success = await store.updateUserVisibility(true);
+
+			expect(success).toBe(true);
+			expect(mockUpdateVisibility).toHaveBeenCalledWith({ discoverable: true });
+			expect(store.user?.discoverable).toBe(true);
+			expect(mockMe).toHaveBeenCalledTimes(1); // only login call
+		});
+
+		it("should keep the user unchanged and return false when the update fails", async () => {
+			const { store } = await setup({ updateFails: true });
+
+			const success = await store.updateUserVisibility(true);
+
+			expect(success).toBe(false);
+			expect(store.user?.discoverable).toBe(false);
+		});
+	});
+
 	describe("updateUserPreferences action", () => {
 		it("should update preferences and refresh meResponse", async () => {
 			const initialPreferences = { releaseDate: "2024-01-01T00:00:00.000Z" };
@@ -361,6 +404,7 @@ describe("useApplicationStore", () => {
 			mockedMeApi.mockReturnValue({
 				meControllerMe: mockMe,
 				meControllerUpdateMePreferences: mockUpdatePreferences,
+				meControllerUpdateMeVisibility: vi.fn(),
 			});
 
 			const store = useAppStore();
@@ -382,6 +426,7 @@ describe("useApplicationStore", () => {
 			mockedMeApi.mockReturnValue({
 				meControllerMe: mockMe,
 				meControllerUpdateMePreferences: mockUpdatePreferences,
+				meControllerUpdateMeVisibility: vi.fn(),
 			});
 
 			const store = useAppStore();
@@ -406,6 +451,7 @@ describe("useApplicationStore", () => {
 			mockedMeApi.mockReturnValue({
 				meControllerMe: mockMe,
 				meControllerUpdateMePreferences: mockUpdatePreferences,
+				meControllerUpdateMeVisibility: vi.fn(),
 			});
 
 			const store = useAppStore();

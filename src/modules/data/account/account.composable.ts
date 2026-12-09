@@ -1,12 +1,10 @@
 import { AccountProfileData, ConsentSessionResponse, UpdateProfilePayload, UpdateProfileResult } from "./types";
-import { useSafeAxiosTask } from "@/composables/async-tasks.composable";
 import { $axios } from "@/utils/api";
 import { AccountApiFactory, Oauth2ApiFactory } from "@api-server";
 import { useAppStore, useAppStoreRefs } from "@data-app";
 import { computed, ref } from "vue";
 
 export const useAccount = () => {
-	const { execute, isRunning } = useSafeAxiosTask();
 	const appStore = useAppStore();
 	const { user, isStudent, systemId } = useAppStoreRefs();
 
@@ -19,24 +17,20 @@ export const useAccount = () => {
 	const isUpdating = ref(false);
 
 	const isSSO = computed(() => Boolean(systemId.value));
-	const isLoading = isRunning;
 
+	// The profile comes from the /me data the app store loads at login and refreshes after a save
 	const loadProfile = async (): Promise<AccountProfileData | null> => {
-		const userId = user.value?.id;
-		if (!userId) return null;
+		const me = user.value;
+		if (!me) return null;
 
-		const { result, error } = await execute(() => $axios.get(`/v1/users/${userId}`));
-		if (error || !result?.data) return null;
-
-		const userData = result.data;
 		profile.value = {
-			id: userId,
-			firstName: userData.firstName || user.value?.firstName || "",
-			lastName: userData.lastName || user.value?.lastName || "",
-			email: userData.email || "",
+			id: me.id,
+			firstName: me.firstName,
+			lastName: me.lastName,
+			email: me.email,
 			isSSO: isSSO.value,
 			isStudent: isStudent.value,
-			discoverable: Boolean(userData.discoverable),
+			discoverable: me.discoverable,
 		};
 
 		return profile.value;
@@ -53,8 +47,11 @@ export const useAccount = () => {
 		}
 
 		// The changes are saved at this point, so a failed refresh must not be reported as a failed save
-		const [, refreshed] = await Promise.allSettled([appStore.login(), loadProfile()]);
-		const isProfileRefreshed = refreshed.status === "fulfilled" && refreshed.value !== null;
+		const isProfileRefreshed = await appStore
+			.login()
+			.then(loadProfile)
+			.then((refreshedProfile) => refreshedProfile !== null)
+			.catch(() => false);
 		if (!isProfileRefreshed && profile.value) {
 			// A new object resets the form, so the old password is not resubmitted with the next save
 			const { email, firstName, lastName } = payload;
@@ -70,21 +67,13 @@ export const useAccount = () => {
 	};
 
 	const updateVisibility = async (discoverable: boolean): Promise<boolean> => {
-		const userId = user.value?.id;
-		if (!userId) return false;
-
 		isUpdating.value = true;
-		try {
-			await $axios.patch(`/v1/users/${userId}`, { discoverable });
-			if (profile.value) {
-				profile.value.discoverable = discoverable;
-			}
-			return true;
-		} catch {
-			return false;
-		} finally {
-			isUpdating.value = false;
+		const success = await appStore.updateUserVisibility(discoverable);
+		if (success && profile.value) {
+			profile.value.discoverable = discoverable;
 		}
+		isUpdating.value = false;
+		return success;
 	};
 
 	const loadConsentSessions = async (): Promise<ConsentSessionResponse[]> => {
@@ -113,7 +102,6 @@ export const useAccount = () => {
 		profile,
 		consentSessions,
 		hasConsentSessionsError,
-		isLoading,
 		isUpdating,
 		isSSO,
 		loadProfile,

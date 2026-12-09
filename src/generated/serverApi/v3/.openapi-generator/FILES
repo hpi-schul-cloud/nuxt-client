@@ -422,6 +422,7 @@ models/update-preferences-body-params.ts
 models/update-room-body-params.ts
 models/update-room-invitation-link-body-params.ts
 models/update-runtime-config-value-body-params.ts
+models/update-visibility-body-params.ts
 models/user-consent-response.ts
 models/user-info-response.ts
 models/user-list-response.ts

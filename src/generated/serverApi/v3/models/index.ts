@@ -362,6 +362,7 @@ export * from './update-preferences-body-params';
 export * from './update-room-body-params';
 export * from './update-room-invitation-link-body-params';
 export * from './update-runtime-config-value-body-params';
+export * from './update-visibility-body-params';
 export * from './user-consent-response';
 export * from './user-info-response';
 export * from './user-list-response';
