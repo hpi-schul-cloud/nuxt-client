@@ -83,7 +83,9 @@ export const useUsersStore = defineStore("usersStore", () => {
 		deletingProgress.value.active = false;
 	};
 
-	const createUser = async (userData: UserCreatingData): Promise<{ result: UserCreationResult | undefined; error: unknown }> => {
+	const createUser = async (
+		userData: UserCreatingData
+	): Promise<{ result: UserCreationResult | undefined; error: unknown }> => {
 		const errorMessage =
 			userType.value === RoleName.STUDENT
 				? t("pages.administration.students.new.error")
