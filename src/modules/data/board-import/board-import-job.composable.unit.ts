@@ -24,7 +24,7 @@ describe("useBoardImportJob", () => {
 
 	const mockJobResponse = () => mockApiResponse({ data: startedJob });
 	const mockJobsResponse = (status: BoardImportJobStatus) =>
-		mockApiResponse({ data: { data: [{ ...startedJob, status }] } });
+		mockApiResponse({ data: { data: [{ ...startedJob, status }], total: 1, skip: 0, limit: 20 } });
 
 	beforeEach(() => {
 		vi.useFakeTimers();
@@ -192,7 +192,9 @@ describe("useBoardImportJob", () => {
 	describe("when the page watches the jobs of the target", () => {
 		const setupWatchedTarget = async () => {
 			const result = setup();
-			boardImportApi.boardImportControllerGetJobs.mockResolvedValueOnce(mockApiResponse({ data: { data: [] } }));
+			boardImportApi.boardImportControllerGetJobs.mockResolvedValueOnce(
+				mockApiResponse({ data: { data: [], total: 0, skip: 0, limit: 20 } })
+			);
 			result.boardImportJobsStore.watchTarget(targetType, targetId);
 			await vi.advanceTimersByTimeAsync(0);
 

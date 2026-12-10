@@ -10,6 +10,8 @@ import { defineStore } from "pinia";
 import { computed, ref } from "vue";
 
 const POLL_INTERVAL_MS = 2000;
+// The open jobs are among the newest jobs of the target, so one page is sufficient.
+const MAX_JOBS = 20;
 
 export const isBoardImportJobOpen = (job: BoardImportJobResponse): boolean =>
 	job.status === BoardImportJobStatus.WAITING || job.status === BoardImportJobStatus.RUNNING;
@@ -45,7 +47,7 @@ export const useBoardImportJobsStore = defineStore("boardImportJobsStore", () =>
 
 		const requestGeneration = generation;
 		try {
-			const response = await boardImportApi.boardImportControllerGetJobs(target.type, target.id);
+			const response = await boardImportApi.boardImportControllerGetJobs(target.type, target.id, 0, MAX_JOBS);
 			if (requestGeneration !== generation) return;
 
 			hasFetchError.value = false;

@@ -12,7 +12,8 @@ describe("useBoardImportJobsStore", () => {
 	const targetType = BoardImportTargetType.ROOM;
 	const targetId = "room-id";
 
-	const mockJobsResponse = (jobs: BoardImportJobResponse[]) => mockApiResponse({ data: { data: jobs } });
+	const mockJobsResponse = (jobs: BoardImportJobResponse[]) =>
+		mockApiResponse({ data: { data: jobs, total: jobs.length, skip: 0, limit: 20 } });
 
 	beforeEach(() => {
 		vi.useFakeTimers();
@@ -51,7 +52,12 @@ describe("useBoardImportJobsStore", () => {
 
 			const { store } = await setupWatchedTarget(jobs);
 
-			expect(boardImportApi.boardImportControllerGetJobs).toHaveBeenCalledWith(targetType, targetId);
+			expect(boardImportApi.boardImportControllerGetJobs).toHaveBeenCalledWith(
+				targetType,
+				targetId,
+				0,
+				expect.any(Number)
+			);
 			expect(store.jobs).toEqual(jobs);
 		});
 

@@ -18,6 +18,21 @@
 import type { BoardImportJobResponse } from './board-import-job-response';
 
 export interface BoardImportJobListResponse {
+    /**
+     * The items for the current page.
+     */
     'data': Array<BoardImportJobResponse>;
+    /**
+     * The total amount of items.
+     */
+    'total': number;
+    /**
+     * The amount of items skipped from the start.
+     */
+    'skip': number;
+    /**
+     * The page size of the response.
+     */
+    'limit': number;
 }
 
