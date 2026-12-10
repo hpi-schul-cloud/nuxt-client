@@ -6,8 +6,7 @@ export const userCreationDataFactory = Factory.define<UserCreatingData>(({ seque
 	firstName: `firstName${sequence}`,
 	lastName: `lastName${sequence}`,
 	email: `email${sequence}@example.com`,
-	roles: [RoleName.STUDENT],
-	schoolId: `school-${sequence}`,
+	role: RoleName.STUDENT,
 	sendRegistration: false,
 	birthday: new Date(1990, 0, 1),
 }));

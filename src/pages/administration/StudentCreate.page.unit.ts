@@ -1,7 +1,6 @@
 import StudentCreate from "./StudentCreate.page.vue";
 import { createTestAppStore, mockComposable } from "@@/tests/test-utils";
 import { createTestingI18n, createTestingVuetify } from "@@/tests/test-utils/setup";
-import { useAppStore } from "@data-app";
 import { useUsersStore } from "@data-users";
 import { createTestingPinia } from "@pinia/testing";
 import { DatePicker } from "@ui-date-time-picker";
@@ -64,8 +63,7 @@ describe("students/new", () => {
 				lastName: "Fall",
 				email: "klara.fall@mail.de",
 				birthday: new Date(testDate),
-				roles: ["student"],
-				schoolId: useAppStore().school?.id,
+				role: "student",
 				sendRegistration: false,
 			};
 

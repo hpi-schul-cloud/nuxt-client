@@ -1,20 +1,22 @@
 import { useSafeAxiosTask } from "@/composables/async-tasks.composable";
 import { $axios } from "@/utils/api";
 import { RoleName, UserListResponse, UserResponse } from "@api-server";
-import { notifySuccess } from "@data-app";
+import { notifySuccess, notifyWarning } from "@data-app";
 import { defineStore } from "pinia";
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 
-export type UserCreatingData = {
-	firstName: string;
-	lastName: string;
-	email: string;
-	roles: [RoleName.TEACHER] | [RoleName.STUDENT];
-	schoolId: string;
+export type UserCreationFields = { firstName: string; lastName: string; email: string };
+
+export type UserCreatingData = UserCreationFields & {
+	role: RoleName.TEACHER | RoleName.STUDENT;
 	sendRegistration: boolean;
-	generateRegistrationLink?: boolean;
 	birthday?: Date;
+};
+
+type UserCreationResult = {
+	id: string;
+	invitation: "not-requested" | "sent" | "failed";
 };
 
 export const useUsersStore = defineStore("usersStore", () => {
@@ -39,7 +41,6 @@ export const useUsersStore = defineStore("usersStore", () => {
 	const deletedPercent = computed(() => deletingProgress.value.percent);
 	const userTypePath = computed(() => (userType.value === RoleName.STUDENT ? "students" : "teachers"));
 	const usersApi = computed(() => `/v3/users/admin/${userTypePath.value}`);
-	const usersApiV1 = computed(() => `/v1/users/admin/${userTypePath.value}`);
 
 	const init = (type: RoleName.STUDENT | RoleName.TEACHER) => {
 		userType.value = type;
@@ -82,7 +83,7 @@ export const useUsersStore = defineStore("usersStore", () => {
 		deletingProgress.value.active = false;
 	};
 
-	const createUser = async (userData: UserCreatingData): Promise<{ result: UserResponse | null; error: unknown }> => {
+	const createUser = async (userData: UserCreatingData): Promise<{ result: UserCreationResult | undefined; error: unknown }> => {
 		const errorMessage =
 			userType.value === RoleName.STUDENT
 				? t("pages.administration.students.new.error")
@@ -92,10 +93,16 @@ export const useUsersStore = defineStore("usersStore", () => {
 				? t("pages.administration.students.new.success")
 				: t("pages.administration.teachers.new.success");
 
-		const { result, error } = await execute(() => $axios.post(usersApiV1.value, userData), errorMessage);
+		const { result, error } = await execute(
+			() => $axios.post<UserCreationResult>("/v3/users/admin/school-users", userData),
+			errorMessage
+		);
 
 		if (!error) {
 			notifySuccess(successMessage);
+			if (result?.data.invitation === "failed") {
+				notifyWarning(t("pages.administration.sendMail.error", 1));
+			}
 		}
 
 		return {
@@ -106,7 +113,7 @@ export const useUsersStore = defineStore("usersStore", () => {
 
 	const sendRegistrationLink = async (payload: { userIds: string[]; selectionType: string }) => {
 		const { success } = await execute(
-			() => $axios.post("/v3/user/registration-emails", { userIds: payload.userIds }),
+			() => $axios.post("/v3/users/admin/registration-emails", { userIds: payload.userIds }),
 			t("pages.administration.sendMail.error", payload.userIds.length)
 		);
 

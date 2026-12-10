@@ -25,8 +25,7 @@ import CreateUserForm from "@/components/administration/CreateUserForm.vue";
 import InfoMessage from "@/components/administration/InfoMessage.vue";
 import { buildPageTitle } from "@/utils/pageTitle";
 import { RoleName } from "@api-server";
-import { useAppStore } from "@data-app";
-import { UserCreatingData, useUsersStore } from "@data-users";
+import { type UserCreationFields, useUsersStore } from "@data-users";
 import { DefaultWireframe } from "@ui-layout";
 import { ref } from "vue";
 import { useI18n } from "vue-i18n";
@@ -52,15 +51,13 @@ const breadcrumbs = [
 ];
 document.title = buildPageTitle(t("pages.administration.teachers.new.title"));
 
-const createTeacherHandler = async (teacherData: UserCreatingData) => {
+const createTeacherHandler = async (teacherData: UserCreationFields) => {
 	const { error } = await createUser({
 		firstName: teacherData.firstName,
 		lastName: teacherData.lastName,
 		email: teacherData.email,
-		roles: [RoleName.TEACHER],
-		schoolId: useAppStore().school?.id ?? "",
+		role: RoleName.TEACHER,
 		sendRegistration: sendRegistration.value,
-		generateRegistrationLink: true,
 	});
 	if (error) {
 		businessError.value = true;

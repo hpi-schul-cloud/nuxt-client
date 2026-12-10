@@ -112,21 +112,32 @@ describe("useUsersStore", () => {
 
 			await createUser(newUser);
 
-			expect(axiosMock.post).toHaveBeenCalledWith("/v1/users/admin/students", newUser);
+			expect(axiosMock.post).toHaveBeenCalledWith("/v3/users/admin/school-users", newUser);
 			expectNotification("success");
 		});
 
 		it("should create a teacher and update the teacher list", async () => {
 			const { userStore } = setupStore(RoleName.TEACHER);
 			const { createUser } = userStore;
-			const newUser = userCreationDataFactory.build();
+			const newUser = userCreationDataFactory.build({ role: RoleName.TEACHER });
 
 			axiosMock.post.mockResolvedValueOnce({ data: { data: newUser } });
 
 			await createUser(newUser);
 
-			expect(axiosMock.post).toHaveBeenCalledWith("/v1/users/admin/teachers", newUser);
+			expect(axiosMock.post).toHaveBeenCalledWith("/v3/users/admin/school-users", newUser);
 			expectNotification("success");
+		});
+
+		it("reports a created user and warns when the invitation failed", async () => {
+			const { userStore } = setupStore(RoleName.STUDENT);
+			const newUser = userCreationDataFactory.build({ sendRegistration: true });
+			const result = { id: "created-id", invitation: "failed" };
+
+			axiosMock.post.mockResolvedValueOnce({ data: result });
+
+			expect((await userStore.createUser(newUser)).result).toEqual(result);
+			expectNotification("warning");
 		});
 
 		it("should not notify success if there is an error", async () => {
@@ -151,7 +162,7 @@ describe("useUsersStore", () => {
 			axiosMock.post.mockResolvedValueOnce({ status: 204 });
 
 			await sendRegistrationLink({ userIds: ["user1"], selectionType: "inclusive" });
-			expect(axiosMock.post).toHaveBeenCalledWith("/v3/user/registration-emails", {
+			expect(axiosMock.post).toHaveBeenCalledWith("/v3/users/admin/registration-emails", {
 				userIds: ["user1"],
 			});
 			expectNotification("success");
