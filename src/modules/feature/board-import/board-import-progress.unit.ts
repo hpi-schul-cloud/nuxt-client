@@ -19,6 +19,6 @@ describe("getBoardImportProgressPercent", () => {
 	});
 
 	it("should give no value without a job", () => {
-		expect(getBoardImportProgressPercent(undefined)).toBeUndefined();
+		expect(getBoardImportProgressPercent()).toBeUndefined();
 	});
 });
