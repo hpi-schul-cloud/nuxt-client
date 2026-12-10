@@ -72,6 +72,16 @@ describe("@feature-room/RoomBoardGrid", () => {
 		expect(useRoomDetailsStore().moveBoard).toHaveBeenCalledWith("test-room", boards[0].id, 2);
 	});
 
+	it("should move the board to its position among all boards of the room when the grid hides a board", () => {
+		const { wrapper, boards } = setup();
+		useRoomDetailsStore().roomBoards = [boards[0], boards[1], roomBoardGridItemFactory.build(), boards[2]];
+
+		const sortable = wrapper.findComponent({ name: "Sortable" });
+		sortable.vm.$emit("end", { oldIndex: 0, newIndex: 2 });
+
+		expect(useRoomDetailsStore().moveBoard).toHaveBeenCalledWith("test-room", boards[0].id, 3);
+	});
+
 	it("should not call reorderRoom when position unchanged", () => {
 		const { wrapper } = setup();
 

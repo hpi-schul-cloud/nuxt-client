@@ -118,6 +118,21 @@ describe("useBoardImportJobsStore", () => {
 
 			expect(store.jobs).toEqual([]);
 		});
+
+		it("should ignore a response that arrives after the response to a newer request", async () => {
+			const runningJob = boardImportJobResponseFactory.build({ status: BoardImportJobStatus.RUNNING });
+			const finishedJob = { ...runningJob, status: BoardImportJobStatus.FINISHED };
+			const { store } = setup([finishedJob]);
+			const slowResponse = Promise.withResolvers<ReturnType<typeof mockJobsResponse>>();
+			boardImportApi.boardImportControllerGetJobs.mockReturnValueOnce(slowResponse.promise);
+			store.watchTarget(targetType, targetId);
+			await vi.advanceTimersByTimeAsync(2000);
+
+			slowResponse.resolve(mockJobsResponse([runningJob]));
+			await vi.advanceTimersByTimeAsync(0);
+
+			expect(store.jobs).toEqual([finishedJob]);
+		});
 	});
 
 	describe("unwatchTarget", () => {
@@ -189,6 +204,17 @@ describe("useBoardImportJobsStore", () => {
 
 			expect(store.openJobs).toEqual([waitingJob, runningJob]);
 			expect(store.openBoardIds).toEqual(["running-board-id"]);
+		});
+
+		it("should keep the same boards when a poll gives the same boards", async () => {
+			const job = boardImportJobResponseFactory.build({ status: BoardImportJobStatus.RUNNING, boardId: "board-id" });
+			const { store } = await setupWatchedTarget([job]);
+			const openBoardIds = store.openBoardIds;
+			boardImportApi.boardImportControllerGetJobs.mockImplementation(async () => mockJobsResponse([{ ...job }]));
+
+			await vi.advanceTimersByTimeAsync(2000);
+
+			expect(store.openBoardIds).toBe(openBoardIds);
 		});
 	});
 

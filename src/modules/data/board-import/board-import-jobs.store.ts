@@ -24,11 +24,21 @@ export const useBoardImportJobsStore = defineStore("boardImportJobsStore", () =>
 	const jobEnded = createEventHook<BoardImportJobResponse>();
 
 	let target: { type: BoardImportTargetType; id: string } | undefined;
-	// A response that was requested before the target or the jobs changed must not overwrite them.
+	// Only the response to the newest request can change the jobs. A change of the target or of the jobs also makes
+	// a pending response outdated. The first request after a resume can run at the same time as the next poll.
 	let generation = 0;
 
 	const openJobs = computed(() => jobs.value.filter(isBoardImportJobOpen));
-	const openBoardIds = computed(() => openJobs.value.flatMap((job) => (job.boardId ? [job.boardId] : [])));
+	// The same ids give the same array, so that a list of boards that this filters does not change at each poll.
+	const openBoardIds = computed<string[]>((previousIds) => {
+		const ids = openJobs.value.flatMap((job) => (job.boardId ? [job.boardId] : []));
+		const isUnchanged =
+			previousIds !== undefined &&
+			previousIds.length === ids.length &&
+			ids.every((id, index) => id === previousIds[index]);
+
+		return isUnchanged ? previousIds : ids;
+	});
 
 	const setJobs = (fetchedJobs: BoardImportJobResponse[]): void => {
 		const openJobIds = new Set(openJobs.value.map((job) => job.id));
@@ -45,7 +55,7 @@ export const useBoardImportJobsStore = defineStore("boardImportJobsStore", () =>
 			return;
 		}
 
-		const requestGeneration = generation;
+		const requestGeneration = ++generation;
 		try {
 			const response = await boardImportApi.boardImportControllerGetJobs(target.type, target.id, 0, MAX_JOBS);
 			if (requestGeneration !== generation) return;
