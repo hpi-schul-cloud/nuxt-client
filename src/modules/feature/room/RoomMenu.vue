@@ -91,12 +91,10 @@ const membersInfoText = computed(() =>
 	allowedOperations.value.addMembers ? t("pages.rooms.members.manage") : t("pages.rooms.members.view")
 );
 
-// With room grouping the deletion is delayed and can be undone from its notification, so it asks no confirmation.
+// Always confirmed; with room grouping the deletion is then delayed and can still be undone from its notification.
 const onDeleteRoom = async () => {
-	if (!isRoomGroupingEnabled.value) {
-		const shouldDelete = await askDeletionForItem(props.roomName, "common.labels.room");
-		if (!shouldDelete) return;
-	}
+	const shouldDelete = await askDeletionForItem(props.roomName, "common.labels.room");
+	if (!shouldDelete) return;
 	emit("room:delete");
 };
 </script>

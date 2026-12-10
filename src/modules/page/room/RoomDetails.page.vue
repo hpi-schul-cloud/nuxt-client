@@ -339,8 +339,8 @@ const onShare = () => {
 	}
 };
 
-// With room grouping the room disappears at once and is deleted after a delay; its notification offers to undo it on
-// the next page. Without it, the RoomMenu has asked for confirmation and the deletion is final.
+// Confirmed by the RoomMenu. With room grouping the room disappears at once and is deleted after a delay; its
+// notification offers to undo it on the next page. Without it, the deletion is final.
 const onDelete = async () => {
 	if (!allowedOperations.value.deleteRoom) return;
 

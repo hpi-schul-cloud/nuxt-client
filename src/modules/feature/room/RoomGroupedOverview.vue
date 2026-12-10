@@ -151,6 +151,7 @@ import RoomSelectionToolbar from "./RoomSelectionToolbar.vue";
 import { useSelectedRoomsDragStack } from "./useSelectedRoomsDragStack";
 import { useAriaLiveNotifier } from "@/composables/ariaLiveNotifier";
 import { RoomItem } from "@/types/room/Room";
+import { askDeletion, askDeletionForItem } from "@/utils/confirmation-dialog.utils";
 import { notifyError, notifySuccess, notifyWarning, useNotificationStore } from "@data-app";
 import { useEnvConfig } from "@data-env";
 import {
@@ -902,8 +903,16 @@ const notifyArchiveResult = (completed: string[], total: number) => {
 	else notifyError(t(key(archiveResultKeys.failed), { count: total }, total));
 };
 
-// Deleting asks no confirmation: the rooms disappear at once and are only deleted after a delay, unless the deletion is
-// undone from its notification. Once decided, the arrangement is loaded again.
+// Deleting asks for confirmation first. The rooms then disappear at once and are only deleted after a delay, unless the
+// deletion is undone from its notification. Once decided, the arrangement is loaded again.
+const confirmDeletion = (ids: string[]) => {
+	if (ids.length === 1) {
+		const room = roomsById.value.get(ids[0]);
+		if (room) return askDeletionForItem(room.name, "common.labels.room");
+	}
+	return askDeletion(t("ui-confirmation-dialog.ask-delete-type", { itemType: t("common.labels.room", ids.length) }));
+};
+
 const scheduleDeletion = async (ids: string[]) => {
 	const targets = ids.flatMap((id) => {
 		const room = roomsById.value.get(id);
@@ -919,6 +928,7 @@ const actOnSelection = async (operation: RoomAction) => {
 	if (!canActOn(operation, ids)) return;
 
 	if (operation === "deleteRoom") {
+		if (!(await confirmDeletion(ids))) return;
 		await endSelection();
 		const outcome = await scheduleDeletion(ids);
 		if (outcome.undone && ids[0]) await focusRoom(ids[0]);
@@ -948,6 +958,7 @@ const focusAfterRemoval = async (selector: string) => {
 
 const deleteSingleRoom = async (room: RoomItem) => {
 	if (!canActOn("deleteRoom", [room.id])) return;
+	if (!(await confirmDeletion([room.id]))) return;
 
 	const focusSelector = focusSelectorAfterRemoval(room.id);
 	const deletion = scheduleDeletion([room.id]);
