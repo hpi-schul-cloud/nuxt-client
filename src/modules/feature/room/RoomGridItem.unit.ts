@@ -90,6 +90,13 @@ describe("@feature-room/RoomGridItem", () => {
 			expect(wrapper.find("[data-testid=room-open-button-0]").exists()).toBe(true);
 		});
 
+		it.each([false, true])("shows the open button and the menu at once (compact %s)", (compact) => {
+			const { wrapper } = setup({ room: arrangeableRoom, index: 0, showArrangeMenu: true, compact });
+
+			expect(wrapper.get("[data-testid=room-open-button-0]").text()).toBe("pages.room.boardCard.label.openItem");
+			expect(wrapper.find("[data-testid=room-card-menu]").exists()).toBe(true);
+		});
+
 		it("keeps the existing test ids and adds the room id", () => {
 			const { wrapper } = setup({ room: arrangeableRoom, index: 4, showArrangeMenu: true });
 			const card = wrapper.get("[data-testid=board-grid-item-4]");
@@ -207,7 +214,7 @@ describe("@feature-room/RoomGridItem", () => {
 				await input.setValue(true);
 
 				expect(wrapper.emitted("select")).toEqual([[true]]);
-				expect(wrapper.find("[data-testid=room-open-button-0]").exists()).toBe(false);
+				expect(wrapper.find("[data-testid=room-open-button-0]").exists()).toBe(true);
 			});
 
 			it("does not offer selecting rooms that cannot be arranged", () => {
@@ -265,12 +272,13 @@ describe("@feature-room/RoomGridItem", () => {
 			expect(wrapper.emitted("select")).toEqual([[true]]);
 		});
 
-		it("makes the room link inert and hides the open button", () => {
+		it("makes the card body inert and keeps the open button", async () => {
 			const { wrapper } = setup({ room: arrangeable, index: 0, selectable: true });
 
-			expect(wrapper.findComponent({ name: "RouterLink" }).exists()).toBe(false);
 			expect(wrapper.find("div.room-link-item").exists()).toBe(true);
-			expect(wrapper.find("[data-testid=room-open-button-0]").exists()).toBe(false);
+			const openButton = wrapper.get("[data-testid=room-open-button-0]");
+			await openButton.trigger("click");
+			expect(wrapper.emitted("select")).toBeUndefined();
 		});
 
 		it("marks a selected card visibly", () => {

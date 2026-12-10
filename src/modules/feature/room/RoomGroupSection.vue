@@ -434,25 +434,6 @@ const onToggle = async () => {
 	touch-action: none;
 }
 
-/* With a mouse the handle appears where the pointer is; touch screens keep it visible. */
-@media (hover: hover) and (pointer: fine) {
-	.room-group-drag-handle {
-		opacity: 0;
-	}
-
-	.room-group-header:hover .room-group-drag-handle,
-	.room-group-header:has(:focus-visible) .room-group-drag-handle,
-	.sortable-chosen .room-group-drag-handle {
-		opacity: 1;
-	}
-}
-
-@media (prefers-reduced-motion: no-preference) {
-	.room-group-drag-handle {
-		transition: opacity 120ms ease-out;
-	}
-}
-
 .room-group-drag-handle--disabled {
 	cursor: default;
 }

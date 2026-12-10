@@ -93,7 +93,7 @@
 					@update:model-value="emit('select', $event === true)"
 				/>
 			</div>
-			<div v-else-if="isArrangeMenuVisible" class="room-card-menu room-card-menu--on-hover">
+			<div v-else-if="isArrangeMenuVisible" class="room-card-menu">
 				<KebabMenu
 					data-testid="room-card-menu"
 					:aria-label="t('pages.rooms.groups.roomMenu.ariaLabel', { name: room.name })"
@@ -142,7 +142,8 @@
 				</KebabMenu>
 			</div>
 		</VCardItem>
-		<VCardActions v-if="!selectable && !compact" class="justify-end pr-4">
+		<!-- Every card offers "Öffnen", also while selecting: on touch screens it opens the room without starting a drag. -->
+		<VCardActions class="room-grid-item__actions justify-end pr-4">
 			<VBtn
 				:data-testid="`room-open-button-${index}`"
 				:disabled="room.isLocked"
@@ -228,15 +229,8 @@ const roomShortName = computed(() => Array.from(props.room.name.trim()).slice(0,
 const avatarColor = computed(() => `room-color--${props.room.color}`);
 const roomAriaLabel = computed(() => `${t("common.labels.room")} ${props.room.name}`);
 const isSelectable = computed(() => props.selectable && props.room.allowedOperations?.arrangeRooms === true);
-const linkAttrs = computed(() =>
-	props.selectable
-		? {}
-		: {
-				to: roomPath.value,
-				tabindex: props.compact ? undefined : -1,
-				"data-testid": props.compact ? `room-open-button-${props.index}` : undefined,
-			}
-);
+// The "Öffnen" button is the room's single tab stop; the linked card body is for pointer users.
+const linkAttrs = computed(() => (props.selectable ? {} : { to: roomPath.value, tabindex: -1 }));
 
 // Focus goes to the checkbox, so keyboard users continue where the selection changed.
 const onCardBodyClick = (event: MouseEvent) => {
@@ -259,7 +253,7 @@ const isArrangeMenuVisible = computed(
 	border-radius: 8px;
 }
 .room-grid-item--compact .v-card-item {
-	padding-block: 16px;
+	padding-block: 16px 0;
 }
 /* Every compact card has the same height: room for a two-line name above the member count, the icon at the top. The
    space is kept below the text, so a short name keeps its member count right beneath it. */
@@ -286,9 +280,9 @@ const isArrangeMenuVisible = computed(
 	width: 48px;
 	height: 48px;
 }
-.room-grid-item--compact .room-card-menu {
-	inset-block-start: 50%;
-	transform: translateY(-50%);
+.room-grid-item--compact .room-grid-item__actions {
+	min-block-size: 0;
+	padding-block: 0 8px;
 }
 .room-grid-item:focus-within {
 	outline: auto;
@@ -339,20 +333,6 @@ const isArrangeMenuVisible = computed(
 	position: absolute;
 	inset-block-start: 8px;
 	inset-inline-end: 4px;
-}
-
-/* The room menu appears on hover, on keyboard focus and while it is open. Without hover (touch) it stays visible. */
-@media (hover: hover) and (pointer: fine) {
-	.room-card-menu--on-hover {
-		opacity: 0;
-		transition: opacity 0.15s ease-out;
-	}
-
-	.room-grid-item:hover .room-card-menu--on-hover,
-	.room-grid-item:focus-within .room-card-menu--on-hover,
-	.room-card-menu--on-hover:has([aria-expanded="true"]) {
-		opacity: 1;
-	}
 }
 
 .room-grid-item--selected.draggable .v-card-item {
