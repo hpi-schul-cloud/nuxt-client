@@ -148,13 +148,11 @@ describe("useUsersStore", () => {
 		it("should send a registration link to the specified email and notify success", async () => {
 			const { userStore } = setupStore(RoleName.STUDENT);
 			const { sendRegistrationLink } = userStore;
-			const responseData = [{ id: "some-id-1" }, { id: "some-id-2" }];
-			axiosMock.post.mockResolvedValueOnce({ data: responseData });
+			axiosMock.post.mockResolvedValueOnce({ status: 204 });
 
 			await sendRegistrationLink({ userIds: ["user1"], selectionType: "inclusive" });
-			expect(axiosMock.post).toHaveBeenCalledWith("/v1/users/mail/registrationLink", {
+			expect(axiosMock.post).toHaveBeenCalledWith("/v3/user/registration-emails", {
 				userIds: ["user1"],
-				selectionType: "inclusive",
 			});
 			expectNotification("success");
 		});

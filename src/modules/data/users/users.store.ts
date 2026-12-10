@@ -106,7 +106,7 @@ export const useUsersStore = defineStore("usersStore", () => {
 
 	const sendRegistrationLink = async (payload: { userIds: string[]; selectionType: string }) => {
 		const { success } = await execute(
-			() => $axios.post("/v1/users/mail/registrationLink", payload),
+			() => $axios.post("/v3/user/registration-emails", { userIds: payload.userIds }),
 			t("pages.administration.sendMail.error", payload.userIds.length)
 		);
 
