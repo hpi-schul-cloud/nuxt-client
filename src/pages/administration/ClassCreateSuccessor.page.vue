@@ -36,7 +36,7 @@ const { t } = useI18n();
 const router = useRouter();
 
 const { fetchSuccessorProposal, createClass, isMutating } = useGroupClasses();
-const { schoolYearOptions, teacherOptions, loadTeachers, isAdmin } = useClassFormOptions();
+const { schoolYearOptions, teacherOptions, defaultTeacherIds, loadTeachers, isAdmin } = useClassFormOptions();
 
 const breadcrumbs = [
 	{
@@ -62,7 +62,7 @@ onMounted(async () => {
 		const isCustom = !proposal.gradeLevel;
 		initialFormData.value = {
 			year: proposal.year ?? "",
-			teacherIds: proposal.teacherIds ?? [],
+			teacherIds: [...new Set([...(proposal.teacherIds ?? []), ...defaultTeacherIds.value])],
 			isCustom,
 			gradeLevel: proposal.gradeLevel,
 			classSuffix: proposal.gradeLevel ? proposal.name : "",

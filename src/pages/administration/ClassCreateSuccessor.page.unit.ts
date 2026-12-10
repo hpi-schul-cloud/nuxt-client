@@ -46,6 +46,7 @@ describe("ClassCreateSuccessor.page", () => {
 				{ title: "2026/27", value: "year2" },
 			]),
 			teacherOptions: computed(() => [{ title: "Max Mustermann", value: "teacher1" }]),
+			defaultTeacherIds: computed(() => []),
 			loadTeachers: vi.fn().mockResolvedValue(undefined),
 			isAdmin: computed(() => true),
 		});
@@ -89,6 +90,32 @@ describe("ClassCreateSuccessor.page", () => {
 			classSuffix: "a",
 			customName: "",
 			keepYear: true,
+		});
+	});
+
+	describe("when the signed-in teacher is not a teacher of the original class", () => {
+		it("preselects the signed-in teacher in addition to the class teachers", async () => {
+			useClassFormOptionsMockHandler.defaultTeacherIds = computed(() => ["teacher2"]);
+
+			const { wrapper } = setup();
+			await flushPromises();
+
+			expect(wrapper.findComponent(ClassForm).props("initialData")).toEqual(
+				expect.objectContaining({ teacherIds: ["teacher1", "teacher2"] })
+			);
+		});
+	});
+
+	describe("when the signed-in teacher is already a teacher of the original class", () => {
+		it("preselects the teacher only once", async () => {
+			useClassFormOptionsMockHandler.defaultTeacherIds = computed(() => ["teacher1"]);
+
+			const { wrapper } = setup();
+			await flushPromises();
+
+			expect(wrapper.findComponent(ClassForm).props("initialData")).toEqual(
+				expect.objectContaining({ teacherIds: ["teacher1"] })
+			);
 		});
 	});
 
