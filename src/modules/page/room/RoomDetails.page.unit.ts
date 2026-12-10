@@ -205,7 +205,38 @@ describe("@pages/RoomsDetails.page.vue", () => {
 	});
 
 	describe("when user deletes the room", () => {
-		it("should schedule the undoable deletion and reroute to the rooms overview page", async () => {
+		const deleteDialog = (wrapper: ReturnType<typeof setup>["wrapper"]) =>
+			wrapper.getComponent({ name: "RoomDeleteDialog" });
+
+		it("should ask with the room delete dialog when room grouping is enabled", async () => {
+			const { wrapper, roomStore } = setup({
+				allowedOperations: { accessRoom: true, deleteRoom: true },
+				isGroupingEnabled: true,
+			});
+
+			await wrapper.getComponent({ name: "RoomMenu" }).vm.$emit("room:delete");
+			await flushPromises();
+
+			expect(deleteDialog(wrapper).props("modelValue")).toBe(true);
+			expect(roomStore.scheduleDeletion).not.toHaveBeenCalled();
+		});
+
+		it("should keep the room when the room delete dialog is cancelled", async () => {
+			const { wrapper, router, roomStore } = setup({
+				allowedOperations: { accessRoom: true, deleteRoom: true },
+				isGroupingEnabled: true,
+			});
+
+			await wrapper.getComponent({ name: "RoomMenu" }).vm.$emit("room:delete");
+			await deleteDialog(wrapper).vm.$emit("cancel");
+			await flushPromises();
+
+			expect(deleteDialog(wrapper).props("modelValue")).toBe(false);
+			expect(roomStore.scheduleDeletion).not.toHaveBeenCalled();
+			expect(router.push).not.toHaveBeenCalled();
+		});
+
+		it("should schedule the undoable deletion once confirmed and reroute to the rooms overview page", async () => {
 			const { wrapper, router, roomStore, room } = setup({
 				allowedOperations: { accessRoom: true, deleteRoom: true },
 				isGroupingEnabled: true,
@@ -213,6 +244,7 @@ describe("@pages/RoomsDetails.page.vue", () => {
 			roomStore.scheduleDeletion.mockResolvedValue({ undone: false, deleted: [room.id], failed: [], unknown: [] });
 
 			await wrapper.getComponent({ name: "RoomMenu" }).vm.$emit("room:delete");
+			await deleteDialog(wrapper).vm.$emit("confirm");
 			await flushPromises();
 
 			expect(roomStore.scheduleDeletion).toHaveBeenCalledWith([{ id: room.id, name: room.name }]);
@@ -243,6 +275,7 @@ describe("@pages/RoomsDetails.page.vue", () => {
 			roomStore.scheduleDeletion.mockResolvedValue({ undone: false, deleted: [], failed: [], unknown: [] });
 
 			await wrapper.getComponent({ name: "RoomMenu" }).vm.$emit("room:delete");
+			await deleteDialog(wrapper).vm.$emit("confirm");
 			await flushPromises();
 
 			expect(router.push).toHaveBeenCalledWith({ name: "rooms-archive" });

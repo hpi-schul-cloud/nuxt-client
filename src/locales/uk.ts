@@ -2052,6 +2052,11 @@ export default {
 	"pages.rooms.deletion.pendingOne": "«{name}» видаляється.",
 	"pages.rooms.deletion.pendingMany": "{count} кімната видаляється. | {count} кімнат видаляються.",
 	"pages.rooms.deletion.failed": "Не вдалося видалити {count} кімнату. | Не вдалося видалити {count} кімнат.",
+	"pages.rooms.deleteDialog.title": "Видалити кімнату? | Видалити вибрані кімнати ({count})?",
+	"pages.rooms.deleteDialog.text":
+		"«{name}» буде видалено з усім вмістом, також для всіх учасників. | Вибрані кімнати ({count}) буде видалено з усім вмістом, також для всіх учасників.",
+	"pages.rooms.deleteDialog.undoHint": "Одразу після цього видалення ще можна скасувати у сповіщенні.",
+	"pages.rooms.deleteDialog.confirm": "Видалити кімнату | Видалити кімнати ({count})",
 	"pages.rooms.groups.label": "Група | Групи",
 	"pages.rooms.groups.ungrouped": "Без групи",
 	"pages.rooms.groups.add": "Додати групу",

@@ -15,7 +15,7 @@
 					@room:manage-members="onManageMembers"
 					@room:copy="onCopy"
 					@room:share="onShare"
-					@room:delete="onDelete"
+					@room:delete="onDeleteRequested"
 					@room:leave="onLeaveRoom"
 					@room:archive="onArchive"
 					@room:unarchive="onUnarchive"
@@ -56,6 +56,13 @@
 			@cancel="isMoveOpen = false"
 			@after-leave="onMoveDialogAfterLeave"
 		/>
+		<RoomDeleteDialog
+			v-model="isDeleteOpen"
+			:room-name="room.name"
+			@confirm="onDelete"
+			@cancel="isDeleteOpen = false"
+			@after-leave="onMoveDialogAfterLeave"
+		/>
 		<BoardImportDialog
 			v-if="canImportBoard"
 			v-model="boardImportDialogIsOpen"
@@ -83,6 +90,7 @@ import { useCopyFlow } from "@feature-copy";
 import {
 	findRoomSectionKey,
 	RoomBoardGrid,
+	RoomDeleteDialog,
 	RoomMenu,
 	RoomMoveDialog,
 	sectionKeyToGroupId,
@@ -339,9 +347,18 @@ const onShare = () => {
 	}
 };
 
-// Confirmed by the RoomMenu. With room grouping the room disappears at once and is deleted after a delay; its
-// notification offers to undo it on the next page. Without it, the deletion is final.
+// With room grouping this page asks, the room disappears at once and is deleted after a delay; its notification offers
+// to undo it on the next page. Without it, the RoomMenu has asked and the deletion is final.
+const isDeleteOpen = ref(false);
+
+const onDeleteRequested = () => {
+	if (!allowedOperations.value.deleteRoom) return;
+	if (groupingEnabled.value) isDeleteOpen.value = true;
+	else void onDelete();
+};
+
 const onDelete = async () => {
+	isDeleteOpen.value = false;
 	if (!allowedOperations.value.deleteRoom) return;
 
 	const { id, name, isArchived } = room.value;

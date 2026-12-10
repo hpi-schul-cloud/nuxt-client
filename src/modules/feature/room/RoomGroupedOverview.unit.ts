@@ -164,6 +164,12 @@ describe("RoomGroupedOverview", () => {
 	const undoNotification = () => useNotificationStore().notifierItems.find((item) => item.action !== undefined);
 	const undoSnackbarText = () => undoNotification()?.text ?? "";
 	const clickInDocument = (selector: string) => document.querySelector<HTMLElement>(selector)?.click();
+	const answerRoomDeleteDialog = async (confirmed: boolean) => {
+		clickInDocument(`[data-testid='${confirmed ? "room-delete-confirm" : "room-delete-cancel"}']`);
+		await flushPromises();
+	};
+	const roomDeleteDialogText = (testId: string) =>
+		document.querySelector(`[data-testid='${testId}']`)?.textContent?.trim();
 	const isDisabled = (testId: string) => wrapper!.get(`[data-testid='${testId}']`).attributes("disabled") !== undefined;
 	const selectAllRooms = async () => {
 		await wrapper!.get("[data-testid='room-selection-start']").trigger("click");
@@ -833,8 +839,9 @@ describe("RoomGroupedOverview", () => {
 
 			await wrapper!.get("[data-testid='room-selection-delete']").trigger("click");
 			await flushPromises();
+			expect(roomDeleteDialogText("room-delete-confirm")).toBe("pages.rooms.deleteDialog.confirm");
+			await answerRoomDeleteDialog(true);
 
-			expect(askDeletion).toHaveBeenCalledTimes(1);
 			expect(wrapper!.findAll(".room-grid-item")).toHaveLength(0);
 			expect(remove).not.toHaveBeenCalled();
 			const [notification] = useNotificationStore().notifierItems;
@@ -851,30 +858,17 @@ describe("RoomGroupedOverview", () => {
 		it("keeps the selection and deletes nothing when the deletion is not confirmed", async () => {
 			withPermissions({ deleteRoom: true });
 			await setup();
-			vi.mocked(askDeletion).mockResolvedValueOnce(false);
 			const remove = roomApi.roomControllerDeleteRoom;
 			await selectAllRooms();
 
 			await wrapper!.get("[data-testid='room-selection-delete']").trigger("click");
 			await flushPromises();
+			await answerRoomDeleteDialog(false);
 
 			expect(wrapper!.findAll(".room-grid-item")).toHaveLength(3);
 			expect(wrapper!.findAll(".room-grid-item--selected")).toHaveLength(3);
 			expect(useNotificationStore().notifierItems).toHaveLength(0);
 			expect(remove).not.toHaveBeenCalled();
-		});
-
-		it("asks for a single selected room by its name", async () => {
-			withPermissions({ deleteRoom: true });
-			await setup();
-			await wrapper!.get("[data-testid='room-selection-start']").trigger("click");
-			await wrapper!.get(`[data-room-id='${rooms[1].id}'] [data-testid='room-card-select'] input`).setValue(true);
-
-			await wrapper!.get("[data-testid='room-selection-delete']").trigger("click");
-			await flushPromises();
-
-			expect(askDeletionForItem).toHaveBeenCalledWith(rooms[1].name, "common.labels.room");
-			expect(askDeletion).not.toHaveBeenCalled();
 		});
 
 		it("brings deleted rooms back in place with undo and deletes nothing", async () => {
@@ -886,6 +880,7 @@ describe("RoomGroupedOverview", () => {
 			await selectAllRooms();
 			await wrapper!.get("[data-testid='room-selection-delete']").trigger("click");
 			await flushPromises();
+			await answerRoomDeleteDialog(true);
 
 			await useNotificationStore().notifierItems[0].action?.handler();
 			await flushPromises();
@@ -948,6 +943,7 @@ describe("RoomGroupedOverview", () => {
 
 			await wrapper!.get("[data-testid='room-selection-delete']").trigger("click");
 			await flushPromises();
+			await answerRoomDeleteDialog(true);
 
 			expect(wrapper!.find("[data-testid='room-selection-count']").exists()).toBe(false);
 			expect(document.activeElement).toBe(wrapper!.get("[data-testid='room-selection-start']").element);
@@ -1377,8 +1373,10 @@ describe("RoomGroupedOverview", () => {
 			const remove = roomApi.roomControllerDeleteRoom.mockResolvedValue(mockApiResponse({ data: undefined }));
 
 			await openCardAction(rooms[1].id, "room-card-menu-delete");
+			expect(wrapper!.find(`[data-room-id='${rooms[1].id}']`).exists()).toBe(true);
+			expect(roomDeleteDialogText("room-delete-dialog-title")).toBe("pages.rooms.deleteDialog.title");
+			await answerRoomDeleteDialog(true);
 
-			expect(askDeletionForItem).toHaveBeenCalledWith(rooms[1].name, "common.labels.room");
 			expect(wrapper!.find(`[data-room-id='${rooms[1].id}']`).exists()).toBe(false);
 			const [notification] = useNotificationStore().notifierItems;
 			expect(notification.text).toContain(rooms[1].name);
@@ -1392,10 +1390,10 @@ describe("RoomGroupedOverview", () => {
 		it("keeps a room whose deletion is not confirmed", async () => {
 			withPermissions({ deleteRoom: true });
 			await setup();
-			vi.mocked(askDeletionForItem).mockResolvedValueOnce(false);
 			const remove = roomApi.roomControllerDeleteRoom;
 
 			await openCardAction(rooms[1].id, "room-card-menu-delete");
+			await answerRoomDeleteDialog(false);
 
 			expect(wrapper!.find(`[data-room-id='${rooms[1].id}']`).exists()).toBe(true);
 			expect(useNotificationStore().notifierItems).toHaveLength(0);
@@ -1408,6 +1406,7 @@ describe("RoomGroupedOverview", () => {
 			const remove = roomApi.roomControllerDeleteRoom;
 
 			await openCardAction(rooms[1].id, "room-card-menu-delete");
+			await answerRoomDeleteDialog(true);
 			await useNotificationStore().notifierItems[0].action?.handler();
 			await flushPromises();
 

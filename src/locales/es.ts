@@ -2085,6 +2085,11 @@ export default {
 	"pages.rooms.deletion.pendingOne": "Se está eliminando «{name}».",
 	"pages.rooms.deletion.pendingMany": "Se está eliminando {count} sala. | Se están eliminando {count} salas.",
 	"pages.rooms.deletion.failed": "No se ha podido eliminar {count} sala. | No se han podido eliminar {count} salas.",
+	"pages.rooms.deleteDialog.title": "¿Eliminar la sala? | ¿Eliminar {count} salas?",
+	"pages.rooms.deleteDialog.text":
+		"«{name}» se eliminará con todo su contenido, también para todos los miembros. | Las {count} salas seleccionadas se eliminarán con todo su contenido, también para todos los miembros.",
+	"pages.rooms.deleteDialog.undoHint": "Justo después, todavía podrás deshacer la eliminación desde la notificación.",
+	"pages.rooms.deleteDialog.confirm": "Eliminar sala | Eliminar {count} salas",
 	"pages.rooms.groups.label": "Grupo | Grupos",
 	"pages.rooms.groups.ungrouped": "Sin agrupar",
 	"pages.rooms.groups.add": "Añadir grupo",

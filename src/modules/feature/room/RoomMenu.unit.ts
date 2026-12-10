@@ -510,28 +510,30 @@ describe("@feature-room/RoomMenu", () => {
 				return wrapper;
 			};
 
-			it.each([true, false])(
-				"should emit 'room:delete' if confirmed (room grouping %s)",
-				async (FEATURE_ROOM_GROUPING_ENABLED) => {
-					const askDeletion = vi.spyOn(confirmDialogUtils, "askDeletionForItem").mockResolvedValue(true);
+			it("should emit 'room:delete' without asking when room grouping makes the deletion undoable", async () => {
+				const askDeletion = vi.spyOn(confirmDialogUtils, "askDeletionForItem");
 
-					const wrapper = await clickDelete({ FEATURE_ROOM_GROUPING_ENABLED });
+				const wrapper = await clickDelete({ FEATURE_ROOM_GROUPING_ENABLED: true });
 
-					expect(askDeletion).toHaveBeenCalledWith(expect.any(String), "common.labels.room");
-					expect(wrapper.emitted()).toHaveProperty("room:delete");
-				}
-			);
+				expect(askDeletion).not.toHaveBeenCalled();
+				expect(wrapper.emitted()).toHaveProperty("room:delete");
+			});
 
-			it.each([true, false])(
-				"should not emit 'room:delete' if not confirmed (room grouping %s)",
-				async (FEATURE_ROOM_GROUPING_ENABLED) => {
-					vi.spyOn(confirmDialogUtils, "askDeletionForItem").mockResolvedValue(false);
+			it("should emit 'room:delete' if confirmed without room grouping", async () => {
+				vi.spyOn(confirmDialogUtils, "askDeletionForItem").mockResolvedValue(true);
 
-					const wrapper = await clickDelete({ FEATURE_ROOM_GROUPING_ENABLED });
+				const wrapper = await clickDelete({ FEATURE_ROOM_GROUPING_ENABLED: false });
 
-					expect(wrapper.emitted()).not.toHaveProperty("room:delete");
-				}
-			);
+				expect(wrapper.emitted()).toHaveProperty("room:delete");
+			});
+
+			it("should not emit 'room:delete' if not confirmed without room grouping", async () => {
+				vi.spyOn(confirmDialogUtils, "askDeletionForItem").mockResolvedValue(false);
+
+				const wrapper = await clickDelete({ FEATURE_ROOM_GROUPING_ENABLED: false });
+
+				expect(wrapper.emitted()).not.toHaveProperty("room:delete");
+			});
 		});
 
 		describe("and clicking on leave button", () => {

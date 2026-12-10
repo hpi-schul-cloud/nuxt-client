@@ -2034,6 +2034,11 @@ export default {
 	"pages.rooms.deletion.pendingOne": '"{name}" is being deleted.',
 	"pages.rooms.deletion.pendingMany": "{count} room is being deleted. | {count} rooms are being deleted.",
 	"pages.rooms.deletion.failed": "{count} room could not be deleted. | {count} rooms could not be deleted.",
+	"pages.rooms.deleteDialog.title": "Delete room? | Delete {count} rooms?",
+	"pages.rooms.deleteDialog.text":
+		'"{name}" will be deleted with all its content, for all members. | The {count} selected rooms will be deleted with all their content, for all members.',
+	"pages.rooms.deleteDialog.undoHint": "Right afterwards, you can still undo the deletion from the notification.",
+	"pages.rooms.deleteDialog.confirm": "Delete room | Delete {count} rooms",
 	"pages.rooms.groups.label": "Room group | Room groups",
 	"pages.rooms.groups.ungrouped": "Ungrouped",
 	"pages.rooms.groups.add": "Add room group",

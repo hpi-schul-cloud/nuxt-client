@@ -2085,6 +2085,12 @@ export default {
 	"pages.rooms.deletion.pendingMany": "{count} Raum wird gelöscht. | {count} Räume werden gelöscht.",
 	"pages.rooms.deletion.failed":
 		"{count} Raum konnte nicht gelöscht werden. | {count} Räume konnten nicht gelöscht werden.",
+	"pages.rooms.deleteDialog.title": "Raum löschen? | {count} Räume löschen?",
+	"pages.rooms.deleteDialog.text":
+		"„{name}“ wird mit allen Inhalten gelöscht, auch für alle Mitglieder. | Die {count} ausgewählten Räume werden mit allen Inhalten gelöscht, auch für alle Mitglieder.",
+	"pages.rooms.deleteDialog.undoHint":
+		"Direkt danach kann das Löschen in der Benachrichtigung noch rückgängig gemacht werden.",
+	"pages.rooms.deleteDialog.confirm": "Raum löschen | {count} Räume löschen",
 	"pages.rooms.groups.label": "Raumgruppe | Raumgruppen",
 	"pages.rooms.groups.ungrouped": "Nicht gruppiert",
 	"pages.rooms.groups.add": "Raumgruppe hinzufügen",

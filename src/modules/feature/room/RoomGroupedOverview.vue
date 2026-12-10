@@ -113,6 +113,14 @@
 			@cancel="closeDeleteDialog"
 			@after-leave="onDialogAfterLeave"
 		/>
+		<RoomDeleteDialog
+			v-model="roomDeleteDialog.isOpen"
+			:room-name="roomDeleteDialog.roomName"
+			:room-count="roomDeleteDialog.roomCount"
+			@confirm="closeRoomDeleteDialog(true)"
+			@cancel="closeRoomDeleteDialog(false)"
+			@after-leave="onDialogAfterLeave"
+		/>
 		<RoomMoveDialog
 			v-model="moveDialog.isOpen"
 			:room-name="moveDialog.room?.name ?? roomsById.get(moveDialog.roomIds?.[0] ?? '')?.name ?? ''"
@@ -141,6 +149,7 @@ import {
 	toRoomMoveCommand,
 	UNGROUPED_SECTION_KEY,
 } from "./room-arrangement-drop";
+import RoomDeleteDialog from "./RoomDeleteDialog.vue";
 import RoomGrid from "./RoomGrid.vue";
 import RoomGroupDeleteDialog from "./RoomGroupDeleteDialog.vue";
 import RoomGroupNameDialog from "./RoomGroupNameDialog.vue";
@@ -151,7 +160,6 @@ import RoomSelectionToolbar from "./RoomSelectionToolbar.vue";
 import { useSelectedRoomsDragStack } from "./useSelectedRoomsDragStack";
 import { useAriaLiveNotifier } from "@/composables/ariaLiveNotifier";
 import { RoomItem } from "@/types/room/Room";
-import { askDeletion, askDeletionForItem } from "@/utils/confirmation-dialog.utils";
 import { notifyError, notifySuccess, notifyWarning, useNotificationStore } from "@data-app";
 import { useEnvConfig } from "@data-env";
 import {
@@ -278,6 +286,7 @@ const groupMenuSelector = (groupId: string) => `[data-group-id='${groupId}'] [da
 const roomMenuSelector = (roomId: string) => `[data-room-id='${roomId}'] [data-testid='room-card-menu']`;
 const groupToggleSelector = (groupId: string) => `[data-group-id='${groupId}'] [data-testid='room-group-toggle']`;
 const selectionStartSelector = "[data-testid='room-selection-start']";
+const selectionDeleteSelector = "[data-testid='room-selection-delete']";
 const selectionMoveSelector = "[data-testid='room-selection-move']";
 
 const isSectionCollapsed = (key: string) => sections.value.find((section) => section.id === key)?.collapsed === true;
@@ -905,12 +914,33 @@ const notifyArchiveResult = (completed: string[], total: number) => {
 
 // Deleting asks for confirmation first. The rooms then disappear at once and are only deleted after a delay, unless the
 // deletion is undone from its notification. Once decided, the arrangement is loaded again.
-const confirmDeletion = (ids: string[]) => {
-	if (ids.length === 1) {
-		const room = roomsById.value.get(ids[0]);
-		if (room) return askDeletionForItem(room.name, "common.labels.room");
-	}
-	return askDeletion(t("ui-confirmation-dialog.ask-delete-type", { itemType: t("common.labels.room", ids.length) }));
+// Focus returns to the control that asked when the deletion is cancelled, and moves on once it is confirmed.
+const roomDeleteDialog = reactive<{
+	isOpen: boolean;
+	roomName: string;
+	roomCount: number;
+	focus?: { cancel: string; confirm: string };
+	resolve?: (confirmed: boolean) => void;
+}>({ isOpen: false, roomName: "", roomCount: 1 });
+
+const confirmDeletion = (ids: string[], focus: { cancel: string; confirm: string }) => {
+	roomDeleteDialog.resolve?.(false);
+	return new Promise<boolean>((resolve) => {
+		Object.assign(roomDeleteDialog, {
+			isOpen: true,
+			roomName: roomsById.value.get(ids[0])?.name ?? "",
+			roomCount: ids.length,
+			focus,
+			resolve,
+		});
+	});
+};
+
+const closeRoomDeleteDialog = (confirmed: boolean) => {
+	const { resolve, focus } = roomDeleteDialog;
+	pendingFocusSelector = confirmed ? focus?.confirm : focus?.cancel;
+	Object.assign(roomDeleteDialog, { isOpen: false, focus: undefined, resolve: undefined });
+	resolve?.(confirmed);
 };
 
 const scheduleDeletion = async (ids: string[]) => {
@@ -928,7 +958,8 @@ const actOnSelection = async (operation: RoomAction) => {
 	if (!canActOn(operation, ids)) return;
 
 	if (operation === "deleteRoom") {
-		if (!(await confirmDeletion(ids))) return;
+		const focus = { cancel: selectionDeleteSelector, confirm: selectionStartSelector };
+		if (!(await confirmDeletion(ids, focus))) return;
 		await endSelection();
 		const outcome = await scheduleDeletion(ids);
 		if (outcome.undone && ids[0]) await focusRoom(ids[0]);
@@ -958,9 +989,9 @@ const focusAfterRemoval = async (selector: string) => {
 
 const deleteSingleRoom = async (room: RoomItem) => {
 	if (!canActOn("deleteRoom", [room.id])) return;
-	if (!(await confirmDeletion([room.id]))) return;
-
 	const focusSelector = focusSelectorAfterRemoval(room.id);
+	if (!(await confirmDeletion([room.id], { cancel: roomMenuSelector(room.id), confirm: focusSelector }))) return;
+
 	const deletion = scheduleDeletion([room.id]);
 	await focusAfterRemoval(focusSelector);
 	if ((await deletion).undone) await focusRoom(room.id);
@@ -1152,6 +1183,7 @@ onBeforeUnmount(() => {
 	document.documentElement.style.removeProperty(ALERT_TOP_PROPERTY);
 	removeUndo();
 	arrangementStore.dismissUndo();
+	roomDeleteDialog.resolve?.(false);
 });
 
 defineExpose({ openCreateDialog, startSelection });

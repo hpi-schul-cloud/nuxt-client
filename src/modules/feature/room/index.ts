@@ -2,6 +2,7 @@ import RoomAdminMembersTable from "./manageRoom/tables/RoomAdminMembersTable.vue
 import RoomAdminTable from "./manageRoom/tables/RoomAdminTable.vue";
 import Registration from "./registration/Registration.vue";
 import RoomBoardGrid from "./RoomBoardGrid.vue";
+import RoomDeleteDialog from "./RoomDeleteDialog.vue";
 import RoomForm from "./RoomForm.vue";
 import RoomGrid from "./RoomGrid.vue";
 import RoomGroupedOverview from "./RoomGroupedOverview.vue";
@@ -33,6 +34,7 @@ export {
 	RoomAdminMembersTable,
 	RoomAdminTable,
 	RoomBoardGrid,
+	RoomDeleteDialog,
 	RoomForm,
 	RoomGrid,
 	RoomGroupedOverview,
