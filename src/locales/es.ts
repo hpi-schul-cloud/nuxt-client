@@ -918,6 +918,8 @@ export default {
 	"feature-autoLogout.message.extending-session-success": "Sesión ampliada correctamente.",
 	"feature-autoLogout.warning.remainingTime": "menos de un minuto | un minuto | {remainingTime} minutos",
 	"feature-autoLogout.warning": "Atención: te desconectarás automáticamente en {0}. Amplía ahora tu sesión dos horas.",
+	"feature-board-import.dialog.edumapsLinkNotice":
+		"Los tableros de Edumaps se importan con un archivo de exportación, no con un enlace.",
 	"feature-board-import.dialog.error": "No se pudo iniciar la importación o no se pudo consultar su estado.",
 	"feature-board-import.dialog.failure.forbidden":
 		"La importación ha fallado: No tienes permiso para crear un tablero en esta sala o curso.",
@@ -931,6 +933,10 @@ export default {
 	"feature-board-import.dialog.failure.sourceTooLarge": "La importación ha fallado: El tablero es demasiado grande.",
 	"feature-board-import.dialog.failure.unknown": "La importación ha fallado.",
 	"feature-board-import.dialog.file": "Archivo de exportación de Edumaps",
+	"feature-board-import.dialog.fileArea.drop": "Suelta aquí el archivo de exportación",
+	"feature-board-import.dialog.fileArea.hint": "Archivo JSON, {maxSize} como máximo",
+	"feature-board-import.dialog.fileArea.removeFile": "Quitar el archivo {name}",
+	"feature-board-import.dialog.fileArea.select": "Seleccionar archivo",
 	"feature-board-import.dialog.fileRejected.formatVersionNotSupported":
 		"El archivo es una exportación de una versión de Edumaps que no es compatible.",
 	"feature-board-import.dialog.fileRejected.mapTitleMissing": "El archivo no contiene ningún mapa con título.",
@@ -938,10 +944,36 @@ export default {
 		"El archivo no es un archivo JSON. Selecciona el archivo de exportación de Edumaps.",
 	"feature-board-import.dialog.fileTooLarge": "El archivo es demasiado grande. El tamaño máximo es {maxSize}.",
 	"feature-board-import.dialog.fileUnreadable": "No se pudo leer el archivo.",
+	"feature-board-import.dialog.goodToKnow.background":
+		"La importación continúa en segundo plano aunque cierres la ventana. Verás el tablero cuando vuelvas a cargar la página.",
+	"feature-board-import.dialog.goodToKnow.duration":
+		"La importación suele tardar hasta 3 minutos y, con mucha carga, hasta 15 minutos.",
+	"feature-board-import.dialog.goodToKnow.limits":
+		"No todo se puede transferir, por ejemplo los comentarios. Después de la importación, las notas de importación de esta ventana indican lo que falta.",
+	"feature-board-import.dialog.goodToKnow.original": "Tu original no cambia.",
+	"feature-board-import.dialog.goodToKnow.title": "Bueno saber",
+	"feature-board-import.dialog.help.edumaps.step1": "Abre tu tablero en Edumaps y cambia al modo de edición.",
+	"feature-board-import.dialog.help.edumaps.step2": "Abre el menú del tablero y selecciona «Exportieren» (exportar).",
+	"feature-board-import.dialog.help.edumaps.step3": "Exporta el tablero como archivo JSON y guarda el archivo.",
+	"feature-board-import.dialog.help.edumaps.step4": "Suelta el archivo aquí o selecciónalo con «Seleccionar archivo».",
+	"feature-board-import.dialog.help.exportTitle": "Cómo exportar tu tablero en {source}",
+	"feature-board-import.dialog.help.padlet.step1": "Abre tu padlet.",
+	"feature-board-import.dialog.help.padlet.step2": "Selecciona «Compartir».",
+	"feature-board-import.dialog.help.padlet.step3":
+		"Ajusta la visibilidad para que cualquier persona con el enlace pueda ver el padlet. No pongas una contraseña.",
+	"feature-board-import.dialog.help.padlet.step4": "Copia el enlace y pégalo aquí.",
+	"feature-board-import.dialog.help.shareTitle": "Cómo compartir un tablero en {source}",
+	"feature-board-import.dialog.help.taskcards.step1": "Abre tu tablero en TaskCards.",
+	"feature-board-import.dialog.help.taskcards.step2": "Selecciona «Teilen» (compartir).",
+	"feature-board-import.dialog.help.taskcards.step3":
+		"Permite el acceso de lectura mediante un enlace. No pongas una contraseña.",
+	"feature-board-import.dialog.help.taskcards.step4": "Copia el enlace y pégalo aquí.",
 	"feature-board-import.dialog.jobId": "ID del trabajo",
 	"feature-board-import.dialog.jobLimitReached":
 		"Ya hay demasiadas importaciones tuyas en curso. Espera a que termine una importación.",
 	"feature-board-import.dialog.link": "Enlace para compartir",
+	"feature-board-import.dialog.linkOfOtherSource":
+		"Este enlace pertenece a {source}. Selecciona {source} como origen o pega otro enlace.",
 	"feature-board-import.dialog.linkRejected.invalid":
 		"El enlace no es válido. Usa el enlace https para compartir el tablero.",
 	"feature-board-import.dialog.linkRejected.sourceDisabled":
@@ -984,6 +1016,9 @@ export default {
 	"feature-board-import.dialog.notes.title": "Notas de importación",
 	"feature-board-import.dialog.notes.withoutTitle": "sin título",
 	"feature-board-import.dialog.progress": "{imported} de {total} secciones y tarjetas creadas",
+	"feature-board-import.dialog.source.detected": "Fuente detectada: {source}",
+	"feature-board-import.dialog.source.label": "¿De qué aplicación viene tu tablero?",
+	"feature-board-import.dialog.start": "Iniciar importación",
 	"feature-board-import.title": "Importar tablero",
 	"feature-loggedout.title": "Sesión expirada",
 	"feature-loggedout.message": "La sesión ha expirado por razones de seguridad.",
