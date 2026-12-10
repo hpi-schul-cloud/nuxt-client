@@ -16,7 +16,7 @@
 					item-value="value"
 					:label="t('pages.administration.classes.form.schoolYear')"
 					:placeholder="t('pages.administration.classes.form.chooseSchoolYear')"
-					:disabled="formData.isCustom && !formData.keepYear"
+					:disabled="isSuccessor || (formData.isCustom && !formData.keepYear)"
 					:rules="formData.isCustom && !formData.keepYear ? [] : [isRequired()]"
 					data-testid="input_class_school_year"
 					class="mb-4"
@@ -169,7 +169,11 @@
 				data-testid="confirmClassCreate"
 				class="px-8"
 			>
-				{{ t("common.actions.add") }}
+				{{
+					isSuccessor
+						? t("pages.administration.classes.form.moveToSchoolYear", { year: selectedYearTitle })
+						: t("common.actions.add")
+				}}
 			</VBtn>
 			<VBtn v-else color="primary" type="submit" :loading="loading" data-testid="confirm-class-edit" class="px-8">
 				{{ t("common.actions.save") }}
@@ -209,6 +213,10 @@ export interface TeacherOption {
 
 const props = defineProps({
 	isEdit: {
+		type: Boolean,
+		default: false,
+	},
+	isSuccessor: {
 		type: Boolean,
 		default: false,
 	},
