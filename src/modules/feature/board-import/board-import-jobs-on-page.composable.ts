@@ -9,7 +9,6 @@ import { useRouter } from "vue-router";
 
 const NOTIFICATION_DURATION_MS = 10000;
 
-// Shows the import jobs of the user on the page of a room or course, and tells the user when a job ends.
 export const useBoardImportJobsOnPage = (options: {
 	targetType: BoardImportTargetType;
 	// Without an id, the page has no jobs.
@@ -23,25 +22,18 @@ export const useBoardImportJobsOnPage = (options: {
 	const { openJobs, openBoardIds } = storeToRefs(boardImportJobsStore);
 
 	const notifyJobEnded = (job: BoardImportJobResponse): void => {
-		const title = getJobTitle(job);
 		const { boardId } = job;
+		const isFinished = job.status === BoardImportJobStatus.FINISHED;
 
-		if (job.status === BoardImportJobStatus.FINISHED) {
-			useNotificationStore().notify({
-				text: t("feature-board-import.notification.finished", { title }),
-				status: "success",
-				duration: NOTIFICATION_DURATION_MS,
-				action: boardId
+		useNotificationStore().notify({
+			text: t(`feature-board-import.notification.${isFinished ? "finished" : "failed"}`, { title: getJobTitle(job) }),
+			status: isFinished ? "success" : "error",
+			duration: NOTIFICATION_DURATION_MS,
+			action:
+				isFinished && boardId
 					? { text: t("pages.room.boardCard.label.openItem"), handler: () => void router.push(`/boards/${boardId}`) }
 					: undefined,
-			});
-		} else {
-			useNotificationStore().notify({
-				text: t("feature-board-import.notification.failed", { title }),
-				status: "error",
-				duration: NOTIFICATION_DURATION_MS,
-			});
-		}
+		});
 	};
 
 	boardImportJobsStore.onJobEnded((job) => {

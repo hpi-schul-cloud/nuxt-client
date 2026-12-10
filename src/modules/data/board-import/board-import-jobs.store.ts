@@ -14,7 +14,6 @@ const POLL_INTERVAL_MS = 2000;
 export const isBoardImportJobOpen = (job: BoardImportJobResponse): boolean =>
 	job.status === BoardImportJobStatus.WAITING || job.status === BoardImportJobStatus.RUNNING;
 
-// The import jobs of the user for the room or course of the current page.
 export const useBoardImportJobsStore = defineStore("boardImportJobsStore", () => {
 	const boardImportApi = BoardImportApiFactory(undefined, "/v3", $axios);
 

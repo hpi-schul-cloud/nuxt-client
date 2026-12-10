@@ -47,7 +47,6 @@ const getBackendErrorMessages = (error: unknown): string[] => {
 	return messages;
 };
 
-// Starts one import job. The status of the started job comes from the jobs of the page.
 export const useBoardImportJob = () => {
 	const boardImportApi = BoardImportApiFactory(undefined, "/v3", $axios);
 	const boardImportJobsStore = useBoardImportJobsStore();

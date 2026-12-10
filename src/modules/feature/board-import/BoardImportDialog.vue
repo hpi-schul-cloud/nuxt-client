@@ -176,7 +176,7 @@ import BoardImportFileArea from "./BoardImportFileArea.vue";
 import { formatBytes } from "@/utils/fileSize";
 import { useUid } from "@/utils/uid";
 import { BoardImportJobStatus, BoardImportTargetType } from "@api-board-import";
-import { useBoardImportJob } from "@data-board-import";
+import { isBoardImportJobOpen, useBoardImportJob } from "@data-board-import";
 import { mdiChevronDown, mdiChevronUp } from "@icons/material";
 import { ErrorAlert, InfoAlert } from "@ui-alert";
 import { SvsDialog, SvsDialogBtnCancel, SvsDialogBtnConfirm } from "@ui-dialog";
@@ -418,11 +418,7 @@ watch(job, async (value, oldValue) => {
 		?.focus();
 });
 
-const isPending = computed(
-	() =>
-		!hasError.value &&
-		(job.value?.status === BoardImportJobStatus.WAITING || job.value?.status === BoardImportJobStatus.RUNNING)
-);
+const isPending = computed(() => !hasError.value && !!job.value && isBoardImportJobOpen(job.value));
 
 const progressPercent = computed(() => getBoardImportProgressPercent(job.value));
 

@@ -203,7 +203,8 @@ const courseRoomDetailsStore = useCourseRoomDetailsStore();
 const { roomIsEmpty, roomData } = storeToRefs(courseRoomDetailsStore);
 const { openJobs: openImportJobs, openBoardIds: importingBoardIds } = storeToRefs(useBoardImportJobsStore());
 
-// A board that an import still fills shows as the tile of the import.
+// A board that an import still fills shows as the tile of the import. The element stays in the list, because the
+// sorting uses the positions in the list.
 const isBoardOfOpenImport = (item: SingleColumnBoardResponse["elements"][number]): boolean =>
 	item.type === BoardElementResponseType.COLUMN_BOARD &&
 	importingBoardIds.value.includes((item.content as BoardColumnBoardResponse).columnBoardId);

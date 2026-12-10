@@ -18,7 +18,10 @@ import { setActivePinia } from "pinia";
 import { computed, nextTick, ref } from "vue";
 import { VTextField } from "vuetify/components";
 
-vi.mock("@data-board-import");
+vi.mock("@data-board-import", async (importOriginal) => ({
+	...(await importOriginal<typeof import("@data-board-import")>()),
+	useBoardImportJob: vi.fn(),
+}));
 
 describe("@feature-board-import/BoardImportDialog", () => {
 	let wrapper: ReturnType<typeof mount>;
