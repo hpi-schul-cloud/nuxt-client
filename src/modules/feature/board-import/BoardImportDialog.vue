@@ -20,15 +20,20 @@
 					<template v-else>{{ t(`feature-board-import.dialog.status.${job.status}`) }}</template>
 				</div>
 				<template v-if="isPending">
-					<VProgressLinear
-						:model-value="progressPercent"
-						:indeterminate="progressPercent === undefined"
-						:aria-label="t('feature-board-import.job.progressLabel', { title: jobTitle })"
-						color="primary"
-						height="6"
-						rounded
-						data-testid="board-import-progress"
-					/>
+					<div>
+						<VProgressLinear
+							:model-value="progressPercent"
+							:indeterminate="progressPercent === undefined"
+							:aria-label="t('feature-board-import.job.progressLabel', { title: jobTitle })"
+							color="primary"
+							height="6"
+							rounded
+							data-testid="board-import-progress"
+						/>
+						<div v-if="cardCount" class="board-import-count text-body-2" data-testid="board-import-card-count">
+							{{ cardCount }}
+						</div>
+					</div>
 					<InfoAlert data-testid="board-import-close-hint">
 						{{ t("feature-board-import.dialog.closeHint") }}
 					</InfoAlert>
@@ -200,8 +205,15 @@ const { t } = useI18n();
 const { uid } = useUid();
 const { job, hasError, errorMessages, errorType, isStarting, startImport, startFileImport, reset } =
 	useBoardImportJob();
-const { getFailureMessage, getNoteMessage, getErrorMessage, getErrorField, getFileTooLargeMessage, getJobTitle } =
-	useBoardImportMessages();
+const {
+	getFailureMessage,
+	getNoteMessage,
+	getErrorMessage,
+	getErrorField,
+	getFileTooLargeMessage,
+	getJobTitle,
+	getCardCount,
+} = useBoardImportMessages();
 
 const jobTitle = computed(() => (job.value ? getJobTitle(job.value) : ""));
 const dialogTitle = computed(() => jobTitle.value || "feature-board-import.title");
@@ -421,6 +433,7 @@ watch(job, async (value, oldValue) => {
 const isPending = computed(() => !hasError.value && !!job.value && isBoardImportJobOpen(job.value));
 
 const progressPercent = computed(() => getBoardImportProgressPercent(job.value));
+const cardCount = computed(() => getCardCount(job.value));
 
 const failureMessage = computed(() => getFailureMessage(job.value?.failureReason));
 const noteMessages = computed(() => (job.value?.notes ?? []).map(getNoteMessage));
@@ -442,6 +455,10 @@ watch(isOpen, (open) => {
 </script>
 
 <style scoped>
+.board-import-count {
+	margin-top: 6px;
+}
+
 .plain-fieldset {
 	border: none;
 	min-width: 0;

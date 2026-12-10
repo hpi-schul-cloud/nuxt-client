@@ -64,6 +64,7 @@ describe("@feature-board-import/BoardImportDialog", () => {
 						messages: {
 							en: {
 								"feature-board-import.job.titleFallback": "import from {source}",
+								"feature-board-import.job.cardCount": "{imported} of {total} cards",
 								"feature-board-import.dialog.source.detected": "detected {source}",
 								"feature-board-import.dialog.help.shareTitle": "share {source}",
 								"feature-board-import.dialog.help.exportTitle": "export {source}",
@@ -656,6 +657,20 @@ describe("@feature-board-import/BoardImportDialog", () => {
 
 			expect(getElement("board-import-progress")?.getAttribute("aria-valuenow")).toBe("25");
 		});
+
+		it("should show the imported cards and all cards below the progress bar", () => {
+			const progress = { total: 8, imported: 2 };
+			setup({ job: boardImportJobResponseFactory.build({ status: BoardImportJobStatus.RUNNING, progress }) });
+
+			expect(getElement("board-import-card-count")?.textContent?.trim()).toBe("2 of 8 cards");
+		});
+
+		it("should keep the count out of the status that a screen reader announces", () => {
+			const progress = { total: 8, imported: 2 };
+			setup({ job: boardImportJobResponseFactory.build({ status: BoardImportJobStatus.RUNNING, progress }) });
+
+			expect(getElement("board-import-job-status")?.textContent).not.toContain("2 of 8 cards");
+		});
 	});
 
 	describe("when the running job has no progress", () => {
@@ -664,14 +679,27 @@ describe("@feature-board-import/BoardImportDialog", () => {
 
 			expect(getElement("board-import-progress")?.getAttribute("aria-valuenow")).toBeNull();
 		});
+
+		it("should show no count", () => {
+			setup({ job: boardImportJobResponseFactory.build({ status: BoardImportJobStatus.RUNNING }) });
+
+			expect(getElement("board-import-card-count")).toBeNull();
+		});
 	});
 
-	describe("when the plan of the job has no sections", () => {
+	describe("when the plan of the job has no cards", () => {
 		it("should show a progress bar without a value", () => {
 			const progress = { total: 0, imported: 0 };
 			setup({ job: boardImportJobResponseFactory.build({ status: BoardImportJobStatus.RUNNING, progress }) });
 
 			expect(getElement("board-import-progress")?.getAttribute("aria-valuenow")).toBeNull();
+		});
+
+		it("should show no count", () => {
+			const progress = { total: 0, imported: 0 };
+			setup({ job: boardImportJobResponseFactory.build({ status: BoardImportJobStatus.RUNNING, progress }) });
+
+			expect(getElement("board-import-card-count")).toBeNull();
 		});
 	});
 

@@ -16,11 +16,11 @@
 
 export interface BoardImportProgressResponse {
     /**
-     * The number of sections, cards and files that the import processes.
+     * The number of cards of the board that the import creates.
      */
     'total': number;
     /**
-     * The number of sections, cards and files that the import has processed.
+     * The number of cards that the import has created with all their elements and files.
      */
     'imported': number;
 }

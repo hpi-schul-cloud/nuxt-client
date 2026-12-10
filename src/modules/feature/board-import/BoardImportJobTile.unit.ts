@@ -15,6 +15,7 @@ describe("@feature-board-import/BoardImportJobTile", () => {
 							en: {
 								"feature-board-import.job.titleFallback": "import from {source}",
 								"feature-board-import.job.progressLabel": "progress of {title}",
+								"feature-board-import.job.cardCount": "{imported} of {total} cards",
 							},
 						},
 					}),
@@ -23,8 +24,9 @@ describe("@feature-board-import/BoardImportJobTile", () => {
 			props: { job },
 		});
 		const progressBar = wrapper.find("[data-testid='board-import-job-tile-progress']");
+		const cardCount = wrapper.find("[data-testid='board-import-job-tile-count']");
 
-		return { wrapper, progressBar };
+		return { wrapper, progressBar, cardCount };
 	};
 
 	it("should show the title of the board", () => {
@@ -63,6 +65,30 @@ describe("@feature-board-import/BoardImportJobTile", () => {
 		const { progressBar } = setup(boardImportJobResponseFactory.build());
 
 		expect(progressBar.attributes("aria-valuenow")).toBeUndefined();
+	});
+
+	it("should show the imported cards and all cards below the progress bar", () => {
+		const progress = { total: 8, imported: 2 };
+		const { cardCount } = setup(
+			boardImportJobResponseFactory.build({ status: BoardImportJobStatus.RUNNING, progress })
+		);
+
+		expect(cardCount.text()).toBe("2 of 8 cards");
+	});
+
+	it("should show no count while the job has no progress", () => {
+		const { cardCount } = setup(boardImportJobResponseFactory.build());
+
+		expect(cardCount.text()).toBe("");
+	});
+
+	it("should show no count for a board without cards", () => {
+		const progress = { total: 0, imported: 0 };
+		const { cardCount } = setup(
+			boardImportJobResponseFactory.build({ status: BoardImportJobStatus.RUNNING, progress })
+		);
+
+		expect(cardCount.text()).toBe("");
 	});
 
 	it("should name the board in the label of the progress bar", () => {
