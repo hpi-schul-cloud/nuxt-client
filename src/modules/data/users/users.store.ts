@@ -19,6 +19,11 @@ type UserCreationResult = {
 	invitation: "not-requested" | "sent" | "failed";
 };
 
+type RegistrationEmailsResult = {
+	queued: number;
+	blocked: number;
+};
+
 export const useUsersStore = defineStore("usersStore", () => {
 	const { t } = useI18n();
 	const { execute } = useSafeAxiosTask();
@@ -114,13 +119,19 @@ export const useUsersStore = defineStore("usersStore", () => {
 	};
 
 	const sendRegistrationLink = async (payload: { userIds: string[]; selectionType: string }) => {
-		const { success } = await execute(
-			() => $axios.post("/v3/users/admin/registration-emails", { userIds: payload.userIds }),
+		const { success, result } = await execute(
+			() => $axios.post<RegistrationEmailsResult>("/v3/users/admin/registration-emails", { userIds: payload.userIds }),
 			t("pages.administration.sendMail.error", payload.userIds.length)
 		);
 
-		if (!success) return;
-		notifySuccess(t("pages.administration.sendMail.success", payload.userIds.length));
+		if (!success || !result?.data) return;
+		const { queued, blocked } = result.data;
+		const message = t("pages.administration.sendMail.summary", { queued, blocked });
+		if (blocked > 0 || queued === 0) {
+			notifyWarning(message);
+		} else {
+			notifySuccess(message);
+		}
 	};
 
 	const getQrRegistrationLinks = async (payload: { userIds: string[]; selectionType: string }) => {

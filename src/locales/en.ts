@@ -1500,7 +1500,7 @@ export default {
 	"pages.administration.sendMail.alreadyRegistered":
 		"The registration email was not sent because a registration has already been made",
 	"pages.administration.sendMail.error": "Registration link could not be sent | Registration links could not be sent",
-	"pages.administration.sendMail.success": "Registration link sent successfully | Registration links sent successfully",
+	"pages.administration.sendMail.summary": "Registration invitations queued: {queued}. Blocked recipients: {blocked}.",
 	"pages.administration.students.consent.cancel.modal": "End registration",
 	"pages.administration.students.consent.cancel.modal.download.continue": "Print access credentials",
 	"pages.administration.students.consent.cancel.modal.title": "Really end registration?",

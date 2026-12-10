@@ -1520,8 +1520,8 @@ export default {
 		"Реєстраційний лист не було надіслано, оскільки реєстрація вже відбулася",
 	"pages.administration.sendMail.error":
 		"Не вдалося надіслати посилання на реєстрацію | Не вдалося надіслати посилання на реєстрацію",
-	"pages.administration.sendMail.success":
-		"Посилання на реєстрацію успішно надіслано | Посилання на реєстрацію успішно надіслано",
+	"pages.administration.sendMail.summary":
+		"Запрошень на реєстрацію в черзі: {queued}. Заблокованих одержувачів: {blocked}.",
 	"pages.administration.students.consent.cancel.modal": "Завершити реєстрацію",
 	"pages.administration.students.consent.cancel.modal.download.continue": "Роздрукувати дані для входу",
 	"pages.administration.students.consent.cancel.modal.title": "Дійсно завершити реєстрацію?",

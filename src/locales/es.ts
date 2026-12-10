@@ -1537,8 +1537,8 @@ export default {
 		"El correo electrónico de registro no se ha enviado porque el registro ya ha tenido lugar",
 	"pages.administration.sendMail.error":
 		"No se ha podido enviar el enlace de registro | No se han podido enviar los enlaces de registro",
-	"pages.administration.sendMail.success":
-		"Enlace de registro enviado correctamente | Enlaces de registro enviados correctamente",
+	"pages.administration.sendMail.summary":
+		"Invitaciones de registro en cola: {queued}. Destinatarios bloqueados: {blocked}.",
 	"pages.administration.students.consent.cancel.modal": "Finalizar registro",
 	"pages.administration.students.consent.cancel.modal.download.continue": "Imprimir credenciales de acceso",
 	"pages.administration.students.consent.cancel.modal.title": "¿Realmente finalizar el registro?",

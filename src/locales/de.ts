@@ -1543,7 +1543,8 @@ export default {
 	"pages.administration.sendMail.alreadyRegistered":
 		"Die Registrierungsmail wurde nicht versendet, weil bereits eine Registrierung erfolgt ist",
 	"pages.administration.sendMail.error": "Registrierungslink(s) konnte(n) nicht erfolgreich verschickt werden",
-	"pages.administration.sendMail.success": "Registrierungslink(s) erfolgreich verschickt",
+	"pages.administration.sendMail.summary":
+		"Registrierungseinladungen zum Versand vorgemerkt: {queued}. Blockierte Empfänger:innen: {blocked}.",
 	"pages.administration.students.consent.cancel.modal": "Registrierung beenden",
 	"pages.administration.students.consent.cancel.modal.download.continue": "Zugangsdaten drucken",
 	"pages.administration.students.consent.cancel.modal.title": "Registrierung wirklich beenden?",

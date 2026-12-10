@@ -159,13 +159,22 @@ describe("useUsersStore", () => {
 		it("should send a registration link to the specified email and notify success", async () => {
 			const { userStore } = setupStore(RoleName.STUDENT);
 			const { sendRegistrationLink } = userStore;
-			axiosMock.post.mockResolvedValueOnce({ status: 204 });
+			axiosMock.post.mockResolvedValueOnce({ data: { queued: 1, blocked: 0 } });
 
 			await sendRegistrationLink({ userIds: ["user1"], selectionType: "inclusive" });
 			expect(axiosMock.post).toHaveBeenCalledWith("/v3/users/admin/registration-emails", {
 				userIds: ["user1"],
 			});
 			expectNotification("success");
+		});
+
+		it.each([0, 1])("warns about blocked recipients when %s invitations were queued", async (queued) => {
+			const { userStore } = setupStore(RoleName.STUDENT);
+			axiosMock.post.mockResolvedValueOnce({ data: { queued, blocked: 1 } });
+
+			await userStore.sendRegistrationLink({ userIds: ["user1", "user2"], selectionType: "inclusive" });
+
+			expectNotification("warning");
 		});
 
 		it("should not notify success if there is an error", async () => {
