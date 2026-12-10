@@ -1191,6 +1191,7 @@ export default {
 	"pages.administration.classes.form.sectionGeneral": "Información general",
 	"pages.administration.classes.form.sectionTeachers": "Docentes de la clase",
 	"pages.administration.classes.form.keepYear": "Mantener asignación de año escolar",
+	"pages.administration.classes.form.moveToSchoolYear": "Mover clase al año escolar {year}",
 	"pages.administration.classes.form.previewTitle": "Vista previa",
 	"pages.administration.classes.form.previewClassName": "Nombre de la clase:",
 	"pages.administration.common.hint":

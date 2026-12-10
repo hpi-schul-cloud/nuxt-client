@@ -1162,6 +1162,7 @@ export default {
 	"pages.administration.classes.form.sectionGeneral": "General Information",
 	"pages.administration.classes.form.sectionTeachers": "Class Teachers",
 	"pages.administration.classes.form.keepYear": "Maintain school year assignment",
+	"pages.administration.classes.form.moveToSchoolYear": "Move class to school year {year}",
 	"pages.administration.classes.form.previewTitle": "Preview",
 	"pages.administration.classes.form.previewClassName": "Class name:",
 	"pages.administration.common.hint":

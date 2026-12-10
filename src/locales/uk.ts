@@ -1179,6 +1179,7 @@ export default {
 	"pages.administration.classes.form.sectionGeneral": "Загальна інформація",
 	"pages.administration.classes.form.sectionTeachers": "Класні керівники та вчителі",
 	"pages.administration.classes.form.keepYear": "Зберегти прив'язку до навчального року",
+	"pages.administration.classes.form.moveToSchoolYear": "Перенести клас на навчальний рік {year}",
 	"pages.administration.classes.form.previewTitle": "Попередній перегляд",
 	"pages.administration.classes.form.previewClassName": "Назва класу:",
 	"pages.administration.common.hint":

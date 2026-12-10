@@ -1197,6 +1197,7 @@ export default {
 	"pages.administration.classes.form.sectionGeneral": "Allgemeine Angaben",
 	"pages.administration.classes.form.sectionTeachers": "Klassenleitung & Lernbegleitende",
 	"pages.administration.classes.form.keepYear": "Schuljahreszuordnung beibehalten",
+	"pages.administration.classes.form.moveToSchoolYear": "Klasse in Schuljahr {year} versetzen",
 	"pages.administration.classes.form.previewTitle": "Vorschau",
 	"pages.administration.classes.form.previewClassName": "Klassenname:",
 	"pages.administration.common.hint":
