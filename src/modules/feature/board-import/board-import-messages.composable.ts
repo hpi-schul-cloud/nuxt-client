@@ -1,5 +1,11 @@
+import { BOARD_IMPORT_SOURCE_LABELS, BoardImportSource } from "./board-import-source";
 import { formatBytes } from "@/utils/fileSize";
-import { BoardImportJobFailureReason, BoardImportNoteResponse, BoardImportNoteType } from "@api-board-import";
+import {
+	BoardImportJobFailureReason,
+	BoardImportJobResponse,
+	BoardImportNoteResponse,
+	BoardImportNoteType,
+} from "@api-board-import";
 import { useI18n } from "vue-i18n";
 
 // Must match the limit of the Edumaps source in the server.
@@ -74,6 +80,14 @@ export const useBoardImportMessages = () => {
 		return t("feature-board-import.dialog.failure.unknown");
 	};
 
+	// The job has the title of the board only after the import has read the source.
+	const getJobTitle = (job: BoardImportJobResponse): string => {
+		if (job.title) return job.title;
+		const source = BOARD_IMPORT_SOURCE_LABELS[job.sourceType as BoardImportSource] ?? job.sourceType;
+
+		return t("feature-board-import.job.titleFallback", { source });
+	};
+
 	const getFileTooLargeMessage = (): string =>
 		t("feature-board-import.dialog.fileTooLarge", { maxSize: formatBytes(MAX_FILE_SIZE_BYTES) });
 
@@ -146,5 +160,5 @@ export const useBoardImportMessages = () => {
 		return t("feature-board-import.dialog.notes.other", { type: note.type });
 	};
 
-	return { getFailureMessage, getNoteMessage, getErrorMessage, getErrorField, getFileTooLargeMessage };
+	return { getFailureMessage, getNoteMessage, getErrorMessage, getErrorField, getFileTooLargeMessage, getJobTitle };
 };

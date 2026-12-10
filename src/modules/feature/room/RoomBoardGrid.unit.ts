@@ -44,6 +44,7 @@ describe("@feature-room/RoomBoardGrid", () => {
 				roomId: "test-room",
 				boards,
 			},
+			slots: { append: '<div data-testid="appended-tile" />' },
 		});
 
 		return { wrapper, boards };
@@ -52,6 +53,14 @@ describe("@feature-room/RoomBoardGrid", () => {
 	it("should render RoomBoardGridItem for each board", () => {
 		const { wrapper, boards } = setup();
 		expect(wrapper.findAllComponents(RoomBoardGridItem)).toHaveLength(boards.length);
+	});
+
+	it("should render the appended content after the boards, in the same grid", () => {
+		const { wrapper } = setup();
+
+		const lastTile = wrapper.find(".room-content-grid").element.lastElementChild;
+
+		expect(lastTile?.getAttribute("data-testid")).toBe("appended-tile");
 	});
 
 	it("should call moveBoard on drag and drop reorder", () => {

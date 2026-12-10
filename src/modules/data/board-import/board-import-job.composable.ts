@@ -1,17 +1,14 @@
+import { useBoardImportJobsStore } from "./board-import-jobs.store";
 import { $axios } from "@/utils/api";
 import {
 	BoardImportApiFactory,
 	BoardImportJobResponse,
-	BoardImportJobStatus,
 	BoardImportTargetType,
 	CreateBoardImportJobBodyParams,
 } from "@api-board-import";
-import { isObject, tryOnScopeDispose, useTimeoutPoll } from "@vueuse/core";
+import { isObject, tryOnScopeDispose } from "@vueuse/core";
 import { isAxiosError } from "axios";
-import { ref } from "vue";
-
-const POLL_INTERVAL_MS = 1000;
-const END_STATUSES: BoardImportJobStatus[] = [BoardImportJobStatus.FINISHED, BoardImportJobStatus.FAILED];
+import { computed, ref } from "vue";
 
 const isStringArray = (value: unknown): value is string[] =>
 	Array.isArray(value) && value.every((item) => typeof item === "string");
@@ -50,52 +47,32 @@ const getBackendErrorMessages = (error: unknown): string[] => {
 	return messages;
 };
 
+// Starts one import job. The status of the started job comes from the jobs of the page.
 export const useBoardImportJob = () => {
 	const boardImportApi = BoardImportApiFactory(undefined, "/v3", $axios);
+	const boardImportJobsStore = useBoardImportJobsStore();
 
-	const job = ref<BoardImportJobResponse>();
-	const hasError = ref(false);
+	const startedJob = ref<BoardImportJobResponse>();
+	const job = computed(() => {
+		const startedJobId = startedJob.value?.id;
+
+		return boardImportJobsStore.jobs.find((item) => item.id === startedJobId) ?? startedJob.value;
+	});
+	const hasStartError = ref(false);
+	const hasError = computed(() => hasStartError.value || (!!startedJob.value && boardImportJobsStore.hasFetchError));
 	const errorMessages = ref<string[]>([]);
 	const errorType = ref<string>();
 	const isStarting = ref(false);
 
-	// Responses that arrive after reset() or unmount must not change the state or restart the polling.
+	// A response that arrives after reset() or unmount must not change the state.
 	let generation = 0;
 	const isOutdated = (requestGeneration: number): boolean => requestGeneration !== generation;
 
-	const setError = (error: unknown): void => {
-		hasError.value = true;
-		errorMessages.value = getBackendErrorMessages(error);
-		errorType.value = getBackendErrorType(error);
-	};
-
 	const clearError = (): void => {
-		hasError.value = false;
+		hasStartError.value = false;
 		errorMessages.value = [];
 		errorType.value = undefined;
 	};
-
-	const fetchJob = async (): Promise<void> => {
-		if (!job.value) return;
-
-		const requestGeneration = generation;
-		try {
-			const response = await boardImportApi.boardImportControllerGetJob(job.value.id);
-			if (isOutdated(requestGeneration)) return;
-
-			clearError();
-			job.value = response.data;
-			if (END_STATUSES.includes(response.data.status)) {
-				pause();
-			}
-		} catch (error) {
-			if (isOutdated(requestGeneration)) return;
-
-			setError(error);
-		}
-	};
-
-	const { pause, resume } = useTimeoutPoll(fetchJob, POLL_INTERVAL_MS, { immediate: false });
 
 	const startJob = async (params: CreateBoardImportJobBodyParams): Promise<void> => {
 		clearError();
@@ -104,14 +81,17 @@ export const useBoardImportJob = () => {
 		const requestGeneration = generation;
 		try {
 			const response = await boardImportApi.boardImportControllerStartImport(params);
+			// The job runs also when nothing shows it here, so the page must get it in each case.
+			boardImportJobsStore.addJob(response.data);
 			if (isOutdated(requestGeneration)) return;
 
-			job.value = response.data;
-			resume();
+			startedJob.value = response.data;
 		} catch (error) {
 			if (isOutdated(requestGeneration)) return;
 
-			setError(error);
+			hasStartError.value = true;
+			errorMessages.value = getBackendErrorMessages(error);
+			errorType.value = getBackendErrorType(error);
 		} finally {
 			if (!isOutdated(requestGeneration)) {
 				isStarting.value = false;
@@ -131,8 +111,7 @@ export const useBoardImportJob = () => {
 
 	const reset = (): void => {
 		generation++;
-		pause();
-		job.value = undefined;
+		startedJob.value = undefined;
 		isStarting.value = false;
 		clearError();
 	};

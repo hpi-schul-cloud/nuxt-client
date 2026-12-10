@@ -25,7 +25,7 @@
 			{{ t("pages.roomDetails.archived.info") }}
 		</InfoAlert>
 		<EmptyState
-			v-if="visibleBoards.length === 0"
+			v-if="visibleBoards.length === 0 && openImportJobs.length === 0"
 			data-testid="empty-state-room-details"
 			:title="t('pages.roomDetails.emptyState')"
 		>
@@ -39,7 +39,11 @@
 			@update:board-visibility="onUpdateBoardVisibility"
 			@delete:board="onDeleteBoard"
 			@duplicate:board="onDuplicateBoard"
-		/>
+		>
+			<template #append>
+				<BoardImportJobTile v-for="job in openImportJobs" :key="job.id" :job="job" min-height="132" />
+			</template>
+		</RoomBoardGrid>
 		<SelectBoardLayoutDialog
 			v-if="allowedOperations.editContent"
 			v-model="boardLayoutDialogIsOpen"
@@ -50,7 +54,6 @@
 			v-model="boardImportDialogIsOpen"
 			:target-type="BoardImportTargetType.ROOM"
 			:target-id="room.id"
-			@imported="fetchRoomAndBoards(room.id)"
 		/>
 		<LeaveRoomProhibitedDialog v-model="isLeaveRoomProhibitedDialogOpen" />
 	</DefaultWireframe>
@@ -67,7 +70,7 @@ import { RoomBoardItemResponse } from "@api-server";
 import { notifySuccess, useAppStoreRefs, useNotificationStore } from "@data-app";
 import { useEnvConfig } from "@data-env";
 import { useRoomAllowedOperations, useRoomBreadcrumbs, useRoomDetailsStore, useRoomStore } from "@data-room";
-import { BoardImportDialog } from "@feature-board-import";
+import { BoardImportDialog, BoardImportJobTile, useBoardImportJobsOnPage } from "@feature-board-import";
 import { useCopyFlow } from "@feature-copy";
 import { RoomBoardGrid, RoomMenu } from "@feature-room";
 import { useShareFlow } from "@feature-share";
@@ -102,20 +105,29 @@ useTitle(pageTitle);
 
 const { allowedOperations } = useRoomAllowedOperations();
 
-const visibleBoards = computed(() =>
-	roomBoards.value?.filter((board) =>
-		board.isVisible ? allowedOperations.value.viewContent : allowedOperations.value.viewDraftContent
-	)
-);
-
-const roomTitle = computed(() => room.value.name);
-
 const boardLayoutDialogIsOpen = ref(false);
 const boardImportDialogIsOpen = ref(false);
 
 const canImportBoard = computed(
 	() => useEnvConfig().value.FEATURE_BOARD_IMPORT_ENABLED && allowedOperations.value.editContent
 );
+
+const { openJobs: openImportJobs, openBoardIds: importingBoardIds } = useBoardImportJobsOnPage({
+	targetType: BoardImportTargetType.ROOM,
+	targetId: () => (canImportBoard.value ? room.value.id : undefined),
+	onJobEnded: () => fetchRoomAndBoards(room.value.id),
+});
+
+// A board that an import still fills shows as the tile of the import.
+const visibleBoards = computed(() =>
+	roomBoards.value?.filter(
+		(board) =>
+			!importingBoardIds.value.includes(board.id) &&
+			(board.isVisible ? allowedOperations.value.viewContent : allowedOperations.value.viewDraftContent)
+	)
+);
+
+const roomTitle = computed(() => room.value.name);
 
 const { getRoomsRootBreadcrumbs } = useRoomBreadcrumbs();
 

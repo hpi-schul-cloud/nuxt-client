@@ -33,6 +33,22 @@ export interface BoardImportJobResponse {
     'id': string;
     'status': BoardImportJobStatus;
     /**
+     * The source of the board, for example taskcards.
+     */
+    'sourceType': string;
+    /**
+     * The time when the user started the import.
+     */
+    'createdAt': string;
+    /**
+     * The title of the board. A job has no title before the import has read the source.
+     */
+    'title'?: string;
+    /**
+     * The id of the board that the import fills. A job has no board before the import has created it.
+     */
+    'boardId'?: string;
+    /**
      * The reason why the job failed. Only a failed job has a reason.
      */
     'failureReason'?: BoardImportJobFailureReason;

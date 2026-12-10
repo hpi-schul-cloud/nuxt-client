@@ -1,15 +1,18 @@
 import CourseRoomDashboard from "./CourseRoomDashboard.vue";
 import { ContentItemTypeEnum } from "@/types/enum/content-item-type.enum";
 import * as confirmDialogUtils from "@/utils/confirmation-dialog.utils";
-import { createTestEnvStore, mockedPiniaStoreTyping } from "@@/tests/test-utils";
+import { boardImportJobResponseFactory, createTestEnvStore, mockedPiniaStoreTyping } from "@@/tests/test-utils";
 import { createTestingI18n, createTestingVuetify } from "@@/tests/test-utils/setup";
+import { BoardImportJobStatus } from "@api-board-import";
 import {
 	BoardElementResponseType,
 	BoardLayout,
 	ShareTokenBodyParamsParentType,
 	SingleColumnBoardResponse,
 } from "@api-server";
+import { useBoardImportJobsStore } from "@data-board-import";
 import { useCourseRoomDetailsStore } from "@data-course-rooms";
+import { BoardImportJobTile } from "@feature-board-import";
 import { createTestingPinia } from "@pinia/testing";
 import { EmptyState } from "@ui-empty-state";
 import { flushPromises, mount } from "@vue/test-utils";
@@ -18,6 +21,8 @@ import { beforeEach } from "vitest";
 import { createRouterMock, injectRouterMock } from "vue-router-mock";
 import draggable from "vuedraggable";
 import { VCard } from "vuetify/components";
+
+const importingBoardId = "board-123";
 
 vi.mock("@data-tasks");
 
@@ -108,7 +113,7 @@ const mockData = {
 				published: true,
 				createdAt: "2023-05-31T15:34:59.276Z",
 				updatedAt: "2023-05-31T15:34:59.276Z",
-				columnBoardId: "board-123",
+				columnBoardId: importingBoardId,
 				layout: BoardLayout.COLUMNS,
 			},
 		},
@@ -198,6 +203,40 @@ describe("CourseRoomDashboard.vue", () => {
 			const emptyStateComponent = wrapper.findComponent(EmptyState);
 			expect(emptyStateComponent.exists()).toBe(true);
 			expect(emptyStateComponent.props("title")).toBe("pages.room.learningContent.emptyState");
+		});
+
+		it("should not render the empty state for a teacher while an import is waiting or running", () => {
+			mockedPiniaStoreTyping(useBoardImportJobsStore).jobs = [boardImportJobResponseFactory.build()];
+			const { wrapper } = setup({ roomData: emptyMockData });
+
+			expect(wrapper.findComponent(EmptyState).exists()).toBe(false);
+		});
+
+		it("should render a tile for each import that is waiting or running", () => {
+			mockedPiniaStoreTyping(useBoardImportJobsStore).jobs = [
+				boardImportJobResponseFactory.build({ status: BoardImportJobStatus.WAITING }),
+				boardImportJobResponseFactory.build({ status: BoardImportJobStatus.RUNNING }),
+				boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FAILED }),
+			];
+			const { wrapper } = setup();
+
+			expect(wrapper.findAllComponents(BoardImportJobTile)).toHaveLength(2);
+		});
+
+		it("should not show the board that a running import fills", () => {
+			mockedPiniaStoreTyping(useBoardImportJobsStore).jobs = [
+				boardImportJobResponseFactory.build({ status: BoardImportJobStatus.RUNNING, boardId: importingBoardId }),
+			];
+			const { wrapper } = setup();
+
+			expect(wrapper.findComponent({ name: "RoomBoardCard" }).isVisible()).toBe(false);
+			expect(wrapper.find(".task-card").isVisible()).toBe(true);
+		});
+
+		it("should show the board when no import fills it", () => {
+			const { wrapper } = setup();
+
+			expect(wrapper.findComponent({ name: "RoomBoardCard" }).isVisible()).toBe(true);
 		});
 
 		it("Should render empty state for students", () => {

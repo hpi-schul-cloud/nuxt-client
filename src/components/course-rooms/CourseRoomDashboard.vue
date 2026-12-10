@@ -1,6 +1,7 @@
 <template>
 	<div>
 		<div v-if="role === Roles.TEACHER">
+			<BoardImportJobTile v-for="job in openImportJobs" :key="job.id" :job="job" class="mb-4" />
 			<draggable
 				v-model="roomData.elements"
 				item-key="id"
@@ -15,7 +16,7 @@
 				@end="endDragging"
 			>
 				<template #item="{ element: item, index }">
-					<div>
+					<div v-show="!isBoardOfOpenImport(item)">
 						<RoomBoardCard
 							v-if="item.type === cardTypes.COLUMN_BOARD"
 							:ref="(el) => setItemRef(el, index)"
@@ -149,7 +150,11 @@
 				/>
 			</div>
 		</div>
-		<EmptyState v-if="roomIsEmpty" data-testid="empty-state-item" :title="t('pages.room.learningContent.emptyState')">
+		<EmptyState
+			v-if="roomIsEmpty && openImportJobs.length === 0"
+			data-testid="empty-state-item"
+			:title="t('pages.room.learningContent.emptyState')"
+		>
 			<template #media>
 				<LearningContentEmptyStateSvg />
 			</template>
@@ -172,7 +177,9 @@ import {
 	SingleColumnBoardResponse,
 	TaskResponse,
 } from "@api-server";
+import { useBoardImportJobsStore } from "@data-board-import";
 import { useCourseRoomDetailsStore } from "@data-course-rooms";
+import { BoardImportJobTile } from "@feature-board-import";
 import { ShareParams } from "@feature-share";
 import { EmptyState, LearningContentEmptyStateSvg } from "@ui-empty-state";
 import { RoomBoardCard, RoomLessonCard } from "@ui-room-details";
@@ -194,6 +201,12 @@ const { t } = useI18n();
 
 const courseRoomDetailsStore = useCourseRoomDetailsStore();
 const { roomIsEmpty, roomData } = storeToRefs(courseRoomDetailsStore);
+const { openJobs: openImportJobs, openBoardIds: importingBoardIds } = storeToRefs(useBoardImportJobsStore());
+
+// A board that an import still fills shows as the tile of the import.
+const isBoardOfOpenImport = (item: SingleColumnBoardResponse["elements"][number]): boolean =>
+	item.type === BoardElementResponseType.COLUMN_BOARD &&
+	importingBoardIds.value.includes((item.content as BoardColumnBoardResponse).columnBoardId);
 
 const cardTypes = BoardElementResponseType;
 const Roles = ImportUserResponseRoleNames;

@@ -1,8 +1,17 @@
 import { useBoardImportJob } from "./board-import-job.composable";
+import { useBoardImportJobsStore } from "./board-import-jobs.store";
 import { initializeAxios } from "@/utils/api";
-import { axiosErrorFactory, mockApi, mockApiResponse, mockAxiosInstance, mountComposable } from "@@/tests/test-utils";
+import {
+	axiosErrorFactory,
+	boardImportJobResponseFactory,
+	mockApi,
+	mockApiResponse,
+	mockAxiosInstance,
+	mountComposable,
+} from "@@/tests/test-utils";
 import * as boardImportApiModule from "@api-board-import";
 import { BoardImportJobStatus, BoardImportTargetType } from "@api-board-import";
+import { createPinia, setActivePinia } from "pinia";
 import { Mocked } from "vitest";
 
 describe("useBoardImportJob", () => {
@@ -11,12 +20,15 @@ describe("useBoardImportJob", () => {
 	const link = "https://example.com/board";
 	const targetType = BoardImportTargetType.ROOM;
 	const targetId = "room-id";
-	const jobId = "job-id";
+	const startedJob = boardImportJobResponseFactory.build();
 
-	const mockJobResponse = (status: BoardImportJobStatus) => mockApiResponse({ data: { id: jobId, status, notes: [] } });
+	const mockJobResponse = () => mockApiResponse({ data: startedJob });
+	const mockJobsResponse = (status: BoardImportJobStatus) =>
+		mockApiResponse({ data: { data: [{ ...startedJob, status }] } });
 
 	beforeEach(() => {
 		vi.useFakeTimers();
+		setActivePinia(createPinia());
 		initializeAxios(mockAxiosInstance());
 
 		boardImportApi = mockApi<boardImportApiModule.BoardImportApiInterface>();
@@ -29,10 +41,11 @@ describe("useBoardImportJob", () => {
 	});
 
 	const setup = () => {
-		boardImportApi.boardImportControllerStartImport.mockResolvedValue(mockJobResponse(BoardImportJobStatus.WAITING));
-		boardImportApi.boardImportControllerGetJob.mockResolvedValue(mockJobResponse(BoardImportJobStatus.RUNNING));
+		boardImportApi.boardImportControllerStartImport.mockResolvedValue(mockJobResponse());
+		boardImportApi.boardImportControllerGetJobs.mockResolvedValue(mockJobsResponse(BoardImportJobStatus.RUNNING));
+		const boardImportJobsStore = useBoardImportJobsStore();
 
-		return mountComposable(() => useBoardImportJob());
+		return { ...mountComposable(() => useBoardImportJob()), boardImportJobsStore };
 	};
 
 	describe("startImport", () => {
@@ -49,19 +62,26 @@ describe("useBoardImportJob", () => {
 
 			await startImport(link, targetType, targetId);
 
-			expect(job.value).toEqual({ id: jobId, status: BoardImportJobStatus.WAITING, notes: [] });
+			expect(job.value).toEqual(startedJob);
 		});
 
-		it("should set the error and not poll when the request fails", async () => {
-			const { startImport, job, hasError } = setup();
+		it("should add the job to the jobs of the page", async () => {
+			const { startImport, boardImportJobsStore } = setup();
+
+			await startImport(link, targetType, targetId);
+
+			expect(boardImportJobsStore.jobs).toEqual([startedJob]);
+		});
+
+		it("should set the error and no job when the request fails", async () => {
+			const { startImport, job, hasError, boardImportJobsStore } = setup();
 			boardImportApi.boardImportControllerStartImport.mockRejectedValue(new Error("failed"));
 
 			await startImport(link, targetType, targetId);
-			await vi.advanceTimersByTimeAsync(10000);
 
 			expect(hasError.value).toBe(true);
 			expect(job.value).toBeUndefined();
-			expect(boardImportApi.boardImportControllerGetJob).not.toHaveBeenCalled();
+			expect(boardImportJobsStore.jobs).toEqual([]);
 		});
 	});
 
@@ -160,7 +180,7 @@ describe("useBoardImportJob", () => {
 			const { startImport, errorMessages, errorType } = setup();
 			rejectWithPayload({ type: "FORBIDDEN", title: "Forbidden", message: "Feature disabled" });
 			await startImport(link, targetType, targetId);
-			boardImportApi.boardImportControllerStartImport.mockResolvedValue(mockJobResponse(BoardImportJobStatus.WAITING));
+			boardImportApi.boardImportControllerStartImport.mockResolvedValue(mockJobResponse());
 
 			await startImport(link, targetType, targetId);
 
@@ -169,113 +189,85 @@ describe("useBoardImportJob", () => {
 		});
 	});
 
-	describe("polling", () => {
-		it("should update the job every second", async () => {
-			const { startImport, job } = setup();
+	describe("when the page watches the jobs of the target", () => {
+		const setupWatchedTarget = async () => {
+			const result = setup();
+			boardImportApi.boardImportControllerGetJobs.mockResolvedValueOnce(mockApiResponse({ data: { data: [] } }));
+			result.boardImportJobsStore.watchTarget(targetType, targetId);
+			await vi.advanceTimersByTimeAsync(0);
+
+			return result;
+		};
+
+		it("should update the job from the jobs of the page", async () => {
+			const { startImport, job } = await setupWatchedTarget();
 			await startImport(link, targetType, targetId);
 
-			await vi.advanceTimersByTimeAsync(1000);
+			await vi.advanceTimersByTimeAsync(0);
 
-			expect(boardImportApi.boardImportControllerGetJob).toHaveBeenCalledWith(jobId);
 			expect(job.value?.status).toBe(BoardImportJobStatus.RUNNING);
 		});
 
-		it.each([BoardImportJobStatus.FINISHED, BoardImportJobStatus.FAILED])(
-			"should stop when the job has the status %s",
-			async (status) => {
-				const { startImport, job } = setup();
-				boardImportApi.boardImportControllerGetJob.mockResolvedValue(mockJobResponse(status));
-				await startImport(link, targetType, targetId);
-
-				await vi.advanceTimersByTimeAsync(10000);
-
-				expect(boardImportApi.boardImportControllerGetJob).toHaveBeenCalledTimes(1);
-				expect(job.value?.status).toBe(status);
-			}
-		);
-
-		it("should set the error and continue when the request fails", async () => {
-			const { startImport, hasError } = setup();
-			boardImportApi.boardImportControllerGetJob.mockRejectedValue(new Error("failed"));
+		it("should set the error while the jobs of the page cannot be read", async () => {
+			const { startImport, hasError } = await setupWatchedTarget();
+			boardImportApi.boardImportControllerGetJobs.mockRejectedValueOnce(new Error("failed"));
 			await startImport(link, targetType, targetId);
 
-			await vi.advanceTimersByTimeAsync(2000);
+			await vi.advanceTimersByTimeAsync(0);
 
 			expect(hasError.value).toBe(true);
-			expect(boardImportApi.boardImportControllerGetJob).toHaveBeenCalledTimes(2);
 		});
 
-		it("should clear the error when a later request succeeds", async () => {
-			const { startImport, hasError, job } = setup();
-			boardImportApi.boardImportControllerGetJob.mockRejectedValueOnce(new Error("failed"));
-			await startImport(link, targetType, targetId);
-			await vi.advanceTimersByTimeAsync(1000);
+		it("should not set the error for the jobs of the page before a job was started", async () => {
+			const { hasError, boardImportJobsStore } = setup();
+			boardImportApi.boardImportControllerGetJobs.mockRejectedValueOnce(new Error("failed"));
 
-			await vi.advanceTimersByTimeAsync(1000);
+			boardImportJobsStore.watchTarget(targetType, targetId);
+			await vi.advanceTimersByTimeAsync(0);
 
 			expect(hasError.value).toBe(false);
-			expect(job.value?.status).toBe(BoardImportJobStatus.RUNNING);
 		});
 	});
 
 	describe("reset", () => {
-		it("should clear the job and stop the polling", async () => {
-			const { startImport, reset, job } = setup();
+		it("should clear the job and keep it in the jobs of the page", async () => {
+			const { startImport, reset, job, boardImportJobsStore } = setup();
 			await startImport(link, targetType, targetId);
 
 			reset();
-			await vi.advanceTimersByTimeAsync(10000);
 
 			expect(job.value).toBeUndefined();
-			expect(boardImportApi.boardImportControllerGetJob).not.toHaveBeenCalled();
-			expect(vi.getTimerCount()).toBe(0);
+			expect(boardImportJobsStore.jobs).toEqual([startedJob]);
 		});
 
-		it("should ignore a start response that arrives after the reset", async () => {
-			const { startImport, reset, job, isStarting } = setup();
+		it("should not show a job that starts after the reset, but add it to the jobs of the page", async () => {
+			const { startImport, reset, job, isStarting, boardImportJobsStore } = setup();
 			const startResponse = Promise.withResolvers<ReturnType<typeof mockJobResponse>>();
 			boardImportApi.boardImportControllerStartImport.mockReturnValueOnce(startResponse.promise);
 
 			const importPromise = startImport(link, targetType, targetId);
 			reset();
-			startResponse.resolve(mockJobResponse(BoardImportJobStatus.WAITING));
+			startResponse.resolve(mockJobResponse());
 			await importPromise;
-			await vi.advanceTimersByTimeAsync(10000);
 
 			expect(job.value).toBeUndefined();
 			expect(isStarting.value).toBe(false);
-			expect(boardImportApi.boardImportControllerGetJob).not.toHaveBeenCalled();
-		});
-
-		it("should ignore a status response that arrives after the reset", async () => {
-			const { startImport, reset, job } = setup();
-			const statusResponse = Promise.withResolvers<ReturnType<typeof mockJobResponse>>();
-			boardImportApi.boardImportControllerGetJob.mockReturnValueOnce(statusResponse.promise);
-			await startImport(link, targetType, targetId);
-			await vi.advanceTimersByTimeAsync(1000);
-
-			reset();
-			statusResponse.resolve(mockJobResponse(BoardImportJobStatus.RUNNING));
-			await vi.advanceTimersByTimeAsync(10000);
-
-			expect(job.value).toBeUndefined();
-			expect(boardImportApi.boardImportControllerGetJob).toHaveBeenCalledTimes(1);
+			expect(boardImportJobsStore.jobs).toEqual([startedJob]);
 		});
 	});
 
 	describe("when the component is unmounted during the start", () => {
-		it("should not start the polling", async () => {
-			const { startImport, wrapper } = setup();
+		it("should add the job to the jobs of the page", async () => {
+			const { startImport, wrapper, boardImportJobsStore } = setup();
 			const startResponse = Promise.withResolvers<ReturnType<typeof mockJobResponse>>();
 			boardImportApi.boardImportControllerStartImport.mockReturnValueOnce(startResponse.promise);
 
 			const importPromise = startImport(link, targetType, targetId);
 			wrapper.unmount();
-			startResponse.resolve(mockJobResponse(BoardImportJobStatus.WAITING));
+			startResponse.resolve(mockJobResponse());
 			await importPromise;
-			await vi.advanceTimersByTimeAsync(10000);
 
-			expect(boardImportApi.boardImportControllerGetJob).not.toHaveBeenCalled();
+			expect(boardImportJobsStore.jobs).toEqual([startedJob]);
 		});
 	});
 });

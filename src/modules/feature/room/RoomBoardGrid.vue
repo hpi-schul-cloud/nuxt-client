@@ -29,6 +29,9 @@
 				@duplicate:board="emit('duplicate:board', $event)"
 			/>
 		</template>
+		<template #footer>
+			<slot name="append" />
+		</template>
 	</Sortable>
 </template>
 

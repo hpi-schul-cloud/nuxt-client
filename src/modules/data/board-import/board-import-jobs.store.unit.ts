@@ -1,0 +1,223 @@
+import { useBoardImportJobsStore } from "./board-import-jobs.store";
+import { initializeAxios } from "@/utils/api";
+import { boardImportJobResponseFactory, mockApi, mockApiResponse, mockAxiosInstance } from "@@/tests/test-utils";
+import * as boardImportApiModule from "@api-board-import";
+import { BoardImportJobResponse, BoardImportJobStatus, BoardImportTargetType } from "@api-board-import";
+import { createPinia, setActivePinia } from "pinia";
+import { Mocked } from "vitest";
+
+describe("useBoardImportJobsStore", () => {
+	let boardImportApi: Mocked<boardImportApiModule.BoardImportApiInterface>;
+
+	const targetType = BoardImportTargetType.ROOM;
+	const targetId = "room-id";
+
+	const mockJobsResponse = (jobs: BoardImportJobResponse[]) => mockApiResponse({ data: { data: jobs } });
+
+	beforeEach(() => {
+		vi.useFakeTimers();
+		setActivePinia(createPinia());
+		initializeAxios(mockAxiosInstance());
+
+		boardImportApi = mockApi<boardImportApiModule.BoardImportApiInterface>();
+		vi.spyOn(boardImportApiModule, "BoardImportApiFactory").mockReturnValue(boardImportApi);
+	});
+
+	afterEach(() => {
+		vi.useRealTimers();
+		vi.restoreAllMocks();
+	});
+
+	const setup = (jobs: BoardImportJobResponse[] = []) => {
+		boardImportApi.boardImportControllerGetJobs.mockResolvedValue(mockJobsResponse(jobs));
+		const store = useBoardImportJobsStore();
+		const onJobEnded = vi.fn();
+		store.onJobEnded(onJobEnded);
+
+		return { store, onJobEnded };
+	};
+
+	const setupWatchedTarget = async (jobs: BoardImportJobResponse[] = []) => {
+		const result = setup(jobs);
+		result.store.watchTarget(targetType, targetId);
+		await vi.advanceTimersByTimeAsync(0);
+
+		return result;
+	};
+
+	describe("watchTarget", () => {
+		it("should load the jobs of the target", async () => {
+			const jobs = boardImportJobResponseFactory.buildList(2, { status: BoardImportJobStatus.FINISHED });
+
+			const { store } = await setupWatchedTarget(jobs);
+
+			expect(boardImportApi.boardImportControllerGetJobs).toHaveBeenCalledWith(targetType, targetId);
+			expect(store.jobs).toEqual(jobs);
+		});
+
+		it("should not load the jobs again when no job is waiting or running", async () => {
+			await setupWatchedTarget([boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FINISHED })]);
+
+			await vi.advanceTimersByTimeAsync(10000);
+
+			expect(boardImportApi.boardImportControllerGetJobs).toHaveBeenCalledTimes(1);
+			expect(vi.getTimerCount()).toBe(0);
+		});
+
+		it.each([BoardImportJobStatus.WAITING, BoardImportJobStatus.RUNNING])(
+			"should load the jobs again while a job has the status %s",
+			async (status) => {
+				await setupWatchedTarget([boardImportJobResponseFactory.build({ status })]);
+
+				await vi.advanceTimersByTimeAsync(4000);
+
+				expect(boardImportApi.boardImportControllerGetJobs).toHaveBeenCalledTimes(3);
+			}
+		);
+
+		it("should set the error and continue when a request fails while a job is running", async () => {
+			const { store } = await setupWatchedTarget([
+				boardImportJobResponseFactory.build({ status: BoardImportJobStatus.RUNNING }),
+			]);
+			boardImportApi.boardImportControllerGetJobs.mockRejectedValueOnce(new Error("failed"));
+
+			await vi.advanceTimersByTimeAsync(2000);
+
+			expect(store.hasFetchError).toBe(true);
+
+			await vi.advanceTimersByTimeAsync(2000);
+
+			expect(store.hasFetchError).toBe(false);
+		});
+
+		it("should remove the jobs of the target before", async () => {
+			const { store } = await setupWatchedTarget([boardImportJobResponseFactory.build()]);
+			const response = Promise.withResolvers<ReturnType<typeof mockJobsResponse>>();
+			boardImportApi.boardImportControllerGetJobs.mockReturnValueOnce(response.promise);
+
+			store.watchTarget(BoardImportTargetType.COURSE, "course-id");
+
+			expect(store.jobs).toEqual([]);
+		});
+
+		it("should ignore a response for the target before", async () => {
+			const { store } = setup();
+			const oldResponse = Promise.withResolvers<ReturnType<typeof mockJobsResponse>>();
+			boardImportApi.boardImportControllerGetJobs.mockReturnValueOnce(oldResponse.promise);
+			store.watchTarget(targetType, targetId);
+
+			store.watchTarget(BoardImportTargetType.COURSE, "course-id");
+			oldResponse.resolve(mockJobsResponse([boardImportJobResponseFactory.build()]));
+			await vi.advanceTimersByTimeAsync(0);
+
+			expect(store.jobs).toEqual([]);
+		});
+	});
+
+	describe("unwatchTarget", () => {
+		it("should remove the jobs and stop loading them", async () => {
+			const { store } = await setupWatchedTarget([boardImportJobResponseFactory.build()]);
+
+			store.unwatchTarget();
+			await vi.advanceTimersByTimeAsync(10000);
+
+			expect(store.jobs).toEqual([]);
+			expect(boardImportApi.boardImportControllerGetJobs).toHaveBeenCalledTimes(1);
+			expect(vi.getTimerCount()).toBe(0);
+		});
+	});
+
+	describe("addJob", () => {
+		it("should add the job as the first job and load the jobs again", async () => {
+			const oldJob = boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FINISHED });
+			const { store } = await setupWatchedTarget([oldJob]);
+			const response = Promise.withResolvers<ReturnType<typeof mockJobsResponse>>();
+			boardImportApi.boardImportControllerGetJobs.mockReturnValueOnce(response.promise);
+			const job = boardImportJobResponseFactory.build();
+
+			store.addJob(job);
+
+			expect(store.jobs).toEqual([job, oldJob]);
+			expect(boardImportApi.boardImportControllerGetJobs).toHaveBeenCalledTimes(2);
+		});
+
+		it("should keep the job when a response from before does not contain it", async () => {
+			const { store } = setup();
+			const oldResponse = Promise.withResolvers<ReturnType<typeof mockJobsResponse>>();
+			boardImportApi.boardImportControllerGetJobs.mockReturnValueOnce(oldResponse.promise);
+			store.watchTarget(targetType, targetId);
+			const job = boardImportJobResponseFactory.build();
+			boardImportApi.boardImportControllerGetJobs.mockResolvedValue(mockJobsResponse([job]));
+
+			store.addJob(job);
+			oldResponse.resolve(mockJobsResponse([]));
+			await vi.advanceTimersByTimeAsync(0);
+
+			expect(store.jobs).toEqual([job]);
+		});
+
+		it("should not load jobs when no target is watched", async () => {
+			const { store } = setup();
+
+			store.addJob(boardImportJobResponseFactory.build());
+			await vi.advanceTimersByTimeAsync(10000);
+
+			expect(boardImportApi.boardImportControllerGetJobs).not.toHaveBeenCalled();
+			expect(vi.getTimerCount()).toBe(0);
+		});
+	});
+
+	describe("openJobs and openBoardIds", () => {
+		it("should contain only the jobs that are waiting or running, and their boards", async () => {
+			const waitingJob = boardImportJobResponseFactory.build({ status: BoardImportJobStatus.WAITING });
+			const runningJob = boardImportJobResponseFactory.build({
+				status: BoardImportJobStatus.RUNNING,
+				boardId: "running-board-id",
+			});
+			const finishedJob = boardImportJobResponseFactory.build({
+				status: BoardImportJobStatus.FINISHED,
+				boardId: "finished-board-id",
+			});
+
+			const { store } = await setupWatchedTarget([waitingJob, runningJob, finishedJob]);
+
+			expect(store.openJobs).toEqual([waitingJob, runningJob]);
+			expect(store.openBoardIds).toEqual(["running-board-id"]);
+		});
+	});
+
+	describe("onJobEnded", () => {
+		it.each([BoardImportJobStatus.FINISHED, BoardImportJobStatus.FAILED])(
+			"should call the listener once when a running job gets the status %s",
+			async (status) => {
+				const job = boardImportJobResponseFactory.build({ status: BoardImportJobStatus.RUNNING });
+				const { onJobEnded } = await setupWatchedTarget([job]);
+				const endedJob = { ...job, status };
+				boardImportApi.boardImportControllerGetJobs.mockResolvedValue(mockJobsResponse([endedJob]));
+
+				await vi.advanceTimersByTimeAsync(10000);
+
+				expect(onJobEnded).toHaveBeenCalledTimes(1);
+				expect(onJobEnded).toHaveBeenCalledWith(endedJob);
+			}
+		);
+
+		it("should not call the listener for a job that had ended before the page loaded it", async () => {
+			const { onJobEnded } = await setupWatchedTarget([
+				boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FINISHED }),
+			]);
+
+			expect(onJobEnded).not.toHaveBeenCalled();
+		});
+
+		it("should not call the listener while the job is running", async () => {
+			const { onJobEnded } = await setupWatchedTarget([
+				boardImportJobResponseFactory.build({ status: BoardImportJobStatus.RUNNING }),
+			]);
+
+			await vi.advanceTimersByTimeAsync(4000);
+
+			expect(onJobEnded).not.toHaveBeenCalled();
+		});
+	});
+});

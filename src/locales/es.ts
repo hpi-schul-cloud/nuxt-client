@@ -918,6 +918,8 @@ export default {
 	"feature-autoLogout.message.extending-session-success": "Sesión ampliada correctamente.",
 	"feature-autoLogout.warning.remainingTime": "menos de un minuto | un minuto | {remainingTime} minutos",
 	"feature-autoLogout.warning": "Atención: te desconectarás automáticamente en {0}. Amplía ahora tu sesión dos horas.",
+	"feature-board-import.dialog.closeHint":
+		"Puedes cerrar esta ventana. La importación continúa en segundo plano. Puedes ver el progreso en la tarjeta de esta página.",
 	"feature-board-import.dialog.edumapsLinkNotice":
 		"Los tableros de Edumaps se importan con un archivo de exportación, no con un enlace.",
 	"feature-board-import.dialog.error": "No se pudo iniciar la importación o no se pudo consultar su estado.",
@@ -968,7 +970,6 @@ export default {
 	"feature-board-import.dialog.help.taskcards.step3":
 		"Permite el acceso de lectura mediante un enlace. No pongas una contraseña.",
 	"feature-board-import.dialog.help.taskcards.step4": "Copia el enlace y pégalo aquí.",
-	"feature-board-import.dialog.jobId": "ID del trabajo",
 	"feature-board-import.dialog.jobLimitReached":
 		"Ya hay demasiadas importaciones tuyas en curso. Espera a que termine una importación.",
 	"feature-board-import.dialog.link": "Enlace para compartir",
@@ -1015,10 +1016,19 @@ export default {
 	"feature-board-import.dialog.notes.textFormattingLost": "Algunos textos tenían un formato que no se pudo importar.",
 	"feature-board-import.dialog.notes.title": "Notas de importación",
 	"feature-board-import.dialog.notes.withoutTitle": "sin título",
-	"feature-board-import.dialog.progress": "{imported} de {total} secciones y tarjetas creadas",
 	"feature-board-import.dialog.source.detected": "Fuente detectada: {source}",
 	"feature-board-import.dialog.source.label": "¿De qué aplicación viene tu tablero?",
 	"feature-board-import.dialog.start": "Iniciar importación",
+	"feature-board-import.dialog.startAnother": "Iniciar otra importación",
+	"feature-board-import.dialog.status.finished": "La importación ha finalizado.",
+	"feature-board-import.dialog.status.running": "Tu importación está en curso.",
+	"feature-board-import.dialog.status.waiting": "Tu importación espera su inicio.",
+	"feature-board-import.job.progressLabel": "Progreso de la importación: {title}",
+	"feature-board-import.job.status.running": "Importando",
+	"feature-board-import.job.status.waiting": "En espera de inicio",
+	"feature-board-import.job.titleFallback": "Importación desde {source}",
+	"feature-board-import.notification.failed": "Importación fallida: {title}",
+	"feature-board-import.notification.finished": "Importación finalizada: {title}",
 	"feature-board-import.title": "Importar tablero",
 	"feature-loggedout.title": "Sesión expirada",
 	"feature-loggedout.message": "La sesión ha expirado por razones de seguridad.",
