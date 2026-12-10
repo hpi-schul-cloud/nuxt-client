@@ -18,6 +18,19 @@ const errorTypeKeys: Record<string, string> = {
 	BOARD_IMPORT_JOB_LIMIT_REACHED: "feature-board-import.dialog.jobLimitReached",
 };
 
+export type BoardImportErrorField = "source" | "link" | "file";
+
+// An error type without a field here is not about one input of the form.
+const errorTypeFields: Record<string, BoardImportErrorField> = {
+	[FILE_TOO_LARGE_ERROR_TYPE]: "file",
+	BOARD_IMPORT_EDUMAPS_FILE_NOT_JSON: "file",
+	BOARD_IMPORT_EDUMAPS_FORMAT_VERSION_NOT_SUPPORTED: "file",
+	BOARD_IMPORT_EDUMAPS_MAP_TITLE_MISSING: "file",
+	BOARD_IMPORT_LINK_INVALID: "link",
+	BOARD_IMPORT_SOURCE_UNKNOWN: "link",
+	BOARD_IMPORT_SOURCE_DISABLED: "source",
+};
+
 // Other reasons are internal and get the general text with the reason code.
 const failureReasonKeys: Partial<Record<BoardImportJobFailureReason, string>> = {
 	[BoardImportJobFailureReason.SOURCE_NOT_READABLE]: "feature-board-import.dialog.failure.sourceNotReadable",
@@ -70,6 +83,9 @@ export const useBoardImportMessages = () => {
 
 		return key ? t(key) : undefined;
 	};
+
+	const getErrorField = (errorType?: string): BoardImportErrorField | undefined =>
+		errorType ? errorTypeFields[errorType] : undefined;
 
 	const getElementName = (note: BoardImportNoteResponse): string => {
 		if (isH5pFile(note)) return t("feature-board-import.dialog.notes.element.h5p");
@@ -130,5 +146,5 @@ export const useBoardImportMessages = () => {
 		return t("feature-board-import.dialog.notes.other", { type: note.type });
 	};
 
-	return { getFailureMessage, getNoteMessage, getErrorMessage, getFileTooLargeMessage };
+	return { getFailureMessage, getNoteMessage, getErrorMessage, getErrorField, getFileTooLargeMessage };
 };

@@ -1,4 +1,6 @@
+import { BoardImportSource } from "./board-import-source";
 import BoardImportDialog from "./BoardImportDialog.vue";
+import BoardImportFileArea from "./BoardImportFileArea.vue";
 import { mockComposable } from "@@/tests/test-utils";
 import { createTestingI18n, createTestingVuetify } from "@@/tests/test-utils/setup";
 import {
@@ -11,10 +13,10 @@ import {
 } from "@api-board-import";
 import { useBoardImportJob } from "@data-board-import";
 import { createTestingPinia } from "@pinia/testing";
-import { flushPromises, mount } from "@vue/test-utils";
+import { DOMWrapper, flushPromises, mount } from "@vue/test-utils";
 import { setActivePinia } from "pinia";
-import { ref } from "vue";
-import { VFileInput, VTextField } from "vuetify/components";
+import { nextTick, ref } from "vue";
+import { VTextField } from "vuetify/components";
 
 vi.mock("@data-board-import");
 
@@ -36,11 +38,13 @@ describe("@feature-board-import/BoardImportDialog", () => {
 		errorMessages?: string[];
 		errorType?: string;
 	}) => {
+		const hasError = ref(options?.hasError ?? false);
+		const errorType = ref(options?.errorType);
 		const boardImportJob = mockComposable(useBoardImportJob, {
 			job: ref(options?.job),
-			hasError: ref(options?.hasError ?? false),
+			hasError,
 			errorMessages: ref(options?.errorMessages ?? []),
-			errorType: ref(options?.errorType),
+			errorType,
 			isStarting: ref(false),
 		});
 		vi.mocked(useBoardImportJob).mockReturnValue(boardImportJob);
@@ -53,7 +57,14 @@ describe("@feature-board-import/BoardImportDialog", () => {
 				plugins: [
 					createTestingVuetify(),
 					createTestingI18n({
-						messages: { en: { "feature-board-import.dialog.progress": "{imported} of {total}" } },
+						messages: {
+							en: {
+								"feature-board-import.dialog.progress": "{imported} of {total}",
+								"feature-board-import.dialog.source.detected": "detected {source}",
+								"feature-board-import.dialog.help.shareTitle": "share {source}",
+								"feature-board-import.dialog.help.exportTitle": "export {source}",
+							},
+						},
 					}),
 				],
 			},
@@ -66,10 +77,48 @@ describe("@feature-board-import/BoardImportDialog", () => {
 			attachTo: document.body,
 		});
 
-		return { wrapper, boardImportJob, targetType, targetId };
+		const selectSource = (source: BoardImportSource) =>
+			new DOMWrapper(getElement(`board-import-source-${source}`)?.querySelector("input")).setValue(true);
+		const getSelectedSource = () =>
+			document.querySelector<HTMLInputElement>("[data-testid='board-import-source'] input:checked")?.value;
+		const failStart = async (type: string) => {
+			await wrapper.findComponent("[data-testid='board-import-dialog-confirm']").trigger("click");
+			await flushPromises();
+			errorType.value = type;
+			hasError.value = true;
+			await nextTick();
+		};
+
+		return { wrapper, boardImportJob, targetType, targetId, selectSource, getSelectedSource, failStart };
 	};
 
+	const getElement = (testId: string) => document.querySelector<HTMLElement>(`[data-testid='${testId}']`);
+
 	describe("when no import was started", () => {
+		it("should offer the three sources and select TaskCards", () => {
+			const { getSelectedSource } = setup();
+
+			const labels = [...document.querySelectorAll("[data-testid='board-import-source'] label")].map((label) =>
+				label.textContent?.trim()
+			);
+
+			expect(labels).toEqual(["Edumaps", "TaskCards", "Padlet"]);
+			expect(getSelectedSource()).toBe(BoardImportSource.TASKCARDS);
+		});
+
+		it("should show the link field and no file area", () => {
+			const { wrapper } = setup();
+
+			expect(wrapper.findComponent(VTextField).exists()).toBe(true);
+			expect(wrapper.findComponent(BoardImportFileArea).exists()).toBe(false);
+		});
+
+		it("should show the facts about the import", () => {
+			setup();
+
+			expect(getElement("board-import-good-to-know")?.querySelectorAll("li")).toHaveLength(4);
+		});
+
 		it("should disable the start button while the link is empty", () => {
 			const { wrapper } = setup();
 
@@ -86,6 +135,24 @@ describe("@feature-board-import/BoardImportDialog", () => {
 			await wrapper.findComponent("[data-testid='board-import-dialog-confirm']").trigger("click");
 
 			expect(boardImportJob.startImport).toHaveBeenCalledWith(link, targetType, targetId);
+		});
+
+		it("should start the import when the user presses Enter in the link field", async () => {
+			const { wrapper, boardImportJob, targetType, targetId } = setup();
+			const link = "https://example.com/board";
+
+			await wrapper.findComponent(VTextField).setValue(link);
+			await wrapper.findComponent(VTextField).find("input").trigger("keydown", { key: "Enter" });
+
+			expect(boardImportJob.startImport).toHaveBeenCalledWith(link, targetType, targetId);
+		});
+
+		it("should not start the import when the user presses Enter in the empty link field", async () => {
+			const { wrapper, boardImportJob } = setup();
+
+			await wrapper.findComponent(VTextField).find("input").trigger("keydown", { key: "Enter" });
+
+			expect(boardImportJob.startImport).not.toHaveBeenCalled();
 		});
 
 		it("should remove the spaces around the link", async () => {
@@ -108,6 +175,210 @@ describe("@feature-board-import/BoardImportDialog", () => {
 		});
 	});
 
+	describe("when the user selects the source", () => {
+		it("should keep the focus in the dialog when the user presses Shift+Tab on the selected source", async () => {
+			setup();
+			const selectedSource = getElement("board-import-source-taskcards")?.querySelector("input");
+			selectedSource?.focus();
+
+			await new DOMWrapper(selectedSource).trigger("keydown", {
+				key: "Tab",
+				shiftKey: true,
+			});
+
+			expect(document.activeElement).toBe(getElement("board-import-dialog-cancel"));
+		});
+
+		it("should show the file area in place of the link field for Edumaps", async () => {
+			const { wrapper, selectSource } = setup();
+
+			await selectSource(BoardImportSource.EDUMAPS);
+
+			expect(wrapper.findComponent(BoardImportFileArea).exists()).toBe(true);
+			expect(wrapper.findComponent(VTextField).exists()).toBe(false);
+			expect(getElement("board-import-edumaps-link-notice")).toBeNull();
+		});
+
+		it("should keep the file and the link when the source changes", async () => {
+			const { wrapper, selectSource } = setup();
+			const link = "https://www.taskcards.de/#/board/1";
+			const file = new File(["{}"], "board.json");
+			await wrapper.findComponent(VTextField).setValue(link);
+			await selectSource(BoardImportSource.EDUMAPS);
+			await wrapper.findComponent(BoardImportFileArea).setValue(file);
+
+			await selectSource(BoardImportSource.TASKCARDS);
+			const keptLink = wrapper.findComponent(VTextField).props("modelValue");
+			await selectSource(BoardImportSource.EDUMAPS);
+
+			expect(keptLink).toBe(link);
+			expect(wrapper.findComponent(BoardImportFileArea).props("modelValue")).toBe(file);
+		});
+
+		it("should start the import of the file when a link is also entered", async () => {
+			const { wrapper, boardImportJob, selectSource } = setup();
+			await wrapper.findComponent(VTextField).setValue("https://www.taskcards.de/#/board/1");
+			await selectSource(BoardImportSource.EDUMAPS);
+			await wrapper.findComponent(BoardImportFileArea).setValue(new File(["{}"], "board.json"));
+
+			await wrapper.findComponent("[data-testid='board-import-dialog-confirm']").trigger("click");
+			await flushPromises();
+
+			expect(boardImportJob.startFileImport).toHaveBeenCalled();
+			expect(boardImportJob.startImport).not.toHaveBeenCalled();
+		});
+
+		it("should show an error and not start the import for a link of another source", async () => {
+			const { wrapper, boardImportJob, selectSource } = setup();
+			await wrapper.findComponent(VTextField).setValue("https://www.taskcards.de/#/board/1");
+			await selectSource(BoardImportSource.PADLET);
+
+			await wrapper.findComponent("[data-testid='board-import-dialog-confirm']").trigger("click");
+
+			expect(wrapper.findComponent(VTextField).props("errorMessages")).toEqual([
+				"feature-board-import.dialog.linkOfOtherSource",
+			]);
+			expect(boardImportJob.startImport).not.toHaveBeenCalled();
+		});
+
+		it("should remove the error of a link of another source when the source changes", async () => {
+			const { wrapper, selectSource } = setup();
+			await wrapper.findComponent(VTextField).setValue("https://www.taskcards.de/#/board/1");
+			await selectSource(BoardImportSource.PADLET);
+			await wrapper.findComponent("[data-testid='board-import-dialog-confirm']").trigger("click");
+
+			await selectSource(BoardImportSource.TASKCARDS);
+
+			expect(wrapper.findComponent(VTextField).props("errorMessages")).toEqual([]);
+		});
+
+		it("should keep a link of an unknown source", async () => {
+			const { wrapper, selectSource } = setup();
+			const link = "https://example.com/board";
+			await wrapper.findComponent(VTextField).setValue(link);
+
+			await selectSource(BoardImportSource.PADLET);
+
+			expect(wrapper.findComponent(VTextField).props("modelValue")).toBe(link);
+		});
+	});
+
+	describe("when the user enters a link of another source", () => {
+		it("should select Padlet for a Padlet link and keep the link", async () => {
+			const { wrapper, getSelectedSource } = setup();
+			const link = "https://padlet.com/user/board-1";
+
+			await wrapper.findComponent(VTextField).setValue(link);
+
+			expect(getSelectedSource()).toBe(BoardImportSource.PADLET);
+			expect(wrapper.findComponent(VTextField).props("modelValue")).toBe(link);
+			expect(getElement("board-import-source-detected")?.textContent?.trim()).toBe("detected Padlet");
+		});
+
+		it("should select TaskCards for a TaskCards link", async () => {
+			const { wrapper, selectSource, getSelectedSource } = setup();
+			await selectSource(BoardImportSource.PADLET);
+
+			await wrapper.findComponent(VTextField).setValue("https://nibis.taskcards.app/#/board/1");
+
+			expect(getSelectedSource()).toBe(BoardImportSource.TASKCARDS);
+		});
+
+		it("should change to the file area with a notice for an Edumaps link", async () => {
+			const { wrapper, getSelectedSource } = setup();
+
+			await wrapper.findComponent(VTextField).setValue("https://www.edumaps.de/1/2/abc");
+			await nextTick();
+
+			expect(getSelectedSource()).toBe(BoardImportSource.EDUMAPS);
+			expect(wrapper.findComponent(BoardImportFileArea).exists()).toBe(true);
+			expect(wrapper.findComponent(VTextField).exists()).toBe(false);
+			expect(getElement("board-import-edumaps-link-notice")).not.toBeNull();
+		});
+
+		it("should move the focus to the selected source for an Edumaps link", async () => {
+			const { wrapper } = setup();
+
+			await wrapper.findComponent(VTextField).setValue("https://www.edumaps.de/1/2/abc");
+			await flushPromises();
+
+			expect(document.activeElement).toBe(getElement("board-import-source-edumaps")?.querySelector("input"));
+		});
+
+		it("should remove the notice when the user selects a source", async () => {
+			const { wrapper, selectSource } = setup();
+			await wrapper.findComponent(VTextField).setValue("https://www.edumaps.de/1/2/abc");
+			await nextTick();
+
+			await selectSource(BoardImportSource.TASKCARDS);
+			await selectSource(BoardImportSource.EDUMAPS);
+
+			expect(getElement("board-import-edumaps-link-notice")).toBeNull();
+		});
+
+		it("should remove the notice when the user selects a file", async () => {
+			const { wrapper } = setup();
+			await wrapper.findComponent(VTextField).setValue("https://www.edumaps.de/1/2/abc");
+			await nextTick();
+
+			await wrapper.findComponent(BoardImportFileArea).setValue(new File(["{}"], "board.json"));
+
+			expect(getElement("board-import-edumaps-link-notice")).toBeNull();
+		});
+
+		it("should remove the detected source when the user clears the link", async () => {
+			const { wrapper } = setup();
+			await wrapper.findComponent(VTextField).setValue("https://padlet.com/user/board-1");
+			await nextTick();
+
+			await wrapper.findComponent(VTextField).setValue("");
+
+			expect(getElement("board-import-source-detected")?.textContent?.trim()).toBe("");
+		});
+	});
+
+	describe("when the user opens the help", () => {
+		const setupHelp = () => {
+			const context = setup();
+			const toggle = new DOMWrapper(getElement("board-import-help-toggle"));
+
+			return { ...context, toggle };
+		};
+
+		it("should name the selected source in the title", async () => {
+			const { toggle, selectSource } = setupHelp();
+
+			expect(toggle.text()).toBe("share TaskCards");
+
+			await selectSource(BoardImportSource.EDUMAPS);
+
+			expect(toggle.text()).toBe("export Edumaps");
+		});
+
+		it("should show the steps of the selected source", async () => {
+			const { toggle } = setupHelp();
+
+			await toggle.trigger("click");
+
+			const steps = [...(getElement("board-import-help")?.querySelectorAll("li") ?? [])].map(
+				(step) => step.textContent
+			);
+			expect(toggle.attributes("aria-expanded")).toBe("true");
+			expect(steps).toEqual([1, 2, 3, 4].map((step) => `feature-board-import.dialog.help.taskcards.step${step}`));
+		});
+
+		it("should be closed at first and after the source changes", async () => {
+			const { toggle, selectSource } = setupHelp();
+
+			expect(toggle.attributes("aria-expanded")).toBe("false");
+
+			await toggle.trigger("click");
+			await selectSource(BoardImportSource.PADLET);
+
+			expect(toggle.attributes("aria-expanded")).toBe("false");
+		});
+	});
+
 	describe("when a file is selected", () => {
 		const MAX_FILE_SIZE_BYTES = 2 * 1024 * 1024;
 
@@ -118,25 +389,27 @@ describe("@feature-board-import/BoardImportDialog", () => {
 			if (size !== undefined) Object.defineProperty(file, "size", { value: size });
 			const textSpy = vi.spyOn(file, "text");
 
-			await context.wrapper.findComponent(VFileInput).setValue(file);
+			await context.selectSource(BoardImportSource.EDUMAPS);
+			await context.wrapper.findComponent(BoardImportFileArea).setValue(file);
 			const startButton = context.wrapper.findComponent("[data-testid='board-import-dialog-confirm']");
+			const getFileErrors = () => context.wrapper.findComponent(BoardImportFileArea).props("errorMessages");
 
-			return { ...context, content, textSpy, startButton };
+			return { ...context, content, textSpy, startButton, getFileErrors };
 		};
 
-		it("should render the native file input below the test id", () => {
-			setup();
+		it("should render the native file input below the test id", async () => {
+			const { selectSource } = setup();
 
+			await selectSource(BoardImportSource.EDUMAPS);
 			const input = document.querySelector<HTMLInputElement>('[data-testid="board-import-file"] input[type="file"]');
 
 			expect(input?.accept).toBe(".json,application/json");
 		});
 
-		it("should enable the start button and disable the link field", async () => {
-			const { wrapper, startButton } = await setupFile();
+		it("should enable the start button", async () => {
+			const { startButton } = await setupFile();
 
 			expect(startButton.attributes("disabled")).toBeUndefined();
-			expect(wrapper.findComponent(VTextField).props("disabled")).toBe(true);
 		});
 
 		it("should start the import with the content of the file and the target", async () => {
@@ -159,9 +432,9 @@ describe("@feature-board-import/BoardImportDialog", () => {
 		});
 
 		it("should show an error and disable the start button for a file that is too large", async () => {
-			const { wrapper, startButton } = await setupFile(MAX_FILE_SIZE_BYTES + 1);
+			const { getFileErrors, startButton } = await setupFile(MAX_FILE_SIZE_BYTES + 1);
 
-			expect(wrapper.findComponent(VFileInput).text()).toContain("feature-board-import.dialog.fileTooLarge");
+			expect(getFileErrors()).toEqual(["feature-board-import.dialog.fileTooLarge"]);
 			expect(startButton.attributes("disabled")).toBeDefined();
 		});
 
@@ -192,18 +465,18 @@ describe("@feature-board-import/BoardImportDialog", () => {
 		});
 
 		it("should show an error and not start the import when the file cannot be read", async () => {
-			const { wrapper, boardImportJob, textSpy, startButton } = await setupFile();
+			const { getFileErrors, boardImportJob, textSpy, startButton } = await setupFile();
 			textSpy.mockRejectedValueOnce(new DOMException("The file could not be read.", "NotReadableError"));
 
 			await startButton.trigger("click");
 			await flushPromises();
 
-			expect(wrapper.findComponent(VFileInput).text()).toContain("feature-board-import.dialog.fileUnreadable");
+			expect(getFileErrors()).toEqual(["feature-board-import.dialog.fileUnreadable"]);
 			expect(boardImportJob.startFileImport).not.toHaveBeenCalled();
 		});
 
 		it("should remove the read error when the same file can be read on the next try", async () => {
-			const { wrapper, boardImportJob, textSpy, startButton } = await setupFile();
+			const { getFileErrors, boardImportJob, textSpy, startButton } = await setupFile();
 			textSpy.mockRejectedValueOnce(new DOMException("The file could not be read.", "NotReadableError"));
 			await startButton.trigger("click");
 			await flushPromises();
@@ -211,7 +484,7 @@ describe("@feature-board-import/BoardImportDialog", () => {
 			await startButton.trigger("click");
 			await flushPromises();
 
-			expect(wrapper.findComponent(VFileInput).text()).not.toContain("feature-board-import.dialog.fileUnreadable");
+			expect(getFileErrors()).toEqual([]);
 			expect(boardImportJob.startFileImport).toHaveBeenCalledTimes(1);
 		});
 
@@ -228,17 +501,103 @@ describe("@feature-board-import/BoardImportDialog", () => {
 			expect(boardImportJob.startFileImport).not.toHaveBeenCalled();
 		});
 
-		it("should remove the file when the dialog closes", async () => {
-			const { wrapper } = await setupFile();
+		it("should show the form with the first source and without the file after the dialog closes", async () => {
+			const { wrapper, selectSource, getSelectedSource } = await setupFile();
 
 			await wrapper.setProps({ modelValue: false });
 			await wrapper.setProps({ modelValue: true });
 
-			expect(wrapper.findComponent(VFileInput).props("modelValue")).toBeNull();
+			expect(getSelectedSource()).toBe(BoardImportSource.TASKCARDS);
+
+			await selectSource(BoardImportSource.EDUMAPS);
+
+			expect(wrapper.findComponent(BoardImportFileArea).props("modelValue")).toBeNull();
+		});
+	});
+
+	describe("when the start of the import failed", () => {
+		it.each([["BOARD_IMPORT_LINK_INVALID"], ["BOARD_IMPORT_SOURCE_UNKNOWN"]])(
+			"should show the error %s at the link field",
+			async (errorType) => {
+				const { wrapper, failStart } = setup();
+				await wrapper.findComponent(VTextField).setValue("https://example.com/board");
+
+				await failStart(errorType);
+
+				expect(wrapper.findComponent(VTextField).props("errorMessages")).toHaveLength(1);
+				expect(getElement("board-import-error")).toBeNull();
+			}
+		);
+
+		it("should show the error of a file at the file area", async () => {
+			const { wrapper, selectSource, failStart } = setup();
+			await selectSource(BoardImportSource.EDUMAPS);
+			await wrapper.findComponent(BoardImportFileArea).setValue(new File(["text"], "board.json"));
+
+			await failStart("BOARD_IMPORT_EDUMAPS_FILE_NOT_JSON");
+
+			expect(wrapper.findComponent(BoardImportFileArea).props("errorMessages")).toEqual([
+				"feature-board-import.dialog.fileRejected.notJson",
+			]);
+			expect(getElement("board-import-error")).toBeNull();
+		});
+
+		it("should show the error of a source that is off at the source selection", async () => {
+			const { wrapper, failStart } = setup();
+			await wrapper.findComponent(VTextField).setValue("https://padlet.com/user/board-1");
+
+			await failStart("BOARD_IMPORT_SOURCE_DISABLED");
+
+			expect(getElement("board-import-source-error")?.textContent).toBe(
+				"feature-board-import.dialog.linkRejected.sourceDisabled"
+			);
+			expect(wrapper.findComponent(VTextField).props("errorMessages")).toEqual([]);
+		});
+
+		it("should show an error that belongs to no field below the form", async () => {
+			const { wrapper, failStart } = setup();
+			await wrapper.findComponent(VTextField).setValue("https://padlet.com/user/board-1");
+
+			await failStart("BOARD_IMPORT_JOB_LIMIT_REACHED");
+
+			expect(getElement("board-import-error")?.textContent).toContain("feature-board-import.dialog.jobLimitReached");
+			expect(wrapper.findComponent(VTextField).props("errorMessages")).toEqual([]);
+		});
+
+		it("should show an error of a field that the source does not show below the form", async () => {
+			const { wrapper, selectSource, failStart } = setup();
+			await selectSource(BoardImportSource.EDUMAPS);
+			await wrapper.findComponent(BoardImportFileArea).setValue(new File(["{}"], "board.json"));
+
+			await failStart("BOARD_IMPORT_SOURCE_UNKNOWN");
+
+			expect(getElement("board-import-error")?.textContent).toContain(
+				"feature-board-import.dialog.linkRejected.sourceUnknown"
+			);
+		});
+
+		it("should remove the error when the link changes", async () => {
+			const { wrapper, failStart } = setup();
+			await wrapper.findComponent(VTextField).setValue("https://example.com/board");
+			await failStart("BOARD_IMPORT_SOURCE_UNKNOWN");
+
+			await wrapper.findComponent(VTextField).setValue("https://example.com/other");
+
+			expect(wrapper.findComponent(VTextField).props("errorMessages")).toEqual([]);
 		});
 	});
 
 	describe("when an import was started", () => {
+		it("should move the focus to the close button", async () => {
+			const { wrapper, boardImportJob } = setup();
+			await wrapper.findComponent(VTextField).setValue("https://example.com/board");
+
+			boardImportJob.job.value = { id: "job-id", status: BoardImportJobStatus.WAITING, notes: [] };
+			await flushPromises();
+
+			expect(document.activeElement).toBe(getElement("board-import-dialog-cancel"));
+		});
+
 		it("should show the id and the status of the job", () => {
 			const job = { id: "job-id", status: BoardImportJobStatus.RUNNING, notes: [] };
 			const { wrapper } = setup({ job });
@@ -401,13 +760,26 @@ describe("@feature-board-import/BoardImportDialog", () => {
 		});
 
 		it("should show the text of a known error type in place of the messages of the backend", () => {
-			const errorMessages = ["Board Import Edumaps File Not JSON: The file is not a JSON file."];
-			const { wrapper } = setup({ hasError: true, errorMessages, errorType: "BOARD_IMPORT_EDUMAPS_FILE_NOT_JSON" });
+			const errorMessages = ["Board Import Job Limit Reached: Too many imports."];
+			const { wrapper } = setup({ hasError: true, errorMessages, errorType: "BOARD_IMPORT_JOB_LIMIT_REACHED" });
 
 			const alert = wrapper.findComponent("[data-testid='board-import-error']");
 
-			expect(alert.text()).toContain("feature-board-import.dialog.fileRejected.notJson");
+			expect(alert.text()).toContain("feature-board-import.dialog.jobLimitReached");
 			expect(alert.text()).not.toContain(errorMessages[0]);
+		});
+
+		it("should show the error also when the status of a started job could not be read", () => {
+			setup({ job: { id: "job-id", status: BoardImportJobStatus.RUNNING, notes: [] }, hasError: true });
+
+			expect(getElement("board-import-error")).not.toBeNull();
+		});
+
+		it("should show the messages of the backend when the status of a started job could not be read", () => {
+			const errorMessages = ["Not Found: The job does not exist."];
+			setup({ job: { id: "job-id", status: BoardImportJobStatus.RUNNING, notes: [] }, hasError: true, errorMessages });
+
+			expect(getElement("board-import-error")?.textContent).toContain(errorMessages[0]);
 		});
 
 		it("should not show the progress bar when the status could not be read", () => {
