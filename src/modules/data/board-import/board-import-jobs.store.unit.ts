@@ -96,6 +96,18 @@ describe("useBoardImportJobsStore", () => {
 			expect(store.hasFetchError).toBe(false);
 		});
 
+		it("should try again when the first request fails", async () => {
+			const runningJob = boardImportJobResponseFactory.build({ status: BoardImportJobStatus.RUNNING });
+			const { store } = setup([runningJob]);
+			boardImportApi.boardImportControllerGetJobs.mockRejectedValueOnce(new Error("failed"));
+			store.watchTarget(targetType, targetId);
+			await vi.advanceTimersByTimeAsync(0);
+
+			await vi.advanceTimersByTimeAsync(2000);
+
+			expect(store.jobs).toEqual([runningJob]);
+		});
+
 		it("should remove the jobs of the target before", async () => {
 			const { store } = await setupWatchedTarget([boardImportJobResponseFactory.build()]);
 			const response = Promise.withResolvers<ReturnType<typeof mockJobsResponse>>();
@@ -156,7 +168,7 @@ describe("useBoardImportJobsStore", () => {
 			boardImportApi.boardImportControllerGetJobs.mockReturnValueOnce(response.promise);
 			const job = boardImportJobResponseFactory.build();
 
-			store.addJob(job);
+			store.addJob(job, targetType, targetId);
 
 			expect(store.jobs).toEqual([job, oldJob]);
 			expect(boardImportApi.boardImportControllerGetJobs).toHaveBeenCalledTimes(2);
@@ -170,19 +182,39 @@ describe("useBoardImportJobsStore", () => {
 			const job = boardImportJobResponseFactory.build();
 			boardImportApi.boardImportControllerGetJobs.mockResolvedValue(mockJobsResponse([job]));
 
-			store.addJob(job);
+			store.addJob(job, targetType, targetId);
 			oldResponse.resolve(mockJobsResponse([]));
 			await vi.advanceTimersByTimeAsync(0);
 
 			expect(store.jobs).toEqual([job]);
 		});
 
-		it("should not load jobs when no target is watched", async () => {
-			const { store } = setup();
+		it("should replace the job when a poll has already loaded it", async () => {
+			const job = boardImportJobResponseFactory.build({ status: BoardImportJobStatus.RUNNING });
+			const { store } = await setupWatchedTarget([job]);
 
-			store.addJob(boardImportJobResponseFactory.build());
+			store.addJob(job, targetType, targetId);
+
+			expect(store.jobs).toEqual([job]);
+		});
+
+		it("should not add the job of another target", async () => {
+			const { store } = await setupWatchedTarget();
+
+			store.addJob(boardImportJobResponseFactory.build(), BoardImportTargetType.COURSE, "course-id");
 			await vi.advanceTimersByTimeAsync(10000);
 
+			expect(store.jobs).toEqual([]);
+			expect(boardImportApi.boardImportControllerGetJobs).toHaveBeenCalledTimes(1);
+		});
+
+		it("should not add the job or load jobs when no target is watched", async () => {
+			const { store } = setup();
+
+			store.addJob(boardImportJobResponseFactory.build(), targetType, targetId);
+			await vi.advanceTimersByTimeAsync(10000);
+
+			expect(store.jobs).toEqual([]);
 			expect(boardImportApi.boardImportControllerGetJobs).not.toHaveBeenCalled();
 			expect(vi.getTimerCount()).toBe(0);
 		});

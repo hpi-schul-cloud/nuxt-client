@@ -81,7 +81,7 @@ export const useBoardImportJob = () => {
 		try {
 			const response = await boardImportApi.boardImportControllerStartImport(params);
 			// The job runs also when nothing shows it here, so the page must get it in each case.
-			boardImportJobsStore.addJob(response.data);
+			boardImportJobsStore.addJob(response.data, params.targetType, params.targetId);
 			if (isOutdated(requestGeneration)) return;
 
 			startedJob.value = response.data;
