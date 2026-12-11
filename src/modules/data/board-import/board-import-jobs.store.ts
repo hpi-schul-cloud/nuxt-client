@@ -21,6 +21,7 @@ export const useBoardImportJobsStore = defineStore("boardImportJobsStore", () =>
 
 	const jobs = ref<BoardImportJobResponse[]>([]);
 	const hasFetchError = ref(false);
+	const failureDetailsJob = ref<BoardImportJobResponse>();
 	const jobEnded = createEventHook<BoardImportJobResponse>();
 
 	let target: { type: BoardImportTargetType; id: string } | undefined;
@@ -29,9 +30,13 @@ export const useBoardImportJobsStore = defineStore("boardImportJobsStore", () =>
 	let generation = 0;
 
 	const openJobs = computed(() => jobs.value.filter(isBoardImportJobOpen));
+	// A job that is open or failed shows as a tile. The tile stands in place of the board of the job.
+	const tileJobs = computed(() =>
+		jobs.value.filter((job) => isBoardImportJobOpen(job) || job.status === BoardImportJobStatus.FAILED)
+	);
 	// The same ids give the same array, so that a list of boards that this filters does not change at each poll.
-	const openBoardIds = computed<string[]>((previousIds) => {
-		const ids = openJobs.value.flatMap((job) => (job.boardId ? [job.boardId] : []));
+	const tileBoardIds = computed<string[]>((previousIds) => {
+		const ids = tileJobs.value.flatMap((job) => (job.boardId ? [job.boardId] : []));
 		const isUnchanged =
 			previousIds !== undefined &&
 			previousIds.length === ids.length &&
@@ -83,6 +88,7 @@ export const useBoardImportJobsStore = defineStore("boardImportJobsStore", () =>
 		pause();
 		jobs.value = [];
 		hasFetchError.value = false;
+		failureDetailsJob.value = undefined;
 	};
 
 	const watchTarget = (type: BoardImportTargetType, id: string): void => {
@@ -104,5 +110,34 @@ export const useBoardImportJobsStore = defineStore("boardImportJobsStore", () =>
 		resume();
 	};
 
-	return { jobs, openJobs, openBoardIds, hasFetchError, watchTarget, unwatchTarget, addJob, onJobEnded: jobEnded.on };
+	const hideJob = async (jobId: string): Promise<void> => {
+		await boardImportApi.boardImportControllerHideJob(jobId);
+
+		generation++;
+		jobs.value = jobs.value.filter((job) => job.id !== jobId);
+	};
+
+	const showFailureDetails = (job: BoardImportJobResponse): void => {
+		failureDetailsJob.value = job;
+	};
+
+	const closeFailureDetails = (): void => {
+		failureDetailsJob.value = undefined;
+	};
+
+	return {
+		jobs,
+		openJobs,
+		tileJobs,
+		tileBoardIds,
+		hasFetchError,
+		failureDetailsJob,
+		watchTarget,
+		unwatchTarget,
+		addJob,
+		hideJob,
+		showFailureDetails,
+		closeFailureDetails,
+		onJobEnded: jobEnded.on,
+	};
 });

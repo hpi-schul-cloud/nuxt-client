@@ -6,7 +6,7 @@ import { useNotificationStore } from "@data-app";
 import { useBoardImportJobsStore } from "@data-board-import";
 import { createTestingPinia } from "@pinia/testing";
 import { setActivePinia } from "pinia";
-import { ref } from "vue";
+import { nextTick, ref } from "vue";
 import { createRouterMock, injectRouterMock } from "vue-router-mock";
 
 describe("useBoardImportJobsOnPage", () => {
@@ -24,7 +24,7 @@ describe("useBoardImportJobsOnPage", () => {
 		const targetId = ref(initialTargetId);
 		const onJobEnded = vi.fn();
 
-		const { openJobs, openBoardIds, wrapper } = mountComposable(
+		const { tileJobs, tileBoardIds, wrapper } = mountComposable(
 			() => useBoardImportJobsOnPage({ targetType, targetId, onJobEnded }),
 			{
 				global: {
@@ -49,8 +49,8 @@ describe("useBoardImportJobsOnPage", () => {
 			notificationStore,
 			targetId,
 			onJobEnded,
-			openJobs,
-			openBoardIds,
+			tileJobs,
+			tileBoardIds,
 			wrapper,
 			endJob,
 		};
@@ -72,14 +72,14 @@ describe("useBoardImportJobsOnPage", () => {
 			expect(boardImportJobsStore.watchTarget).toHaveBeenLastCalledWith(targetType, "other-course-id");
 		});
 
-		it("should give the open jobs and their boards", () => {
-			const { boardImportJobsStore, openJobs, openBoardIds } = setup();
+		it("should give the jobs that have a tile and their boards", () => {
+			const { boardImportJobsStore, tileJobs, tileBoardIds } = setup();
 			const job = boardImportJobResponseFactory.build({ status: BoardImportJobStatus.RUNNING, boardId: "board-id" });
 
 			boardImportJobsStore.jobs = [job];
 
-			expect(openJobs.value).toEqual([job]);
-			expect(openBoardIds.value).toEqual(["board-id"]);
+			expect(tileJobs.value).toEqual([job]);
+			expect(tileBoardIds.value).toEqual(["board-id"]);
 		});
 
 		it("should stop to watch the jobs when the page is closed", () => {
@@ -148,6 +148,55 @@ describe("useBoardImportJobsOnPage", () => {
 				expect.objectContaining({ text: "failed feature-board-import.job.titleFallback", status: "error" })
 			);
 			expect(onJobEnded).toHaveBeenCalledTimes(1);
+		});
+
+		it("should offer to show the details, also for a job with a board", () => {
+			const { endJob, notificationStore, boardImportJobsStore, router } = setup();
+			const job = boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FAILED, boardId: "board-id" });
+
+			endJob(job);
+			const notification = notificationStore.notify.mock.calls[0][0];
+			notification.action?.handler();
+
+			expect(notification.action?.text).toBe("feature-board-import.job.details");
+			expect(boardImportJobsStore.showFailureDetails).toHaveBeenCalledWith(job);
+			expect(router.push).not.toHaveBeenCalled();
+		});
+
+		it("should remove the notification when the target changes", async () => {
+			const { endJob, notificationStore, targetId } = setup();
+			const removeNotification = vi.fn();
+			notificationStore.notify.mockReturnValueOnce(removeNotification);
+
+			endJob(boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FAILED }));
+			targetId.value = "other-course-id";
+			await nextTick();
+
+			expect(removeNotification).toHaveBeenCalledTimes(1);
+		});
+
+		it("should remove the notification when the page is closed", () => {
+			const { endJob, notificationStore, wrapper } = setup();
+			const removeNotification = vi.fn();
+			notificationStore.notify.mockReturnValueOnce(removeNotification);
+
+			endJob(boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FAILED }));
+			wrapper.unmount();
+
+			expect(removeNotification).toHaveBeenCalledTimes(1);
+		});
+	});
+
+	describe("when a job finished and the page is closed", () => {
+		it("should keep the notification", () => {
+			const { endJob, notificationStore, wrapper } = setup();
+			const removeNotification = vi.fn();
+			notificationStore.notify.mockReturnValueOnce(removeNotification);
+
+			endJob(boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FINISHED }));
+			wrapper.unmount();
+
+			expect(removeNotification).not.toHaveBeenCalled();
 		});
 	});
 });

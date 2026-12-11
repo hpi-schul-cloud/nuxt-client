@@ -76,7 +76,7 @@ export const BoardImportApiAxiosParamCreator = function (configuration?: Configu
         },
         /**
          * 
-         * @summary Get the import jobs that the current user started for a room or course, the newest first.
+         * @summary Get the import jobs that the current user started for a room or course and did not hide, the newest first.
          * @param {BoardImportTargetType} targetType The type of the target of the import jobs.
          * @param {string} targetId The id of the room or course of the import jobs.
          * @param {number} [skip] Number of elements (not pages) to be skipped
@@ -120,6 +120,44 @@ export const BoardImportApiAxiosParamCreator = function (configuration?: Configu
             if (targetId !== undefined) {
                 localVarQueryParameter['targetId'] = targetId;
             }
+
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary Hide a failed import job that the current user started. The list of jobs leaves out a hidden job. The job is not deleted.
+         * @param {string} jobId The id of the import job.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        boardImportControllerHideJob: async (jobId: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'jobId' is not null or undefined
+            assertParamExists('boardImportControllerHideJob', 'jobId', jobId)
+            const localVarPath = `/board-import/jobs/{jobId}/hide`
+                .replace('{jobId}', encodeURIComponent(String(jobId)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
             localVarHeaderParameter['Accept'] = 'application/json';
 
@@ -195,7 +233,7 @@ export const BoardImportApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
-         * @summary Get the import jobs that the current user started for a room or course, the newest first.
+         * @summary Get the import jobs that the current user started for a room or course and did not hide, the newest first.
          * @param {BoardImportTargetType} targetType The type of the target of the import jobs.
          * @param {string} targetId The id of the room or course of the import jobs.
          * @param {number} [skip] Number of elements (not pages) to be skipped
@@ -207,6 +245,19 @@ export const BoardImportApiFp = function(configuration?: Configuration) {
             const localVarAxiosArgs = await localVarAxiosParamCreator.boardImportControllerGetJobs(targetType, targetId, skip, limit, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['BoardImportApi.boardImportControllerGetJobs']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary Hide a failed import job that the current user started. The list of jobs leaves out a hidden job. The job is not deleted.
+         * @param {string} jobId The id of the import job.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async boardImportControllerHideJob(jobId: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.boardImportControllerHideJob(jobId, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['BoardImportApi.boardImportControllerHideJob']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
@@ -243,7 +294,7 @@ export const BoardImportApiFactory = function (configuration?: Configuration, ba
         },
         /**
          * 
-         * @summary Get the import jobs that the current user started for a room or course, the newest first.
+         * @summary Get the import jobs that the current user started for a room or course and did not hide, the newest first.
          * @param {BoardImportTargetType} targetType The type of the target of the import jobs.
          * @param {string} targetId The id of the room or course of the import jobs.
          * @param {number} [skip] Number of elements (not pages) to be skipped
@@ -253,6 +304,16 @@ export const BoardImportApiFactory = function (configuration?: Configuration, ba
          */
         boardImportControllerGetJobs(targetType: BoardImportTargetType, targetId: string, skip?: number, limit?: number, options?: RawAxiosRequestConfig): AxiosPromise<BoardImportJobListResponse> {
             return localVarFp.boardImportControllerGetJobs(targetType, targetId, skip, limit, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary Hide a failed import job that the current user started. The list of jobs leaves out a hidden job. The job is not deleted.
+         * @param {string} jobId The id of the import job.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        boardImportControllerHideJob(jobId: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.boardImportControllerHideJob(jobId, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -282,7 +343,7 @@ export interface BoardImportApiInterface {
 
     /**
      * 
-     * @summary Get the import jobs that the current user started for a room or course, the newest first.
+     * @summary Get the import jobs that the current user started for a room or course and did not hide, the newest first.
      * @param {BoardImportTargetType} targetType The type of the target of the import jobs.
      * @param {string} targetId The id of the room or course of the import jobs.
      * @param {number} [skip] Number of elements (not pages) to be skipped
@@ -291,6 +352,15 @@ export interface BoardImportApiInterface {
      * @throws {RequiredError}
      */
     boardImportControllerGetJobs(targetType: BoardImportTargetType, targetId: string, skip?: number, limit?: number, options?: RawAxiosRequestConfig): AxiosPromise<BoardImportJobListResponse>;
+
+    /**
+     * 
+     * @summary Hide a failed import job that the current user started. The list of jobs leaves out a hidden job. The job is not deleted.
+     * @param {string} jobId The id of the import job.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    boardImportControllerHideJob(jobId: string, options?: RawAxiosRequestConfig): AxiosPromise<void>;
 
     /**
      * 
@@ -320,7 +390,7 @@ export class BoardImportApi extends BaseAPI implements BoardImportApiInterface {
 
     /**
      * 
-     * @summary Get the import jobs that the current user started for a room or course, the newest first.
+     * @summary Get the import jobs that the current user started for a room or course and did not hide, the newest first.
      * @param {BoardImportTargetType} targetType The type of the target of the import jobs.
      * @param {string} targetId The id of the room or course of the import jobs.
      * @param {number} [skip] Number of elements (not pages) to be skipped
@@ -330,6 +400,17 @@ export class BoardImportApi extends BaseAPI implements BoardImportApiInterface {
      */
     public boardImportControllerGetJobs(targetType: BoardImportTargetType, targetId: string, skip?: number, limit?: number, options?: RawAxiosRequestConfig) {
         return BoardImportApiFp(this.configuration).boardImportControllerGetJobs(targetType, targetId, skip, limit, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Hide a failed import job that the current user started. The list of jobs leaves out a hidden job. The job is not deleted.
+     * @param {string} jobId The id of the import job.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public boardImportControllerHideJob(jobId: string, options?: RawAxiosRequestConfig) {
+        return BoardImportApiFp(this.configuration).boardImportControllerHideJob(jobId, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
