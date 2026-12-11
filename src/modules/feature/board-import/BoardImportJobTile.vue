@@ -34,7 +34,7 @@
 					{{ t("feature-board-import.job.hide") }}
 				</KebabMenuAction>
 			</KebabMenu>
-			<VCardActions class="justify-end pr-4">
+			<VCardActions :class="{ 'justify-end pr-4': actionsAlign === 'end' }" data-testid="board-import-job-tile-actions">
 				<VBtn
 					variant="text"
 					color="primary"
@@ -75,9 +75,13 @@ import { KebabMenu, KebabMenuAction } from "@ui-kebab-menu";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
-const props = defineProps<{
-	job: BoardImportJobResponse;
-}>();
+const props = withDefaults(
+	defineProps<{
+		job: BoardImportJobResponse;
+		actionsAlign?: "start" | "end";
+	}>(),
+	{ actionsAlign: "end" }
+);
 
 const { t } = useI18n();
 const { getJobTitle, getCardCount } = useBoardImportMessages();

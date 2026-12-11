@@ -124,6 +124,20 @@ describe("@feature-board-import/BoardImportJobTile", () => {
 			return { ...result, job, clickHide };
 		};
 
+		it("should align the actions to the end by default", () => {
+			const { wrapper } = setupFailedJob();
+
+			expect(wrapper.find("[data-testid='board-import-job-tile-actions']").classes()).toContain("justify-end");
+		});
+
+		it("should align the actions to the start when the page asks for it", async () => {
+			const { wrapper } = setupFailedJob();
+
+			await wrapper.setProps({ actionsAlign: "start" });
+
+			expect(wrapper.find("[data-testid='board-import-job-tile-actions']").classes()).not.toContain("justify-end");
+		});
+
 		it("should show that the import failed, with the title of the board", () => {
 			const { wrapper } = setupFailedJob();
 

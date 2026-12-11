@@ -1,7 +1,7 @@
 <template>
 	<div>
 		<div v-if="role === Roles.TEACHER">
-			<BoardImportJobTile v-for="job in importTileJobs" :key="job.id" :job="job" class="mb-4" />
+			<BoardImportJobTile v-for="job in importTileJobs" :key="job.id" :job="job" actions-align="start" class="mb-4" />
 			<draggable
 				v-model="roomData.elements"
 				item-key="id"
