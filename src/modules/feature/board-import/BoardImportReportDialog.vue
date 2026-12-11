@@ -27,15 +27,20 @@
 						class="bg-surface-light rounded pa-4"
 						:data-testid="`board-import-report-count-${count.name}`"
 					>
-						<div class="text-h4 font-weight-bold">{{ count.value }}</div>
-						<div class="d-flex align-center ga-1">
+						<div class="report-count-value text-h1 font-weight-bold">{{ count.value }}</div>
+						<div class="d-flex align-center ga-1 mt-1">
 							<VIcon size="20" :icon="count.icon" />
 							{{ t(`feature-board-import.report.result.${count.name}`) }}
 						</div>
 					</div>
 				</div>
 
-				<div v-if="checkItems.length" class="bg-surface-light rounded pa-4" data-testid="board-import-report-check">
+				<div
+					v-if="checkItems.length"
+					class="report-check rounded px-4 py-3"
+					:class="{ 'report-check-missing': report.hasMissingContent }"
+					data-testid="board-import-report-check"
+				>
 					<div class="font-weight-bold">{{ t("feature-board-import.report.check.title") }}</div>
 					<ul class="pl-6">
 						<li v-for="(item, index) in checkItems" :key="index" data-testid="board-import-report-check-item">
@@ -45,7 +50,7 @@
 				</div>
 
 				<div v-if="generalMessages.length" data-testid="board-import-report-general">
-					<h3 class="text-h6 mt-0 mb-1">{{ t("feature-board-import.report.general.title") }}</h3>
+					<h3 class="text-h5 mt-0 mb-1">{{ t("feature-board-import.report.general.title") }}</h3>
 					<ul class="pl-6">
 						<li v-for="(message, index) in generalMessages" :key="index" data-testid="board-import-report-general-note">
 							{{ message }}
@@ -54,11 +59,11 @@
 				</div>
 
 				<div v-if="report.rows.length">
-					<h3 :id="tableTitleId" class="text-h6 mt-0 mb-1">{{ t("feature-board-import.report.table.title") }}</h3>
+					<h3 :id="tableTitleId" class="text-h5 mt-0 mb-1">{{ t("feature-board-import.report.table.title") }}</h3>
 					<VChipGroup
 						v-model="filter"
 						mandatory
-						selected-class="text-primary"
+						selected-class="report-filter-selected"
 						:aria-label="t('feature-board-import.report.filter.label')"
 						data-testid="board-import-report-filter"
 					>
@@ -66,14 +71,14 @@
 							v-for="option in filterOptions"
 							:key="option.value"
 							:value="option.value"
-							filter
-							variant="outlined"
+							class="report-filter font-weight-bold"
+							variant="flat"
 							:data-testid="`board-import-report-filter-${option.value}`"
 						>
 							{{ t(`feature-board-import.report.filter.${option.value}`, { count: option.count }) }}
 						</VChip>
 					</VChipGroup>
-					<VTable class="mt-2" :aria-labelledby="tableTitleId" data-testid="board-import-report-table">
+					<VTable class="report-table mt-2" :aria-labelledby="tableTitleId" data-testid="board-import-report-table">
 						<thead>
 							<tr>
 								<th scope="col">{{ t("feature-board-import.report.table.section") }}</th>
@@ -263,6 +268,36 @@ const onOpenBoard = (): void => {
 	display: grid;
 	grid-template-columns: repeat(3, 1fr);
 	gap: 16px;
+}
+
+.report-count-value {
+	line-height: 1.1;
+}
+
+.report-check {
+	background-color: rgba(var(--v-theme-info), 0.08);
+}
+
+.report-check-missing {
+	background-color: rgba(var(--v-theme-warning), 0.1);
+}
+
+.report-filter {
+	background-color: rgb(var(--v-theme-surface-light));
+	box-shadow: inset 0 0 0 1px rgba(var(--v-theme-on-surface), 0.2);
+	color: rgb(var(--v-theme-on-surface));
+}
+
+.report-filter-selected {
+	background-color: rgb(var(--v-theme-primary-lighten));
+	box-shadow: inset 0 0 0 2px rgb(var(--v-theme-primary));
+	color: rgb(var(--v-theme-primary-darken-1));
+}
+
+.report-table th {
+	background-color: rgb(var(--v-theme-surface-light));
+	font-weight: 700 !important;
+	white-space: nowrap;
 }
 
 .report-row td {

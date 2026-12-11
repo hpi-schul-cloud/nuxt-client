@@ -701,60 +701,23 @@ describe("@feature-board-import/BoardImportDialog", () => {
 		});
 	});
 
-	describe("when the import ended", () => {
-		it.each([BoardImportJobStatus.FINISHED, BoardImportJobStatus.FAILED])(
-			"should not show the progress bar and the hint for the status %s",
-			(status) => {
-				setup({ job: boardImportJobResponseFactory.build({ status }) });
-
-				expect(getElement("board-import-progress")).toBeNull();
-				expect(getElement("board-import-close-hint")).toBeNull();
-				expect(getElement("board-import-job-status")?.dataset.status).toBe(status);
-			}
-		);
-	});
-
 	describe("when the import is running", () => {
-		it("should show no failure and no result", () => {
+		it("should show no failure and not open the report", () => {
 			setup({ job: boardImportJobResponseFactory.build({ status: BoardImportJobStatus.RUNNING }) });
 
 			expect(document.querySelector("[data-testid='board-import-failure']")).toBeNull();
-			expect(document.querySelector("[data-testid='board-import-show-result']")).toBeNull();
+			expect(mockedPiniaStoreTyping(useBoardImportJobsStore).showReport).not.toHaveBeenCalled();
 		});
 	});
 
 	describe("when the import finished", () => {
-		it("should show the status as a sentence", () => {
-			setup({ job: boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FINISHED }) });
-
-			expect(getElement("board-import-job-status")?.textContent?.trim()).toBe(
-				"feature-board-import.dialog.status.finished"
-			);
-		});
-
-		const setupFinished = () => {
+		it("should open the report of the job and close", async () => {
 			const job = boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FINISHED });
 			setup({ job });
-			const boardImportJobsStore = mockedPiniaStoreTyping(useBoardImportJobsStore);
-			const showResultButton = getElement("board-import-show-result");
-
-			return { job, boardImportJobsStore, showResultButton };
-		};
-
-		it("should open the report of the job and close when the user wants to see the result", async () => {
-			const { job, boardImportJobsStore, showResultButton } = setupFinished();
-
-			showResultButton?.dispatchEvent(new Event("click"));
 			await nextTick();
 
-			expect(boardImportJobsStore.showReport).toHaveBeenCalledWith(job);
+			expect(mockedPiniaStoreTyping(useBoardImportJobsStore).showReport).toHaveBeenCalledWith(job);
 			expect(wrapper.emitted("update:modelValue")?.at(-1)).toEqual([false]);
-		});
-
-		it("should show no failure", () => {
-			setupFinished();
-
-			expect(document.querySelector("[data-testid='board-import-failure']")).toBeNull();
 		});
 	});
 
@@ -772,10 +735,18 @@ describe("@feature-board-import/BoardImportDialog", () => {
 			expect(failureText).toBe("feature-board-import.dialog.failure.sourceNotReadable");
 		});
 
-		it("should show no result", () => {
+		it("should not show the progress bar and the hint", () => {
 			setupFailed();
 
-			expect(document.querySelector("[data-testid='board-import-show-result']")).toBeNull();
+			expect(getElement("board-import-progress")).toBeNull();
+			expect(getElement("board-import-close-hint")).toBeNull();
+			expect(getElement("board-import-job-status")?.dataset.status).toBe(BoardImportJobStatus.FAILED);
+		});
+
+		it("should not open the report", () => {
+			setupFailed();
+
+			expect(mockedPiniaStoreTyping(useBoardImportJobsStore).showReport).not.toHaveBeenCalled();
 		});
 	});
 

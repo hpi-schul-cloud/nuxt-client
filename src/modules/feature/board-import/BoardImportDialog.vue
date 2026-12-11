@@ -38,11 +38,6 @@
 						{{ t("feature-board-import.dialog.closeHint") }}
 					</InfoAlert>
 				</template>
-				<div v-if="job.status === BoardImportJobStatus.FINISHED">
-					<VBtn variant="outlined" data-testid="board-import-show-result" @click="onShowResult">
-						{{ t("feature-board-import.report.showResult") }}
-					</VBtn>
-				</div>
 			</div>
 			<div v-else class="d-flex flex-column">
 				<fieldset
@@ -428,12 +423,17 @@ const failureMessage = computed(() => getFailureMessage(job.value?.failureReason
 
 const boardImportJobsStore = useBoardImportJobsStore();
 
-const onShowResult = (): void => {
-	if (!job.value) return;
+// The report takes the place of this dialog when the import finishes while the user waits.
+watch(
+	() => job.value?.status,
+	(status) => {
+		if (!job.value || status !== BoardImportJobStatus.FINISHED || !isOpen.value) return;
 
-	boardImportJobsStore.showReport(job.value);
-	isOpen.value = false;
-};
+		boardImportJobsStore.showReport(job.value);
+		isOpen.value = false;
+	},
+	{ immediate: true }
+);
 
 const resetForm = (): void => {
 	source.value = DEFAULT_SOURCE;
