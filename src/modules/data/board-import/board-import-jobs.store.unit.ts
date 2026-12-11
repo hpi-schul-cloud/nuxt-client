@@ -61,6 +61,42 @@ describe("useBoardImportJobsStore", () => {
 			expect(store.jobs).toEqual(jobs);
 		});
 
+		describe("when the target has more jobs than one page", () => {
+			const setupPages = async () => {
+				const firstPage = boardImportJobResponseFactory.buildList(2, { status: BoardImportJobStatus.FINISHED });
+				const secondPage = boardImportJobResponseFactory.buildList(1, { status: BoardImportJobStatus.FINISHED });
+				const { store } = setup();
+				boardImportApi.boardImportControllerGetJobs
+					.mockResolvedValueOnce(mockApiResponse({ data: { data: firstPage, total: 3, skip: 0, limit: 2 } }))
+					.mockResolvedValueOnce(
+						mockApiResponse({ data: { data: [firstPage[1], ...secondPage], total: 4, skip: 2, limit: 2 } })
+					);
+
+				store.watchTarget(targetType, targetId);
+				await vi.advanceTimersByTimeAsync(0);
+
+				return { store, firstPage, secondPage };
+			};
+
+			it("should load the next pages until it has the total", async () => {
+				await setupPages();
+
+				expect(boardImportApi.boardImportControllerGetJobs).toHaveBeenCalledTimes(2);
+				expect(boardImportApi.boardImportControllerGetJobs).toHaveBeenLastCalledWith(
+					targetType,
+					targetId,
+					2,
+					expect.any(Number)
+				);
+			});
+
+			it("should keep each job once", async () => {
+				const { store, firstPage, secondPage } = await setupPages();
+
+				expect(store.jobs).toEqual([...firstPage, ...secondPage]);
+			});
+		});
+
 		it("should not load the jobs again when no job is waiting or running", async () => {
 			await setupWatchedTarget([boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FINISHED })]);
 

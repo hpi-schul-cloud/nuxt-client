@@ -10,8 +10,8 @@ import { defineStore } from "pinia";
 import { computed, ref } from "vue";
 
 const POLL_INTERVAL_MS = 2000;
-// The open jobs are among the newest jobs of the target, so one page is sufficient.
-const MAX_JOBS = 20;
+// The maximum page size of the server.
+const PAGE_SIZE = 100;
 
 export const isBoardImportJobOpen = (job: BoardImportJobResponse): boolean =>
 	job.status === BoardImportJobStatus.WAITING || job.status === BoardImportJobStatus.RUNNING;
@@ -67,6 +67,28 @@ export const useBoardImportJobsStore = defineStore("boardImportJobsStore", () =>
 		endedJobs.forEach((job) => jobEnded.trigger(job));
 	};
 
+	const fetchAllJobs = async (type: BoardImportTargetType, id: string): Promise<BoardImportJobResponse[]> => {
+		const fetchedJobs = new Map<string, BoardImportJobResponse>();
+		let skip = 0;
+		let total = Infinity;
+		while (skip < total) {
+			const response = await boardImportApi.boardImportControllerGetJobs(type, id, skip, PAGE_SIZE);
+			const page = response.data.data;
+			if (page.length === 0) break;
+
+			// A job created between two requests moves the older jobs to the next page, so a job can come twice.
+			page.forEach((job) => {
+				if (!fetchedJobs.has(job.id)) fetchedJobs.set(job.id, job);
+			});
+			skip += page.length;
+			total = response.data.total;
+		}
+
+		const allJobs = [...fetchedJobs.values()];
+
+		return allJobs;
+	};
+
 	const fetchJobs = async (): Promise<void> => {
 		if (!target) {
 			pause();
@@ -76,11 +98,11 @@ export const useBoardImportJobsStore = defineStore("boardImportJobsStore", () =>
 
 		const requestGeneration = ++generation;
 		try {
-			const response = await boardImportApi.boardImportControllerGetJobs(target.type, target.id, 0, MAX_JOBS);
+			const fetchedJobs = await fetchAllJobs(target.type, target.id);
 			if (requestGeneration !== generation) return;
 
 			hasFetchError.value = false;
-			setJobs(response.data.data);
+			setJobs(fetchedJobs);
 			if (openJobs.value.length === 0) {
 				pause();
 			}
