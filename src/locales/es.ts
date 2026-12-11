@@ -1023,8 +1023,9 @@ export default {
 	"feature-board-import.dialog.status.finished": "La importación ha finalizado.",
 	"feature-board-import.dialog.status.running": "Tu importación está en curso.",
 	"feature-board-import.dialog.status.waiting": "Tu importación espera su inicio.",
-	"feature-board-import.failureDialog.hint":
-		"Tu original no ha cambiado. El contenido que la importación ya ha transferido se queda como un tablero incompleto. Verás este tablero cuando ocultes el mensaje. Entonces podrás eliminarlo.",
+	"feature-board-import.failureDialog.incompleteBoard":
+		"El contenido que la importación ya ha transferido se queda como un tablero incompleto. Verás este tablero cuando ocultes el mensaje. Entonces podrás eliminarlo.",
+	"feature-board-import.failureDialog.original": "Tu original no ha cambiado.",
 	"feature-board-import.job.cardCount": "{imported} de {total} tarjetas",
 	"feature-board-import.job.details": "Detalles",
 	"feature-board-import.job.detailsLabel": "Detalles de la importación fallida: {title}",

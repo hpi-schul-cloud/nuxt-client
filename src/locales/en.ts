@@ -997,8 +997,9 @@ export default {
 	"feature-board-import.dialog.status.finished": "The import is complete.",
 	"feature-board-import.dialog.status.running": "Your import is running.",
 	"feature-board-import.dialog.status.waiting": "Your import is waiting to start.",
-	"feature-board-import.failureDialog.hint":
-		"Your original is unchanged. Content that the import already transferred stays as an incomplete board. You see this board when you hide the message. Then you can delete it.",
+	"feature-board-import.failureDialog.incompleteBoard":
+		"Content that the import already transferred stays as an incomplete board. You see this board when you hide the message. Then you can delete it.",
+	"feature-board-import.failureDialog.original": "Your original is unchanged.",
 	"feature-board-import.job.cardCount": "{imported} of {total} cards",
 	"feature-board-import.job.details": "Details",
 	"feature-board-import.job.detailsLabel": "Details of the failed import: {title}",

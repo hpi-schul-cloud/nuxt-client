@@ -65,11 +65,25 @@ describe("@feature-board-import/BoardImportFailureDialog", () => {
 			);
 		});
 
-		it("should say what happens to the original and to an incomplete board", () => {
+		it("should say that the original is unchanged", () => {
 			setup(buildFailedJob());
 
-			expect(getElement("board-import-failure-dialog-hint")?.textContent).toContain(
-				"feature-board-import.failureDialog.hint"
+			expect(getElement("board-import-failure-dialog-original")?.textContent).toContain(
+				"feature-board-import.failureDialog.original"
+			);
+		});
+
+		it("should not tell about an incomplete board when the import created no board", () => {
+			setup(buildFailedJob());
+
+			expect(getElement("board-import-failure-dialog-incomplete-board")).toBeNull();
+		});
+
+		it("should tell about the incomplete board when the import created a board", () => {
+			setup(buildFailedJob({ boardId: "board-id" }));
+
+			expect(getElement("board-import-failure-dialog-incomplete-board")?.textContent).toContain(
+				"feature-board-import.failureDialog.incompleteBoard"
 			);
 		});
 

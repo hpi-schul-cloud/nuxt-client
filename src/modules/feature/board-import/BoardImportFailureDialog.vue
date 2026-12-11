@@ -13,8 +13,11 @@
 			<ErrorAlert data-testid="board-import-failure-dialog-reason">
 				{{ failureMessage }}
 			</ErrorAlert>
-			<p class="mt-4 mb-0" data-testid="board-import-failure-dialog-hint">
-				{{ t("feature-board-import.failureDialog.hint") }}
+			<p class="mt-4 mb-0" data-testid="board-import-failure-dialog-original">
+				{{ t("feature-board-import.failureDialog.original") }}
+			</p>
+			<p v-if="shownJob?.boardId" class="mt-2 mb-0" data-testid="board-import-failure-dialog-incomplete-board">
+				{{ t("feature-board-import.failureDialog.incompleteBoard") }}
 			</p>
 		</template>
 	</SvsDialog>

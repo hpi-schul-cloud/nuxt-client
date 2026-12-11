@@ -1032,8 +1032,9 @@ export default {
 	"feature-board-import.dialog.status.finished": "Der Import ist abgeschlossen.",
 	"feature-board-import.dialog.status.running": "Dein Import läuft.",
 	"feature-board-import.dialog.status.waiting": "Dein Import wartet auf den Start.",
-	"feature-board-import.failureDialog.hint":
-		"Dein Original ist unverändert. Inhalte, die der Import schon übernommen hat, bleiben als unvollständiger Bereich stehen. Du siehst diesen Bereich, wenn du die Meldung ausblendest. Dann kannst du ihn löschen.",
+	"feature-board-import.failureDialog.incompleteBoard":
+		"Inhalte, die der Import schon übernommen hat, bleiben als unvollständiger Bereich stehen. Du siehst diesen Bereich, wenn du die Meldung ausblendest. Dann kannst du ihn löschen.",
+	"feature-board-import.failureDialog.original": "Dein Original ist unverändert.",
 	"feature-board-import.job.cardCount": "{imported} von {total} Karten",
 	"feature-board-import.job.details": "Details",
 	"feature-board-import.job.detailsLabel": "Details zum fehlgeschlagenen Import: {title}",
