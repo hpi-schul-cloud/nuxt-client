@@ -998,7 +998,8 @@ export default {
 		"Das Etikett der Karte wurde nicht übernommen (Abschnitt: {section}, Karte: {card})",
 	"feature-board-import.dialog.notes.cardReferenceSimplified":
 		"Ein Verweis auf eine andere Karte wurde als Text ohne Link übernommen (Abschnitt: {section}, Karte: {card})",
-	"feature-board-import.dialog.notes.commentsLeftOut": "Die Kommentare wurden nicht übernommen.",
+	"feature-board-import.dialog.notes.commentsAndReactionsLeftOut":
+		"Kommentare, Reaktionen, Bewertungen und Abstimmungen an den Karten wurden nicht übernommen.",
 	"feature-board-import.dialog.notes.connectionsLeftOut":
 		"Pfeile und Beschriftungen zwischen den Karten wurden nicht übernommen.",
 	"feature-board-import.dialog.notes.element.h5p": "Interaktiver Inhalt (H5P)",
@@ -1021,8 +1022,6 @@ export default {
 	"feature-board-import.dialog.notes.other": "Anderer Importhinweis ({type})",
 	"feature-board-import.dialog.notes.qrCodeSimplified":
 		"QR-Code als Link oder Text übernommen. Er lässt sich im Bereich nicht mehr scannen (Abschnitt: {section}, Karte: {card})",
-	"feature-board-import.dialog.notes.reactionsLeftOut":
-		"Reaktionen, Bewertungen und Abstimmungen an den Karten wurden nicht übernommen.",
 	"feature-board-import.dialog.notes.sectionAccessRestrictionLeftOut":
 		"Der Abschnitt war in der Quelle nicht für alle Lesenden sichtbar. Prüfe ihn, bevor du den Bereich veröffentlichst (Abschnitt: {section})",
 	"feature-board-import.dialog.notes.sectionDescriptionLeftOut":

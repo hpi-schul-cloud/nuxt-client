@@ -982,7 +982,8 @@ export default {
 		"Мітку картки не імпортовано (розділ: {section}, картка: {card})",
 	"feature-board-import.dialog.notes.cardReferenceSimplified":
 		"Посилання на іншу картку імпортовано як текст без посилання (розділ: {section}, картка: {card})",
-	"feature-board-import.dialog.notes.commentsLeftOut": "Коментарі не імпортовано.",
+	"feature-board-import.dialog.notes.commentsAndReactionsLeftOut":
+		"Коментарі, реакції, оцінки та голосування на картках не імпортовано.",
 	"feature-board-import.dialog.notes.connectionsLeftOut": "Стрілки та підписи між картками не імпортовано.",
 	"feature-board-import.dialog.notes.element.h5p": "Інтерактивний вміст (H5P)",
 	"feature-board-import.dialog.notes.element.location": "Місце",
@@ -1003,7 +1004,6 @@ export default {
 	"feature-board-import.dialog.notes.other": "Інша примітка до імпорту ({type})",
 	"feature-board-import.dialog.notes.qrCodeSimplified":
 		"QR-код імпортовано як посилання або як текст. На дошці його більше не можна сканувати (розділ: {section}, картка: {card})",
-	"feature-board-import.dialog.notes.reactionsLeftOut": "Реакції, оцінки та голосування на картках не імпортовано.",
 	"feature-board-import.dialog.notes.sectionAccessRestrictionLeftOut":
 		"У джерелі розділ був видимий не всім читачам. Перевірте його перед публікацією дошки (розділ: {section})",
 	"feature-board-import.dialog.notes.sectionDescriptionLeftOut": "Опис розділу не імпортовано (розділ: {section})",

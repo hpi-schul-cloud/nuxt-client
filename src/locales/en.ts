@@ -966,7 +966,8 @@ export default {
 		"The label of the card was not imported (section: {section}, card: {card})",
 	"feature-board-import.dialog.notes.cardReferenceSimplified":
 		"A reference to another card was imported as text without a link (section: {section}, card: {card})",
-	"feature-board-import.dialog.notes.commentsLeftOut": "The comments were not imported.",
+	"feature-board-import.dialog.notes.commentsAndReactionsLeftOut":
+		"Comments, reactions, ratings and votes on the cards were not imported.",
 	"feature-board-import.dialog.notes.connectionsLeftOut": "Arrows and labels between the cards were not imported.",
 	"feature-board-import.dialog.notes.element.h5p": "Interactive content (H5P)",
 	"feature-board-import.dialog.notes.element.location": "Location",
@@ -987,7 +988,6 @@ export default {
 	"feature-board-import.dialog.notes.other": "Other import note ({type})",
 	"feature-board-import.dialog.notes.qrCodeSimplified":
 		"QR code imported as a link or as text. It can no longer be scanned in the board (section: {section}, card: {card})",
-	"feature-board-import.dialog.notes.reactionsLeftOut": "Reactions, ratings and votes on the cards were not imported.",
 	"feature-board-import.dialog.notes.sectionAccessRestrictionLeftOut":
 		"The section was not visible to all readers in the source. Check it before you publish the board (section: {section})",
 	"feature-board-import.dialog.notes.sectionDescriptionLeftOut":

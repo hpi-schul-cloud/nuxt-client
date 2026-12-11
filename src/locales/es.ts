@@ -989,7 +989,8 @@ export default {
 		"La etiqueta de la tarjeta no se ha importado (sección: {section}, tarjeta: {card})",
 	"feature-board-import.dialog.notes.cardReferenceSimplified":
 		"Una referencia a otra tarjeta se ha importado como texto sin enlace (sección: {section}, tarjeta: {card})",
-	"feature-board-import.dialog.notes.commentsLeftOut": "Los comentarios no se han importado.",
+	"feature-board-import.dialog.notes.commentsAndReactionsLeftOut":
+		"Los comentarios, las reacciones, las valoraciones y las votaciones de las tarjetas no se han importado.",
 	"feature-board-import.dialog.notes.connectionsLeftOut":
 		"Las flechas y las etiquetas entre las tarjetas no se han importado.",
 	"feature-board-import.dialog.notes.element.h5p": "Contenido interactivo (H5P)",
@@ -1013,8 +1014,6 @@ export default {
 	"feature-board-import.dialog.notes.other": "Otra nota de importación ({type})",
 	"feature-board-import.dialog.notes.qrCodeSimplified":
 		"Código QR importado como enlace o como texto. Ya no se puede escanear en el tablero (sección: {section}, tarjeta: {card})",
-	"feature-board-import.dialog.notes.reactionsLeftOut":
-		"Las reacciones, valoraciones y votaciones de las tarjetas no se han importado.",
 	"feature-board-import.dialog.notes.sectionAccessRestrictionLeftOut":
 		"La sección no era visible para todos los lectores en el origen. Revísala antes de publicar el tablero (sección: {section})",
 	"feature-board-import.dialog.notes.sectionDescriptionLeftOut":
