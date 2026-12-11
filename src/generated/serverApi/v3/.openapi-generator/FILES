@@ -99,6 +99,8 @@ models/class-info-response.ts
 models/class-info-search-list-response.ts
 models/class-response.ts
 models/class-sort-query-type.ts
+models/collaborative-text-editor-content-body.ts
+models/collaborative-text-editor-element-content-body.ts
 models/collaborative-text-editor-element-response.ts
 models/collaborative-text-editor-parent-type.ts
 models/collaborative-text-editor-response.ts
@@ -420,6 +422,7 @@ models/update-preferences-body-params.ts
 models/update-room-body-params.ts
 models/update-room-invitation-link-body-params.ts
 models/update-runtime-config-value-body-params.ts
+models/update-visibility-body-params.ts
 models/user-consent-response.ts
 models/user-info-response.ts
 models/user-list-response.ts

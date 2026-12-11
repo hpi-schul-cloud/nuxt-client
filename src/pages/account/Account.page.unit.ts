@@ -41,7 +41,6 @@ describe("AccountPage", () => {
 			profile: mockProfile,
 			consentSessions: ref([]),
 			hasConsentSessionsError: ref(false),
-			isLoading: computed(() => false),
 			isUpdating: ref(false),
 			isSSO: computed(() => false),
 			loadProfile: mockLoadProfile,

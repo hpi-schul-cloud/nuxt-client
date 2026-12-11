@@ -926,6 +926,8 @@ export default {
 	"feature-autoLogout.warning.remainingTime": "weniger als einer Minute | einer Minute | {remainingTime} Minuten",
 	"feature-autoLogout.warning":
 		"Achtung: Du wirst in {0} automatisch ausgeloggt. Verlängere jetzt deine Sitzung auf zwei Stunden.",
+	"feature-board-import.dialog.edumapsLinkNotice":
+		"Bereiche aus Edumaps importierst du über eine Exportdatei, nicht über einen Link.",
 	"feature-board-import.dialog.error": "Der Import konnte nicht gestartet oder der Status nicht abgefragt werden.",
 	"feature-board-import.dialog.failure.forbidden":
 		"Der Import ist fehlgeschlagen: Du darfst in diesem Raum oder Kurs keinen Bereich anlegen.",
@@ -940,19 +942,50 @@ export default {
 	"feature-board-import.dialog.failure.sourceTooLarge": "Der Import ist fehlgeschlagen: Der Bereich ist zu groß.",
 	"feature-board-import.dialog.failure.unknown": "Der Import ist fehlgeschlagen.",
 	"feature-board-import.dialog.file": "Exportdatei von Edumaps",
+	"feature-board-import.dialog.fileArea.drop": "Exportdatei hier ablegen",
+	"feature-board-import.dialog.fileArea.hint": "JSON-Datei, höchstens {maxSize}",
+	"feature-board-import.dialog.fileArea.removeFile": "Datei {name} entfernen",
+	"feature-board-import.dialog.fileArea.select": "Datei auswählen",
 	"feature-board-import.dialog.fileRejected.formatVersionNotSupported":
 		"Die Datei ist ein Export einer Edumaps-Version, die nicht unterstützt wird.",
 	"feature-board-import.dialog.fileRejected.mapTitleMissing": "Die Datei enthält keine Map mit einem Titel.",
-	"feature-board-import.dialog.fileRejected.mapTypeNotSupported":
-		"Die Map ist keine Pinnwand. Nur eine Pinnwand kann übernommen werden.",
 	"feature-board-import.dialog.fileRejected.notJson":
-		"Die Datei ist keine JSON-Datei. Bitte die Exportdatei von Edumaps auswählen.",
+		"Die Datei ist keine JSON-Datei. Wähle die Exportdatei von Edumaps aus.",
 	"feature-board-import.dialog.fileTooLarge": "Die Datei ist zu groß. Die maximale Größe ist {maxSize}.",
 	"feature-board-import.dialog.fileUnreadable": "Die Datei konnte nicht gelesen werden.",
+	"feature-board-import.dialog.goodToKnow.background":
+		"Der Import läuft im Hintergrund weiter, auch wenn du das Fenster schließt. Den Bereich siehst du dann, wenn du die Seite neu lädst.",
+	"feature-board-import.dialog.goodToKnow.duration":
+		"Der Import dauert meist bis zu 3 Minuten, bei hoher Auslastung bis zu 15 Minuten.",
+	"feature-board-import.dialog.goodToKnow.limits":
+		"Nicht alles lässt sich übernehmen, zum Beispiel Kommentare. Was fehlt, zeigt dieses Fenster nach dem Import in den Importhinweisen.",
+	"feature-board-import.dialog.goodToKnow.original": "Dein Original bleibt unverändert.",
+	"feature-board-import.dialog.goodToKnow.title": "Gut zu wissen",
+	"feature-board-import.dialog.help.edumaps.step1":
+		"Öffne deinen Bereich in Edumaps und wechsle in den Bearbeitungsmodus.",
+	"feature-board-import.dialog.help.edumaps.step2": "Öffne das Menü des Bereichs und wähle „Exportieren“.",
+	"feature-board-import.dialog.help.edumaps.step3": "Exportiere den Bereich als JSON-Datei und speichere die Datei.",
+	"feature-board-import.dialog.help.edumaps.step4": "Lege die Datei hier ab oder wähle sie mit „Datei auswählen“ aus.",
+	"feature-board-import.dialog.help.exportTitle": "So exportierst du deinen Bereich in {source}",
+	"feature-board-import.dialog.help.padlet.step1": "Öffne dein Padlet.",
+	"feature-board-import.dialog.help.padlet.step2": "Wähle „Teilen“.",
+	"feature-board-import.dialog.help.padlet.step3":
+		"Stelle die Sichtbarkeit so ein, dass jede Person mit dem Link das Padlet sehen kann. Ein Passwort darf nicht gesetzt sein.",
+	"feature-board-import.dialog.help.padlet.step4": "Kopiere den Link und füge ihn hier ein.",
+	"feature-board-import.dialog.help.shareTitle": "So gibst du einen Bereich in {source} frei",
+	"feature-board-import.dialog.help.taskcards.step1": "Öffne deinen Bereich in TaskCards.",
+	"feature-board-import.dialog.help.taskcards.step2": "Wähle „Teilen“.",
+	"feature-board-import.dialog.help.taskcards.step3":
+		"Erlaube den Lesezugriff über einen Link. Ein Passwort darf nicht gesetzt sein.",
+	"feature-board-import.dialog.help.taskcards.step4": "Kopiere den Link und füge ihn hier ein.",
 	"feature-board-import.dialog.jobId": "Job-ID",
+	"feature-board-import.dialog.jobLimitReached":
+		"Es laufen bereits zu viele deiner Importe. Warte, bis ein Import beendet ist.",
 	"feature-board-import.dialog.link": "Freigabelink",
+	"feature-board-import.dialog.linkOfOtherSource":
+		"Dieser Link gehört zu {source}. Wähle {source} als Quelle oder füge einen anderen Link ein.",
 	"feature-board-import.dialog.linkRejected.invalid":
-		"Der Link ist ungültig. Bitte den https-Freigabelink des Bereichs verwenden.",
+		"Der Link ist ungültig. Verwende den https-Freigabelink des Bereichs.",
 	"feature-board-import.dialog.linkRejected.sourceDisabled": "Der Import aus dieser Quelle ist zurzeit ausgeschaltet.",
 	"feature-board-import.dialog.linkRejected.sourceUnknown": "Der Link führt zu keiner unterstützten Quelle.",
 	"feature-board-import.dialog.notes.boardDescriptionLeftOut": "Die Beschreibung des Bereichs wurde nicht übernommen.",
@@ -960,11 +993,12 @@ export default {
 		'Der Titel des Bereichs war nach dem Import leer und wurde durch "Import" ersetzt.',
 	"feature-board-import.dialog.notes.boardTitleShortened": "Der Titel des Bereichs wurde gekürzt.",
 	"feature-board-import.dialog.notes.cardAccessRestrictionLeftOut":
-		"Die Karte oder ihr Inhalt war in der Quelle nicht für alle Lesenden sichtbar. Bitte vor dem Veröffentlichen des Bereichs prüfen (Abschnitt: {section}, Karte: {card})",
+		"Die Karte oder ihr Inhalt war in der Quelle nicht für alle Lesenden sichtbar. Prüfe sie, bevor du den Bereich veröffentlichst (Abschnitt: {section}, Karte: {card})",
 	"feature-board-import.dialog.notes.cardLabelLeftOut":
 		"Das Etikett der Karte wurde nicht übernommen (Abschnitt: {section}, Karte: {card})",
 	"feature-board-import.dialog.notes.connectionsLeftOut":
-		"Die Verbindungen zwischen den Karten wurden nicht übernommen.",
+		"Pfeile und Beschriftungen zwischen den Karten wurden nicht übernommen.",
+	"feature-board-import.dialog.notes.element.h5p": "Interaktiver Inhalt (H5P)",
 	"feature-board-import.dialog.notes.element.location": "Ort",
 	"feature-board-import.dialog.notes.element.other": "Inhalt ({kind})",
 	"feature-board-import.dialog.notes.elementLeftOut":
@@ -974,19 +1008,26 @@ export default {
 	"feature-board-import.dialog.notes.fileReplacedByLink":
 		"Datei nicht übernommen. Die Karte enthält stattdessen einen Link auf die Datei in der Quelle. Der Link kann ablaufen, bitte die Datei rechtzeitig sichern (Abschnitt: {section}, Karte: {card})",
 	"feature-board-import.dialog.notes.freeArrangementLeftOut": "Die freie Anordnung der Karten wurde nicht übernommen.",
+	"feature-board-import.dialog.notes.h5pKeptAsFile":
+		"Interaktiver Inhalt (H5P) nur als Datei übernommen (Abschnitt: {section}, Karte: {card})",
 	"feature-board-import.dialog.notes.mapViewLeftOut":
 		"Die Kartenansicht wurde nicht übernommen. Karten mit einem Ort beginnen mit den Koordinaten als Link auf OpenStreetMap.",
 	"feature-board-import.dialog.notes.none": "Keine Importhinweise.",
 	"feature-board-import.dialog.notes.other": "Anderer Importhinweis ({type})",
 	"feature-board-import.dialog.notes.sectionAccessRestrictionLeftOut":
-		"Der Abschnitt war in der Quelle nicht für alle Lesenden sichtbar. Bitte vor dem Veröffentlichen des Bereichs prüfen (Abschnitt: {section})",
+		"Der Abschnitt war in der Quelle nicht für alle Lesenden sichtbar. Prüfe ihn, bevor du den Bereich veröffentlichst (Abschnitt: {section})",
 	"feature-board-import.dialog.notes.sectionDescriptionLeftOut":
 		"Die Beschreibung des Abschnitts wurde nicht übernommen (Abschnitt: {section})",
+	"feature-board-import.dialog.notes.sourceLayoutNotKnown":
+		"Die Darstellung in der Quelle ist nicht bekannt. Die Anordnung der Karten kann von der Quelle abweichen.",
 	"feature-board-import.dialog.notes.textFormattingLost":
 		"Einige Texte enthielten Formatierung, die nicht übernommen werden konnte.",
 	"feature-board-import.dialog.notes.title": "Importhinweise",
 	"feature-board-import.dialog.notes.withoutTitle": "ohne Titel",
 	"feature-board-import.dialog.progress": "{imported} von {total} Abschnitten und Karten angelegt",
+	"feature-board-import.dialog.source.detected": "Quelle erkannt: {source}",
+	"feature-board-import.dialog.source.label": "Aus welcher Anwendung kommt dein Bereich?",
+	"feature-board-import.dialog.start": "Import starten",
 	"feature-board-import.title": "Bereich importieren",
 	"feature-loggedout.title": "Sitzung abgelaufen",
 	"feature-loggedout.message": "Die Sitzung ist aus Sicherheitsgründen abgelaufen.",
@@ -1192,6 +1233,7 @@ export default {
 	"pages.administration.classes.form.sectionGeneral": "Allgemeine Angaben",
 	"pages.administration.classes.form.sectionTeachers": "Klassenleitung & Lernbegleitende",
 	"pages.administration.classes.form.keepYear": "Schuljahreszuordnung beibehalten",
+	"pages.administration.classes.form.moveToSchoolYear": "Klasse in Schuljahr {year} versetzen",
 	"pages.administration.classes.form.previewTitle": "Vorschau",
 	"pages.administration.classes.form.previewClassName": "Klassenname:",
 	"pages.administration.common.hint":
@@ -2245,6 +2287,46 @@ export default {
 	"utils.adminFilter.placeholder.complete.name": "Nach vollständigem Vornamen filtern...",
 	"utils.adminFilter.placeholder.date.from": "Erstellt zwischen 02/02/2020",
 	"utils.adminFilter.placeholder.date.until": "... und 03/03/2020",
+	"feature.quickNav.group.courses": "Kurse",
+	"feature.quickNav.clear": "Suche zurücksetzen",
+	"feature.quickNav.all": "Alle Ergebnisse",
+	"feature.quickNav.filter": "Nach Typ filtern",
+	"feature.quickNav.retry": "Erneut versuchen",
+	"feature.quickNav.loading": "Ergebnisse werden geladen…",
+	"feature.quickNav.emptyHelp": "{hint}. Versuche es mit einem Namen oder wähle eine andere Kategorie.",
+	"feature.quickNav.dialog": "Schnellnavigation",
+	"feature.quickNav.placeholder.all": "Nach Räumen, Kursen oder Aufgaben suchen",
+	"feature.quickNav.triggerLabel": "Räume, Kurse, Aufgaben suchen",
+	"feature.quickNav.placeholder.rooms": "Nach Räumen suchen",
+	"feature.quickNav.placeholder.courses": "Nach Kursen suchen",
+	"feature.quickNav.placeholder.tasks": "Nach Aufgaben suchen",
+	"feature.quickNav.contentNotSearched.all": "Inhalte werden derzeit nicht durchsucht",
+	"feature.quickNav.contentNotSearched.rooms": "Inhalte von Räumen werden derzeit nicht durchsucht",
+	"feature.quickNav.contentNotSearched.courses": "Inhalte von Kursen werden derzeit nicht durchsucht",
+	"feature.quickNav.contentNotSearched.tasks": "Inhalte von Aufgaben werden derzeit nicht durchsucht",
+	"feature.quickNav.results": "Suchergebnisse",
+	"feature.quickNav.empty": "Nichts gefunden.",
+	"feature.quickNav.failedSources": "{sources} konnten nicht geladen werden. Die Ergebnisse sind unvollständig.",
+	"feature.quickNav.group.tasks": "Aufgaben",
+	"feature.quickNav.group.actions": "Aktionen",
+	"feature.quickNav.hint.move": "{keys} auswählen",
+	"feature.quickNav.hint.open": "{keys} öffnen",
+	"feature.quickNav.hint.close": "{keys} schließen",
+	"feature.quickNav.hint.back": "{keys} zurück",
+	"feature.quickNav.shortcut.ctrlK": "Strg+K",
+	"feature.quickNav.resultCount": "Treffer: {count}",
+	"feature.quickNav.group.recent": "Zuletzt geöffnet",
+	"feature.quickNav.recentPlaceholder": "Zuletzt geöffnete Räume, Kurse und Aufgaben erscheinen hier.",
+	"feature.quickNav.tip": "Tipp: Umlaute dürfen fehlen, und mit der Rücktaste verlässt du einen Filter.",
+	"feature.quickNav.group.upcoming": "Bald fällig",
+	"feature.quickNav.dueOn": "fällig {date}",
+	"feature.quickNav.clearRecent": "Leeren",
+	"feature.quickNav.clearRecentLabel": "Zuletzt geöffnet leeren",
+	"feature.quickNav.createRoomNamed": "Raum „{name}“ erstellen",
+	"feature.quickNav.showAll": "{category}: alle {count} anzeigen",
+	"feature.quickNav.resultCountOf": "{count} von {total} angezeigt",
+	"feature.quickNav.notLoaded": "nicht geladen",
+	"feature.quickNav.nothingFoundFor": "Nichts gefunden für „{query}“.",
 	"feature.media-shelf.title": "Medienregal",
 	"feature.media-shelf.emptyState": "Aktuell sind keine Medien zur Verwendung vorhanden",
 	"feature.media-shelf.createLine": "Abschnitt hinzufügen",

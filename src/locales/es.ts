@@ -918,6 +918,8 @@ export default {
 	"feature-autoLogout.message.extending-session-success": "Sesión ampliada correctamente.",
 	"feature-autoLogout.warning.remainingTime": "menos de un minuto | un minuto | {remainingTime} minutos",
 	"feature-autoLogout.warning": "Atención: te desconectarás automáticamente en {0}. Amplía ahora tu sesión dos horas.",
+	"feature-board-import.dialog.edumapsLinkNotice":
+		"Los tableros de Edumaps se importan con un archivo de exportación, no con un enlace.",
 	"feature-board-import.dialog.error": "No se pudo iniciar la importación o no se pudo consultar su estado.",
 	"feature-board-import.dialog.failure.forbidden":
 		"La importación ha fallado: No tienes permiso para crear un tablero en esta sala o curso.",
@@ -931,17 +933,47 @@ export default {
 	"feature-board-import.dialog.failure.sourceTooLarge": "La importación ha fallado: El tablero es demasiado grande.",
 	"feature-board-import.dialog.failure.unknown": "La importación ha fallado.",
 	"feature-board-import.dialog.file": "Archivo de exportación de Edumaps",
+	"feature-board-import.dialog.fileArea.drop": "Suelta aquí el archivo de exportación",
+	"feature-board-import.dialog.fileArea.hint": "Archivo JSON, {maxSize} como máximo",
+	"feature-board-import.dialog.fileArea.removeFile": "Quitar el archivo {name}",
+	"feature-board-import.dialog.fileArea.select": "Seleccionar archivo",
 	"feature-board-import.dialog.fileRejected.formatVersionNotSupported":
 		"El archivo es una exportación de una versión de Edumaps que no es compatible.",
 	"feature-board-import.dialog.fileRejected.mapTitleMissing": "El archivo no contiene ningún mapa con título.",
-	"feature-board-import.dialog.fileRejected.mapTypeNotSupported":
-		"El mapa no es un tablón. Solo se puede importar un tablón.",
 	"feature-board-import.dialog.fileRejected.notJson":
 		"El archivo no es un archivo JSON. Selecciona el archivo de exportación de Edumaps.",
 	"feature-board-import.dialog.fileTooLarge": "El archivo es demasiado grande. El tamaño máximo es {maxSize}.",
 	"feature-board-import.dialog.fileUnreadable": "No se pudo leer el archivo.",
+	"feature-board-import.dialog.goodToKnow.background":
+		"La importación continúa en segundo plano aunque cierres la ventana. Verás el tablero cuando vuelvas a cargar la página.",
+	"feature-board-import.dialog.goodToKnow.duration":
+		"La importación suele tardar hasta 3 minutos y, con mucha carga, hasta 15 minutos.",
+	"feature-board-import.dialog.goodToKnow.limits":
+		"No todo se puede transferir, por ejemplo los comentarios. Después de la importación, las notas de importación de esta ventana indican lo que falta.",
+	"feature-board-import.dialog.goodToKnow.original": "Tu original no cambia.",
+	"feature-board-import.dialog.goodToKnow.title": "Bueno saber",
+	"feature-board-import.dialog.help.edumaps.step1": "Abre tu tablero en Edumaps y cambia al modo de edición.",
+	"feature-board-import.dialog.help.edumaps.step2": "Abre el menú del tablero y selecciona «Exportieren» (exportar).",
+	"feature-board-import.dialog.help.edumaps.step3": "Exporta el tablero como archivo JSON y guarda el archivo.",
+	"feature-board-import.dialog.help.edumaps.step4": "Suelta el archivo aquí o selecciónalo con «Seleccionar archivo».",
+	"feature-board-import.dialog.help.exportTitle": "Cómo exportar tu tablero en {source}",
+	"feature-board-import.dialog.help.padlet.step1": "Abre tu padlet.",
+	"feature-board-import.dialog.help.padlet.step2": "Selecciona «Compartir».",
+	"feature-board-import.dialog.help.padlet.step3":
+		"Ajusta la visibilidad para que cualquier persona con el enlace pueda ver el padlet. No pongas una contraseña.",
+	"feature-board-import.dialog.help.padlet.step4": "Copia el enlace y pégalo aquí.",
+	"feature-board-import.dialog.help.shareTitle": "Cómo compartir un tablero en {source}",
+	"feature-board-import.dialog.help.taskcards.step1": "Abre tu tablero en TaskCards.",
+	"feature-board-import.dialog.help.taskcards.step2": "Selecciona «Teilen» (compartir).",
+	"feature-board-import.dialog.help.taskcards.step3":
+		"Permite el acceso de lectura mediante un enlace. No pongas una contraseña.",
+	"feature-board-import.dialog.help.taskcards.step4": "Copia el enlace y pégalo aquí.",
 	"feature-board-import.dialog.jobId": "ID del trabajo",
+	"feature-board-import.dialog.jobLimitReached":
+		"Ya hay demasiadas importaciones tuyas en curso. Espera a que termine una importación.",
 	"feature-board-import.dialog.link": "Enlace para compartir",
+	"feature-board-import.dialog.linkOfOtherSource":
+		"Este enlace pertenece a {source}. Selecciona {source} como origen o pega otro enlace.",
 	"feature-board-import.dialog.linkRejected.invalid":
 		"El enlace no es válido. Usa el enlace https para compartir el tablero.",
 	"feature-board-import.dialog.linkRejected.sourceDisabled":
@@ -955,7 +987,9 @@ export default {
 		"La tarjeta o su contenido no era visible para todos los lectores en el origen. Revísala antes de publicar el tablero (sección: {section}, tarjeta: {card})",
 	"feature-board-import.dialog.notes.cardLabelLeftOut":
 		"La etiqueta de la tarjeta no se ha importado (sección: {section}, tarjeta: {card})",
-	"feature-board-import.dialog.notes.connectionsLeftOut": "Las conexiones entre las tarjetas no se han importado.",
+	"feature-board-import.dialog.notes.connectionsLeftOut":
+		"Las flechas y las etiquetas entre las tarjetas no se han importado.",
+	"feature-board-import.dialog.notes.element.h5p": "Contenido interactivo (H5P)",
 	"feature-board-import.dialog.notes.element.location": "Ubicación",
 	"feature-board-import.dialog.notes.element.other": "Contenido ({kind})",
 	"feature-board-import.dialog.notes.elementLeftOut":
@@ -966,6 +1000,8 @@ export default {
 		"Archivo no importado. En su lugar, la tarjeta contiene un enlace al archivo en la fuente. El enlace puede caducar, guarde el archivo a tiempo (sección: {section}, tarjeta: {card})",
 	"feature-board-import.dialog.notes.freeArrangementLeftOut":
 		"La disposición libre de las tarjetas no se ha importado.",
+	"feature-board-import.dialog.notes.h5pKeptAsFile":
+		"Contenido interactivo (H5P) importado solo como archivo (sección: {section}, tarjeta: {card})",
 	"feature-board-import.dialog.notes.mapViewLeftOut":
 		"La vista de mapa no se ha importado. Las tarjetas con un lugar empiezan con las coordenadas como enlace a OpenStreetMap.",
 	"feature-board-import.dialog.notes.none": "No hay notas de importación.",
@@ -974,10 +1010,15 @@ export default {
 		"La sección no era visible para todos los lectores en el origen. Revísala antes de publicar el tablero (sección: {section})",
 	"feature-board-import.dialog.notes.sectionDescriptionLeftOut":
 		"La descripción de la sección no se ha importado (sección: {section})",
+	"feature-board-import.dialog.notes.sourceLayoutNotKnown":
+		"No se conoce la disposición en el origen. La organización de las tarjetas puede ser diferente a la del origen.",
 	"feature-board-import.dialog.notes.textFormattingLost": "Algunos textos tenían un formato que no se pudo importar.",
 	"feature-board-import.dialog.notes.title": "Notas de importación",
 	"feature-board-import.dialog.notes.withoutTitle": "sin título",
 	"feature-board-import.dialog.progress": "{imported} de {total} secciones y tarjetas creadas",
+	"feature-board-import.dialog.source.detected": "Fuente detectada: {source}",
+	"feature-board-import.dialog.source.label": "¿De qué aplicación viene tu tablero?",
+	"feature-board-import.dialog.start": "Iniciar importación",
 	"feature-board-import.title": "Importar tablero",
 	"feature-loggedout.title": "Sesión expirada",
 	"feature-loggedout.message": "La sesión ha expirado por razones de seguridad.",
@@ -1185,6 +1226,7 @@ export default {
 	"pages.administration.classes.form.sectionGeneral": "Información general",
 	"pages.administration.classes.form.sectionTeachers": "Docentes de la clase",
 	"pages.administration.classes.form.keepYear": "Mantener asignación de año escolar",
+	"pages.administration.classes.form.moveToSchoolYear": "Mover clase al año escolar {year}",
 	"pages.administration.classes.form.previewTitle": "Vista previa",
 	"pages.administration.classes.form.previewClassName": "Nombre de la clase:",
 	"pages.administration.common.hint":
@@ -2247,6 +2289,46 @@ export default {
 	"utils.adminFilter.placeholder.complete.name": "Filtrar por nombre completo...",
 	"utils.adminFilter.placeholder.date.from": "Creado entre el 02.02.2020",
 	"utils.adminFilter.placeholder.date.until": "... y el 03.03.2020",
+	"feature.quickNav.group.courses": "Cursos",
+	"feature.quickNav.clear": "Borrar búsqueda",
+	"feature.quickNav.all": "Todos los resultados",
+	"feature.quickNav.filter": "Filtrar por tipo",
+	"feature.quickNav.retry": "Reintentar",
+	"feature.quickNav.loading": "Cargando resultados…",
+	"feature.quickNav.emptyHelp": "{hint}. Prueba con un nombre o elige otra categoría.",
+	"feature.quickNav.dialog": "Navegación rápida",
+	"feature.quickNav.placeholder.all": "Buscar salas, cursos o tareas",
+	"feature.quickNav.triggerLabel": "Buscar salas, cursos, tareas",
+	"feature.quickNav.placeholder.rooms": "Buscar salas",
+	"feature.quickNav.placeholder.courses": "Buscar cursos",
+	"feature.quickNav.placeholder.tasks": "Buscar tareas",
+	"feature.quickNav.contentNotSearched.all": "Por ahora no se busca en el contenido",
+	"feature.quickNav.contentNotSearched.rooms": "Por ahora no se busca en el contenido de las salas",
+	"feature.quickNav.contentNotSearched.courses": "Por ahora no se busca en el contenido de los cursos",
+	"feature.quickNav.contentNotSearched.tasks": "Por ahora no se busca en el contenido de las tareas",
+	"feature.quickNav.results": "Resultados de búsqueda",
+	"feature.quickNav.empty": "No se ha encontrado nada.",
+	"feature.quickNav.failedSources": "No se han podido cargar: {sources}. Los resultados están incompletos.",
+	"feature.quickNav.group.tasks": "Tareas",
+	"feature.quickNav.group.actions": "Acciones",
+	"feature.quickNav.hint.move": "{keys} para seleccionar",
+	"feature.quickNav.hint.open": "{keys} para abrir",
+	"feature.quickNav.hint.close": "{keys} para cerrar",
+	"feature.quickNav.hint.back": "{keys} para volver",
+	"feature.quickNav.shortcut.ctrlK": "Ctrl+K",
+	"feature.quickNav.resultCount": "Resultados: {count}",
+	"feature.quickNav.group.recent": "Abiertos recientemente",
+	"feature.quickNav.recentPlaceholder": "Aquí aparecerán las salas, los cursos y las tareas que abras.",
+	"feature.quickNav.tip": "Consejo: los acentos son opcionales y la tecla de retroceso sale de un filtro.",
+	"feature.quickNav.group.upcoming": "Vencen pronto",
+	"feature.quickNav.dueOn": "vence el {date}",
+	"feature.quickNav.clearRecent": "Borrar",
+	"feature.quickNav.clearRecentLabel": "Borrar abiertos recientemente",
+	"feature.quickNav.createRoomNamed": "Crear la sala «{name}»",
+	"feature.quickNav.showAll": "{category}: mostrar los {count}",
+	"feature.quickNav.resultCountOf": "Se muestran {count} de {total}",
+	"feature.quickNav.notLoaded": "no cargado",
+	"feature.quickNav.nothingFoundFor": "No se ha encontrado nada para «{query}».",
 	"feature.media-shelf.title": "Estante multimedia",
 	"feature.media-shelf.emptyState": "Actualmente no hay medios disponibles para su uso",
 	"feature.media-shelf.createLine": "Añadir línea",

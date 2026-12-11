@@ -40,7 +40,20 @@ export const useGroupClasses = () => {
 		return success && result ? result.data : undefined;
 	};
 
-	const createClass = async (payload: { name: string; gradeLevel?: number; year?: string; teacherIds?: string[] }) => {
+	const fetchSuccessorProposal = async (classId: string) => {
+		const { result, success } = await execFetch(() => $axios.get(`/v1/classes/successor/${classId}`), t("error.load"));
+
+		return success && result ? result.data : undefined;
+	};
+
+	const createClass = async (payload: {
+		name: string;
+		gradeLevel?: number;
+		year?: string;
+		teacherIds?: string[];
+		userIds?: string[];
+		predecessor?: string;
+	}) => {
 		const { result, success } = await execMutate(
 			() => $axios.post("/v1/classes", payload),
 			t("common.notifications.errors.notCreated", { type: t("common.labels.class") })
@@ -106,6 +119,7 @@ export const useGroupClasses = () => {
 
 	return {
 		fetchClassById,
+		fetchSuccessorProposal,
 		createClass,
 		updateClass,
 		deleteClass,

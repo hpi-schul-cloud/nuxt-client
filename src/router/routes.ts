@@ -141,6 +141,15 @@ export const routes: Readonly<RouteRecordRaw>[] = [
 		}),
 	},
 	{
+		path: `/administration/classes/:classId(${REGEX_ID})/createSuccessor`,
+		component: () => import("@/pages/administration/ClassCreateSuccessor.page.vue"),
+		name: "administration-classes-create-successor",
+		beforeEnter: createPermissionGuard([Permission.CLASS_CREATE]),
+		props: (to: RouteLocationNormalized) => ({
+			classId: to.params.classId,
+		}),
+	},
+	{
 		path: `/administration/classes/:classId(${REGEX_ID})/manage`,
 		component: () => import("@/pages/administration/ClassManage.page.vue"),
 		name: "administration-classes-manage",

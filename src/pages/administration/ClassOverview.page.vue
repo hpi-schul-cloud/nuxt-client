@@ -105,7 +105,10 @@
 						data-testid="class-table-successor-btn"
 						variant="outlined"
 						size="small"
-						:href="`/administration/classes/${item.id}/createSuccessor`"
+						:to="{
+							name: 'administration-classes-create-successor',
+							params: { classId: item.id },
+						}"
 						class="mx-1 px-1"
 						min-width="0"
 					>

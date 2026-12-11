@@ -65,6 +65,8 @@ describe("@ui-layout/UserMenu", () => {
 					id: "123",
 					firstName: "Arthur",
 					lastName: "Dent",
+					email: "arthur.dent@example.com",
+					discoverable: false,
 				},
 				roleNames: ["administrator"],
 			},
