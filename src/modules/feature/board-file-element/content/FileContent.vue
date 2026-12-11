@@ -112,8 +112,9 @@ const showTitle = computed(
 
 const isDescriptionDownloadLink = computed(
 	() =>
+		!hasPdfMimeType.value &&
 		!hasCollaboraType.value &&
-		(hasPdfMimeType.value || !props.fileProperties.previewUrl) &&
+		!props.fileProperties.previewUrl &&
 		!hasVideoMimeType.value &&
 		!hasAudioMimeType.value &&
 		props.fileProperties.isDownloadAllowed
@@ -124,7 +125,7 @@ const fileDescriptionHref = computed(() => {
 		return isCollaboraEnabled.value ? props.collaboraHref : props.fileProperties.url;
 	}
 
-	if (isDescriptionDownloadLink.value) {
+	if (hasPdfMimeType.value || isDescriptionDownloadLink.value) {
 		return props.fileProperties.url;
 	}
 
