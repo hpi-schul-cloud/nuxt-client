@@ -6,7 +6,7 @@ import { useNotificationStore } from "@data-app";
 import { useBoardImportJobsStore } from "@data-board-import";
 import { createTestingPinia } from "@pinia/testing";
 import { setActivePinia } from "pinia";
-import { ref } from "vue";
+import { nextTick, ref } from "vue";
 import { createRouterMock, injectRouterMock } from "vue-router-mock";
 
 describe("useBoardImportJobsOnPage", () => {
@@ -161,6 +161,42 @@ describe("useBoardImportJobsOnPage", () => {
 			expect(notification.action?.text).toBe("feature-board-import.job.details");
 			expect(boardImportJobsStore.showFailureDetails).toHaveBeenCalledWith(job);
 			expect(router.push).not.toHaveBeenCalled();
+		});
+
+		it("should remove the notification when the target changes", async () => {
+			const { endJob, notificationStore, targetId } = setup();
+			const removeNotification = vi.fn();
+			notificationStore.notify.mockReturnValueOnce(removeNotification);
+
+			endJob(boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FAILED }));
+			targetId.value = "other-course-id";
+			await nextTick();
+
+			expect(removeNotification).toHaveBeenCalledTimes(1);
+		});
+
+		it("should remove the notification when the page is closed", () => {
+			const { endJob, notificationStore, wrapper } = setup();
+			const removeNotification = vi.fn();
+			notificationStore.notify.mockReturnValueOnce(removeNotification);
+
+			endJob(boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FAILED }));
+			wrapper.unmount();
+
+			expect(removeNotification).toHaveBeenCalledTimes(1);
+		});
+	});
+
+	describe("when a job finished and the page is closed", () => {
+		it("should keep the notification", () => {
+			const { endJob, notificationStore, wrapper } = setup();
+			const removeNotification = vi.fn();
+			notificationStore.notify.mockReturnValueOnce(removeNotification);
+
+			endJob(boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FINISHED }));
+			wrapper.unmount();
+
+			expect(removeNotification).not.toHaveBeenCalled();
 		});
 	});
 });

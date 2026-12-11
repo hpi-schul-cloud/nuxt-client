@@ -36,15 +36,26 @@ export const useBoardImportJobsOnPage = (options: {
 		return undefined;
 	};
 
+	// The details of a failed job open in the dialog of this page, so its notification must not outlive the page.
+	let removeFailedNotifications: (() => void)[] = [];
+
+	const clearFailedNotifications = (): void => {
+		removeFailedNotifications.forEach((remove) => remove());
+		removeFailedNotifications = [];
+	};
+
 	const notifyJobEnded = (job: BoardImportJobResponse): void => {
 		const isFinished = job.status === BoardImportJobStatus.FINISHED;
 
-		useNotificationStore().notify({
+		const remove = useNotificationStore().notify({
 			text: t(`feature-board-import.notification.${isFinished ? "finished" : "failed"}`, { title: getJobTitle(job) }),
 			status: isFinished ? "success" : "error",
 			duration: NOTIFICATION_DURATION_MS,
 			action: getNotificationAction(job),
 		});
+		if (!isFinished) {
+			removeFailedNotifications.push(remove);
+		}
 	};
 
 	boardImportJobsStore.onJobEnded((job) => {
@@ -55,6 +66,7 @@ export const useBoardImportJobsOnPage = (options: {
 	watch(
 		() => toValue(options.targetId),
 		(targetId) => {
+			clearFailedNotifications();
 			if (targetId) {
 				boardImportJobsStore.watchTarget(options.targetType, targetId);
 			} else {
@@ -64,7 +76,10 @@ export const useBoardImportJobsOnPage = (options: {
 		{ immediate: true }
 	);
 
-	onScopeDispose(() => boardImportJobsStore.unwatchTarget());
+	onScopeDispose(() => {
+		clearFailedNotifications();
+		boardImportJobsStore.unwatchTarget();
+	});
 
 	return { tileJobs, tileBoardIds };
 };

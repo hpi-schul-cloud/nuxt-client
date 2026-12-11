@@ -441,6 +441,24 @@ describe("CourseRoomDashboard.vue", () => {
 			expect(courseRoomDetailsStore.sortElements).toHaveBeenCalled();
 		});
 
+		it("should move an element over the hidden board of a failed import", async () => {
+			mockedPiniaStoreTyping(useBoardImportJobsStore).jobs = [
+				boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FAILED, boardId: importingBoardId }),
+			];
+			const { wrapper, courseRoomDetailsStore } = setup();
+			const { elements } = courseRoomDetailsStore.roomData;
+			elements.splice(3, 0, ...elements.splice(4, 1));
+			await flushPromises();
+
+			const lessonCards = wrapper.findAllComponents({ name: "RoomLessonCard" });
+			await lessonCards[1].vm.$emit("move-element", { id: "7890", moveIndex: -1 });
+			await flushPromises();
+
+			expect(courseRoomDetailsStore.sortElements).toHaveBeenCalledWith({
+				elements: ["1234", "2345", "7890", "9876", "3456"],
+			});
+		});
+
 		it("should set dragInProgress to false after endDragging delay", async () => {
 			vi.useFakeTimers();
 			const { wrapper } = setup();

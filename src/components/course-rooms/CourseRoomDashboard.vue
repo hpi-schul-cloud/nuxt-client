@@ -252,14 +252,19 @@ const onSort = async (items: Array<{ content: { id: string } }>) => {
 
 const moveByKeyboard = async (e: { id: string; moveIndex: number }) => {
 	if (props.role === Roles.STUDENT) return;
-	const items = roomData.value.elements.map((item) => item.content.id);
+	const elements = roomData.value.elements;
+	const items = elements.map((item) => item.content.id);
 	const itemIndex = items.findIndex((item: string) => item === e.id);
-	const position = itemIndex + e.moveIndex;
+	let position = itemIndex + e.moveIndex;
+	// A move over a hidden board would not change the visible order.
+	while (elements[position] && isBoardOfImportTile(elements[position])) {
+		position += e.moveIndex;
+	}
 	if (position < 0 || position > items.length - 1) {
 		return;
 	}
 
-	[items[itemIndex], items[itemIndex + e.moveIndex]] = [items[itemIndex + e.moveIndex], items[itemIndex]];
+	[items[itemIndex], items[position]] = [items[position], items[itemIndex]];
 
 	await courseRoomDetailsStore.sortElements({ elements: items });
 	await nextTick();
