@@ -64,6 +64,7 @@
 						v-model="filter"
 						mandatory
 						selected-class="report-filter-selected"
+						role="group"
 						:aria-label="t('feature-board-import.report.filter.label')"
 						data-testid="board-import-report-filter"
 					>
@@ -73,45 +74,56 @@
 							:value="option.value"
 							class="report-filter font-weight-bold"
 							variant="flat"
+							role="button"
+							:aria-pressed="filter === option.value"
 							:data-testid="`board-import-report-filter-${option.value}`"
 						>
 							{{ t(`feature-board-import.report.filter.${option.value}`, { count: option.count }) }}
 						</VChip>
 					</VChipGroup>
-					<VTable class="report-table mt-2" :aria-labelledby="tableTitleId" data-testid="board-import-report-table">
-						<thead>
-							<tr>
-								<th scope="col">{{ t("feature-board-import.report.table.section") }}</th>
-								<th scope="col">{{ t("feature-board-import.report.table.card") }}</th>
-								<th scope="col">{{ t("feature-board-import.report.table.result") }}</th>
-								<th scope="col">{{ t("feature-board-import.report.table.note") }}</th>
-							</tr>
-						</thead>
-						<tbody>
-							<tr
-								v-for="(row, index) in filteredRows"
-								:key="index"
-								class="report-row"
-								data-testid="board-import-report-row"
-								:data-result="row.result"
-							>
-								<td class="text-break">{{ row.sectionTitle || withoutTitle }}</td>
-								<td class="text-break">{{ row.cardTitle || withoutTitle }}</td>
-								<td>
-									<VChip
-										size="small"
-										variant="tonal"
-										:color="row.result === BoardImportReportResult.MISSING ? 'warning' : 'info'"
-										:prepend-icon="resultIcons[row.result]"
-									>
-										<span class="report-chip-text">{{ t(`feature-board-import.report.result.${row.result}`) }}</span>
-									</VChip>
-								</td>
-								<td>
-									<div v-for="(message, noteIndex) in row.messages" :key="noteIndex">{{ message }}</div>
-								</td>
-							</tr>
-						</tbody>
+					<VTable class="report-table mt-2" data-testid="board-import-report-table">
+						<template #wrapper>
+							<!-- VTable puts its attributes on its outer div, so the table element gets the name here. -->
+							<div class="v-table__wrapper">
+								<table :aria-labelledby="tableTitleId">
+									<thead>
+										<tr>
+											<th scope="col">{{ t("feature-board-import.report.table.section") }}</th>
+											<th scope="col">{{ t("feature-board-import.report.table.card") }}</th>
+											<th scope="col">{{ t("feature-board-import.report.table.result") }}</th>
+											<th scope="col">{{ t("feature-board-import.report.table.note") }}</th>
+										</tr>
+									</thead>
+									<tbody>
+										<tr
+											v-for="(row, index) in filteredRows"
+											:key="index"
+											class="report-row"
+											data-testid="board-import-report-row"
+											:data-result="row.result"
+										>
+											<td class="text-break">{{ row.sectionTitle || withoutTitle }}</td>
+											<td class="text-break">{{ row.cardTitle || withoutTitle }}</td>
+											<td>
+												<VChip
+													size="small"
+													variant="tonal"
+													:color="row.result === BoardImportReportResult.MISSING ? 'warning' : 'info'"
+													:prepend-icon="resultIcons[row.result]"
+												>
+													<span class="report-chip-text">{{
+														t(`feature-board-import.report.result.${row.result}`)
+													}}</span>
+												</VChip>
+											</td>
+											<td>
+												<div v-for="(message, noteIndex) in row.messages" :key="noteIndex">{{ message }}</div>
+											</td>
+										</tr>
+									</tbody>
+								</table>
+							</div>
+						</template>
 					</VTable>
 					<p class="text-body-2 opacity-80 mt-2 mb-0">{{ t("feature-board-import.report.footer") }}</p>
 				</div>
@@ -173,7 +185,7 @@ const { getJobTitle, getNoteMessage, getSourceLabel } = useBoardImportMessages()
 const boardImportJobsStore = useBoardImportJobsStore();
 const { reportJob: job } = storeToRefs(boardImportJobsStore);
 
-const tableTitleId = `board-import-report-${uid}-table-title`;
+const tableTitleId = `board-import-report-${uid.value}-table-title`;
 const filter = ref<Filter>("all");
 
 // The dialog keeps the content of the last job while it closes.

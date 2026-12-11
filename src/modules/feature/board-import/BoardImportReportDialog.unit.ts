@@ -220,6 +220,18 @@ describe("@feature-board-import/BoardImportReportDialog", () => {
 			]);
 		});
 
+		it("should name the table with the title above it", () => {
+			setupWithNotes();
+
+			// The attribute is a list of ids, separated by spaces.
+			const labelIds =
+				getElement("board-import-report-table")?.querySelector("table")?.getAttribute("aria-labelledby")?.split(" ") ??
+				[];
+			const label = labelIds.map((id) => document.getElementById(id)?.textContent?.trim()).join(" ");
+
+			expect(label).toBe("feature-board-import.report.table.title");
+		});
+
 		it("should show a text in place of a missing title", () => {
 			setup(buildFinishedJob({ notes: [{ ...leftOutNote, sectionTitle: "", cardTitle: "" }] }));
 
@@ -236,6 +248,18 @@ describe("@feature-board-import/BoardImportReportDialog", () => {
 			await nextTick();
 
 			expect(getRows().map((row) => row[1])).toEqual(["Card 2"]);
+		});
+
+		it("should tell assistive technology which filter is selected", async () => {
+			setupWithNotes();
+
+			getElement("board-import-report-filter-missing")?.click();
+			await nextTick();
+
+			expect(getElement("board-import-report-filter")?.getAttribute("role")).toBe("group");
+			expect(getElement("board-import-report-filter-missing")?.getAttribute("role")).toBe("button");
+			expect(getElement("board-import-report-filter-missing")?.getAttribute("aria-pressed")).toBe("true");
+			expect(getElement("board-import-report-filter-all")?.getAttribute("aria-pressed")).toBe("false");
 		});
 
 		it("should show all rows again when another job is selected", async () => {
