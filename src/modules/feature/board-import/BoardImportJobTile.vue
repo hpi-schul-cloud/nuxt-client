@@ -117,7 +117,8 @@ const onHide = async (): Promise<void> => {
 	opacity: 1;
 }
 
-.board-import-job-tile-menu {
+/* The class goes to the button in the menu, which a scoped selector does not reach without :deep. */
+.board-import-job-tile-failed :deep(.board-import-job-tile-menu) {
 	position: absolute;
 	top: 0.25rem;
 	right: 0.25rem;
