@@ -987,6 +987,8 @@ export default {
 		"La tarjeta o su contenido no era visible para todos los lectores en el origen. Revísala antes de publicar el tablero (sección: {section}, tarjeta: {card})",
 	"feature-board-import.dialog.notes.cardLabelLeftOut":
 		"La etiqueta de la tarjeta no se ha importado (sección: {section}, tarjeta: {card})",
+	"feature-board-import.dialog.notes.cardReferenceSimplified":
+		"Una referencia a otra tarjeta se ha importado como texto sin enlace (sección: {section}, tarjeta: {card})",
 	"feature-board-import.dialog.notes.connectionsLeftOut":
 		"Las flechas y las etiquetas entre las tarjetas no se han importado.",
 	"feature-board-import.dialog.notes.element.h5p": "Contenido interactivo (H5P)",
@@ -1002,17 +1004,24 @@ export default {
 		"La disposición libre de las tarjetas no se ha importado.",
 	"feature-board-import.dialog.notes.h5pKeptAsFile":
 		"Contenido interactivo (H5P) importado solo como archivo (sección: {section}, tarjeta: {card})",
+	"feature-board-import.dialog.notes.hiddenContentVisible":
+		"El contenido oculto de la fuente es visible para todos en el tablero, por ejemplo soluciones o texto desplegable. Revísalo antes de publicar el tablero.",
 	"feature-board-import.dialog.notes.mapViewLeftOut":
 		"La vista de mapa no se ha importado. Las tarjetas con un lugar empiezan con las coordenadas como enlace a OpenStreetMap.",
 	"feature-board-import.dialog.notes.none": "No hay notas de importación.",
 	"feature-board-import.dialog.notes.other": "Otra nota de importación ({type})",
+	"feature-board-import.dialog.notes.qrCodeSimplified":
+		"Código QR importado como enlace o como texto. Ya no se puede escanear en el tablero (sección: {section}, tarjeta: {card})",
 	"feature-board-import.dialog.notes.sectionAccessRestrictionLeftOut":
 		"La sección no era visible para todos los lectores en el origen. Revísala antes de publicar el tablero (sección: {section})",
 	"feature-board-import.dialog.notes.sectionDescriptionLeftOut":
 		"La descripción de la sección no se ha importado (sección: {section})",
 	"feature-board-import.dialog.notes.sourceLayoutNotKnown":
 		"No se conoce la disposición en el origen. La organización de las tarjetas puede ser diferente a la del origen.",
-	"feature-board-import.dialog.notes.textFormattingLost": "Algunos textos tenían un formato que no se pudo importar.",
+	"feature-board-import.dialog.notes.textFormattingLost":
+		"La presentación se ha simplificado en algunos lugares, por ejemplo colores, formato de texto o tarjetas contraídas.",
+	"feature-board-import.dialog.notes.textMediaLeftOut":
+		"Una imagen o un contenido incrustado en el texto no se ha importado (sección: {section}, tarjeta: {card})",
 	"feature-board-import.dialog.notes.title": "Notas de importación",
 	"feature-board-import.dialog.notes.withoutTitle": "sin título",
 	"feature-board-import.dialog.progress": "{imported} de {total} secciones y tarjetas creadas",

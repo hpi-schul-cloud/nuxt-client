@@ -964,6 +964,8 @@ export default {
 		"The card or its content was not visible to all readers in the source. Check it before you publish the board (section: {section}, card: {card})",
 	"feature-board-import.dialog.notes.cardLabelLeftOut":
 		"The label of the card was not imported (section: {section}, card: {card})",
+	"feature-board-import.dialog.notes.cardReferenceSimplified":
+		"A reference to another card was imported as text without a link (section: {section}, card: {card})",
 	"feature-board-import.dialog.notes.connectionsLeftOut": "Arrows and labels between the cards were not imported.",
 	"feature-board-import.dialog.notes.element.h5p": "Interactive content (H5P)",
 	"feature-board-import.dialog.notes.element.location": "Location",
@@ -976,17 +978,24 @@ export default {
 	"feature-board-import.dialog.notes.freeArrangementLeftOut": "The free arrangement of the cards was not imported.",
 	"feature-board-import.dialog.notes.h5pKeptAsFile":
 		"Interactive content (H5P) imported only as a file (section: {section}, card: {card})",
+	"feature-board-import.dialog.notes.hiddenContentVisible":
+		"Hidden content of the source is visible to everyone in the board, for example solutions or expandable text. Check it before you publish the board.",
 	"feature-board-import.dialog.notes.mapViewLeftOut":
 		"The map view was not imported. Cards with a place start with the coordinates as a link to OpenStreetMap.",
 	"feature-board-import.dialog.notes.none": "No import notes.",
 	"feature-board-import.dialog.notes.other": "Other import note ({type})",
+	"feature-board-import.dialog.notes.qrCodeSimplified":
+		"QR code imported as a link or as text. It can no longer be scanned in the board (section: {section}, card: {card})",
 	"feature-board-import.dialog.notes.sectionAccessRestrictionLeftOut":
 		"The section was not visible to all readers in the source. Check it before you publish the board (section: {section})",
 	"feature-board-import.dialog.notes.sectionDescriptionLeftOut":
 		"The description of the section was not imported (section: {section})",
 	"feature-board-import.dialog.notes.sourceLayoutNotKnown":
 		"The layout in the source is not known. The arrangement of the cards can be different from the source.",
-	"feature-board-import.dialog.notes.textFormattingLost": "Some texts had formatting that could not be imported.",
+	"feature-board-import.dialog.notes.textFormattingLost":
+		"The appearance was simplified in some places, for example colors, text formatting or collapsed cards.",
+	"feature-board-import.dialog.notes.textMediaLeftOut":
+		"An image or embedded content in the text was not imported (section: {section}, card: {card})",
 	"feature-board-import.dialog.notes.title": "Import notes",
 	"feature-board-import.dialog.notes.withoutTitle": "without title",
 	"feature-board-import.dialog.progress": "{imported} of {total} sections and cards created",

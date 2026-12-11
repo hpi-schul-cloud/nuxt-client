@@ -20,6 +20,9 @@ describe("useBoardImportMessages", () => {
 								"feature-board-import.dialog.notes.element.other": "other element {kind}",
 								"feature-board-import.dialog.notes.fileReplacedByLink": "link / {section} / {card}",
 								"feature-board-import.dialog.notes.h5pKeptAsFile": "only a file / {section} / {card}",
+								"feature-board-import.dialog.notes.qrCodeSimplified": "QR code / {section} / {card}",
+								"feature-board-import.dialog.notes.cardReferenceSimplified": "reference / {section} / {card}",
+								"feature-board-import.dialog.notes.textMediaLeftOut": "media / {section} / {card}",
 								"feature-board-import.dialog.notes.sectionDescriptionLeftOut": "description / {section}",
 								"feature-board-import.dialog.notes.cardLabelLeftOut": "label / {section} / {card}",
 								"feature-board-import.dialog.notes.sectionAccessRestrictionLeftOut": "section access / {section}",
@@ -144,6 +147,7 @@ describe("useBoardImportMessages", () => {
 				BoardImportNoteType.BOARD_TITLE_REPLACED,
 				BoardImportNoteType.BOARD_DESCRIPTION_LEFT_OUT,
 				BoardImportNoteType.TEXT_FORMATTING_LOST,
+				BoardImportNoteType.HIDDEN_CONTENT_VISIBLE,
 				BoardImportNoteType.MAP_VIEW_LEFT_OUT,
 				BoardImportNoteType.FREE_ARRANGEMENT_LEFT_OUT,
 				BoardImportNoteType.CONNECTIONS_LEFT_OUT,
@@ -155,6 +159,7 @@ describe("useBoardImportMessages", () => {
 				"feature-board-import.dialog.notes.boardTitleReplaced",
 				"feature-board-import.dialog.notes.boardDescriptionLeftOut",
 				"feature-board-import.dialog.notes.textFormattingLost",
+				"feature-board-import.dialog.notes.hiddenContentVisible",
 				"feature-board-import.dialog.notes.mapViewLeftOut",
 				"feature-board-import.dialog.notes.freeArrangementLeftOut",
 				"feature-board-import.dialog.notes.connectionsLeftOut",
@@ -183,6 +188,18 @@ describe("useBoardImportMessages", () => {
 			});
 
 			expect(message).toBe("label / Section / without title");
+		});
+
+		it.each([
+			[BoardImportNoteType.QR_CODE_SIMPLIFIED, "QR code / Section / Card"],
+			[BoardImportNoteType.CARD_REFERENCE_SIMPLIFIED, "reference / Section / Card"],
+			[BoardImportNoteType.TEXT_MEDIA_LEFT_OUT, "media / Section / Card"],
+		])("should return the section and the card of a note of the type %s", (type, expectedMessage) => {
+			const { getNoteMessage } = setup();
+
+			const message = getNoteMessage({ type, sectionTitle: "Section", cardTitle: "Card" });
+
+			expect(message).toBe(expectedMessage);
 		});
 
 		it("should return the section of a section that was not visible to all readers in the source", () => {

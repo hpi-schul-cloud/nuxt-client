@@ -980,6 +980,8 @@ export default {
 		"У джерелі картка або її вміст були видимі не всім читачам. Перевірте її перед публікацією дошки (розділ: {section}, картка: {card})",
 	"feature-board-import.dialog.notes.cardLabelLeftOut":
 		"Мітку картки не імпортовано (розділ: {section}, картка: {card})",
+	"feature-board-import.dialog.notes.cardReferenceSimplified":
+		"Посилання на іншу картку імпортовано як текст без посилання (розділ: {section}, картка: {card})",
 	"feature-board-import.dialog.notes.connectionsLeftOut": "Стрілки та підписи між картками не імпортовано.",
 	"feature-board-import.dialog.notes.element.h5p": "Інтерактивний вміст (H5P)",
 	"feature-board-import.dialog.notes.element.location": "Місце",
@@ -992,16 +994,23 @@ export default {
 	"feature-board-import.dialog.notes.freeArrangementLeftOut": "Вільне розташування карток не імпортовано.",
 	"feature-board-import.dialog.notes.h5pKeptAsFile":
 		"Інтерактивний вміст (H5P) імпортовано лише як файл (розділ: {section}, картка: {card})",
+	"feature-board-import.dialog.notes.hiddenContentVisible":
+		"Прихований вміст джерела видимий усім на дошці, наприклад розв'язки або текст, що розгортається. Перевірте його перед публікацією дошки.",
 	"feature-board-import.dialog.notes.mapViewLeftOut":
 		"Подання карти не імпортовано. Картки з місцем починаються з координат як посилання на OpenStreetMap.",
 	"feature-board-import.dialog.notes.none": "Немає приміток до імпорту.",
 	"feature-board-import.dialog.notes.other": "Інша примітка до імпорту ({type})",
+	"feature-board-import.dialog.notes.qrCodeSimplified":
+		"QR-код імпортовано як посилання або як текст. На дошці його більше не можна сканувати (розділ: {section}, картка: {card})",
 	"feature-board-import.dialog.notes.sectionAccessRestrictionLeftOut":
 		"У джерелі розділ був видимий не всім читачам. Перевірте його перед публікацією дошки (розділ: {section})",
 	"feature-board-import.dialog.notes.sectionDescriptionLeftOut": "Опис розділу не імпортовано (розділ: {section})",
 	"feature-board-import.dialog.notes.sourceLayoutNotKnown":
 		"Вигляд у джерелі невідомий. Розташування карток може відрізнятися від джерела.",
-	"feature-board-import.dialog.notes.textFormattingLost": "Деякі тексти мали форматування, яке не вдалося імпортувати.",
+	"feature-board-import.dialog.notes.textFormattingLost":
+		"Вигляд у деяких місцях спрощено, наприклад кольори, форматування тексту або згорнуті картки.",
+	"feature-board-import.dialog.notes.textMediaLeftOut":
+		"Зображення або вбудований вміст у тексті не імпортовано (розділ: {section}, картка: {card})",
 	"feature-board-import.dialog.notes.title": "Примітки до імпорту",
 	"feature-board-import.dialog.notes.withoutTitle": "без назви",
 	"feature-board-import.dialog.progress": "Створено {imported} з {total} розділів і карток",
