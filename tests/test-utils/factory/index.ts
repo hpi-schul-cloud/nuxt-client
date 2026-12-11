@@ -5,6 +5,7 @@ export * from "./authorizedCollaboraDocumentUrlResponseFactory";
 export * from "./axiosErrorFactory";
 export * from "./axiosResponseFactory";
 export * from "./boardCardFactory";
+export * from "./boardImportJobResponseFactory";
 export * from "./boardResponseFactory";
 export * from "./businessErrorFactory";
 export * from "./cardResponseFactory";

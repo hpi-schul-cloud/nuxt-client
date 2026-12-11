@@ -926,6 +926,8 @@ export default {
 	"feature-autoLogout.warning.remainingTime": "weniger als einer Minute | einer Minute | {remainingTime} Minuten",
 	"feature-autoLogout.warning":
 		"Achtung: Du wirst in {0} automatisch ausgeloggt. Verlängere jetzt deine Sitzung auf zwei Stunden.",
+	"feature-board-import.dialog.closeHint":
+		"Du kannst dieses Fenster schließen. Der Import läuft im Hintergrund weiter. Den Fortschritt siehst du auf der Kachel auf dieser Seite.",
 	"feature-board-import.dialog.edumapsLinkNotice":
 		"Bereiche aus Edumaps importierst du über eine Exportdatei, nicht über einen Link.",
 	"feature-board-import.dialog.error": "Der Import konnte nicht gestartet oder der Status nicht abgefragt werden.",
@@ -978,7 +980,6 @@ export default {
 	"feature-board-import.dialog.help.taskcards.step3":
 		"Erlaube den Lesezugriff über einen Link. Ein Passwort darf nicht gesetzt sein.",
 	"feature-board-import.dialog.help.taskcards.step4": "Kopiere den Link und füge ihn hier ein.",
-	"feature-board-import.dialog.jobId": "Job-ID",
 	"feature-board-import.dialog.jobLimitReached":
 		"Es laufen bereits zu viele deiner Importe. Warte, bis ein Import beendet ist.",
 	"feature-board-import.dialog.link": "Freigabelink",
@@ -1024,10 +1025,19 @@ export default {
 		"Einige Texte enthielten Formatierung, die nicht übernommen werden konnte.",
 	"feature-board-import.dialog.notes.title": "Importhinweise",
 	"feature-board-import.dialog.notes.withoutTitle": "ohne Titel",
-	"feature-board-import.dialog.progress": "{imported} von {total} Abschnitten und Karten angelegt",
 	"feature-board-import.dialog.source.detected": "Quelle erkannt: {source}",
 	"feature-board-import.dialog.source.label": "Aus welcher Anwendung kommt dein Bereich?",
 	"feature-board-import.dialog.start": "Import starten",
+	"feature-board-import.dialog.startAnother": "Weiteren Import starten",
+	"feature-board-import.dialog.status.finished": "Der Import ist abgeschlossen.",
+	"feature-board-import.dialog.status.running": "Dein Import läuft.",
+	"feature-board-import.dialog.status.waiting": "Dein Import wartet auf den Start.",
+	"feature-board-import.job.progressLabel": "Fortschritt des Imports: {title}",
+	"feature-board-import.job.status.running": "Wird importiert",
+	"feature-board-import.job.status.waiting": "Wartet auf Start",
+	"feature-board-import.job.titleFallback": "Import aus {source}",
+	"feature-board-import.notification.failed": "Import fehlgeschlagen: {title}",
+	"feature-board-import.notification.finished": "Import abgeschlossen: {title}",
 	"feature-board-import.title": "Bereich importieren",
 	"feature-loggedout.title": "Sitzung abgelaufen",
 	"feature-loggedout.message": "Die Sitzung ist aus Sicherheitsgründen abgelaufen.",

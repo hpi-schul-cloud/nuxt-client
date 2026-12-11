@@ -24,7 +24,11 @@ import { BASE_PATH, COLLECTION_FORMATS, type RequestArgs, BaseAPI, RequiredError
 // @ts-ignore
 import type { ApiValidationError } from '../models';
 // @ts-ignore
+import type { BoardImportJobListResponse } from '../models';
+// @ts-ignore
 import type { BoardImportJobResponse } from '../models';
+// @ts-ignore
+import type { BoardImportTargetType } from '../models';
 // @ts-ignore
 import type { CreateBoardImportJobBodyParams } from '../models';
 /**
@@ -58,6 +62,64 @@ export const BoardImportApiAxiosParamCreator = function (configuration?: Configu
             // authentication bearer required
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary Get the import jobs that the current user started for a room or course, the newest first.
+         * @param {BoardImportTargetType} targetType The type of the target of the import jobs.
+         * @param {string} targetId The id of the room or course of the import jobs.
+         * @param {number} [skip] Number of elements (not pages) to be skipped
+         * @param {number} [limit] Page limit, defaults to 10.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        boardImportControllerGetJobs: async (targetType: BoardImportTargetType, targetId: string, skip?: number, limit?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'targetType' is not null or undefined
+            assertParamExists('boardImportControllerGetJobs', 'targetType', targetType)
+            // verify required parameter 'targetId' is not null or undefined
+            assertParamExists('boardImportControllerGetJobs', 'targetId', targetId)
+            const localVarPath = `/board-import/jobs`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+            if (skip !== undefined) {
+                localVarQueryParameter['skip'] = skip;
+            }
+
+            if (limit !== undefined) {
+                localVarQueryParameter['limit'] = limit;
+            }
+
+            if (targetType !== undefined) {
+                localVarQueryParameter['targetType'] = targetType;
+            }
+
+            if (targetId !== undefined) {
+                localVarQueryParameter['targetId'] = targetId;
+            }
 
             localVarHeaderParameter['Accept'] = 'application/json';
 
@@ -133,6 +195,22 @@ export const BoardImportApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
+         * @summary Get the import jobs that the current user started for a room or course, the newest first.
+         * @param {BoardImportTargetType} targetType The type of the target of the import jobs.
+         * @param {string} targetId The id of the room or course of the import jobs.
+         * @param {number} [skip] Number of elements (not pages) to be skipped
+         * @param {number} [limit] Page limit, defaults to 10.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async boardImportControllerGetJobs(targetType: BoardImportTargetType, targetId: string, skip?: number, limit?: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<BoardImportJobListResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.boardImportControllerGetJobs(targetType, targetId, skip, limit, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['BoardImportApi.boardImportControllerGetJobs']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
          * @summary Start the import of a board from a share link or from an export file.
          * @param {CreateBoardImportJobBodyParams} createBoardImportJobBodyParams 
          * @param {*} [options] Override http request option.
@@ -165,6 +243,19 @@ export const BoardImportApiFactory = function (configuration?: Configuration, ba
         },
         /**
          * 
+         * @summary Get the import jobs that the current user started for a room or course, the newest first.
+         * @param {BoardImportTargetType} targetType The type of the target of the import jobs.
+         * @param {string} targetId The id of the room or course of the import jobs.
+         * @param {number} [skip] Number of elements (not pages) to be skipped
+         * @param {number} [limit] Page limit, defaults to 10.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        boardImportControllerGetJobs(targetType: BoardImportTargetType, targetId: string, skip?: number, limit?: number, options?: RawAxiosRequestConfig): AxiosPromise<BoardImportJobListResponse> {
+            return localVarFp.boardImportControllerGetJobs(targetType, targetId, skip, limit, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
          * @summary Start the import of a board from a share link or from an export file.
          * @param {CreateBoardImportJobBodyParams} createBoardImportJobBodyParams 
          * @param {*} [options] Override http request option.
@@ -191,6 +282,18 @@ export interface BoardImportApiInterface {
 
     /**
      * 
+     * @summary Get the import jobs that the current user started for a room or course, the newest first.
+     * @param {BoardImportTargetType} targetType The type of the target of the import jobs.
+     * @param {string} targetId The id of the room or course of the import jobs.
+     * @param {number} [skip] Number of elements (not pages) to be skipped
+     * @param {number} [limit] Page limit, defaults to 10.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    boardImportControllerGetJobs(targetType: BoardImportTargetType, targetId: string, skip?: number, limit?: number, options?: RawAxiosRequestConfig): AxiosPromise<BoardImportJobListResponse>;
+
+    /**
+     * 
      * @summary Start the import of a board from a share link or from an export file.
      * @param {CreateBoardImportJobBodyParams} createBoardImportJobBodyParams 
      * @param {*} [options] Override http request option.
@@ -213,6 +316,20 @@ export class BoardImportApi extends BaseAPI implements BoardImportApiInterface {
      */
     public boardImportControllerGetJob(jobId: string, options?: RawAxiosRequestConfig) {
         return BoardImportApiFp(this.configuration).boardImportControllerGetJob(jobId, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Get the import jobs that the current user started for a room or course, the newest first.
+     * @param {BoardImportTargetType} targetType The type of the target of the import jobs.
+     * @param {string} targetId The id of the room or course of the import jobs.
+     * @param {number} [skip] Number of elements (not pages) to be skipped
+     * @param {number} [limit] Page limit, defaults to 10.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public boardImportControllerGetJobs(targetType: BoardImportTargetType, targetId: string, skip?: number, limit?: number, options?: RawAxiosRequestConfig) {
+        return BoardImportApiFp(this.configuration).boardImportControllerGetJobs(targetType, targetId, skip, limit, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

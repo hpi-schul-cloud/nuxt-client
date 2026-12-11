@@ -3,6 +3,7 @@ import CourseRoomLockedPage from "./CourseRoomLocked.page.vue";
 import CourseCommonCartridgeExportModal from "@/components/course-rooms/CourseCommonCartridgeExportModal.vue";
 import { ContentItemTypeEnum } from "@/types/enum/content-item-type.enum";
 import {
+	boardImportJobResponseFactory,
 	createTestAppStore,
 	createTestEnvStore,
 	mockComposable,
@@ -10,7 +11,7 @@ import {
 	singleColumnBoardResponseFactory,
 } from "@@/tests/test-utils";
 import { createTestingI18n, createTestingVuetify } from "@@/tests/test-utils/setup";
-import { BoardImportTargetType } from "@api-board-import";
+import { BoardImportJobStatus, BoardImportTargetType } from "@api-board-import";
 import {
 	BoardElementResponse,
 	BoardElementResponseType as BoardTypes,
@@ -21,6 +22,7 @@ import {
 	Permission,
 	ShareTokenBodyParamsParentType,
 } from "@api-server";
+import { useBoardImportJobsStore } from "@data-board-import";
 import { useCourseRoomDetailsStore } from "@data-course-rooms";
 import { BoardImportDialog } from "@feature-board-import";
 import { useCopyFlow } from "@feature-copy";
@@ -280,12 +282,25 @@ describe("CourseRoomDetails.page.vue", () => {
 					});
 				});
 
-				it("should reload the course content when a board was imported", async () => {
+				it("should watch the import jobs of the course", async () => {
 					createTestEnvStore({ FEATURE_BOARD_IMPORT_ENABLED: true });
-					const { wrapper, courseRoomDetailsStore } = setup({ permissionData: [Permission.COURSE_EDIT] });
+					setup({ permissionData: [Permission.COURSE_EDIT] });
 					await flushPromises();
 
-					wrapper.findComponent(BoardImportDialog).vm.$emit("imported");
+					expect(mockedPiniaStoreTyping(useBoardImportJobsStore).watchTarget).toHaveBeenCalledWith(
+						BoardImportTargetType.COURSE,
+						useCourseRoomDetailsStore().roomData.roomId
+					);
+				});
+
+				it("should reload the course content when an import ends", async () => {
+					createTestEnvStore({ FEATURE_BOARD_IMPORT_ENABLED: true });
+					const { courseRoomDetailsStore } = setup({ permissionData: [Permission.COURSE_EDIT] });
+					await flushPromises();
+
+					mockedPiniaStoreTyping(useBoardImportJobsStore).onJobEnded.mock.calls[0][0](
+						boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FINISHED })
+					);
 					await flushPromises();
 
 					// fetchContent is called once during initialization and once after the import

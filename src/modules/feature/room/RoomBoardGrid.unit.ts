@@ -5,7 +5,7 @@ import { createTestingI18n, createTestingVuetify } from "@@/tests/test-utils/set
 import { RoomItemResponseAllowedOperations } from "@api-server";
 import { useRoomDetailsStore } from "@data-room";
 import { createTestingPinia } from "@pinia/testing";
-import { mount, RouterLinkStub } from "@vue/test-utils";
+import { flushPromises, mount, RouterLinkStub } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 describe("@feature-room/RoomBoardGrid", () => {
@@ -17,6 +17,7 @@ describe("@feature-room/RoomBoardGrid", () => {
 	const setup = (
 		options: Partial<{
 			allowedOperations: Partial<RoomItemResponseAllowedOperations> | undefined;
+			attachTo: HTMLElement;
 		}> = {}
 	) => {
 		const boards = roomBoardGridItemFactory.buildList(3);
@@ -44,6 +45,8 @@ describe("@feature-room/RoomBoardGrid", () => {
 				roomId: "test-room",
 				boards,
 			},
+			slots: { append: '<div data-testid="appended-tile" />' },
+			attachTo: options.attachTo,
 		});
 
 		return { wrapper, boards };
@@ -54,6 +57,14 @@ describe("@feature-room/RoomBoardGrid", () => {
 		expect(wrapper.findAllComponents(RoomBoardGridItem)).toHaveLength(boards.length);
 	});
 
+	it("should render the appended content after the boards, in the same grid", () => {
+		const { wrapper } = setup();
+
+		const lastTile = wrapper.find(".room-content-grid").element.lastElementChild;
+
+		expect(lastTile?.getAttribute("data-testid")).toBe("appended-tile");
+	});
+
 	it("should call moveBoard on drag and drop reorder", () => {
 		const { wrapper, boards } = setup();
 
@@ -61,6 +72,16 @@ describe("@feature-room/RoomBoardGrid", () => {
 		sortable.vm.$emit("end", { oldIndex: 0, newIndex: 2 });
 
 		expect(useRoomDetailsStore().moveBoard).toHaveBeenCalledWith("test-room", boards[0].id, 2);
+	});
+
+	it("should move the board to its position among all boards of the room when the grid hides a board", () => {
+		const { wrapper, boards } = setup();
+		useRoomDetailsStore().roomBoards = [boards[0], boards[1], roomBoardGridItemFactory.build(), boards[2]];
+
+		const sortable = wrapper.findComponent({ name: "Sortable" });
+		sortable.vm.$emit("end", { oldIndex: 0, newIndex: 2 });
+
+		expect(useRoomDetailsStore().moveBoard).toHaveBeenCalledWith("test-room", boards[0].id, 3);
 	});
 
 	it("should not call reorderRoom when position unchanged", () => {
@@ -107,6 +128,44 @@ describe("@feature-room/RoomBoardGrid", () => {
 			await boardItem.trigger("keydown", { key: "ArrowUp" });
 
 			expect(useRoomDetailsStore().moveBoard).toHaveBeenCalledWith("test-room", boards[2].id, 1);
+		});
+	});
+
+	describe("when the board has the focus", () => {
+		const setupWithFocusedBoard = () => {
+			const { wrapper, boards } = setup({ allowedOperations: { editContent: true }, attachTo: document.body });
+			const boardElement = wrapper.findAllComponents(RoomBoardGridItem)[0].element as HTMLElement;
+			boardElement.focus();
+
+			const otherElement = document.createElement("input");
+			document.body.appendChild(otherElement);
+			otherElement.focus();
+
+			return { wrapper, boards, boardElement, otherElement };
+		};
+
+		it("should focus the board again after a move", async () => {
+			const { wrapper, boardElement, otherElement } = setupWithFocusedBoard();
+
+			await wrapper.findAllComponents(RoomBoardGridItem)[0].trigger("keydown", { key: "ArrowRight" });
+			await flushPromises();
+
+			expect(document.activeElement).toBe(boardElement);
+
+			wrapper.unmount();
+			otherElement.remove();
+		});
+
+		it("should not focus the board when the boards change without a move", async () => {
+			const { wrapper, boards, otherElement } = setupWithFocusedBoard();
+
+			await wrapper.setProps({ boards: [...boards, roomBoardGridItemFactory.build()] });
+			await flushPromises();
+
+			expect(document.activeElement).toBe(otherElement);
+
+			wrapper.unmount();
+			otherElement.remove();
 		});
 	});
 

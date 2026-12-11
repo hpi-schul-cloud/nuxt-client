@@ -898,6 +898,8 @@ export default {
 	"feature-autoLogout.warning.remainingTime": "less than one minute | one minute | {remainingTime} minutes",
 	"feature-autoLogout.warning":
 		"Attention: You will be logged out automatically in {0}. Now extend your session to two hours.",
+	"feature-board-import.dialog.closeHint":
+		"You can close this window. The import continues in the background. You can see the progress on the tile on this page.",
 	"feature-board-import.dialog.edumapsLinkNotice":
 		"You import boards from Edumaps with an export file, not with a link.",
 	"feature-board-import.dialog.error": "The import could not be started or its status could not be read.",
@@ -946,7 +948,6 @@ export default {
 	"feature-board-import.dialog.help.taskcards.step2": "Select “Teilen” (share).",
 	"feature-board-import.dialog.help.taskcards.step3": "Permit read access through a link. Do not set a password.",
 	"feature-board-import.dialog.help.taskcards.step4": "Copy the link and paste it here.",
-	"feature-board-import.dialog.jobId": "Job ID",
 	"feature-board-import.dialog.jobLimitReached":
 		"Too many of your imports are running. Please wait until one import has ended.",
 	"feature-board-import.dialog.link": "Share link",
@@ -989,10 +990,19 @@ export default {
 	"feature-board-import.dialog.notes.textFormattingLost": "Some texts had formatting that could not be imported.",
 	"feature-board-import.dialog.notes.title": "Import notes",
 	"feature-board-import.dialog.notes.withoutTitle": "without title",
-	"feature-board-import.dialog.progress": "{imported} of {total} sections and cards created",
 	"feature-board-import.dialog.source.detected": "Source detected: {source}",
 	"feature-board-import.dialog.source.label": "Which application is your board from?",
 	"feature-board-import.dialog.start": "Start import",
+	"feature-board-import.dialog.startAnother": "Start another import",
+	"feature-board-import.dialog.status.finished": "The import is complete.",
+	"feature-board-import.dialog.status.running": "Your import is running.",
+	"feature-board-import.dialog.status.waiting": "Your import is waiting to start.",
+	"feature-board-import.job.progressLabel": "Progress of the import: {title}",
+	"feature-board-import.job.status.running": "Importing",
+	"feature-board-import.job.status.waiting": "Waiting to start",
+	"feature-board-import.job.titleFallback": "Import from {source}",
+	"feature-board-import.notification.failed": "Import failed: {title}",
+	"feature-board-import.notification.finished": "Import complete: {title}",
 	"feature-board-import.title": "Import board",
 	"feature-loggedout.title": "Session expired",
 	"feature-loggedout.message": "The session has expired for security reasons.",
