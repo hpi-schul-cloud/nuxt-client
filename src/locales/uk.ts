@@ -1012,6 +1012,7 @@ export default {
 	"feature-board-import.dialog.status.finished": "Імпорт завершено.",
 	"feature-board-import.dialog.status.running": "Ваш імпорт триває.",
 	"feature-board-import.dialog.status.waiting": "Ваш імпорт очікує на запуск.",
+	"feature-board-import.job.cardCount": "{imported} з {total} карток",
 	"feature-board-import.job.progressLabel": "Перебіг імпорту: {title}",
 	"feature-board-import.job.status.running": "Імпортується",
 	"feature-board-import.job.status.waiting": "Очікує на запуск",

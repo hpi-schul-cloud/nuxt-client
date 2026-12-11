@@ -19,6 +19,9 @@
 				rounded
 				data-testid="board-import-job-tile-progress"
 			/>
+			<div class="board-import-job-tile-count text-body-2" data-testid="board-import-job-tile-count">
+				{{ cardCount }}
+			</div>
 		</div>
 	</VCard>
 </template>
@@ -35,15 +38,22 @@ const props = defineProps<{
 }>();
 
 const { t } = useI18n();
-const { getJobTitle } = useBoardImportMessages();
+const { getJobTitle, getCardCount } = useBoardImportMessages();
 
 const title = computed(() => getJobTitle(props.job));
 const progressPercent = computed(() => getBoardImportProgressPercent(props.job));
+const cardCount = computed(() => getCardCount(props.job));
 </script>
 
 <style scoped>
 .board-import-job-tile-title {
 	line-height: 1.5;
 	white-space: normal;
+}
+
+/* The height stays reserved while the tile has no count, so the tile does not change its size. */
+.board-import-job-tile-count {
+	margin-top: 6px;
+	min-height: 20px;
 }
 </style>

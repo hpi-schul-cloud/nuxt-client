@@ -1,5 +1,5 @@
 import { useBoardImportMessages } from "./board-import-messages.composable";
-import { mountComposable } from "@@/tests/test-utils";
+import { boardImportJobResponseFactory, mountComposable } from "@@/tests/test-utils";
 import { createTestingI18n } from "@@/tests/test-utils/setup";
 import { BoardImportJobFailureReason, BoardImportNoteType } from "@api-board-import";
 
@@ -12,6 +12,7 @@ describe("useBoardImportMessages", () => {
 						messages: {
 							en: {
 								"feature-board-import.dialog.failure.other": "other failure {reason}",
+								"feature-board-import.job.cardCount": "{imported} of {total} cards",
 								"feature-board-import.dialog.fileTooLarge": "too large {maxSize}",
 								"feature-board-import.dialog.notes.elementLeftOut": "{element} / {section} / {card}",
 								"feature-board-import.dialog.notes.elementSimplified": "{element} simplified / {section} / {card}",
@@ -66,6 +67,28 @@ describe("useBoardImportMessages", () => {
 			const message = getFailureMessage();
 
 			expect(message).toBe("feature-board-import.dialog.failure.unknown");
+		});
+	});
+
+	describe("getCardCount", () => {
+		it("should give the imported cards and all cards of the job", () => {
+			const job = boardImportJobResponseFactory.build({ progress: { total: 42, imported: 12 } });
+
+			expect(setup().getCardCount(job)).toBe("12 of 42 cards");
+		});
+
+		it("should give no count for a job without progress", () => {
+			expect(setup().getCardCount(boardImportJobResponseFactory.build())).toBeUndefined();
+		});
+
+		it("should give no count for a board without cards", () => {
+			const job = boardImportJobResponseFactory.build({ progress: { total: 0, imported: 0 } });
+
+			expect(setup().getCardCount(job)).toBeUndefined();
+		});
+
+		it("should give no count without a job", () => {
+			expect(setup().getCardCount()).toBeUndefined();
 		});
 	});
 
