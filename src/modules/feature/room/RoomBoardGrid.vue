@@ -106,6 +106,9 @@ const reorderRoom = (newIndex: number, oldIndex: number) => {
 			await fetchRoomAndBoards(props.roomId);
 		}
 
+		// The move renders the boards again, so the moved board loses its focus.
+		await nextTick();
+		focusedBoard.value?.focus();
 		notifyOnScreenReader(t("common.actions.moved", { elementName: board.title, position: newIndex + 1 }));
 	});
 };
@@ -145,14 +148,6 @@ watch(reorderError, (newError) => {
 		notifyError(generateErrorText("notMoved", "board"));
 	}
 });
-
-watch(
-	() => props.boards,
-	async () => {
-		await nextTick();
-		focusedBoard.value?.focus();
-	}
-);
 </script>
 <style scoped>
 .room-content-grid {

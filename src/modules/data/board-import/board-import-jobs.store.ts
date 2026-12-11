@@ -67,14 +67,14 @@ export const useBoardImportJobsStore = defineStore("boardImportJobsStore", () =>
 
 			hasFetchError.value = false;
 			setJobs(response.data.data);
+			if (openJobs.value.length === 0) {
+				pause();
+			}
 		} catch {
 			if (requestGeneration !== generation) return;
 
+			// Without a response, the page cannot know if a job is open, so it tries again.
 			hasFetchError.value = true;
-		}
-
-		if (openJobs.value.length === 0) {
-			pause();
 		}
 	};
 
@@ -102,9 +102,11 @@ export const useBoardImportJobsStore = defineStore("boardImportJobsStore", () =>
 		target = undefined;
 	};
 
-	const addJob = (job: BoardImportJobResponse): void => {
+	const addJob = (job: BoardImportJobResponse, targetType: BoardImportTargetType, targetId: string): void => {
+		if (target?.type !== targetType || target.id !== targetId) return;
+
 		generation++;
-		jobs.value = [job, ...jobs.value];
+		jobs.value = [job, ...jobs.value.filter((item) => item.id !== job.id)];
 		resume();
 	};
 

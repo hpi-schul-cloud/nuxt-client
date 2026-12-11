@@ -102,7 +102,7 @@ const roomDetailsStore = useRoomDetailsStore();
 const { leaveRoom, deleteRoom, archiveRoom, unarchiveRoom } = useRoomStore();
 
 const { roomBoards, room: currentRoom } = storeToRefs(roomDetailsStore);
-const { createBoard, updateBoardVisibility, deleteBoard, fetchRoomAndBoards } = roomDetailsStore;
+const { createBoard, updateBoardVisibility, deleteBoard, fetchRoomAndBoards, fetchBoardsOfRoom } = roomDetailsStore;
 
 const isLeaveRoomProhibitedDialogOpen = ref(false);
 
@@ -121,7 +121,11 @@ const canImportBoard = computed(
 const { tileJobs: importTileJobs, tileBoardIds: importTileBoardIds } = useBoardImportJobsOnPage({
 	targetType: BoardImportTargetType.ROOM,
 	targetId: () => (canImportBoard.value ? room.value.id : undefined),
-	onJobEnded: () => fetchRoomAndBoards(room.value.id),
+	// Only the boards: fetchRoom shows the error page for an error, but the user did not start this reload.
+	onJobEnded: async () => {
+		const { boards } = await fetchBoardsOfRoom(room.value.id);
+		if (boards) roomBoards.value = boards;
+	},
 });
 
 // The board of an import that still runs or that failed shows as the tile of the import.

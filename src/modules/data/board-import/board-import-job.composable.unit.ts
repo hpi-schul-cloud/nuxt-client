@@ -48,6 +48,17 @@ describe("useBoardImportJob", () => {
 		return { ...mountComposable(() => useBoardImportJob()), boardImportJobsStore };
 	};
 
+	// The jobs of the page stay empty until the page gets a job from startImport.
+	const setupPageWithoutJobs = () => {
+		const result = setup();
+		boardImportApi.boardImportControllerGetJobs.mockReturnValueOnce(
+			Promise.withResolvers<ReturnType<typeof mockJobsResponse>>().promise
+		);
+		result.boardImportJobsStore.watchTarget(targetType, targetId);
+
+		return result;
+	};
+
 	describe("startImport", () => {
 		it("should send the link and the target", async () => {
 			const { startImport } = setup();
@@ -66,11 +77,19 @@ describe("useBoardImportJob", () => {
 		});
 
 		it("should add the job to the jobs of the page", async () => {
-			const { startImport, boardImportJobsStore } = setup();
+			const { startImport, boardImportJobsStore } = setupPageWithoutJobs();
 
 			await startImport(link, targetType, targetId);
 
 			expect(boardImportJobsStore.jobs).toEqual([startedJob]);
+		});
+
+		it("should not add the job when the page shows another target", async () => {
+			const { startImport, boardImportJobsStore } = setupPageWithoutJobs();
+
+			await startImport(link, targetType, "other-room-id");
+
+			expect(boardImportJobsStore.jobs).toEqual([]);
 		});
 
 		it("should set the error and no job when the request fails", async () => {
@@ -233,7 +252,7 @@ describe("useBoardImportJob", () => {
 
 	describe("reset", () => {
 		it("should clear the job and keep it in the jobs of the page", async () => {
-			const { startImport, reset, job, boardImportJobsStore } = setup();
+			const { startImport, reset, job, boardImportJobsStore } = setupPageWithoutJobs();
 			await startImport(link, targetType, targetId);
 
 			reset();
@@ -243,7 +262,7 @@ describe("useBoardImportJob", () => {
 		});
 
 		it("should not show a job that starts after the reset, but add it to the jobs of the page", async () => {
-			const { startImport, reset, job, isStarting, boardImportJobsStore } = setup();
+			const { startImport, reset, job, isStarting, boardImportJobsStore } = setupPageWithoutJobs();
 			const startResponse = Promise.withResolvers<ReturnType<typeof mockJobResponse>>();
 			boardImportApi.boardImportControllerStartImport.mockReturnValueOnce(startResponse.promise);
 
@@ -260,7 +279,7 @@ describe("useBoardImportJob", () => {
 
 	describe("when the component is unmounted during the start", () => {
 		it("should add the job to the jobs of the page", async () => {
-			const { startImport, wrapper, boardImportJobsStore } = setup();
+			const { startImport, wrapper, boardImportJobsStore } = setupPageWithoutJobs();
 			const startResponse = Promise.withResolvers<ReturnType<typeof mockJobResponse>>();
 			boardImportApi.boardImportControllerStartImport.mockReturnValueOnce(startResponse.promise);
 

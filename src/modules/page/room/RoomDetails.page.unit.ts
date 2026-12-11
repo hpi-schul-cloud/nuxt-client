@@ -619,15 +619,33 @@ describe("@pages/RoomsDetails.page.vue", () => {
 			expect(wrapper.findAllComponents(BoardImportJobTile)).toHaveLength(0);
 		});
 
-		it("should reload the boards when an import ends", async () => {
+		it("should reload only the boards when an import ends", async () => {
 			const { boardImportJobsStore, roomDetailsStore, room } = setupImport();
+			const boards = roomBoardGridItemFactory.buildList(2);
+			roomDetailsStore.fetchBoardsOfRoom.mockResolvedValueOnce({ boards, error: undefined });
 
 			boardImportJobsStore.onJobEnded.mock.calls[0][0](
 				boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FINISHED })
 			);
 			await flushPromises();
 
-			expect(roomDetailsStore.fetchRoomAndBoards).toHaveBeenCalledWith(room.id);
+			expect(roomDetailsStore.fetchBoardsOfRoom).toHaveBeenCalledWith(room.id);
+			expect(roomDetailsStore.fetchRoomAndBoards).not.toHaveBeenCalled();
+			expect(roomDetailsStore.roomBoards).toEqual(boards);
+		});
+
+		it("should keep the boards when the reload after an import fails", async () => {
+			const { boardImportJobsStore, roomDetailsStore } = setupImport();
+			const boardsBefore = roomDetailsStore.roomBoards;
+			roomDetailsStore.fetchBoardsOfRoom.mockResolvedValueOnce({ boards: undefined, error: new Error("failed") });
+			vi.mocked(useNotificationStore().notify).mockReturnValueOnce(vi.fn());
+
+			boardImportJobsStore.onJobEnded.mock.calls[0][0](
+				boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FAILED })
+			);
+			await flushPromises();
+
+			expect(roomDetailsStore.roomBoards).toBe(boardsBefore);
 		});
 	});
 
