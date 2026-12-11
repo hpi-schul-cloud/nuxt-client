@@ -106,6 +106,35 @@ describe("useBoardImportMessages", () => {
 		});
 	});
 
+	describe("getErrorField", () => {
+		it.each([
+			["BOARD_IMPORT_FILE_TOO_LARGE", "file"],
+			["BOARD_IMPORT_EDUMAPS_FILE_NOT_JSON", "file"],
+			["BOARD_IMPORT_EDUMAPS_FORMAT_VERSION_NOT_SUPPORTED", "file"],
+			["BOARD_IMPORT_EDUMAPS_MAP_TITLE_MISSING", "file"],
+			["BOARD_IMPORT_LINK_INVALID", "link"],
+			["BOARD_IMPORT_SOURCE_UNKNOWN", "link"],
+			["BOARD_IMPORT_SOURCE_DISABLED", "source"],
+		])("should return the field of the error type %s", (errorType, expectedField) => {
+			const { getErrorField } = setup();
+
+			const field = getErrorField(errorType);
+
+			expect(field).toBe(expectedField);
+		});
+
+		it.each([["BOARD_IMPORT_JOB_LIMIT_REACHED"], ["FORBIDDEN"], [undefined]])(
+			"should return no field for the error type %s",
+			(errorType) => {
+				const { getErrorField } = setup();
+
+				const field = getErrorField(errorType);
+
+				expect(field).toBeUndefined();
+			}
+		);
+	});
+
 	describe("getNoteMessage", () => {
 		it("should return the text of a board note", () => {
 			const { getNoteMessage } = setup();

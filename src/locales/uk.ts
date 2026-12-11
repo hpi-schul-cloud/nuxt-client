@@ -914,6 +914,8 @@ export default {
 	"feature-autoLogout.warning.remainingTime": "менше однієї хвилини | одна хвилина | {remainingTime} хвилини (хвилин)",
 	"feature-autoLogout.warning":
 		"Увага! Ви автоматично вийдете з системи через {0}. Тепер продовжте час сеансу до двох годин.",
+	"feature-board-import.dialog.edumapsLinkNotice":
+		"Дошки з Edumaps імпортуються через файл експорту, а не через посилання.",
 	"feature-board-import.dialog.error": "Не вдалося почати імпорт або отримати його статус.",
 	"feature-board-import.dialog.failure.forbidden":
 		"Імпорт не вдався: Ви не маєте права створювати дошку в цій кімнаті або курсі.",
@@ -926,16 +928,46 @@ export default {
 	"feature-board-import.dialog.failure.sourceTooLarge": "Імпорт не вдався: Дошка занадто велика.",
 	"feature-board-import.dialog.failure.unknown": "Імпорт не вдався.",
 	"feature-board-import.dialog.file": "Файл експорту з Edumaps",
+	"feature-board-import.dialog.fileArea.drop": "Перетягніть файл експорту сюди",
+	"feature-board-import.dialog.fileArea.hint": "Файл JSON, не більше {maxSize}",
+	"feature-board-import.dialog.fileArea.removeFile": "Вилучити файл {name}",
+	"feature-board-import.dialog.fileArea.select": "Вибрати файл",
 	"feature-board-import.dialog.fileRejected.formatVersionNotSupported":
 		"Файл є експортом версії Edumaps, яка не підтримується.",
 	"feature-board-import.dialog.fileRejected.mapTitleMissing": "Файл не містить карти з назвою.",
 	"feature-board-import.dialog.fileRejected.notJson": "Файл не є файлом JSON. Виберіть файл експорту з Edumaps.",
 	"feature-board-import.dialog.fileTooLarge": "Файл занадто великий. Максимальний розмір — {maxSize}.",
 	"feature-board-import.dialog.fileUnreadable": "Не вдалося прочитати файл.",
+	"feature-board-import.dialog.goodToKnow.background":
+		"Імпорт продовжується у фоновому режимі, навіть якщо ви закриєте вікно. Дошку буде видно після перезавантаження сторінки.",
+	"feature-board-import.dialog.goodToKnow.duration":
+		"Імпорт зазвичай триває до 3 хвилин, а за високого навантаження — до 15 хвилин.",
+	"feature-board-import.dialog.goodToKnow.limits":
+		"Не все можна перенести, наприклад коментарі. Після імпорту примітки до імпорту в цьому вікні показують, чого бракує.",
+	"feature-board-import.dialog.goodToKnow.original": "Ваш оригінал залишається без змін.",
+	"feature-board-import.dialog.goodToKnow.title": "Корисно знати",
+	"feature-board-import.dialog.help.edumaps.step1": "Відкрийте свою дошку в Edumaps і перейдіть у режим редагування.",
+	"feature-board-import.dialog.help.edumaps.step2": "Відкрийте меню дошки й виберіть «Exportieren» (експорт).",
+	"feature-board-import.dialog.help.edumaps.step3": "Експортуйте дошку як файл JSON і збережіть файл.",
+	"feature-board-import.dialog.help.edumaps.step4": "Перетягніть файл сюди або виберіть його кнопкою «Вибрати файл».",
+	"feature-board-import.dialog.help.exportTitle": "Як експортувати дошку в {source}",
+	"feature-board-import.dialog.help.padlet.step1": "Відкрийте свій падлет.",
+	"feature-board-import.dialog.help.padlet.step2": "Виберіть «Поділитися».",
+	"feature-board-import.dialog.help.padlet.step3":
+		"Налаштуйте видимість так, щоб кожен, хто має посилання, міг бачити падлет. Не встановлюйте пароль.",
+	"feature-board-import.dialog.help.padlet.step4": "Скопіюйте посилання та вставте його сюди.",
+	"feature-board-import.dialog.help.shareTitle": "Як надати доступ до дошки в {source}",
+	"feature-board-import.dialog.help.taskcards.step1": "Відкрийте свою дошку в TaskCards.",
+	"feature-board-import.dialog.help.taskcards.step2": "Виберіть «Teilen» (поділитися).",
+	"feature-board-import.dialog.help.taskcards.step3":
+		"Дозвольте доступ для читання через посилання. Не встановлюйте пароль.",
+	"feature-board-import.dialog.help.taskcards.step4": "Скопіюйте посилання та вставте його сюди.",
 	"feature-board-import.dialog.jobId": "ID завдання",
 	"feature-board-import.dialog.jobLimitReached":
 		"Уже виконується забагато ваших імпортів. Зачекайте, доки один імпорт завершиться.",
 	"feature-board-import.dialog.link": "Посилання для спільного доступу",
+	"feature-board-import.dialog.linkOfOtherSource":
+		"Це посилання належить до {source}. Виберіть {source} як джерело або вставте інше посилання.",
 	"feature-board-import.dialog.linkRejected.invalid":
 		"Посилання недійсне. Використайте https-посилання для спільного доступу до дошки.",
 	"feature-board-import.dialog.linkRejected.sourceDisabled": "Імпорт із цього джерела зараз вимкнено.",
@@ -973,6 +1005,9 @@ export default {
 	"feature-board-import.dialog.notes.title": "Примітки до імпорту",
 	"feature-board-import.dialog.notes.withoutTitle": "без назви",
 	"feature-board-import.dialog.progress": "Створено {imported} з {total} розділів і карток",
+	"feature-board-import.dialog.source.detected": "Джерело визначено: {source}",
+	"feature-board-import.dialog.source.label": "З якого застосунку ваша дошка?",
+	"feature-board-import.dialog.start": "Почати імпорт",
 	"feature-board-import.title": "Імпортувати дошку",
 	"feature-loggedout.title": "Термін сеансу минув",
 	"feature-loggedout.message": "Термін дії сеансу минув з міркувань безпеки.",

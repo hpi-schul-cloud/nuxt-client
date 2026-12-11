@@ -898,6 +898,8 @@ export default {
 	"feature-autoLogout.warning.remainingTime": "less than one minute | one minute | {remainingTime} minutes",
 	"feature-autoLogout.warning":
 		"Attention: You will be logged out automatically in {0}. Now extend your session to two hours.",
+	"feature-board-import.dialog.edumapsLinkNotice":
+		"You import boards from Edumaps with an export file, not with a link.",
 	"feature-board-import.dialog.error": "The import could not be started or its status could not be read.",
 	"feature-board-import.dialog.failure.forbidden":
 		"The import failed: You are not allowed to create a board in this room or course.",
@@ -911,16 +913,45 @@ export default {
 	"feature-board-import.dialog.failure.sourceTooLarge": "The import failed: The board is too large.",
 	"feature-board-import.dialog.failure.unknown": "The import failed.",
 	"feature-board-import.dialog.file": "Export file from Edumaps",
+	"feature-board-import.dialog.fileArea.drop": "Drop the export file here",
+	"feature-board-import.dialog.fileArea.hint": "JSON file, {maxSize} at most",
+	"feature-board-import.dialog.fileArea.removeFile": "Remove file {name}",
+	"feature-board-import.dialog.fileArea.select": "Select file",
 	"feature-board-import.dialog.fileRejected.formatVersionNotSupported":
 		"The file is an export of a version of Edumaps that is not supported.",
 	"feature-board-import.dialog.fileRejected.mapTitleMissing": "The file contains no map with a title.",
 	"feature-board-import.dialog.fileRejected.notJson": "The file is not a JSON file. Select the export file of Edumaps.",
 	"feature-board-import.dialog.fileTooLarge": "The file is too large. The maximum size is {maxSize}.",
 	"feature-board-import.dialog.fileUnreadable": "The file could not be read.",
+	"feature-board-import.dialog.goodToKnow.background":
+		"The import continues in the background when you close the window. You then see the board when you reload the page.",
+	"feature-board-import.dialog.goodToKnow.duration":
+		"The import usually takes up to 3 minutes, and up to 15 minutes when the load is high.",
+	"feature-board-import.dialog.goodToKnow.limits":
+		"Not everything can be transferred, for example comments. After the import, the import notes in this window list what is missing.",
+	"feature-board-import.dialog.goodToKnow.original": "Your original stays unchanged.",
+	"feature-board-import.dialog.goodToKnow.title": "Good to know",
+	"feature-board-import.dialog.help.edumaps.step1": "Open your board in Edumaps and switch to the edit mode.",
+	"feature-board-import.dialog.help.edumaps.step2": "Open the menu of the board and select “Exportieren” (export).",
+	"feature-board-import.dialog.help.edumaps.step3": "Export the board as a JSON file and save the file.",
+	"feature-board-import.dialog.help.edumaps.step4": "Drop the file here or select it with “Select file”.",
+	"feature-board-import.dialog.help.exportTitle": "How to export your board in {source}",
+	"feature-board-import.dialog.help.padlet.step1": "Open your padlet.",
+	"feature-board-import.dialog.help.padlet.step2": "Select “Share”.",
+	"feature-board-import.dialog.help.padlet.step3":
+		"Set the visibility so that everybody with the link can see the padlet. Do not set a password.",
+	"feature-board-import.dialog.help.padlet.step4": "Copy the link and paste it here.",
+	"feature-board-import.dialog.help.shareTitle": "How to share a board in {source}",
+	"feature-board-import.dialog.help.taskcards.step1": "Open your board in TaskCards.",
+	"feature-board-import.dialog.help.taskcards.step2": "Select “Teilen” (share).",
+	"feature-board-import.dialog.help.taskcards.step3": "Permit read access through a link. Do not set a password.",
+	"feature-board-import.dialog.help.taskcards.step4": "Copy the link and paste it here.",
 	"feature-board-import.dialog.jobId": "Job ID",
 	"feature-board-import.dialog.jobLimitReached":
 		"Too many of your imports are running. Please wait until one import has ended.",
 	"feature-board-import.dialog.link": "Share link",
+	"feature-board-import.dialog.linkOfOtherSource":
+		"This link belongs to {source}. Select {source} as the source or paste a different link.",
 	"feature-board-import.dialog.linkRejected.invalid": "The link is not valid. Use the https share link of the board.",
 	"feature-board-import.dialog.linkRejected.sourceDisabled":
 		"The import from this source is switched off at the moment.",
@@ -959,6 +990,9 @@ export default {
 	"feature-board-import.dialog.notes.title": "Import notes",
 	"feature-board-import.dialog.notes.withoutTitle": "without title",
 	"feature-board-import.dialog.progress": "{imported} of {total} sections and cards created",
+	"feature-board-import.dialog.source.detected": "Source detected: {source}",
+	"feature-board-import.dialog.source.label": "Which application is your board from?",
+	"feature-board-import.dialog.start": "Start import",
 	"feature-board-import.title": "Import board",
 	"feature-loggedout.title": "Session expired",
 	"feature-loggedout.message": "The session has expired for security reasons.",

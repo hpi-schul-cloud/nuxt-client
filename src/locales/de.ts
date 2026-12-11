@@ -926,6 +926,8 @@ export default {
 	"feature-autoLogout.warning.remainingTime": "weniger als einer Minute | einer Minute | {remainingTime} Minuten",
 	"feature-autoLogout.warning":
 		"Achtung: Du wirst in {0} automatisch ausgeloggt. Verlängere jetzt deine Sitzung auf zwei Stunden.",
+	"feature-board-import.dialog.edumapsLinkNotice":
+		"Bereiche aus Edumaps importierst du über eine Exportdatei, nicht über einen Link.",
 	"feature-board-import.dialog.error": "Der Import konnte nicht gestartet oder der Status nicht abgefragt werden.",
 	"feature-board-import.dialog.failure.forbidden":
 		"Der Import ist fehlgeschlagen: Du darfst in diesem Raum oder Kurs keinen Bereich anlegen.",
@@ -940,19 +942,50 @@ export default {
 	"feature-board-import.dialog.failure.sourceTooLarge": "Der Import ist fehlgeschlagen: Der Bereich ist zu groß.",
 	"feature-board-import.dialog.failure.unknown": "Der Import ist fehlgeschlagen.",
 	"feature-board-import.dialog.file": "Exportdatei von Edumaps",
+	"feature-board-import.dialog.fileArea.drop": "Exportdatei hier ablegen",
+	"feature-board-import.dialog.fileArea.hint": "JSON-Datei, höchstens {maxSize}",
+	"feature-board-import.dialog.fileArea.removeFile": "Datei {name} entfernen",
+	"feature-board-import.dialog.fileArea.select": "Datei auswählen",
 	"feature-board-import.dialog.fileRejected.formatVersionNotSupported":
 		"Die Datei ist ein Export einer Edumaps-Version, die nicht unterstützt wird.",
 	"feature-board-import.dialog.fileRejected.mapTitleMissing": "Die Datei enthält keine Map mit einem Titel.",
 	"feature-board-import.dialog.fileRejected.notJson":
-		"Die Datei ist keine JSON-Datei. Bitte die Exportdatei von Edumaps auswählen.",
+		"Die Datei ist keine JSON-Datei. Wähle die Exportdatei von Edumaps aus.",
 	"feature-board-import.dialog.fileTooLarge": "Die Datei ist zu groß. Die maximale Größe ist {maxSize}.",
 	"feature-board-import.dialog.fileUnreadable": "Die Datei konnte nicht gelesen werden.",
+	"feature-board-import.dialog.goodToKnow.background":
+		"Der Import läuft im Hintergrund weiter, auch wenn du das Fenster schließt. Den Bereich siehst du dann, wenn du die Seite neu lädst.",
+	"feature-board-import.dialog.goodToKnow.duration":
+		"Der Import dauert meist bis zu 3 Minuten, bei hoher Auslastung bis zu 15 Minuten.",
+	"feature-board-import.dialog.goodToKnow.limits":
+		"Nicht alles lässt sich übernehmen, zum Beispiel Kommentare. Was fehlt, zeigt dieses Fenster nach dem Import in den Importhinweisen.",
+	"feature-board-import.dialog.goodToKnow.original": "Dein Original bleibt unverändert.",
+	"feature-board-import.dialog.goodToKnow.title": "Gut zu wissen",
+	"feature-board-import.dialog.help.edumaps.step1":
+		"Öffne deinen Bereich in Edumaps und wechsle in den Bearbeitungsmodus.",
+	"feature-board-import.dialog.help.edumaps.step2": "Öffne das Menü des Bereichs und wähle „Exportieren“.",
+	"feature-board-import.dialog.help.edumaps.step3": "Exportiere den Bereich als JSON-Datei und speichere die Datei.",
+	"feature-board-import.dialog.help.edumaps.step4": "Lege die Datei hier ab oder wähle sie mit „Datei auswählen“ aus.",
+	"feature-board-import.dialog.help.exportTitle": "So exportierst du deinen Bereich in {source}",
+	"feature-board-import.dialog.help.padlet.step1": "Öffne dein Padlet.",
+	"feature-board-import.dialog.help.padlet.step2": "Wähle „Teilen“.",
+	"feature-board-import.dialog.help.padlet.step3":
+		"Stelle die Sichtbarkeit so ein, dass jede Person mit dem Link das Padlet sehen kann. Ein Passwort darf nicht gesetzt sein.",
+	"feature-board-import.dialog.help.padlet.step4": "Kopiere den Link und füge ihn hier ein.",
+	"feature-board-import.dialog.help.shareTitle": "So gibst du einen Bereich in {source} frei",
+	"feature-board-import.dialog.help.taskcards.step1": "Öffne deinen Bereich in TaskCards.",
+	"feature-board-import.dialog.help.taskcards.step2": "Wähle „Teilen“.",
+	"feature-board-import.dialog.help.taskcards.step3":
+		"Erlaube den Lesezugriff über einen Link. Ein Passwort darf nicht gesetzt sein.",
+	"feature-board-import.dialog.help.taskcards.step4": "Kopiere den Link und füge ihn hier ein.",
 	"feature-board-import.dialog.jobId": "Job-ID",
 	"feature-board-import.dialog.jobLimitReached":
-		"Es laufen bereits zu viele eigene Importe. Bitte warten, bis ein Import beendet ist.",
+		"Es laufen bereits zu viele deiner Importe. Warte, bis ein Import beendet ist.",
 	"feature-board-import.dialog.link": "Freigabelink",
+	"feature-board-import.dialog.linkOfOtherSource":
+		"Dieser Link gehört zu {source}. Wähle {source} als Quelle oder füge einen anderen Link ein.",
 	"feature-board-import.dialog.linkRejected.invalid":
-		"Der Link ist ungültig. Bitte den https-Freigabelink des Bereichs verwenden.",
+		"Der Link ist ungültig. Verwende den https-Freigabelink des Bereichs.",
 	"feature-board-import.dialog.linkRejected.sourceDisabled": "Der Import aus dieser Quelle ist zurzeit ausgeschaltet.",
 	"feature-board-import.dialog.linkRejected.sourceUnknown": "Der Link führt zu keiner unterstützten Quelle.",
 	"feature-board-import.dialog.notes.boardDescriptionLeftOut": "Die Beschreibung des Bereichs wurde nicht übernommen.",
@@ -960,7 +993,7 @@ export default {
 		'Der Titel des Bereichs war nach dem Import leer und wurde durch "Import" ersetzt.',
 	"feature-board-import.dialog.notes.boardTitleShortened": "Der Titel des Bereichs wurde gekürzt.",
 	"feature-board-import.dialog.notes.cardAccessRestrictionLeftOut":
-		"Die Karte oder ihr Inhalt war in der Quelle nicht für alle Lesenden sichtbar. Bitte vor dem Veröffentlichen des Bereichs prüfen (Abschnitt: {section}, Karte: {card})",
+		"Die Karte oder ihr Inhalt war in der Quelle nicht für alle Lesenden sichtbar. Prüfe sie, bevor du den Bereich veröffentlichst (Abschnitt: {section}, Karte: {card})",
 	"feature-board-import.dialog.notes.cardLabelLeftOut":
 		"Das Etikett der Karte wurde nicht übernommen (Abschnitt: {section}, Karte: {card})",
 	"feature-board-import.dialog.notes.connectionsLeftOut":
@@ -982,7 +1015,7 @@ export default {
 	"feature-board-import.dialog.notes.none": "Keine Importhinweise.",
 	"feature-board-import.dialog.notes.other": "Anderer Importhinweis ({type})",
 	"feature-board-import.dialog.notes.sectionAccessRestrictionLeftOut":
-		"Der Abschnitt war in der Quelle nicht für alle Lesenden sichtbar. Bitte vor dem Veröffentlichen des Bereichs prüfen (Abschnitt: {section})",
+		"Der Abschnitt war in der Quelle nicht für alle Lesenden sichtbar. Prüfe ihn, bevor du den Bereich veröffentlichst (Abschnitt: {section})",
 	"feature-board-import.dialog.notes.sectionDescriptionLeftOut":
 		"Die Beschreibung des Abschnitts wurde nicht übernommen (Abschnitt: {section})",
 	"feature-board-import.dialog.notes.sourceLayoutNotKnown":
@@ -992,6 +1025,9 @@ export default {
 	"feature-board-import.dialog.notes.title": "Importhinweise",
 	"feature-board-import.dialog.notes.withoutTitle": "ohne Titel",
 	"feature-board-import.dialog.progress": "{imported} von {total} Abschnitten und Karten angelegt",
+	"feature-board-import.dialog.source.detected": "Quelle erkannt: {source}",
+	"feature-board-import.dialog.source.label": "Aus welcher Anwendung kommt dein Bereich?",
+	"feature-board-import.dialog.start": "Import starten",
 	"feature-board-import.title": "Bereich importieren",
 	"feature-loggedout.title": "Sitzung abgelaufen",
 	"feature-loggedout.message": "Die Sitzung ist aus Sicherheitsgründen abgelaufen.",
