@@ -7,7 +7,7 @@ import { RoomFeatures } from "@api-server";
 import { createTestingPinia } from "@pinia/testing";
 import { flushPromises, mount, VueWrapper } from "@vue/test-utils";
 import { setActivePinia } from "pinia";
-import { nextTick } from "vue";
+import { nextTick, reactive } from "vue";
 import { VTextField } from "vuetify/components";
 
 describe("@feature-room/RoomForm", () => {
@@ -19,10 +19,13 @@ describe("@feature-room/RoomForm", () => {
 			color: RoomColor.MAGENTA,
 			features: [],
 		};
-		const room = roomFactory.build({
-			...defaultRoom,
-			...roomOverrides,
-		});
+		// RoomForm mutates the room prop in place, so it has to be reactive (as in the parent pages)
+		const room = reactive(
+			roomFactory.build({
+				...defaultRoom,
+				...roomOverrides,
+			})
+		);
 
 		wrapper = mount(RoomForm, {
 			global: {
