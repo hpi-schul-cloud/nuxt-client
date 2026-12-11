@@ -33,7 +33,7 @@ import { flushPromises, shallowMount, VueWrapper } from "@vue/test-utils";
 import { setActivePinia } from "pinia";
 import { Mocked } from "vitest";
 import { mock } from "vitest-mock-extended";
-import { nextTick } from "vue";
+import { nextTick, reactive, ref } from "vue";
 import { createRouterMock, injectRouterMock, RouterMock } from "vue-router-mock";
 import { VBtn, VListItem } from "vuetify/components";
 import { TabItem } from "vuetify/lib/components/VTabs/VTabs.mjs";
@@ -41,6 +41,11 @@ import { TabItem } from "vuetify/lib/components/VTabs/VTabs.mjs";
 vi.mock("@data-common-cartridge");
 vi.mock("@feature-copy/copy-flow.composable");
 vi.mock("@feature-share/share-flow.composable");
+
+const mockRuntimeConfig = ref<Record<string, unknown>>({});
+vi.mock("@data-runtime-config", () => ({
+	useRuntimeConfigStore: () => reactive({ runtimeConfig: mockRuntimeConfig }),
+}));
 
 const boardElements: Array<BoardElementResponse> = [
 	{
@@ -79,6 +84,7 @@ describe("CourseRoomDetails.page.vue", () => {
 
 	beforeEach(() => {
 		setActivePinia(createTestingPinia({ stubActions: false }));
+		mockRuntimeConfig.value = {};
 		router = createRouterMock();
 		injectRouterMock(router);
 
@@ -258,6 +264,20 @@ describe("CourseRoomDetails.page.vue", () => {
 				it("should not offer the import when user does not have course edit permission", async () => {
 					createTestEnvStore({ FEATURE_BOARD_IMPORT_ENABLED: true });
 					const { wrapper } = setup({ permissionData: [Permission.HOMEWORK_CREATE] });
+					await flushPromises();
+
+					expect(getImportAction(wrapper)).toBeUndefined();
+					expect(wrapper.findComponent(BoardImportDialog).exists()).toBe(false);
+				});
+
+				it("should not offer the import when all sources are switched off", async () => {
+					createTestEnvStore({ FEATURE_BOARD_IMPORT_ENABLED: true });
+					mockRuntimeConfig.value = {
+						BOARD_IMPORT_EDUMAPS_ENABLED: false,
+						BOARD_IMPORT_TASKCARDS_ENABLED: false,
+						BOARD_IMPORT_PADLET_ENABLED: false,
+					};
+					const { wrapper } = setup({ permissionData: [Permission.COURSE_EDIT] });
 					await flushPromises();
 
 					expect(getImportAction(wrapper)).toBeUndefined();

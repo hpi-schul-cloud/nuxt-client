@@ -65,9 +65,8 @@ import { buildPageTitle } from "@/utils/pageTitle";
 import { BoardImportTargetType } from "@api-board-import";
 import { RoomBoardItemResponse } from "@api-server";
 import { notifySuccess, useAppStoreRefs, useNotificationStore } from "@data-app";
-import { useEnvConfig } from "@data-env";
 import { useRoomAllowedOperations, useRoomBreadcrumbs, useRoomDetailsStore, useRoomStore } from "@data-room";
-import { BoardImportDialog } from "@feature-board-import";
+import { BoardImportDialog, useBoardImportSources } from "@feature-board-import";
 import { useCopyFlow } from "@feature-copy";
 import { RoomBoardGrid, RoomMenu } from "@feature-room";
 import { useShareFlow } from "@feature-share";
@@ -113,9 +112,8 @@ const roomTitle = computed(() => room.value.name);
 const boardLayoutDialogIsOpen = ref(false);
 const boardImportDialogIsOpen = ref(false);
 
-const canImportBoard = computed(
-	() => useEnvConfig().value.FEATURE_BOARD_IMPORT_ENABLED && allowedOperations.value.editContent
-);
+const { isBoardImportAvailable } = useBoardImportSources();
+const canImportBoard = computed(() => isBoardImportAvailable.value && allowedOperations.value.editContent);
 
 const { getRoomsRootBreadcrumbs } = useRoomBreadcrumbs();
 

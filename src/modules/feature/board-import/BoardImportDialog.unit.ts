@@ -15,10 +15,15 @@ import { useBoardImportJob } from "@data-board-import";
 import { createTestingPinia } from "@pinia/testing";
 import { DOMWrapper, flushPromises, mount } from "@vue/test-utils";
 import { setActivePinia } from "pinia";
-import { nextTick, ref } from "vue";
+import { nextTick, reactive, ref } from "vue";
 import { VTextField } from "vuetify/components";
 
 vi.mock("@data-board-import");
+
+const mockRuntimeConfig = ref<Record<string, unknown>>({});
+vi.mock("@data-runtime-config", () => ({
+	useRuntimeConfigStore: () => reactive({ runtimeConfig: mockRuntimeConfig }),
+}));
 
 describe("@feature-board-import/BoardImportDialog", () => {
 	let wrapper: ReturnType<typeof mount>;
@@ -37,7 +42,9 @@ describe("@feature-board-import/BoardImportDialog", () => {
 		hasError?: boolean;
 		errorMessages?: string[];
 		errorType?: string;
+		runtimeConfig?: Record<string, unknown>;
 	}) => {
+		mockRuntimeConfig.value = options?.runtimeConfig ?? {};
 		const hasError = ref(options?.hasError ?? false);
 		const errorType = ref(options?.errorType);
 		const boardImportJob = mockComposable(useBoardImportJob, {
@@ -334,6 +341,64 @@ describe("@feature-board-import/BoardImportDialog", () => {
 			await wrapper.findComponent(VTextField).setValue("");
 
 			expect(getElement("board-import-source-detected")?.textContent?.trim()).toBe("");
+		});
+	});
+
+	describe("when a source is switched off", () => {
+		it("should offer only the other sources", () => {
+			setup({ runtimeConfig: { BOARD_IMPORT_PADLET_ENABLED: false } });
+
+			expect(getElement("board-import-source-padlet")).toBeNull();
+			expect(getElement("board-import-source-edumaps")).not.toBeNull();
+			expect(getElement("board-import-source-taskcards")).not.toBeNull();
+		});
+
+		it("should select the first other source when TaskCards is switched off", () => {
+			const { getSelectedSource } = setup({ runtimeConfig: { BOARD_IMPORT_TASKCARDS_ENABLED: false } });
+
+			expect(getSelectedSource()).toBe(BoardImportSource.EDUMAPS);
+		});
+
+		it("should select another source when the selected source is switched off later", async () => {
+			const { getSelectedSource } = setup();
+
+			mockRuntimeConfig.value = { BOARD_IMPORT_TASKCARDS_ENABLED: false };
+			await nextTick();
+
+			expect(getSelectedSource()).toBe(BoardImportSource.EDUMAPS);
+		});
+
+		it("should show an error and not select the source for a link of this source", async () => {
+			const { wrapper, getSelectedSource } = setup({ runtimeConfig: { BOARD_IMPORT_PADLET_ENABLED: false } });
+			const link = "https://padlet.com/user/board-1";
+
+			await wrapper.findComponent(VTextField).setValue(link);
+
+			expect(getSelectedSource()).toBe(BoardImportSource.TASKCARDS);
+			expect(wrapper.findComponent(VTextField).props("modelValue")).toBe(link);
+			expect(wrapper.findComponent(VTextField).props("errorMessages")).toEqual([
+				"feature-board-import.dialog.linkRejected.sourceDisabled",
+			]);
+			expect(getElement("board-import-source-detected")?.textContent?.trim()).toBe("");
+		});
+
+		it("should disable the start button for a link of this source", async () => {
+			const { wrapper } = setup({ runtimeConfig: { BOARD_IMPORT_PADLET_ENABLED: false } });
+
+			await wrapper.findComponent(VTextField).setValue("https://padlet.com/user/board-1");
+
+			const startButton = wrapper.findComponent("[data-testid='board-import-dialog-confirm']");
+			expect(startButton.attributes("disabled")).toBeDefined();
+		});
+
+		it("should keep the link field for an Edumaps link when Edumaps is switched off", async () => {
+			const { wrapper, getSelectedSource } = setup({ runtimeConfig: { BOARD_IMPORT_EDUMAPS_ENABLED: false } });
+
+			await wrapper.findComponent(VTextField).setValue("https://www.edumaps.de/1/2/abc");
+			await nextTick();
+
+			expect(getSelectedSource()).toBe(BoardImportSource.TASKCARDS);
+			expect(wrapper.findComponent(VTextField).exists()).toBe(true);
 		});
 	});
 
