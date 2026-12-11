@@ -16,12 +16,23 @@ const MAX_JOBS = 20;
 export const isBoardImportJobOpen = (job: BoardImportJobResponse): boolean =>
 	job.status === BoardImportJobStatus.WAITING || job.status === BoardImportJobStatus.RUNNING;
 
+// The same ids give the same array, so that what depends on the ids does not change at each poll.
+const keepUnchangedIds = (ids: string[], previousIds?: string[]): string[] => {
+	const isUnchanged =
+		previousIds !== undefined &&
+		previousIds.length === ids.length &&
+		ids.every((id, index) => id === previousIds[index]);
+
+	return isUnchanged ? previousIds : ids;
+};
+
 export const useBoardImportJobsStore = defineStore("boardImportJobsStore", () => {
 	const boardImportApi = BoardImportApiFactory(undefined, "/v3", $axios);
 
 	const jobs = ref<BoardImportJobResponse[]>([]);
 	const hasFetchError = ref(false);
 	const failureDetailsJob = ref<BoardImportJobResponse>();
+	const reportJob = ref<BoardImportJobResponse>();
 	const jobEnded = createEventHook<BoardImportJobResponse>();
 
 	let target: { type: BoardImportTargetType; id: string } | undefined;
@@ -34,16 +45,19 @@ export const useBoardImportJobsStore = defineStore("boardImportJobsStore", () =>
 	const tileJobs = computed(() =>
 		jobs.value.filter((job) => isBoardImportJobOpen(job) || job.status === BoardImportJobStatus.FAILED)
 	);
-	// The same ids give the same array, so that a list of boards that this filters does not change at each poll.
-	const tileBoardIds = computed<string[]>((previousIds) => {
-		const ids = tileJobs.value.flatMap((job) => (job.boardId ? [job.boardId] : []));
-		const isUnchanged =
-			previousIds !== undefined &&
-			previousIds.length === ids.length &&
-			ids.every((id, index) => id === previousIds[index]);
-
-		return isUnchanged ? previousIds : ids;
-	});
+	const tileBoardIds = computed<string[]>((previousIds) =>
+		keepUnchangedIds(
+			tileJobs.value.flatMap((job) => (job.boardId ? [job.boardId] : [])),
+			previousIds
+		)
+	);
+	// A finished job is the report of its board.
+	const reportBoardIds = computed<string[]>((previousIds) =>
+		keepUnchangedIds(
+			jobs.value.flatMap((job) => (job.status === BoardImportJobStatus.FINISHED && job.boardId ? [job.boardId] : [])),
+			previousIds
+		)
+	);
 
 	const setJobs = (fetchedJobs: BoardImportJobResponse[]): void => {
 		const openJobIds = new Set(openJobs.value.map((job) => job.id));
@@ -89,6 +103,7 @@ export const useBoardImportJobsStore = defineStore("boardImportJobsStore", () =>
 		jobs.value = [];
 		hasFetchError.value = false;
 		failureDetailsJob.value = undefined;
+		reportJob.value = undefined;
 	};
 
 	const watchTarget = (type: BoardImportTargetType, id: string): void => {
@@ -125,6 +140,19 @@ export const useBoardImportJobsStore = defineStore("boardImportJobsStore", () =>
 		failureDetailsJob.value = undefined;
 	};
 
+	const showReport = (job: BoardImportJobResponse): void => {
+		reportJob.value = job;
+	};
+
+	// The jobs are sorted with the newest first, so a board gets the report of its newest import.
+	const showReportOfBoard = (boardId: string): void => {
+		reportJob.value = jobs.value.find((job) => job.status === BoardImportJobStatus.FINISHED && job.boardId === boardId);
+	};
+
+	const closeReport = (): void => {
+		reportJob.value = undefined;
+	};
+
 	return {
 		jobs,
 		openJobs,
@@ -132,12 +160,17 @@ export const useBoardImportJobsStore = defineStore("boardImportJobsStore", () =>
 		tileBoardIds,
 		hasFetchError,
 		failureDetailsJob,
+		reportJob,
+		reportBoardIds,
 		watchTarget,
 		unwatchTarget,
 		addJob,
 		hideJob,
 		showFailureDetails,
 		closeFailureDetails,
+		showReport,
+		showReportOfBoard,
+		closeReport,
 		onJobEnded: jobEnded.on,
 	};
 });

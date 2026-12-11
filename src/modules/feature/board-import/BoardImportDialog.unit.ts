@@ -1,17 +1,15 @@
 import { BoardImportSource } from "./board-import-source";
 import BoardImportDialog from "./BoardImportDialog.vue";
 import BoardImportFileArea from "./BoardImportFileArea.vue";
-import { boardImportJobResponseFactory, mockComposable } from "@@/tests/test-utils";
+import { boardImportJobResponseFactory, mockComposable, mockedPiniaStoreTyping } from "@@/tests/test-utils";
 import { createTestingI18n, createTestingVuetify } from "@@/tests/test-utils/setup";
 import {
 	BoardImportJobFailureReason,
 	BoardImportJobResponse,
 	BoardImportJobStatus,
-	BoardImportNoteResponse,
-	BoardImportNoteType,
 	BoardImportTargetType,
 } from "@api-board-import";
-import { useBoardImportJob } from "@data-board-import";
+import { useBoardImportJob, useBoardImportJobsStore } from "@data-board-import";
 import { createTestingPinia } from "@pinia/testing";
 import { DOMWrapper, flushPromises, mount } from "@vue/test-utils";
 import { setActivePinia } from "pinia";
@@ -717,11 +715,11 @@ describe("@feature-board-import/BoardImportDialog", () => {
 	});
 
 	describe("when the import is running", () => {
-		it("should show no failure and no notes", () => {
+		it("should show no failure and no result", () => {
 			setup({ job: boardImportJobResponseFactory.build({ status: BoardImportJobStatus.RUNNING }) });
 
 			expect(document.querySelector("[data-testid='board-import-failure']")).toBeNull();
-			expect(document.querySelector("[data-testid='board-import-notes']")).toBeNull();
+			expect(document.querySelector("[data-testid='board-import-show-result']")).toBeNull();
 		});
 	});
 
@@ -734,39 +732,27 @@ describe("@feature-board-import/BoardImportDialog", () => {
 			);
 		});
 
-		const setupFinished = (notes: BoardImportNoteResponse[]) => {
-			setup({ job: boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FINISHED, notes }) });
-			const noteTexts = [...document.querySelectorAll("[data-testid='board-import-note']")].map((note) =>
-				note.textContent?.trim()
-			);
+		const setupFinished = () => {
+			const job = boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FINISHED });
+			setup({ job });
+			const boardImportJobsStore = mockedPiniaStoreTyping(useBoardImportJobsStore);
+			const showResultButton = getElement("board-import-show-result");
 
-			return { noteTexts };
+			return { job, boardImportJobsStore, showResultButton };
 		};
 
-		it("should show that there are no notes when the job has none", () => {
-			const { noteTexts } = setupFinished([]);
+		it("should open the report of the job and close when the user wants to see the result", async () => {
+			const { job, boardImportJobsStore, showResultButton } = setupFinished();
 
-			expect(noteTexts).toEqual([]);
-			expect(document.querySelector("[data-testid='board-import-no-notes']")).not.toBeNull();
-		});
+			showResultButton?.dispatchEvent(new Event("click"));
+			await nextTick();
 
-		it("should show one entry for each note", () => {
-			const { noteTexts } = setupFinished([
-				{ type: BoardImportNoteType.BOARD_TITLE_SHORTENED },
-				{ type: BoardImportNoteType.BOARD_DESCRIPTION_LEFT_OUT },
-				{ type: BoardImportNoteType.ELEMENT_LEFT_OUT, sectionTitle: "Section", cardTitle: "Card", elementType: "link" },
-			]);
-
-			expect(noteTexts).toEqual([
-				"feature-board-import.dialog.notes.boardTitleShortened",
-				"feature-board-import.dialog.notes.boardDescriptionLeftOut",
-				"feature-board-import.dialog.notes.elementLeftOut",
-			]);
-			expect(document.querySelector("[data-testid='board-import-no-notes']")).toBeNull();
+			expect(boardImportJobsStore.showReport).toHaveBeenCalledWith(job);
+			expect(wrapper.emitted("update:modelValue")?.at(-1)).toEqual([false]);
 		});
 
 		it("should show no failure", () => {
-			setupFinished([]);
+			setupFinished();
 
 			expect(document.querySelector("[data-testid='board-import-failure']")).toBeNull();
 		});
@@ -786,10 +772,10 @@ describe("@feature-board-import/BoardImportDialog", () => {
 			expect(failureText).toBe("feature-board-import.dialog.failure.sourceNotReadable");
 		});
 
-		it("should show no notes", () => {
+		it("should show no result", () => {
 			setupFailed();
 
-			expect(document.querySelector("[data-testid='board-import-notes']")).toBeNull();
+			expect(document.querySelector("[data-testid='board-import-show-result']")).toBeNull();
 		});
 	});
 

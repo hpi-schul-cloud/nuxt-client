@@ -319,6 +319,64 @@ describe("useBoardImportJobsStore", () => {
 		});
 	});
 
+	describe("reportBoardIds", () => {
+		it("should give the boards of the finished jobs", async () => {
+			const finishedJob = boardImportJobResponseFactory.build({
+				status: BoardImportJobStatus.FINISHED,
+				boardId: "board",
+			});
+			const failedJob = boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FAILED, boardId: "failed" });
+			const { store } = await setupWatchedTarget([finishedJob, failedJob]);
+
+			expect(store.reportBoardIds).toEqual(["board"]);
+		});
+	});
+
+	describe("showReportOfBoard", () => {
+		it("should show the report of the newest finished job of the board", async () => {
+			const [newestJob, olderJob] = boardImportJobResponseFactory.buildList(2, {
+				status: BoardImportJobStatus.FINISHED,
+				boardId: "board",
+			});
+			const { store } = await setupWatchedTarget([newestJob, olderJob]);
+
+			store.showReportOfBoard("board");
+
+			expect(store.reportJob).toEqual(newestJob);
+		});
+
+		it("should show no report for a board without a finished job", async () => {
+			const failedJob = boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FAILED, boardId: "failed" });
+			const { store } = await setupWatchedTarget([failedJob]);
+
+			store.showReportOfBoard("failed");
+
+			expect(store.reportJob).toBeUndefined();
+		});
+	});
+
+	describe("showReport and closeReport", () => {
+		it("should set and remove the job whose report shows", () => {
+			const { store } = setup();
+			const job = boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FINISHED });
+
+			store.showReport(job);
+			expect(store.reportJob).toEqual(job);
+
+			store.closeReport();
+			expect(store.reportJob).toBeUndefined();
+		});
+
+		it("should remove the job whose report shows when the target changes", () => {
+			const { store } = setup();
+			store.showReport(boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FINISHED }));
+
+			store.watchTarget(targetType, "other-room-id");
+
+			expect(store.reportJob).toBeUndefined();
+		});
+	});
+
 	describe("onJobEnded", () => {
 		it.each([BoardImportJobStatus.FINISHED, BoardImportJobStatus.FAILED])(
 			"should call the listener once when a running job gets the status %s",

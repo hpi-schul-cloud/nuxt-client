@@ -1,8 +1,14 @@
 import RoomBoardGridItem from "./RoomBoardGridItem.vue";
 import { BoardLayout } from "@/types/board/Board";
 import { RoomBoardItem } from "@/types/room/Room";
+import { boardImportJobResponseFactory, mockedPiniaStoreTyping } from "@@/tests/test-utils";
 import { createTestingI18n, createTestingVuetify } from "@@/tests/test-utils/setup";
+import { BoardImportJobResponse, BoardImportJobStatus } from "@api-board-import";
+import { useBoardImportJobsStore } from "@data-board-import";
+import { createTestingPinia } from "@pinia/testing";
+import { KebabMenuAction } from "@ui-kebab-menu";
 import { mount } from "@vue/test-utils";
+import { setActivePinia } from "pinia";
 import { ComponentProps } from "vue-component-type-helpers";
 
 const mockBoard: RoomBoardItem = {
@@ -16,7 +22,16 @@ const mockBoard: RoomBoardItem = {
 };
 
 describe("@feature-room/RoomBoardGridItem", () => {
-	const setup = (props: ComponentProps<typeof RoomBoardGridItem> = { board: mockBoard, index: 0, roomId: "Mathe" }) => {
+	beforeEach(() => {
+		setActivePinia(createTestingPinia());
+	});
+
+	const setup = (
+		props: ComponentProps<typeof RoomBoardGridItem> = { board: mockBoard, index: 0, roomId: "Mathe" },
+		importReportJob?: BoardImportJobResponse
+	) => {
+		const boardImportJobsStore = mockedPiniaStoreTyping(useBoardImportJobsStore);
+		boardImportJobsStore.jobs = importReportJob ? [importReportJob] : [];
 		const wrapper = mount(RoomBoardGridItem, {
 			global: {
 				plugins: [createTestingVuetify(), createTestingI18n()],
@@ -25,7 +40,7 @@ describe("@feature-room/RoomBoardGridItem", () => {
 			props,
 		});
 
-		return { wrapper };
+		return { wrapper, boardImportJobsStore };
 	};
 
 	describe("title", () => {
@@ -72,6 +87,31 @@ describe("@feature-room/RoomBoardGridItem", () => {
 			const { wrapper } = setup({ board, index: 0, roomId: "Mathe" });
 
 			expect(wrapper.find("[data-testid='board-dot-menu-0']").exists()).toBe(true);
+		});
+	});
+
+	describe("when the user has an import report for the board", () => {
+		const setupWithReport = async () => {
+			const job = boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FINISHED, boardId: mockBoard.id });
+			const result = setup({ board: mockBoard, index: 0, roomId: "Mathe" }, job);
+			await result.wrapper.get("[data-testid='board-dot-menu-0']").trigger("click");
+			const reportAction = result.wrapper.findComponent(KebabMenuAction);
+
+			return { ...result, job, reportAction };
+		};
+
+		it("should render the menu with the action for the report, also without allowed operations", async () => {
+			const { reportAction } = await setupWithReport();
+
+			expect(reportAction.text()).toBe("feature-board-import.report.show");
+		});
+
+		it("should show the report when the user selects the action", async () => {
+			const { reportAction, boardImportJobsStore } = await setupWithReport();
+
+			await reportAction.trigger("click");
+
+			expect(boardImportJobsStore.showReportOfBoard).toHaveBeenCalledWith(mockBoard.id);
 		});
 	});
 });

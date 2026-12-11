@@ -1,0 +1,278 @@
+<template>
+	<SvsDialog
+		:model-value="job !== undefined"
+		:title="title"
+		data-testid="board-import-report-dialog"
+		:max-width="880"
+		is-open-state-managed-externally
+		@cancel="boardImportJobsStore.closeReport()"
+	>
+		<template #content>
+			<div v-if="shownJob && report" class="d-flex flex-column ga-4">
+				<p class="text-body-2 opacity-80 ma-0" data-testid="board-import-report-meta">
+					{{ t("feature-board-import.report.meta", { source: sourceLabel, date: importDate, time: importTime }) }}
+					{{ t("feature-board-import.report.availableUntil", { date: availableUntil }) }}
+					{{ t("feature-board-import.report.onlyYou") }}
+				</p>
+
+				<component :is="summary.alert" data-testid="board-import-report-summary" :data-summary="summary.name">
+					<strong>{{ t(`feature-board-import.report.summary.${summary.name}.title`) }}</strong>
+					{{ t(`feature-board-import.report.summary.${summary.name}.text`) }}
+				</component>
+
+				<div class="report-counts">
+					<div
+						v-for="count in counts"
+						:key="count.name"
+						class="bg-surface-light rounded pa-4"
+						:data-testid="`board-import-report-count-${count.name}`"
+					>
+						<div class="text-h4 font-weight-bold">{{ count.value }}</div>
+						<div class="d-flex align-center ga-1">
+							<VIcon size="20" :icon="count.icon" />
+							{{ t(`feature-board-import.report.result.${count.name}`) }}
+						</div>
+					</div>
+				</div>
+
+				<div v-if="checkItems.length" class="bg-surface-light rounded pa-4" data-testid="board-import-report-check">
+					<div class="font-weight-bold">{{ t("feature-board-import.report.check.title") }}</div>
+					<ul class="pl-6">
+						<li v-for="(item, index) in checkItems" :key="index" data-testid="board-import-report-check-item">
+							{{ item }}
+						</li>
+					</ul>
+				</div>
+
+				<div v-if="generalMessages.length" data-testid="board-import-report-general">
+					<h3 class="text-h6 mt-0 mb-1">{{ t("feature-board-import.report.general.title") }}</h3>
+					<ul class="pl-6">
+						<li v-for="(message, index) in generalMessages" :key="index" data-testid="board-import-report-general-note">
+							{{ message }}
+						</li>
+					</ul>
+				</div>
+
+				<div v-if="report.rows.length">
+					<h3 :id="tableTitleId" class="text-h6 mt-0 mb-1">{{ t("feature-board-import.report.table.title") }}</h3>
+					<VChipGroup
+						v-model="filter"
+						mandatory
+						selected-class="text-primary"
+						:aria-label="t('feature-board-import.report.filter.label')"
+						data-testid="board-import-report-filter"
+					>
+						<VChip
+							v-for="option in filterOptions"
+							:key="option.value"
+							:value="option.value"
+							filter
+							variant="outlined"
+							:data-testid="`board-import-report-filter-${option.value}`"
+						>
+							{{ t(`feature-board-import.report.filter.${option.value}`, { count: option.count }) }}
+						</VChip>
+					</VChipGroup>
+					<VTable class="mt-2" :aria-labelledby="tableTitleId" data-testid="board-import-report-table">
+						<thead>
+							<tr>
+								<th scope="col">{{ t("feature-board-import.report.table.section") }}</th>
+								<th scope="col">{{ t("feature-board-import.report.table.card") }}</th>
+								<th scope="col">{{ t("feature-board-import.report.table.result") }}</th>
+								<th scope="col">{{ t("feature-board-import.report.table.note") }}</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr
+								v-for="(row, index) in filteredRows"
+								:key="index"
+								class="report-row"
+								data-testid="board-import-report-row"
+								:data-result="row.result"
+							>
+								<td class="text-break">{{ row.sectionTitle || withoutTitle }}</td>
+								<td class="text-break">{{ row.cardTitle || withoutTitle }}</td>
+								<td>
+									<VChip
+										size="small"
+										variant="tonal"
+										:color="row.result === BoardImportReportResult.MISSING ? 'warning' : 'info'"
+										:prepend-icon="resultIcons[row.result]"
+									>
+										<span class="report-chip-text">{{ t(`feature-board-import.report.result.${row.result}`) }}</span>
+									</VChip>
+								</td>
+								<td>
+									<div v-for="(message, noteIndex) in row.messages" :key="noteIndex">{{ message }}</div>
+								</td>
+							</tr>
+						</tbody>
+					</VTable>
+					<p class="text-body-2 opacity-80 mt-2 mb-0">{{ t("feature-board-import.report.footer") }}</p>
+				</div>
+				<p v-else-if="report.counts.complete" class="ma-0" data-testid="board-import-report-no-rows">
+					{{ t("feature-board-import.report.noRows", { count: report.counts.complete }) }}
+				</p>
+			</div>
+		</template>
+		<template #actions>
+			<SvsDialogBtnCancel
+				text-lang-key="common.labels.close"
+				data-testid="board-import-report-close"
+				@click="boardImportJobsStore.closeReport()"
+			/>
+			<VBtn
+				v-if="shownJob?.sourceLink"
+				variant="text"
+				:href="shownJob.sourceLink"
+				target="_blank"
+				rel="noopener noreferrer"
+				:prepend-icon="mdiOpenInNew"
+				data-testid="board-import-report-open-original"
+			>
+				{{ t("feature-board-import.report.openOriginal", { source: sourceLabel }) }}
+			</VBtn>
+			<SvsDialogBtnConfirm
+				v-if="shownJob?.boardId"
+				text-lang-key="feature-board-import.report.openBoard"
+				data-testid="board-import-report-open-board"
+				@click="onOpenBoard"
+			/>
+		</template>
+	</SvsDialog>
+</template>
+
+<script setup lang="ts">
+import { useBoardImportMessages } from "./board-import-messages.composable";
+import { BoardImportReportResult, getBoardImportNoteResult, getBoardImportReport } from "./board-import-report";
+import { formatUtc } from "@/utils/date-time.utils";
+import { useUid } from "@/utils/uid";
+import { BoardImportJobResponse } from "@api-board-import";
+import { useBoardImportJobsStore } from "@data-board-import";
+import { mdiCheck, mdiMinus, mdiOpenInNew, mdiPencilOutline } from "@icons/material";
+import { InfoAlert, SuccessAlert, WarningAlert } from "@ui-alert";
+import { SvsDialog, SvsDialogBtnCancel, SvsDialogBtnConfirm } from "@ui-dialog";
+import { storeToRefs } from "pinia";
+import { computed, ref, watch } from "vue";
+import { useI18n } from "vue-i18n";
+import { useRouter } from "vue-router";
+
+const MAX_CHECK_ITEMS = 3;
+
+type Filter = "all" | BoardImportReportResult;
+
+const { t } = useI18n();
+const router = useRouter();
+const { uid } = useUid();
+const { getJobTitle, getNoteMessage, getSourceLabel } = useBoardImportMessages();
+const boardImportJobsStore = useBoardImportJobsStore();
+const { reportJob: job } = storeToRefs(boardImportJobsStore);
+
+const tableTitleId = `board-import-report-${uid}-table-title`;
+const filter = ref<Filter>("all");
+
+// The dialog keeps the content of the last job while it closes.
+const shownJob = ref<BoardImportJobResponse>();
+watch(
+	job,
+	(newJob) => {
+		if (newJob) {
+			shownJob.value = newJob;
+			filter.value = "all";
+		}
+	},
+	{ immediate: true }
+);
+
+const report = computed(() => (shownJob.value ? getBoardImportReport(shownJob.value) : undefined));
+const withoutTitle = computed(() => t("feature-board-import.dialog.notes.withoutTitle"));
+
+const title = computed(() =>
+	shownJob.value ? t("feature-board-import.report.title", { title: getJobTitle(shownJob.value) }) : ""
+);
+const sourceLabel = computed(() => getSourceLabel(shownJob.value?.sourceType ?? ""));
+const importedAt = computed(() => shownJob.value?.endedAt ?? shownJob.value?.createdAt);
+const importDate = computed(() => formatUtc(importedAt.value, "date"));
+const importTime = computed(() => formatUtc(importedAt.value, "time"));
+const availableUntil = computed(() => formatUtc(shownJob.value?.expiresAt, "date"));
+
+const summary = computed(() => {
+	if (!shownJob.value?.notes.length) return { name: "complete", alert: SuccessAlert };
+	if (report.value?.hasMissingContent) return { name: "missing", alert: WarningAlert };
+
+	return { name: "adjusted", alert: InfoAlert };
+});
+
+const resultIcons: Record<BoardImportReportResult, string> = {
+	[BoardImportReportResult.ADJUSTED]: mdiPencilOutline,
+	[BoardImportReportResult.MISSING]: mdiMinus,
+};
+
+const counts = computed(() => {
+	const { complete = 0, adjusted = 0, missing = 0 } = report.value?.counts ?? {};
+
+	return [
+		{ name: "complete", value: complete, icon: mdiCheck },
+		{ name: BoardImportReportResult.ADJUSTED, value: adjusted, icon: resultIcons.adjusted },
+		{ name: BoardImportReportResult.MISSING, value: missing, icon: resultIcons.missing },
+	];
+});
+
+const rows = computed(() =>
+	(report.value?.rows ?? []).map((row) => ({ ...row, messages: row.notes.map(getNoteMessage) }))
+);
+const filteredRows = computed(() => rows.value.filter((row) => filter.value === "all" || row.result === filter.value));
+
+const filterOptions = computed(() => {
+	const { adjusted = 0, missing = 0 } = report.value?.counts ?? {};
+	const options: { value: Filter; count: number }[] = [
+		{ value: "all", count: rows.value.length },
+		{ value: BoardImportReportResult.ADJUSTED, count: adjusted },
+		{ value: BoardImportReportResult.MISSING, count: missing },
+	];
+
+	return options.filter((option) => option.value === "all" || option.count > 0);
+});
+
+const checkItems = computed(() => {
+	const cardNotes = (report.value?.rows ?? []).flatMap((row) =>
+		row.notes.map((note) => ({ card: row.cardTitle || withoutTitle.value, note }))
+	);
+	const isMissing = (item: (typeof cardNotes)[number]): boolean =>
+		getBoardImportNoteResult(item.note) === BoardImportReportResult.MISSING;
+	const sortedNotes = [...cardNotes.filter(isMissing), ...cardNotes.filter((item) => !isMissing(item))];
+
+	return sortedNotes
+		.slice(0, MAX_CHECK_ITEMS)
+		.map(({ card, note }) => t("feature-board-import.report.check.item", { card, message: getNoteMessage(note) }));
+});
+
+const generalMessages = computed(() => (report.value?.generalNotes ?? []).map(getNoteMessage));
+
+const onOpenBoard = (): void => {
+	const boardId = shownJob.value?.boardId;
+	boardImportJobsStore.closeReport();
+	if (boardId) {
+		void router.push(`/boards/${boardId}`);
+	}
+};
+</script>
+
+<style scoped>
+.report-counts {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 16px;
+}
+
+.report-row td {
+	padding-top: 10px !important;
+	padding-bottom: 10px !important;
+	vertical-align: top;
+}
+
+/* The tonal chip takes its text color from the status color, which has too little contrast for text. */
+.report-chip-text {
+	color: rgba(var(--v-theme-on-surface));
+}
+</style>

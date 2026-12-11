@@ -64,7 +64,10 @@ const mockCourseData = {
 };
 
 describe("RoomBoardCard", () => {
-	const setup = (props: { boardData: BoardData; userRole: ImportUserResponseRoleNames }, options?: object) => {
+	const setup = (
+		props: { boardData: BoardData; userRole: ImportUserResponseRoleNames; hasImportReport?: boolean },
+		options?: object
+	) => {
 		const { router } = injectRouterMock(createRouterMock());
 		// Note: router has to be mocked before mounting the component
 
@@ -81,6 +84,7 @@ describe("RoomBoardCard", () => {
 				courseData: mockCourseData,
 				userRole: props.userRole,
 				boardCardIndex: 0,
+				hasImportReport: props.hasImportReport,
 			},
 			...options,
 		});
@@ -216,6 +220,27 @@ describe("RoomBoardCard", () => {
 
 					const menuItem = await getMenuItem(wrapper, "board-card-menu-action-remove-0");
 					expect(menuItem?.exists()).toBe(true);
+				});
+
+				describe("when the board has no import report", () => {
+					it("should not include the 'import report' item", async () => {
+						const { wrapper } = setupTeacherMenu();
+
+						const menuItem = await getMenuItem(wrapper, "board-card-menu-action-import-report-0");
+
+						expect(menuItem).toBeUndefined();
+					});
+				});
+
+				describe("when the board has an import report", () => {
+					it("should emit 'show-import-report' event when the item is clicked", async () => {
+						const { wrapper } = setup({ boardData: mockDraftBoardData, userRole, hasImportReport: true });
+
+						const menuItem = await getMenuItem(wrapper, "board-card-menu-action-import-report-0");
+						await menuItem?.trigger("click");
+
+						expect(wrapper.emitted("show-import-report")).toHaveLength(1);
+					});
 				});
 
 				describe("when 'copy' item is clicked", () => {

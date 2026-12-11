@@ -41,6 +41,18 @@ export interface BoardImportJobResponse {
      */
     'createdAt': string;
     /**
+     * The time when the job got its end status. Only a job with an end status has it.
+     */
+    'endedAt'?: string;
+    /**
+     * The time until which the job exists. After this time, the server deletes the job.
+     */
+    'expiresAt': string;
+    /**
+     * The share link of the board in the source. Only a job of a source with a link has it.
+     */
+    'sourceLink'?: string;
+    /**
      * The title of the board. A job has no title before the import has read the source.
      */
     'title'?: string;

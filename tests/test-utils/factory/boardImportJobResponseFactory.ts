@@ -6,5 +6,6 @@ export const boardImportJobResponseFactory = Factory.define<BoardImportJobRespon
 	status: BoardImportJobStatus.WAITING,
 	sourceType: "taskcards",
 	createdAt: new Date().toISOString(),
+	expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
 	notes: [],
 }));
