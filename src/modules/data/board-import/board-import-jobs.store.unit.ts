@@ -188,8 +188,8 @@ describe("useBoardImportJobsStore", () => {
 		});
 	});
 
-	describe("openJobs and openBoardIds", () => {
-		it("should contain only the jobs that are waiting or running, and their boards", async () => {
+	describe("openJobs, tileJobs and tileBoardIds", () => {
+		it("should have a tile for the jobs that are waiting, running or failed, and hide their boards", async () => {
 			const waitingJob = boardImportJobResponseFactory.build({ status: BoardImportJobStatus.WAITING });
 			const runningJob = boardImportJobResponseFactory.build({
 				status: BoardImportJobStatus.RUNNING,
@@ -200,21 +200,90 @@ describe("useBoardImportJobsStore", () => {
 				boardId: "finished-board-id",
 			});
 
-			const { store } = await setupWatchedTarget([waitingJob, runningJob, finishedJob]);
+			const failedJob = boardImportJobResponseFactory.build({
+				status: BoardImportJobStatus.FAILED,
+				boardId: "failed-board-id",
+			});
+
+			const { store } = await setupWatchedTarget([waitingJob, runningJob, finishedJob, failedJob]);
 
 			expect(store.openJobs).toEqual([waitingJob, runningJob]);
-			expect(store.openBoardIds).toEqual(["running-board-id"]);
+			expect(store.tileJobs).toEqual([waitingJob, runningJob, failedJob]);
+			expect(store.tileBoardIds).toEqual(["running-board-id", "failed-board-id"]);
 		});
 
 		it("should keep the same boards when a poll gives the same boards", async () => {
 			const job = boardImportJobResponseFactory.build({ status: BoardImportJobStatus.RUNNING, boardId: "board-id" });
 			const { store } = await setupWatchedTarget([job]);
-			const openBoardIds = store.openBoardIds;
+			const tileBoardIds = store.tileBoardIds;
 			boardImportApi.boardImportControllerGetJobs.mockImplementation(async () => mockJobsResponse([{ ...job }]));
 
 			await vi.advanceTimersByTimeAsync(2000);
 
-			expect(store.openBoardIds).toBe(openBoardIds);
+			expect(store.tileBoardIds).toBe(tileBoardIds);
+		});
+	});
+
+	describe("hideJob", () => {
+		const setupFailedJob = async () => {
+			const failedJob = boardImportJobResponseFactory.build({
+				status: BoardImportJobStatus.FAILED,
+				boardId: "failed-board-id",
+			});
+			const otherJob = boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FAILED });
+			const result = await setupWatchedTarget([failedJob, otherJob]);
+
+			return { ...result, failedJob, otherJob };
+		};
+
+		it("should hide the job in the server", async () => {
+			const { store, failedJob } = await setupFailedJob();
+			boardImportApi.boardImportControllerHideJob.mockResolvedValue(mockApiResponse({ data: undefined }));
+
+			await store.hideJob(failedJob.id);
+
+			expect(boardImportApi.boardImportControllerHideJob).toHaveBeenCalledWith(failedJob.id);
+		});
+
+		it("should remove the job, so that its tile goes and its board shows", async () => {
+			const { store, failedJob, otherJob } = await setupFailedJob();
+			boardImportApi.boardImportControllerHideJob.mockResolvedValue(mockApiResponse({ data: undefined }));
+
+			await store.hideJob(failedJob.id);
+
+			expect(store.tileJobs).toEqual([otherJob]);
+			expect(store.tileBoardIds).toEqual([]);
+		});
+
+		it("should keep the job and pass the error when the server rejects", async () => {
+			const { store, failedJob, otherJob } = await setupFailedJob();
+			boardImportApi.boardImportControllerHideJob.mockRejectedValue(new Error("rejected"));
+
+			await expect(store.hideJob(failedJob.id)).rejects.toThrow("rejected");
+
+			expect(store.tileJobs).toEqual([failedJob, otherJob]);
+		});
+	});
+
+	describe("showFailureDetails and closeFailureDetails", () => {
+		it("should set and remove the job whose details show", () => {
+			const { store } = setup();
+			const job = boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FAILED });
+
+			store.showFailureDetails(job);
+			expect(store.failureDetailsJob).toEqual(job);
+
+			store.closeFailureDetails();
+			expect(store.failureDetailsJob).toBeUndefined();
+		});
+
+		it("should remove the job whose details show when the target changes", () => {
+			const { store } = setup();
+			store.showFailureDetails(boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FAILED }));
+
+			store.watchTarget(targetType, "other-room-id");
+
+			expect(store.failureDetailsJob).toBeUndefined();
 		});
 	});
 

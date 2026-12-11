@@ -1,0 +1,108 @@
+import BoardImportFailureDialog from "./BoardImportFailureDialog.vue";
+import { boardImportJobResponseFactory, mockedPiniaStoreTyping } from "@@/tests/test-utils";
+import { createTestingI18n, createTestingVuetify } from "@@/tests/test-utils/setup";
+import { BoardImportJobFailureReason, BoardImportJobResponse, BoardImportJobStatus } from "@api-board-import";
+import { useBoardImportJobsStore } from "@data-board-import";
+import { createTestingPinia } from "@pinia/testing";
+import { SvsDialog } from "@ui-dialog";
+import { mount } from "@vue/test-utils";
+import { setActivePinia } from "pinia";
+import { nextTick } from "vue";
+
+describe("@feature-board-import/BoardImportFailureDialog", () => {
+	beforeEach(() => {
+		setActivePinia(createTestingPinia());
+	});
+
+	afterEach(() => {
+		document.body.innerHTML = "";
+	});
+
+	const getElement = (testId: string) => document.body.querySelector(`[data-testid='${testId}']`);
+
+	const setup = (job?: BoardImportJobResponse) => {
+		const boardImportJobsStore = mockedPiniaStoreTyping(useBoardImportJobsStore);
+		boardImportJobsStore.failureDetailsJob = job;
+		const wrapper = mount(BoardImportFailureDialog, {
+			attachTo: document.body,
+			global: { plugins: [createTestingVuetify(), createTestingI18n()] },
+		});
+
+		return { wrapper, boardImportJobsStore };
+	};
+
+	const buildFailedJob = (props: Partial<BoardImportJobResponse> = {}) =>
+		boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FAILED, title: "Board title", ...props });
+
+	describe("when no job is selected", () => {
+		it("should be closed", () => {
+			const { wrapper } = setup();
+
+			expect(wrapper.getComponent(SvsDialog).props("modelValue")).toBe(false);
+		});
+	});
+
+	describe("when a failed job is selected", () => {
+		it("should be open with the title of the board", () => {
+			const { wrapper } = setup(buildFailedJob());
+
+			expect(wrapper.getComponent(SvsDialog).props()).toMatchObject({ modelValue: true, title: "Board title" });
+		});
+
+		it("should show the text for the reason of the failure", () => {
+			setup(buildFailedJob({ failureReason: BoardImportJobFailureReason.SOURCE_NOT_READABLE }));
+
+			expect(getElement("board-import-failure-dialog-reason")?.textContent).toContain(
+				"feature-board-import.dialog.failure.sourceNotReadable"
+			);
+		});
+
+		it("should show the general text for a job without a reason", () => {
+			setup(buildFailedJob());
+
+			expect(getElement("board-import-failure-dialog-reason")?.textContent).toContain(
+				"feature-board-import.dialog.failure.unknown"
+			);
+		});
+
+		it("should say what happens to the original and to an incomplete board", () => {
+			setup(buildFailedJob());
+
+			expect(getElement("board-import-failure-dialog-hint")?.textContent).toContain(
+				"feature-board-import.failureDialog.hint"
+			);
+		});
+
+		it("should not show the id of the job", () => {
+			const job = buildFailedJob();
+			setup(job);
+
+			expect(document.body.textContent).not.toContain(job.id);
+		});
+
+		it("should offer only to close", () => {
+			setup(buildFailedJob());
+
+			expect(getElement("board-import-failure-dialog-cancel")?.textContent).toContain("common.labels.close");
+			expect(getElement("board-import-failure-dialog-confirm")).toBeNull();
+		});
+
+		it("should remove the selected job when the user closes the dialog", async () => {
+			const { wrapper, boardImportJobsStore } = setup(buildFailedJob());
+
+			wrapper.getComponent(SvsDialog).vm.$emit("cancel");
+			await nextTick();
+
+			expect(boardImportJobsStore.closeFailureDetails).toHaveBeenCalled();
+		});
+
+		it("should keep the title while it closes", async () => {
+			const { wrapper, boardImportJobsStore } = setup(buildFailedJob());
+
+			boardImportJobsStore.failureDetailsJob = undefined;
+			await nextTick();
+
+			expect(wrapper.getComponent(SvsDialog).props()).toMatchObject({ modelValue: false, title: "Board title" });
+		});
+	});
+});

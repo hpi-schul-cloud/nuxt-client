@@ -19,20 +19,31 @@ export const useBoardImportJobsOnPage = (options: {
 	const router = useRouter();
 	const { getJobTitle } = useBoardImportMessages();
 	const boardImportJobsStore = useBoardImportJobsStore();
-	const { openJobs, openBoardIds } = storeToRefs(boardImportJobsStore);
+	const { tileJobs, tileBoardIds } = storeToRefs(boardImportJobsStore);
+
+	const getNotificationAction = (job: BoardImportJobResponse): { text: string; handler: () => void } | undefined => {
+		const { boardId } = job;
+		if (job.status === BoardImportJobStatus.FAILED) {
+			return {
+				text: t("feature-board-import.job.details"),
+				handler: () => boardImportJobsStore.showFailureDetails(job),
+			};
+		}
+		if (boardId) {
+			return { text: t("pages.room.boardCard.label.openItem"), handler: () => void router.push(`/boards/${boardId}`) };
+		}
+
+		return undefined;
+	};
 
 	const notifyJobEnded = (job: BoardImportJobResponse): void => {
-		const { boardId } = job;
 		const isFinished = job.status === BoardImportJobStatus.FINISHED;
 
 		useNotificationStore().notify({
 			text: t(`feature-board-import.notification.${isFinished ? "finished" : "failed"}`, { title: getJobTitle(job) }),
 			status: isFinished ? "success" : "error",
 			duration: NOTIFICATION_DURATION_MS,
-			action:
-				isFinished && boardId
-					? { text: t("pages.room.boardCard.label.openItem"), handler: () => void router.push(`/boards/${boardId}`) }
-					: undefined,
+			action: getNotificationAction(job),
 		});
 	};
 
@@ -55,5 +66,5 @@ export const useBoardImportJobsOnPage = (options: {
 
 	onScopeDispose(() => boardImportJobsStore.unwatchTarget());
 
-	return { openJobs, openBoardIds };
+	return { tileJobs, tileBoardIds };
 };

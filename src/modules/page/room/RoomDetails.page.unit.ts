@@ -565,17 +565,18 @@ describe("@pages/RoomsDetails.page.vue", () => {
 			expect(boardImportJobsStore.watchTarget).toHaveBeenCalledWith(BoardImportTargetType.ROOM, room.id);
 		});
 
-		it("should show a tile for each import that is waiting or running, and no empty state", async () => {
+		it("should show a tile for each import that is waiting, running or failed, and no empty state", async () => {
 			const { wrapper, boardImportJobsStore } = setupImport();
 
 			boardImportJobsStore.jobs = [
 				boardImportJobResponseFactory.build({ status: BoardImportJobStatus.WAITING }),
 				boardImportJobResponseFactory.build({ status: BoardImportJobStatus.RUNNING }),
+				boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FAILED }),
 				boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FINISHED }),
 			];
 			await nextTick();
 
-			expect(wrapper.findAllComponents(BoardImportJobTile)).toHaveLength(2);
+			expect(wrapper.findAllComponents(BoardImportJobTile)).toHaveLength(3);
 			expect(wrapper.findComponent(EmptyState).exists()).toBe(false);
 		});
 
@@ -589,6 +590,33 @@ describe("@pages/RoomsDetails.page.vue", () => {
 			await nextTick();
 
 			expect(wrapper.getComponent(RoomBoardGrid).props("boards")).toEqual([board]);
+		});
+
+		it("should show the tile of a failed import in place of the board that the import created", async () => {
+			const [board, incompleteBoard] = roomBoardGridItemFactory.buildList(2, { isVisible: true });
+			const { wrapper, boardImportJobsStore } = setupImport([board, incompleteBoard]);
+
+			boardImportJobsStore.jobs = [
+				boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FAILED, boardId: incompleteBoard.id }),
+			];
+			await nextTick();
+
+			expect(wrapper.getComponent(RoomBoardGrid).props("boards")).toEqual([board]);
+		});
+
+		it("should show the board of a failed import again when the import is hidden", async () => {
+			const [board, incompleteBoard] = roomBoardGridItemFactory.buildList(2, { isVisible: true });
+			const { wrapper, boardImportJobsStore } = setupImport([board, incompleteBoard]);
+			boardImportJobsStore.jobs = [
+				boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FAILED, boardId: incompleteBoard.id }),
+			];
+			await nextTick();
+
+			boardImportJobsStore.jobs = [];
+			await nextTick();
+
+			expect(wrapper.getComponent(RoomBoardGrid).props("boards")).toEqual([board, incompleteBoard]);
+			expect(wrapper.findAllComponents(BoardImportJobTile)).toHaveLength(0);
 		});
 
 		it("should reload the boards when an import ends", async () => {
