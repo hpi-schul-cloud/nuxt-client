@@ -60,8 +60,6 @@ const boardNoteKeys: Partial<Record<BoardImportNoteType, string>> = {
 	[BoardImportNoteType.BOARD_DESCRIPTION_LEFT_OUT]: "feature-board-import.dialog.notes.boardDescriptionLeftOut",
 	[BoardImportNoteType.TEXT_FORMATTING_LOST]: "feature-board-import.dialog.notes.textFormattingLost",
 	[BoardImportNoteType.HIDDEN_CONTENT_VISIBLE]: "feature-board-import.dialog.notes.hiddenContentVisible",
-	[BoardImportNoteType.COMMENTS_AND_REACTIONS_LEFT_OUT]:
-		"feature-board-import.dialog.notes.commentsAndReactionsLeftOut",
 	[BoardImportNoteType.MAP_VIEW_LEFT_OUT]: "feature-board-import.dialog.notes.mapViewLeftOut",
 	[BoardImportNoteType.FREE_ARRANGEMENT_LEFT_OUT]: "feature-board-import.dialog.notes.freeArrangementLeftOut",
 	[BoardImportNoteType.CONNECTIONS_LEFT_OUT]: "feature-board-import.dialog.notes.connectionsLeftOut",

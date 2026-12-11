@@ -982,8 +982,6 @@ export default {
 		"Мітку картки не імпортовано (розділ: {section}, картка: {card})",
 	"feature-board-import.dialog.notes.cardReferenceSimplified":
 		"Посилання на іншу картку імпортовано як текст без посилання (розділ: {section}, картка: {card})",
-	"feature-board-import.dialog.notes.commentsAndReactionsLeftOut":
-		"Коментарі, реакції, оцінки та голосування на картках не імпортовано.",
 	"feature-board-import.dialog.notes.connectionsLeftOut": "Стрілки та підписи між картками не імпортовано.",
 	"feature-board-import.dialog.notes.element.h5p": "Інтерактивний вміст (H5P)",
 	"feature-board-import.dialog.notes.element.location": "Місце",

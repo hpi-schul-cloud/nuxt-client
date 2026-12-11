@@ -966,8 +966,6 @@ export default {
 		"The label of the card was not imported (section: {section}, card: {card})",
 	"feature-board-import.dialog.notes.cardReferenceSimplified":
 		"A reference to another card was imported as text without a link (section: {section}, card: {card})",
-	"feature-board-import.dialog.notes.commentsAndReactionsLeftOut":
-		"Comments, reactions, ratings and votes on the cards were not imported.",
 	"feature-board-import.dialog.notes.connectionsLeftOut": "Arrows and labels between the cards were not imported.",
 	"feature-board-import.dialog.notes.element.h5p": "Interactive content (H5P)",
 	"feature-board-import.dialog.notes.element.location": "Location",

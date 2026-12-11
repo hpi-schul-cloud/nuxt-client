@@ -30,7 +30,6 @@ export const BoardImportNoteType = {
     CARD_REFERENCE_SIMPLIFIED: 'card-reference-simplified',
     QR_CODE_SIMPLIFIED: 'qr-code-simplified',
     TEXT_MEDIA_LEFT_OUT: 'text-media-left-out',
-    COMMENTS_AND_REACTIONS_LEFT_OUT: 'comments-and-reactions-left-out',
     MAP_VIEW_LEFT_OUT: 'map-view-left-out',
     FREE_ARRANGEMENT_LEFT_OUT: 'free-arrangement-left-out',
     CONNECTIONS_LEFT_OUT: 'connections-left-out',

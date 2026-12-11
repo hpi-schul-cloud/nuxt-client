@@ -998,8 +998,6 @@ export default {
 		"Das Etikett der Karte wurde nicht übernommen (Abschnitt: {section}, Karte: {card})",
 	"feature-board-import.dialog.notes.cardReferenceSimplified":
 		"Ein Verweis auf eine andere Karte wurde als Text ohne Link übernommen (Abschnitt: {section}, Karte: {card})",
-	"feature-board-import.dialog.notes.commentsAndReactionsLeftOut":
-		"Kommentare, Reaktionen, Bewertungen und Abstimmungen an den Karten wurden nicht übernommen.",
 	"feature-board-import.dialog.notes.connectionsLeftOut":
 		"Pfeile und Beschriftungen zwischen den Karten wurden nicht übernommen.",
 	"feature-board-import.dialog.notes.element.h5p": "Interaktiver Inhalt (H5P)",

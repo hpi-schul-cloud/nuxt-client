@@ -989,8 +989,6 @@ export default {
 		"La etiqueta de la tarjeta no se ha importado (sección: {section}, tarjeta: {card})",
 	"feature-board-import.dialog.notes.cardReferenceSimplified":
 		"Una referencia a otra tarjeta se ha importado como texto sin enlace (sección: {section}, tarjeta: {card})",
-	"feature-board-import.dialog.notes.commentsAndReactionsLeftOut":
-		"Los comentarios, las reacciones, las valoraciones y las votaciones de las tarjetas no se han importado.",
 	"feature-board-import.dialog.notes.connectionsLeftOut":
 		"Las flechas y las etiquetas entre las tarjetas no se han importado.",
 	"feature-board-import.dialog.notes.element.h5p": "Contenido interactivo (H5P)",
