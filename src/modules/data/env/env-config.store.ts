@@ -85,7 +85,6 @@ export const defaultConfigEnvs: ConfigResponse = {
 	LICENSE_SUMMARY_URL: "",
 	ROOM_MEMBER_INFO_URL: "",
 	ROOM_MEMBER_ADD_EXTERNAL_PERSON_REQUIREMENTS_URL: "",
-	MIGRATION_WIZARD_DOCUMENTATION_LINK: undefined,
 };
 
 // Keys not listed in the defaults (e.g. removed flags sent by older servers) are not stored.
