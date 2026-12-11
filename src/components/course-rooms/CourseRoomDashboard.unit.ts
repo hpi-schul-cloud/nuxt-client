@@ -822,6 +822,30 @@ describe("CourseRoomDashboard.vue", () => {
 		});
 	});
 
+	describe("Import report of a board", () => {
+		it("should tell the board card that the board has no report when the user has no finished import", () => {
+			const { wrapper } = setup();
+
+			expect(wrapper.findComponent({ name: "RoomBoardCard" }).props("hasImportReport")).toBe(false);
+		});
+
+		it("should show the report of the finished import of the board", () => {
+			const job = boardImportJobResponseFactory.build({
+				status: BoardImportJobStatus.FINISHED,
+				boardId: importingBoardId,
+			});
+			const boardImportJobsStore = mockedPiniaStoreTyping(useBoardImportJobsStore);
+			boardImportJobsStore.jobs = [job];
+			const { wrapper } = setup();
+
+			const boardCard = wrapper.findComponent({ name: "RoomBoardCard" });
+			boardCard.vm.$emit("show-import-report");
+
+			expect(boardCard.props("hasImportReport")).toBe(true);
+			expect(boardImportJobsStore.reportJob).toEqual(job);
+		});
+	});
+
 	describe("Card visibility updates", () => {
 		it("should call publishCard when task card emits update-visibility", async () => {
 			const { wrapper, courseRoomDetailsStore } = setup();

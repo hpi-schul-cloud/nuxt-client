@@ -61,6 +61,42 @@ describe("useBoardImportJobsStore", () => {
 			expect(store.jobs).toEqual(jobs);
 		});
 
+		describe("when the target has more jobs than one page", () => {
+			const setupPages = async () => {
+				const firstPage = boardImportJobResponseFactory.buildList(2, { status: BoardImportJobStatus.FINISHED });
+				const secondPage = boardImportJobResponseFactory.buildList(1, { status: BoardImportJobStatus.FINISHED });
+				const { store } = setup();
+				boardImportApi.boardImportControllerGetJobs
+					.mockResolvedValueOnce(mockApiResponse({ data: { data: firstPage, total: 3, skip: 0, limit: 2 } }))
+					.mockResolvedValueOnce(
+						mockApiResponse({ data: { data: [firstPage[1], ...secondPage], total: 4, skip: 2, limit: 2 } })
+					);
+
+				store.watchTarget(targetType, targetId);
+				await vi.advanceTimersByTimeAsync(0);
+
+				return { store, firstPage, secondPage };
+			};
+
+			it("should load the next pages until it has the total", async () => {
+				await setupPages();
+
+				expect(boardImportApi.boardImportControllerGetJobs).toHaveBeenCalledTimes(2);
+				expect(boardImportApi.boardImportControllerGetJobs).toHaveBeenLastCalledWith(
+					targetType,
+					targetId,
+					2,
+					expect.any(Number)
+				);
+			});
+
+			it("should keep each job once", async () => {
+				const { store, firstPage, secondPage } = await setupPages();
+
+				expect(store.jobs).toEqual([...firstPage, ...secondPage]);
+			});
+		});
+
 		it("should not load the jobs again when no job is waiting or running", async () => {
 			await setupWatchedTarget([boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FINISHED })]);
 
@@ -316,6 +352,64 @@ describe("useBoardImportJobsStore", () => {
 			store.watchTarget(targetType, "other-room-id");
 
 			expect(store.failureDetailsJob).toBeUndefined();
+		});
+	});
+
+	describe("reportBoardIds", () => {
+		it("should give the boards of the finished jobs", async () => {
+			const finishedJob = boardImportJobResponseFactory.build({
+				status: BoardImportJobStatus.FINISHED,
+				boardId: "board",
+			});
+			const failedJob = boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FAILED, boardId: "failed" });
+			const { store } = await setupWatchedTarget([finishedJob, failedJob]);
+
+			expect(store.reportBoardIds).toEqual(["board"]);
+		});
+	});
+
+	describe("showReportOfBoard", () => {
+		it("should show the report of the newest finished job of the board", async () => {
+			const [newestJob, olderJob] = boardImportJobResponseFactory.buildList(2, {
+				status: BoardImportJobStatus.FINISHED,
+				boardId: "board",
+			});
+			const { store } = await setupWatchedTarget([newestJob, olderJob]);
+
+			store.showReportOfBoard("board");
+
+			expect(store.reportJob).toEqual(newestJob);
+		});
+
+		it("should show no report for a board without a finished job", async () => {
+			const failedJob = boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FAILED, boardId: "failed" });
+			const { store } = await setupWatchedTarget([failedJob]);
+
+			store.showReportOfBoard("failed");
+
+			expect(store.reportJob).toBeUndefined();
+		});
+	});
+
+	describe("showReport and closeReport", () => {
+		it("should set and remove the job whose report shows", () => {
+			const { store } = setup();
+			const job = boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FINISHED });
+
+			store.showReport(job);
+			expect(store.reportJob).toEqual(job);
+
+			store.closeReport();
+			expect(store.reportJob).toBeUndefined();
+		});
+
+		it("should remove the job whose report shows when the target changes", () => {
+			const { store } = setup();
+			store.showReport(boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FINISHED }));
+
+			store.watchTarget(targetType, "other-room-id");
+
+			expect(store.reportJob).toBeUndefined();
 		});
 	});
 

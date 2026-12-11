@@ -38,15 +38,6 @@
 						{{ t("feature-board-import.dialog.closeHint") }}
 					</InfoAlert>
 				</template>
-				<div v-if="job.status === BoardImportJobStatus.FINISHED" data-testid="board-import-notes">
-					<div class="font-weight-bold">{{ t("feature-board-import.dialog.notes.title") }}</div>
-					<ul v-if="noteMessages.length" class="pl-6">
-						<li v-for="(message, index) in noteMessages" :key="index" data-testid="board-import-note">
-							{{ message }}
-						</li>
-					</ul>
-					<div v-else data-testid="board-import-no-notes">{{ t("feature-board-import.dialog.notes.none") }}</div>
-				</div>
 			</div>
 			<div v-else class="d-flex flex-column">
 				<fieldset
@@ -181,7 +172,7 @@ import BoardImportFileArea from "./BoardImportFileArea.vue";
 import { formatBytes } from "@/utils/fileSize";
 import { useUid } from "@/utils/uid";
 import { BoardImportJobStatus, BoardImportTargetType } from "@api-board-import";
-import { isBoardImportJobOpen, useBoardImportJob } from "@data-board-import";
+import { isBoardImportJobOpen, useBoardImportJob, useBoardImportJobsStore } from "@data-board-import";
 import { mdiChevronDown, mdiChevronUp } from "@icons/material";
 import { ErrorAlert, InfoAlert } from "@ui-alert";
 import { SvsDialog, SvsDialogBtnCancel, SvsDialogBtnConfirm } from "@ui-dialog";
@@ -205,15 +196,8 @@ const { t } = useI18n();
 const { uid } = useUid();
 const { job, hasError, errorMessages, errorType, isStarting, startImport, startFileImport, reset } =
 	useBoardImportJob();
-const {
-	getFailureMessage,
-	getNoteMessage,
-	getErrorMessage,
-	getErrorField,
-	getFileTooLargeMessage,
-	getJobTitle,
-	getCardCount,
-} = useBoardImportMessages();
+const { getFailureMessage, getErrorMessage, getErrorField, getFileTooLargeMessage, getJobTitle, getCardCount } =
+	useBoardImportMessages();
 
 const jobTitle = computed(() => (job.value ? getJobTitle(job.value) : ""));
 const dialogTitle = computed(() => jobTitle.value || "feature-board-import.title");
@@ -436,7 +420,20 @@ const progressPercent = computed(() => getBoardImportProgressPercent(job.value))
 const cardCount = computed(() => getCardCount(job.value));
 
 const failureMessage = computed(() => getFailureMessage(job.value?.failureReason));
-const noteMessages = computed(() => (job.value?.notes ?? []).map(getNoteMessage));
+
+const boardImportJobsStore = useBoardImportJobsStore();
+
+// The report takes the place of this dialog when the import finishes while the user waits.
+watch(
+	() => job.value?.status,
+	(status) => {
+		if (!job.value || status !== BoardImportJobStatus.FINISHED || !isOpen.value) return;
+
+		boardImportJobsStore.showReport(job.value);
+		isOpen.value = false;
+	},
+	{ immediate: true }
+);
 
 const resetForm = (): void => {
 	source.value = DEFAULT_SOURCE;

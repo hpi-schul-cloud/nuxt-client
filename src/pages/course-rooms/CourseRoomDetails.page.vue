@@ -80,6 +80,7 @@
 			:target-id="roomData.roomId"
 		/>
 		<BoardImportFailureDialog v-if="canImportBoard" />
+		<BoardImportReportDialog v-if="canImportBoard" />
 	</DefaultWireframe>
 </template>
 
@@ -102,7 +103,12 @@ import { useAppStore } from "@data-app";
 import { useCourseRoomDetailsStore } from "@data-course-rooms";
 import { useEnvConfig } from "@data-env";
 import { RoomVariant, useRoomDetailsStore } from "@data-room";
-import { BoardImportDialog, BoardImportFailureDialog, useBoardImportJobsOnPage } from "@feature-board-import";
+import {
+	BoardImportDialog,
+	BoardImportFailureDialog,
+	BoardImportReportDialog,
+	useBoardImportJobsOnPage,
+} from "@feature-board-import";
 import { useCopyFlow } from "@feature-copy";
 import { EndCourseSyncDialog, StartExistingCourseSyncDialog } from "@feature-course-sync";
 import { ShareParams, useShareFlow } from "@feature-share";

@@ -10,11 +10,21 @@ import { defineStore } from "pinia";
 import { computed, ref } from "vue";
 
 const POLL_INTERVAL_MS = 2000;
-// The open jobs are among the newest jobs of the target, so one page is sufficient.
-const MAX_JOBS = 20;
+// The maximum page size of the server.
+const PAGE_SIZE = 100;
 
 export const isBoardImportJobOpen = (job: BoardImportJobResponse): boolean =>
 	job.status === BoardImportJobStatus.WAITING || job.status === BoardImportJobStatus.RUNNING;
+
+// The same ids give the same array, so that what depends on the ids does not change at each poll.
+const keepUnchangedIds = (ids: string[], previousIds?: string[]): string[] => {
+	const isUnchanged =
+		previousIds !== undefined &&
+		previousIds.length === ids.length &&
+		ids.every((id, index) => id === previousIds[index]);
+
+	return isUnchanged ? previousIds : ids;
+};
 
 export const useBoardImportJobsStore = defineStore("boardImportJobsStore", () => {
 	const boardImportApi = BoardImportApiFactory(undefined, "/v3", $axios);
@@ -22,6 +32,7 @@ export const useBoardImportJobsStore = defineStore("boardImportJobsStore", () =>
 	const jobs = ref<BoardImportJobResponse[]>([]);
 	const hasFetchError = ref(false);
 	const failureDetailsJob = ref<BoardImportJobResponse>();
+	const reportJob = ref<BoardImportJobResponse>();
 	const jobEnded = createEventHook<BoardImportJobResponse>();
 
 	let target: { type: BoardImportTargetType; id: string } | undefined;
@@ -34,16 +45,19 @@ export const useBoardImportJobsStore = defineStore("boardImportJobsStore", () =>
 	const tileJobs = computed(() =>
 		jobs.value.filter((job) => isBoardImportJobOpen(job) || job.status === BoardImportJobStatus.FAILED)
 	);
-	// The same ids give the same array, so that a list of boards that this filters does not change at each poll.
-	const tileBoardIds = computed<string[]>((previousIds) => {
-		const ids = tileJobs.value.flatMap((job) => (job.boardId ? [job.boardId] : []));
-		const isUnchanged =
-			previousIds !== undefined &&
-			previousIds.length === ids.length &&
-			ids.every((id, index) => id === previousIds[index]);
-
-		return isUnchanged ? previousIds : ids;
-	});
+	const tileBoardIds = computed<string[]>((previousIds) =>
+		keepUnchangedIds(
+			tileJobs.value.flatMap((job) => (job.boardId ? [job.boardId] : [])),
+			previousIds
+		)
+	);
+	// A finished job is the report of its board.
+	const reportBoardIds = computed<string[]>((previousIds) =>
+		keepUnchangedIds(
+			jobs.value.flatMap((job) => (job.status === BoardImportJobStatus.FINISHED && job.boardId ? [job.boardId] : [])),
+			previousIds
+		)
+	);
 
 	const setJobs = (fetchedJobs: BoardImportJobResponse[]): void => {
 		const openJobIds = new Set(openJobs.value.map((job) => job.id));
@@ -51,6 +65,28 @@ export const useBoardImportJobsStore = defineStore("boardImportJobsStore", () =>
 
 		jobs.value = fetchedJobs;
 		endedJobs.forEach((job) => jobEnded.trigger(job));
+	};
+
+	const fetchAllJobs = async (type: BoardImportTargetType, id: string): Promise<BoardImportJobResponse[]> => {
+		const fetchedJobs = new Map<string, BoardImportJobResponse>();
+		let skip = 0;
+		let total = Infinity;
+		while (skip < total) {
+			const response = await boardImportApi.boardImportControllerGetJobs(type, id, skip, PAGE_SIZE);
+			const page = response.data.data;
+			if (page.length === 0) break;
+
+			// A job created between two requests moves the older jobs to the next page, so a job can come twice.
+			page.forEach((job) => {
+				if (!fetchedJobs.has(job.id)) fetchedJobs.set(job.id, job);
+			});
+			skip += page.length;
+			total = response.data.total;
+		}
+
+		const allJobs = [...fetchedJobs.values()];
+
+		return allJobs;
 	};
 
 	const fetchJobs = async (): Promise<void> => {
@@ -62,11 +98,11 @@ export const useBoardImportJobsStore = defineStore("boardImportJobsStore", () =>
 
 		const requestGeneration = ++generation;
 		try {
-			const response = await boardImportApi.boardImportControllerGetJobs(target.type, target.id, 0, MAX_JOBS);
+			const fetchedJobs = await fetchAllJobs(target.type, target.id);
 			if (requestGeneration !== generation) return;
 
 			hasFetchError.value = false;
-			setJobs(response.data.data);
+			setJobs(fetchedJobs);
 			if (openJobs.value.length === 0) {
 				pause();
 			}
@@ -89,6 +125,7 @@ export const useBoardImportJobsStore = defineStore("boardImportJobsStore", () =>
 		jobs.value = [];
 		hasFetchError.value = false;
 		failureDetailsJob.value = undefined;
+		reportJob.value = undefined;
 	};
 
 	const watchTarget = (type: BoardImportTargetType, id: string): void => {
@@ -125,6 +162,19 @@ export const useBoardImportJobsStore = defineStore("boardImportJobsStore", () =>
 		failureDetailsJob.value = undefined;
 	};
 
+	const showReport = (job: BoardImportJobResponse): void => {
+		reportJob.value = job;
+	};
+
+	// The jobs are sorted with the newest first, so a board gets the report of its newest import.
+	const showReportOfBoard = (boardId: string): void => {
+		reportJob.value = jobs.value.find((job) => job.status === BoardImportJobStatus.FINISHED && job.boardId === boardId);
+	};
+
+	const closeReport = (): void => {
+		reportJob.value = undefined;
+	};
+
 	return {
 		jobs,
 		openJobs,
@@ -132,12 +182,17 @@ export const useBoardImportJobsStore = defineStore("boardImportJobsStore", () =>
 		tileBoardIds,
 		hasFetchError,
 		failureDetailsJob,
+		reportJob,
+		reportBoardIds,
 		watchTarget,
 		unwatchTarget,
 		addJob,
 		hideJob,
 		showFailureDetails,
 		closeFailureDetails,
+		showReport,
+		showReportOfBoard,
+		closeReport,
 		onJobEnded: jobEnded.on,
 	};
 });
