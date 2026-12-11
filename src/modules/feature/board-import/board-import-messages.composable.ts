@@ -53,6 +53,21 @@ const elementKeys: Record<string, string> = {
 // Other elements also send their kind, for example an element that the board does not support.
 const isH5pFile = (note: BoardImportNoteResponse): boolean => note.elementType === "file" && note.elementKind === "h5p";
 
+// These notes are for the whole board. Their texts name no place.
+const boardNoteKeys: Partial<Record<BoardImportNoteType, string>> = {
+	[BoardImportNoteType.BOARD_TITLE_SHORTENED]: "feature-board-import.dialog.notes.boardTitleShortened",
+	[BoardImportNoteType.BOARD_TITLE_REPLACED]: "feature-board-import.dialog.notes.boardTitleReplaced",
+	[BoardImportNoteType.BOARD_DESCRIPTION_LEFT_OUT]: "feature-board-import.dialog.notes.boardDescriptionLeftOut",
+	[BoardImportNoteType.TEXT_FORMATTING_LOST]: "feature-board-import.dialog.notes.textFormattingLost",
+	[BoardImportNoteType.HIDDEN_CONTENT_VISIBLE]: "feature-board-import.dialog.notes.hiddenContentVisible",
+	[BoardImportNoteType.COMMENTS_LEFT_OUT]: "feature-board-import.dialog.notes.commentsLeftOut",
+	[BoardImportNoteType.REACTIONS_LEFT_OUT]: "feature-board-import.dialog.notes.reactionsLeftOut",
+	[BoardImportNoteType.MAP_VIEW_LEFT_OUT]: "feature-board-import.dialog.notes.mapViewLeftOut",
+	[BoardImportNoteType.FREE_ARRANGEMENT_LEFT_OUT]: "feature-board-import.dialog.notes.freeArrangementLeftOut",
+	[BoardImportNoteType.CONNECTIONS_LEFT_OUT]: "feature-board-import.dialog.notes.connectionsLeftOut",
+	[BoardImportNoteType.SOURCE_LAYOUT_NOT_KNOWN]: "feature-board-import.dialog.notes.sourceLayoutNotKnown",
+};
+
 // The texts of these notes name the place of the note. A text uses only the parameters that it needs.
 const placedNoteKeys: Partial<Record<BoardImportNoteType, string>> = {
 	[BoardImportNoteType.SECTION_DESCRIPTION_LEFT_OUT]: "feature-board-import.dialog.notes.sectionDescriptionLeftOut",
@@ -61,6 +76,9 @@ const placedNoteKeys: Partial<Record<BoardImportNoteType, string>> = {
 	[BoardImportNoteType.ELEMENT_LEFT_OUT]: "feature-board-import.dialog.notes.elementLeftOut",
 	[BoardImportNoteType.ELEMENT_SIMPLIFIED]: "feature-board-import.dialog.notes.elementSimplified",
 	[BoardImportNoteType.FILE_REPLACED_BY_LINK]: "feature-board-import.dialog.notes.fileReplacedByLink",
+	[BoardImportNoteType.QR_CODE_SIMPLIFIED]: "feature-board-import.dialog.notes.qrCodeSimplified",
+	[BoardImportNoteType.CARD_REFERENCE_SIMPLIFIED]: "feature-board-import.dialog.notes.cardReferenceSimplified",
+	[BoardImportNoteType.TEXT_MEDIA_LEFT_OUT]: "feature-board-import.dialog.notes.textMediaLeftOut",
 };
 
 export const useBoardImportMessages = () => {
@@ -98,30 +116,9 @@ export const useBoardImportMessages = () => {
 	};
 
 	const getNoteMessage = (note: BoardImportNoteResponse): string => {
-		if (note.type === BoardImportNoteType.BOARD_TITLE_SHORTENED) {
-			return t("feature-board-import.dialog.notes.boardTitleShortened");
-		}
-		if (note.type === BoardImportNoteType.BOARD_TITLE_REPLACED) {
-			return t("feature-board-import.dialog.notes.boardTitleReplaced");
-		}
-		if (note.type === BoardImportNoteType.BOARD_DESCRIPTION_LEFT_OUT) {
-			return t("feature-board-import.dialog.notes.boardDescriptionLeftOut");
-		}
-		if (note.type === BoardImportNoteType.TEXT_FORMATTING_LOST) {
-			return t("feature-board-import.dialog.notes.textFormattingLost");
-		}
-		if (note.type === BoardImportNoteType.MAP_VIEW_LEFT_OUT) {
-			return t("feature-board-import.dialog.notes.mapViewLeftOut");
-		}
-		if (note.type === BoardImportNoteType.FREE_ARRANGEMENT_LEFT_OUT) {
-			return t("feature-board-import.dialog.notes.freeArrangementLeftOut");
-		}
-		if (note.type === BoardImportNoteType.CONNECTIONS_LEFT_OUT) {
-			return t("feature-board-import.dialog.notes.connectionsLeftOut");
-		}
-		if (note.type === BoardImportNoteType.SOURCE_LAYOUT_NOT_KNOWN) {
-			return t("feature-board-import.dialog.notes.sourceLayoutNotKnown");
-		}
+		const boardNoteKey = boardNoteKeys[note.type];
+		if (boardNoteKey) return t(boardNoteKey);
+
 		// A card title is also sent for a card without title, so only a note for a section has none.
 		const isSectionAccessNote =
 			note.type === BoardImportNoteType.ACCESS_RESTRICTION_LEFT_OUT && note.cardTitle === undefined;
