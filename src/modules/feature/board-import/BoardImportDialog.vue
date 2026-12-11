@@ -59,7 +59,7 @@
 					<legend class="mb-2">{{ t("feature-board-import.dialog.source.label") }}</legend>
 					<div class="d-flex ga-2">
 						<label
-							v-for="(label, value) in BOARD_IMPORT_SOURCE_LABELS"
+							v-for="value in enabledSources"
 							:key="value"
 							class="source-option"
 							:data-testid="`board-import-source-${value}`"
@@ -72,7 +72,7 @@
 								:checked="source === value"
 								@change="onSourceSelected(value)"
 							/>
-							<span class="source-option-label rounded">{{ label }}</span>
+							<span class="source-option-label rounded">{{ BOARD_IMPORT_SOURCE_LABELS[value] }}</span>
 						</label>
 					</div>
 					<div
@@ -164,6 +164,7 @@ import {
 	detectBoardImportSource,
 	isFileSource,
 } from "./board-import-source";
+import { useBoardImportSources } from "./board-import-sources.composable";
 import BoardImportFileArea from "./BoardImportFileArea.vue";
 import { formatBytes } from "@/utils/fileSize";
 import { useUid } from "@/utils/uid";
@@ -175,7 +176,7 @@ import { SvsDialog } from "@ui-dialog";
 import { computed, nextTick, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
-const DEFAULT_SOURCE = BoardImportSource.TASKCARDS;
+const PREFERRED_SOURCE = BoardImportSource.TASKCARDS;
 const HELP_STEP_COUNT = 4;
 const GOOD_TO_KNOW_KEYS = ["duration", "original", "limits", "background"].map(
 	(name) => `feature-board-import.dialog.goodToKnow.${name}`
@@ -199,7 +200,13 @@ const { job, hasError, errorMessages, errorType, isStarting, startImport, startF
 const { getFailureMessage, getNoteMessage, getErrorMessage, getErrorField, getFileTooLargeMessage } =
 	useBoardImportMessages();
 
-const source = ref(DEFAULT_SOURCE);
+const { enabledSources } = useBoardImportSources();
+const isSourceEnabled = (value: BoardImportSource): boolean => enabledSources.value.includes(value);
+const defaultSource = computed(() =>
+	isSourceEnabled(PREFERRED_SOURCE) ? PREFERRED_SOURCE : (enabledSources.value[0] ?? PREFERRED_SOURCE)
+);
+
+const source = ref(defaultSource.value);
 const isFileSourceSelected = computed(() => isFileSource(source.value));
 const sourceGroup = ref<HTMLElement>();
 const sourceGroupName = `board-import-source-${uid.value}`;
@@ -215,6 +222,7 @@ const sourceAnnouncement = computed(() => {
 
 const link = ref("");
 const linkSource = computed(() => detectBoardImportSource(link.value));
+const isLinkSourceDisabled = computed(() => !!linkSource.value && !isSourceEnabled(linkSource.value));
 const isLinkSourceMismatchShown = ref(false);
 // The link field mounts again when the user selects a link source, and must not take the focus from the radios then.
 const isLinkAutofocused = ref(true);
@@ -271,6 +279,7 @@ const getFieldErrors = (field: BoardImportErrorField): string[] =>
 const sourceErrorMessages = computed(() => getFieldErrors("source"));
 
 const linkErrorMessages = computed(() => {
+	if (isLinkSourceDisabled.value) return [t("feature-board-import.dialog.linkRejected.sourceDisabled")];
 	if (isLinkSourceMismatchShown.value && linkSource.value) {
 		return [
 			t("feature-board-import.dialog.linkOfOtherSource", { source: BOARD_IMPORT_SOURCE_LABELS[linkSource.value] }),
@@ -292,13 +301,20 @@ const isGeneralErrorShown = computed(() =>
 );
 
 const isStartDisabled = computed(() => {
-	const isInputMissing = isFileSourceSelected.value ? !file.value || isFileTooLarge.value : !trimmedLink.value;
+	const isInputUnusable = isFileSourceSelected.value
+		? !file.value || isFileTooLarge.value
+		: !trimmedLink.value || isLinkSourceDisabled.value;
 
-	return isInputMissing || isStarting.value || isReadingFile.value;
+	return isInputUnusable || isStarting.value || isReadingFile.value;
 });
 
 watch(source, () => {
 	isHelpOpen.value = false;
+});
+
+// The switches can load after the dialog.
+watch(enabledSources, () => {
+	if (!isSourceEnabled(source.value)) source.value = defaultSource.value;
 });
 
 // The link and the file stay when the source changes. The start uses only the input of the selected source.
@@ -333,7 +349,8 @@ watch(link, () => {
 	isStartErrorOutdated.value = true;
 	isLinkSourceMismatchShown.value = false;
 
-	const detected = linkSource.value;
+	// A link does not select a source that is off.
+	const detected = isLinkSourceDisabled.value ? undefined : linkSource.value;
 	// An Edumaps link clears the field itself, so its notice must stay when the field becomes empty.
 	if (!detected && detectedSource.value && !isFileSource(detectedSource.value)) detectedSource.value = undefined;
 	if (!detected || detected === source.value) return;
@@ -440,7 +457,7 @@ const noteMessages = computed(() => (job.value?.notes ?? []).map(getNoteMessage)
 watch(isOpen, (open) => {
 	if (!open) {
 		const isImported = job.value?.status === BoardImportJobStatus.FINISHED;
-		source.value = DEFAULT_SOURCE;
+		source.value = defaultSource.value;
 		link.value = "";
 		file.value = null;
 		isHelpOpen.value = false;
