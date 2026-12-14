@@ -914,6 +914,8 @@ export default {
 	"feature-autoLogout.warning.remainingTime": "менше однієї хвилини | одна хвилина | {remainingTime} хвилини (хвилин)",
 	"feature-autoLogout.warning":
 		"Увага! Ви автоматично вийдете з системи через {0}. Тепер продовжте час сеансу до двох годин.",
+	"feature-board-import.dialog.closeHint":
+		"Ви можете закрити це вікно. Імпорт триває у фоновому режимі. Перебіг видно на плитці на цій сторінці.",
 	"feature-board-import.dialog.edumapsLinkNotice":
 		"Дошки з Edumaps імпортуються через файл експорту, а не через посилання.",
 	"feature-board-import.dialog.error": "Не вдалося почати імпорт або отримати його статус.",
@@ -962,7 +964,6 @@ export default {
 	"feature-board-import.dialog.help.taskcards.step3":
 		"Дозвольте доступ для читання через посилання. Не встановлюйте пароль.",
 	"feature-board-import.dialog.help.taskcards.step4": "Скопіюйте посилання та вставте його сюди.",
-	"feature-board-import.dialog.jobId": "ID завдання",
 	"feature-board-import.dialog.jobLimitReached":
 		"Уже виконується забагато ваших імпортів. Зачекайте, доки один імпорт завершиться.",
 	"feature-board-import.dialog.link": "Посилання для спільного доступу",
@@ -1004,10 +1005,19 @@ export default {
 	"feature-board-import.dialog.notes.textFormattingLost": "Деякі тексти мали форматування, яке не вдалося імпортувати.",
 	"feature-board-import.dialog.notes.title": "Примітки до імпорту",
 	"feature-board-import.dialog.notes.withoutTitle": "без назви",
-	"feature-board-import.dialog.progress": "Створено {imported} з {total} розділів і карток",
 	"feature-board-import.dialog.source.detected": "Джерело визначено: {source}",
 	"feature-board-import.dialog.source.label": "З якого застосунку ваша дошка?",
 	"feature-board-import.dialog.start": "Почати імпорт",
+	"feature-board-import.dialog.startAnother": "Почати ще один імпорт",
+	"feature-board-import.dialog.status.finished": "Імпорт завершено.",
+	"feature-board-import.dialog.status.running": "Ваш імпорт триває.",
+	"feature-board-import.dialog.status.waiting": "Ваш імпорт очікує на запуск.",
+	"feature-board-import.job.progressLabel": "Перебіг імпорту: {title}",
+	"feature-board-import.job.status.running": "Імпортується",
+	"feature-board-import.job.status.waiting": "Очікує на запуск",
+	"feature-board-import.job.titleFallback": "Імпорт із {source}",
+	"feature-board-import.notification.failed": "Не вдалося імпортувати: {title}",
+	"feature-board-import.notification.finished": "Імпорт завершено: {title}",
 	"feature-board-import.title": "Імпортувати дошку",
 	"feature-loggedout.title": "Термін сеансу минув",
 	"feature-loggedout.message": "Термін дії сеансу минув з міркувань безпеки.",

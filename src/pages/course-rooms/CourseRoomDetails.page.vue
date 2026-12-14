@@ -78,7 +78,6 @@
 			v-model="isBoardImportDialogOpen"
 			:target-type="BoardImportTargetType.COURSE"
 			:target-id="roomData.roomId"
-			@imported="refreshCourseRoom"
 		/>
 	</DefaultWireframe>
 </template>
@@ -102,7 +101,7 @@ import { useAppStore } from "@data-app";
 import { useCourseRoomDetailsStore } from "@data-course-rooms";
 import { useEnvConfig } from "@data-env";
 import { RoomVariant, useRoomDetailsStore } from "@data-room";
-import { BoardImportDialog } from "@feature-board-import";
+import { BoardImportDialog, useBoardImportJobsOnPage } from "@feature-board-import";
 import { useCopyFlow } from "@feature-copy";
 import { EndCourseSyncDialog, StartExistingCourseSyncDialog } from "@feature-course-sync";
 import { ShareParams, useShareFlow } from "@feature-share";
@@ -392,6 +391,12 @@ const setActiveTabIfPageCached = (event: PageTransitionEvent) => {
 const refreshCourseRoom = async () => {
 	await fetchContent(courseId.value);
 };
+
+useBoardImportJobsOnPage({
+	targetType: BoardImportTargetType.COURSE,
+	targetId: () => (canImportBoard.value ? courseId.value : undefined),
+	onJobEnded: refreshCourseRoom,
+});
 
 const { executeCopyCourse, executeCopyTask, executeCopyLesson, executeCopyBoard } = useCopyFlow();
 
