@@ -22,8 +22,14 @@ export const useBoardImportSourceCheck = () => {
 	const errorType = ref<string>();
 	const isNotChecked = ref(false);
 
-	// A response that arrives after a newer call, reset() or unmount must not change the state.
-	let generation = 0;
+	// A newer call, reset() or unmount aborts the request of the running check. Its response must not change the
+	// state, and the API limits the checks of a user that run at the same time.
+	let runningCheck: AbortController | undefined;
+
+	const abortRunningCheck = (): void => {
+		runningCheck?.abort();
+		runningCheck = undefined;
+	};
 
 	const clearState = (): void => {
 		result.value = undefined;
@@ -32,27 +38,29 @@ export const useBoardImportSourceCheck = () => {
 	};
 
 	const check = async (params: BoardImportSourceInputBodyParams): Promise<void> => {
-		generation++;
-		const requestGeneration = generation;
+		abortRunningCheck();
+		runningCheck = new AbortController();
+		const { signal } = runningCheck;
 		clearState();
 		isChecking.value = true;
 
 		try {
 			const response = await boardImportApi.boardImportSourceCheckControllerCheckSource(params, {
 				timeout: CHECK_TIMEOUT_MS,
+				signal,
 			});
-			if (requestGeneration !== generation) return;
+			if (signal.aborted) return;
 
 			result.value = response.data;
 			isNotChecked.value = response.data.status === BoardImportSourceCheckStatus.NOT_CHECKED;
 		} catch (error) {
-			if (requestGeneration !== generation) return;
+			if (signal.aborted) return;
 
 			const type = getBackendErrorType(error);
 			isNotChecked.value = type === undefined || type === CHECK_LIMIT_REACHED_ERROR_TYPE;
 			errorType.value = isNotChecked.value ? undefined : type;
 		} finally {
-			if (requestGeneration === generation) {
+			if (!signal.aborted) {
 				isChecking.value = false;
 			}
 		}
@@ -63,14 +71,12 @@ export const useBoardImportSourceCheck = () => {
 	const checkFile = (sourceType: string, content: string): Promise<void> => check({ sourceType, content });
 
 	const reset = (): void => {
-		generation++;
+		abortRunningCheck();
 		clearState();
 		isChecking.value = false;
 	};
 
-	tryOnScopeDispose(() => {
-		generation++;
-	});
+	tryOnScopeDispose(abortRunningCheck);
 
 	return { result, isChecking, errorType, isNotChecked, checkLink, checkFile, reset };
 };

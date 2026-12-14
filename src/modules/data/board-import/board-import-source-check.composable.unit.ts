@@ -49,7 +49,7 @@ describe("useBoardImportSourceCheck", () => {
 
 			expect(boardImportApi.boardImportSourceCheckControllerCheckSource).toHaveBeenCalledWith(
 				{ link },
-				{ timeout: 30000 }
+				{ timeout: 30000, signal: expect.any(AbortSignal) }
 			);
 		});
 
@@ -174,6 +174,67 @@ describe("useBoardImportSourceCheck", () => {
 			expect(isNotChecked.value).toBe(false);
 			expect(errorType.value).toBeUndefined();
 		});
+
+		it("should keep isChecking while the newer call runs", async () => {
+			const first = Promise.withResolvers<AxiosResponse<BoardImportSourceCheckResponse>>();
+			const second = Promise.withResolvers<AxiosResponse<BoardImportSourceCheckResponse>>();
+			boardImportApi.boardImportSourceCheckControllerCheckSource
+				.mockReturnValueOnce(first.promise)
+				.mockReturnValueOnce(second.promise);
+			const { checkLink, isChecking } = setup();
+
+			const firstCall = checkLink(link);
+			checkLink("https://example.com/other");
+			first.reject(new Error("canceled"));
+			await firstCall;
+
+			expect(isChecking.value).toBe(true);
+		});
+	});
+
+	describe("when the result of a running check is not necessary any longer", () => {
+		const setupRunningCheck = () => {
+			boardImportApi.boardImportSourceCheckControllerCheckSource.mockReturnValue(
+				Promise.withResolvers<AxiosResponse<BoardImportSourceCheckResponse>>().promise
+			);
+			const { checkLink, reset, wrapper } = setup();
+			checkLink(link);
+			const getSignal = (call: number) =>
+				boardImportApi.boardImportSourceCheckControllerCheckSource.mock.calls[call][1]?.signal;
+
+			return { checkLink, reset, wrapper, getSignal };
+		};
+
+		it("should not abort the request of the running check", () => {
+			const { getSignal } = setupRunningCheck();
+
+			expect(getSignal(0)?.aborted).toBe(false);
+		});
+
+		it("should abort the request on a new call, but not the new request", () => {
+			const { checkLink, getSignal } = setupRunningCheck();
+
+			checkLink("https://example.com/other");
+
+			expect(getSignal(0)?.aborted).toBe(true);
+			expect(getSignal(1)?.aborted).toBe(false);
+		});
+
+		it("should abort the request on reset", () => {
+			const { reset, getSignal } = setupRunningCheck();
+
+			reset();
+
+			expect(getSignal(0)?.aborted).toBe(true);
+		});
+
+		it("should abort the request on unmount", () => {
+			const { wrapper, getSignal } = setupRunningCheck();
+
+			wrapper.unmount();
+
+			expect(getSignal(0)?.aborted).toBe(true);
+		});
 	});
 
 	describe("checkFile", () => {
@@ -187,7 +248,7 @@ describe("useBoardImportSourceCheck", () => {
 
 			expect(boardImportApi.boardImportSourceCheckControllerCheckSource).toHaveBeenCalledWith(
 				{ sourceType: "edumaps", content: "content" },
-				{ timeout: 30000 }
+				{ timeout: 30000, signal: expect.any(AbortSignal) }
 			);
 		});
 	});
