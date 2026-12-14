@@ -9,6 +9,8 @@ import { useRouter } from "vue-router";
 
 const NOTIFICATION_DURATION_MS = 10000;
 
+const hasDeviations = (job: BoardImportJobResponse): boolean => job.notes.length > 0;
+
 export const useBoardImportJobsOnPage = (options: {
 	targetType: BoardImportTargetType;
 	// Without an id, the page has no jobs.
@@ -29,6 +31,12 @@ export const useBoardImportJobsOnPage = (options: {
 				handler: () => boardImportJobsStore.showFailureDetails(job),
 			};
 		}
+		if (hasDeviations(job)) {
+			return {
+				text: t("feature-board-import.report.showResult"),
+				handler: () => boardImportJobsStore.showReport(job),
+			};
+		}
 		if (boardId) {
 			return { text: t("pages.room.boardCard.label.openItem"), handler: () => void router.push(`/boards/${boardId}`) };
 		}
@@ -36,12 +44,12 @@ export const useBoardImportJobsOnPage = (options: {
 		return undefined;
 	};
 
-	// The details of a failed job open in the dialog of this page, so its notification must not outlive the page.
-	let removeFailedNotifications: (() => void)[] = [];
+	// The action of these notifications opens a dialog of this page, so they must not outlive the page.
+	let removeDialogNotifications: (() => void)[] = [];
 
-	const clearFailedNotifications = (): void => {
-		removeFailedNotifications.forEach((remove) => remove());
-		removeFailedNotifications = [];
+	const clearDialogNotifications = (): void => {
+		removeDialogNotifications.forEach((remove) => remove());
+		removeDialogNotifications = [];
 	};
 
 	const notifyJobEnded = (job: BoardImportJobResponse): void => {
@@ -53,8 +61,8 @@ export const useBoardImportJobsOnPage = (options: {
 			duration: NOTIFICATION_DURATION_MS,
 			action: getNotificationAction(job),
 		});
-		if (!isFinished) {
-			removeFailedNotifications.push(remove);
+		if (!isFinished || hasDeviations(job)) {
+			removeDialogNotifications.push(remove);
 		}
 	};
 
@@ -66,7 +74,7 @@ export const useBoardImportJobsOnPage = (options: {
 	watch(
 		() => toValue(options.targetId),
 		(targetId) => {
-			clearFailedNotifications();
+			clearDialogNotifications();
 			if (targetId) {
 				boardImportJobsStore.watchTarget(options.targetType, targetId);
 			} else {
@@ -77,7 +85,7 @@ export const useBoardImportJobsOnPage = (options: {
 	);
 
 	onScopeDispose(() => {
-		clearFailedNotifications();
+		clearDialogNotifications();
 		boardImportJobsStore.unwatchTarget();
 	});
 

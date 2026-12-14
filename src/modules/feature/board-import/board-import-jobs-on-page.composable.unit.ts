@@ -1,7 +1,13 @@
 import { useBoardImportJobsOnPage } from "./board-import-jobs-on-page.composable";
 import { boardImportJobResponseFactory, mockedPiniaStoreTyping, mountComposable } from "@@/tests/test-utils";
 import { createTestingI18n } from "@@/tests/test-utils/setup";
-import { BoardImportJobResponse, BoardImportJobStatus, BoardImportTargetType } from "@api-board-import";
+import {
+	BoardImportJobResponse,
+	BoardImportJobStatus,
+	BoardImportNoteResponse,
+	BoardImportNoteType,
+	BoardImportTargetType,
+} from "@api-board-import";
 import { useNotificationStore } from "@data-app";
 import { useBoardImportJobsStore } from "@data-board-import";
 import { createTestingPinia } from "@pinia/testing";
@@ -101,17 +107,20 @@ describe("useBoardImportJobsOnPage", () => {
 	});
 
 	describe("when a job finished", () => {
-		const setupFinishedJob = (boardId?: string) => {
+		const setupFinishedJob = (boardId?: string, notes: BoardImportNoteResponse[] = []) => {
 			const result = setup();
 			const job = boardImportJobResponseFactory.build({
 				status: BoardImportJobStatus.FINISHED,
 				title: "Board title",
 				boardId,
+				notes,
 			});
+			const removeNotification = vi.fn();
+			result.notificationStore.notify.mockReturnValueOnce(removeNotification);
 			result.endJob(job);
 			const notification = result.notificationStore.notify.mock.calls[0][0];
 
-			return { ...result, notification };
+			return { ...result, job, notification, removeNotification };
 		};
 
 		it("should tell the user and the page", () => {
@@ -134,6 +143,28 @@ describe("useBoardImportJobsOnPage", () => {
 			const { notification } = setupFinishedJob();
 
 			expect(notification.action).toBeUndefined();
+		});
+
+		it("should offer to show the result for a job with notes", () => {
+			const { notification, job, boardImportJobsStore, router } = setupFinishedJob("board-id", [
+				{ type: BoardImportNoteType.TEXT_FORMATTING_LOST },
+			]);
+
+			notification.action?.handler();
+
+			expect(notification.action?.text).toBe("feature-board-import.report.showResult");
+			expect(boardImportJobsStore.showReport).toHaveBeenCalledWith(job);
+			expect(router.push).not.toHaveBeenCalled();
+		});
+
+		it("should remove the notification of a job with notes when the page is closed", () => {
+			const { removeNotification, wrapper } = setupFinishedJob("board-id", [
+				{ type: BoardImportNoteType.TEXT_FORMATTING_LOST },
+			]);
+
+			wrapper.unmount();
+
+			expect(removeNotification).toHaveBeenCalledTimes(1);
 		});
 	});
 
@@ -187,7 +218,7 @@ describe("useBoardImportJobsOnPage", () => {
 		});
 	});
 
-	describe("when a job finished and the page is closed", () => {
+	describe("when a job without notes finished and the page is closed", () => {
 		it("should keep the notification", () => {
 			const { endJob, notificationStore, wrapper } = setup();
 			const removeNotification = vi.fn();
