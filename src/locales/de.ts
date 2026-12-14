@@ -1068,6 +1068,10 @@ export default {
 	"feature-board-import.notification.finished": "Import abgeschlossen: {title}",
 	"feature-board-import.notification.finishedWithMissingContent":
 		"Import abgeschlossen: {title}. Einige Inhalte fehlen.",
+	"feature-board-import.notification.summary.failed": "1 Import fehlgeschlagen | {n} Importe fehlgeschlagen",
+	"feature-board-import.notification.summary.finished": "1 Import abgeschlossen | {n} Importe abgeschlossen",
+	"feature-board-import.notification.summary.missingContent":
+		"In 1 Bereich fehlen Inhalte. | In {n} Bereichen fehlen Inhalte.",
 	"feature-board-import.report.availableUntil": "Der Bericht ist bis zum {date} verfügbar.",
 	"feature-board-import.report.check.item": "{card}: {message}",
 	"feature-board-import.report.check.title": "Bitte prüfen",
