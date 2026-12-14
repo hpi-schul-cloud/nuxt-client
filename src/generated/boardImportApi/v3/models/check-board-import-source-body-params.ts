@@ -16,7 +16,7 @@
 
 export interface CheckBoardImportSourceBodyParams {
     /**
-     * The share link of the board to check. Only https links are valid. Give the link, or sourceType and content.
+     * The share link of the board. Only https links are valid. Give the link, or sourceType and content.
      */
     'link'?: string;
     /**
@@ -24,7 +24,7 @@ export interface CheckBoardImportSourceBodyParams {
      */
     'sourceType'?: string;
     /**
-     * The content of the export file of the board to check, as text.
+     * The content of the export file of the board, as text.
      */
     'content'?: string;
 }
