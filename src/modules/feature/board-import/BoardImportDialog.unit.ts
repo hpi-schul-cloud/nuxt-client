@@ -570,6 +570,21 @@ describe("@feature-board-import/BoardImportDialog", () => {
 		});
 	});
 
+	describe("when the check finds that the source is switched off", () => {
+		it("should show the text at the source selection and disable the start button", async () => {
+			const { wrapper, enterLink, checkErrorType } = setup();
+			await enterLink("https://padlet.com/user/board-1");
+
+			checkErrorType.value = "BOARD_IMPORT_SOURCE_DISABLED";
+			await flushPromises();
+
+			expect(getElement("board-import-source-error")?.textContent).toBe(
+				"feature-board-import.dialog.linkRejected.sourceDisabled"
+			);
+			expect(wrapper.findComponent("[data-testid='board-import-dialog-confirm']").attributes("disabled")).toBeDefined();
+		});
+	});
+
 	describe("when the user changes the source after a check", () => {
 		it("should reset the check and remove the preview", async () => {
 			const { sourceCheck, selectSource, enterCheckedLink } = setup();
