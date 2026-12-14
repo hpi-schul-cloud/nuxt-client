@@ -942,6 +942,7 @@ export default {
 	"feature-board-import.dialog.fileUnreadable": "Не вдалося прочитати файл.",
 	"feature-board-import.dialog.goodToKnow.background":
 		"Імпорт продовжується у фоновому режимі, навіть якщо ви закриєте вікно. Після цього дошка з’явиться без перезавантаження сторінки.",
+	"feature-board-import.dialog.goodToKnow.draft": "Дошка створюється як чернетка.",
 	"feature-board-import.dialog.goodToKnow.duration":
 		"Імпорт зазвичай триває до 3 хвилин, а за високого навантаження — до 15 хвилин.",
 	"feature-board-import.dialog.goodToKnow.limits":

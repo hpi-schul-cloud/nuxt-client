@@ -164,7 +164,7 @@ import { useBoardImportMessages } from "./board-import-messages.composable";
 import { BoardImportReportResult, getBoardImportNoteResult, getBoardImportReport } from "./board-import-report";
 import { formatUtc } from "@/utils/date-time.utils";
 import { useUid } from "@/utils/uid";
-import { BoardImportJobResponse } from "@api-board-import";
+import { BoardImportJobResponse, BoardImportNoteType } from "@api-board-import";
 import { useBoardImportJobsStore } from "@data-board-import";
 import { mdiCheck, mdiMinus, mdiOpenInNew, mdiPencilOutline } from "@icons/material";
 import { InfoAlert, SuccessAlert, WarningAlert } from "@ui-alert";
@@ -259,9 +259,14 @@ const checkItems = computed(() => {
 		getBoardImportNoteResult(item.note) === BoardImportReportResult.MISSING;
 	const sortedNotes = [...cardNotes.filter(isMissing), ...cardNotes.filter((item) => !isMissing(item))];
 
-	return sortedNotes
-		.slice(0, MAX_CHECK_ITEMS)
-		.map(({ card, note }) => t("feature-board-import.report.check.item", { card, message: getNoteMessage(note) }));
+	const hiddenContentItems = (report.value?.generalNotes ?? [])
+		.filter((note) => note.type === BoardImportNoteType.HIDDEN_CONTENT_VISIBLE)
+		.map(getNoteMessage);
+	const cardItems = sortedNotes.map(({ card, note }) =>
+		t("feature-board-import.report.check.item", { card, message: getNoteMessage(note) })
+	);
+
+	return [...hiddenContentItems, ...cardItems].slice(0, MAX_CHECK_ITEMS);
 });
 
 const generalMessages = computed(() => (report.value?.generalNotes ?? []).map(getNoteMessage));

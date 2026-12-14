@@ -957,6 +957,7 @@ export default {
 	"feature-board-import.dialog.fileUnreadable": "Die Datei konnte nicht gelesen werden.",
 	"feature-board-import.dialog.goodToKnow.background":
 		"Der Import läuft im Hintergrund weiter, auch wenn du das Fenster schließt. Der Bereich erscheint danach, ohne dass du die Seite neu lädst.",
+	"feature-board-import.dialog.goodToKnow.draft": "Der Bereich wird als Entwurf angelegt.",
 	"feature-board-import.dialog.goodToKnow.duration":
 		"Der Import dauert meist bis zu 3 Minuten, bei hoher Auslastung bis zu 15 Minuten.",
 	"feature-board-import.dialog.goodToKnow.limits":
