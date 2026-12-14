@@ -28,7 +28,11 @@ import type { BoardImportJobListResponse } from '../models';
 // @ts-ignore
 import type { BoardImportJobResponse } from '../models';
 // @ts-ignore
+import type { BoardImportSourceCheckResponse } from '../models';
+// @ts-ignore
 import type { BoardImportTargetType } from '../models';
+// @ts-ignore
+import type { CheckBoardImportSourceBodyParams } from '../models';
 // @ts-ignore
 import type { CreateBoardImportJobBodyParams } from '../models';
 /**
@@ -209,6 +213,45 @@ export const BoardImportApiAxiosParamCreator = function (configuration?: Configu
                 options: localVarRequestOptions,
             };
         },
+        /**
+         * 
+         * @summary Check before the start of an import if the source of a share link or of an export file is readable. The check creates no import job.
+         * @param {CheckBoardImportSourceBodyParams} checkBoardImportSourceBodyParams 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        boardImportSourceCheckControllerCheckSource: async (checkBoardImportSourceBodyParams: CheckBoardImportSourceBodyParams, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'checkBoardImportSourceBodyParams' is not null or undefined
+            assertParamExists('boardImportSourceCheckControllerCheckSource', 'checkBoardImportSourceBodyParams', checkBoardImportSourceBodyParams)
+            const localVarPath = `/board-import/source-check`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(checkBoardImportSourceBodyParams, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
     }
 };
 
@@ -273,6 +316,19 @@ export const BoardImportApiFp = function(configuration?: Configuration) {
             const localVarOperationServerBasePath = operationServerMap['BoardImportApi.boardImportControllerStartImport']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
+        /**
+         * 
+         * @summary Check before the start of an import if the source of a share link or of an export file is readable. The check creates no import job.
+         * @param {CheckBoardImportSourceBodyParams} checkBoardImportSourceBodyParams 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async boardImportSourceCheckControllerCheckSource(checkBoardImportSourceBodyParams: CheckBoardImportSourceBodyParams, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<BoardImportSourceCheckResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.boardImportSourceCheckControllerCheckSource(checkBoardImportSourceBodyParams, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['BoardImportApi.boardImportSourceCheckControllerCheckSource']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
     }
 };
 
@@ -325,6 +381,16 @@ export const BoardImportApiFactory = function (configuration?: Configuration, ba
         boardImportControllerStartImport(createBoardImportJobBodyParams: CreateBoardImportJobBodyParams, options?: RawAxiosRequestConfig): AxiosPromise<BoardImportJobResponse> {
             return localVarFp.boardImportControllerStartImport(createBoardImportJobBodyParams, options).then((request) => request(axios, basePath));
         },
+        /**
+         * 
+         * @summary Check before the start of an import if the source of a share link or of an export file is readable. The check creates no import job.
+         * @param {CheckBoardImportSourceBodyParams} checkBoardImportSourceBodyParams 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        boardImportSourceCheckControllerCheckSource(checkBoardImportSourceBodyParams: CheckBoardImportSourceBodyParams, options?: RawAxiosRequestConfig): AxiosPromise<BoardImportSourceCheckResponse> {
+            return localVarFp.boardImportSourceCheckControllerCheckSource(checkBoardImportSourceBodyParams, options).then((request) => request(axios, basePath));
+        },
     };
 };
 
@@ -370,6 +436,15 @@ export interface BoardImportApiInterface {
      * @throws {RequiredError}
      */
     boardImportControllerStartImport(createBoardImportJobBodyParams: CreateBoardImportJobBodyParams, options?: RawAxiosRequestConfig): AxiosPromise<BoardImportJobResponse>;
+
+    /**
+     * 
+     * @summary Check before the start of an import if the source of a share link or of an export file is readable. The check creates no import job.
+     * @param {CheckBoardImportSourceBodyParams} checkBoardImportSourceBodyParams 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    boardImportSourceCheckControllerCheckSource(checkBoardImportSourceBodyParams: CheckBoardImportSourceBodyParams, options?: RawAxiosRequestConfig): AxiosPromise<BoardImportSourceCheckResponse>;
 
 }
 
@@ -422,6 +497,17 @@ export class BoardImportApi extends BaseAPI implements BoardImportApiInterface {
      */
     public boardImportControllerStartImport(createBoardImportJobBodyParams: CreateBoardImportJobBodyParams, options?: RawAxiosRequestConfig) {
         return BoardImportApiFp(this.configuration).boardImportControllerStartImport(createBoardImportJobBodyParams, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Check before the start of an import if the source of a share link or of an export file is readable. The check creates no import job.
+     * @param {CheckBoardImportSourceBodyParams} checkBoardImportSourceBodyParams 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public boardImportSourceCheckControllerCheckSource(checkBoardImportSourceBodyParams: CheckBoardImportSourceBodyParams, options?: RawAxiosRequestConfig) {
+        return BoardImportApiFp(this.configuration).boardImportSourceCheckControllerCheckSource(checkBoardImportSourceBodyParams, options).then((request) => request(this.axios, this.basePath));
     }
 }
 
