@@ -1,4 +1,5 @@
 import { BoardImportJobResponse, BoardImportNoteResponse, BoardImportNoteType } from "@api-board-import";
+import { isBoardImportNoteForMissingCardContent } from "@data-board-import";
 
 export enum BoardImportReportResult {
 	ADJUSTED = "adjusted",
@@ -20,18 +21,18 @@ export interface BoardImportReport {
 	hasMissingContent: boolean;
 }
 
-// The board has no content for these notes. For each other note, the board has the content in another form.
-const MISSING_NOTE_TYPES = new Set<BoardImportNoteType>([
-	BoardImportNoteType.ELEMENT_LEFT_OUT,
-	BoardImportNoteType.CARD_LABEL_LEFT_OUT,
-	BoardImportNoteType.TEXT_MEDIA_LEFT_OUT,
+// The board has no content for these notes for the board or for a section.
+const MISSING_GENERAL_NOTE_TYPES = new Set<BoardImportNoteType>([
 	BoardImportNoteType.BOARD_DESCRIPTION_LEFT_OUT,
 	BoardImportNoteType.SECTION_DESCRIPTION_LEFT_OUT,
 	BoardImportNoteType.CONNECTIONS_LEFT_OUT,
 ]);
 
+// For each note that is not for missing content, the board has the content in another form.
 export const getBoardImportNoteResult = (note: BoardImportNoteResponse): BoardImportReportResult =>
-	MISSING_NOTE_TYPES.has(note.type) ? BoardImportReportResult.MISSING : BoardImportReportResult.ADJUSTED;
+	isBoardImportNoteForMissingCardContent(note) || MISSING_GENERAL_NOTE_TYPES.has(note.type)
+		? BoardImportReportResult.MISSING
+		: BoardImportReportResult.ADJUSTED;
 
 export const getBoardImportReport = (job: BoardImportJobResponse): BoardImportReport => {
 	// A note names its card only with the titles, so cards with the same titles in one section are one row.

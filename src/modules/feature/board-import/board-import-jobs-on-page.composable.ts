@@ -1,7 +1,7 @@
 import { useBoardImportMessages } from "./board-import-messages.composable";
 import { BoardImportJobResponse, BoardImportJobStatus, BoardImportTargetType } from "@api-board-import";
 import { useNotificationStore } from "@data-app";
-import { useBoardImportJobsStore } from "@data-board-import";
+import { hasBoardImportJobMissingCardContent, useBoardImportJobsStore } from "@data-board-import";
 import { storeToRefs } from "pinia";
 import { MaybeRefOrGetter, onScopeDispose, toValue, watch } from "vue";
 import { useI18n } from "vue-i18n";
@@ -33,7 +33,7 @@ export const useBoardImportJobsOnPage = (options: {
 		}
 		if (hasDeviations(job)) {
 			return {
-				text: t("feature-board-import.report.showResult"),
+				text: t("feature-board-import.report.show"),
 				handler: () => boardImportJobsStore.showReport(job),
 			};
 		}
@@ -54,9 +54,15 @@ export const useBoardImportJobsOnPage = (options: {
 
 	const notifyJobEnded = (job: BoardImportJobResponse): void => {
 		const isFinished = job.status === BoardImportJobStatus.FINISHED;
+		let textKey = "feature-board-import.notification.failed";
+		if (isFinished) {
+			textKey = hasBoardImportJobMissingCardContent(job)
+				? "feature-board-import.notification.finishedWithMissingContent"
+				: "feature-board-import.notification.finished";
+		}
 
 		const remove = useNotificationStore().notify({
-			text: t(`feature-board-import.notification.${isFinished ? "finished" : "failed"}`, { title: getJobTitle(job) }),
+			text: t(textKey, { title: getJobTitle(job) }),
 			status: isFinished ? "success" : "error",
 			duration: NOTIFICATION_DURATION_MS,
 			action: getNotificationAction(job),
