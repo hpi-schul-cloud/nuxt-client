@@ -606,6 +606,22 @@ describe("@pages/RoomsDetails.page.vue", () => {
 			expect(roomDetailsStore.roomBoards).toEqual(boards);
 		});
 
+		it("should not show the reloaded boards when the room changed during the reload", async () => {
+			const { wrapper, boardImportJobsStore, roomDetailsStore } = setupImport();
+			const boardsBefore = roomDetailsStore.roomBoards;
+			const reload = Promise.withResolvers<{ boards: RoomBoardItem[]; error: undefined }>();
+			roomDetailsStore.fetchBoardsOfRoom.mockReturnValueOnce(reload.promise);
+
+			boardImportJobsStore.onJobEnded.mock.calls[0][0](
+				boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FINISHED })
+			);
+			await wrapper.setProps({ room: roomFactory.build() });
+			reload.resolve({ boards: roomBoardGridItemFactory.buildList(2), error: undefined });
+			await flushPromises();
+
+			expect(roomDetailsStore.roomBoards).toBe(boardsBefore);
+		});
+
 		it("should keep the boards when the reload after an import fails", async () => {
 			const { boardImportJobsStore, roomDetailsStore } = setupImport();
 			const boardsBefore = roomDetailsStore.roomBoards;

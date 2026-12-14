@@ -17,12 +17,14 @@ describe("LinkContentElementCreate", () => {
 	});
 
 	const setup = (props: { existingUrl?: string } = {}) => {
+		const onCreateUrl = vi.fn();
+
 		const wrapper = mount(LinkContentElementCreate, {
 			global: { plugins: [createTestingVuetify(), createTestingI18n()] },
-			props,
+			props: { ...props, "onCreate:url": onCreateUrl },
 		});
 
-		return { wrapper };
+		return { wrapper, onCreateUrl };
 	};
 
 	describe("when valid url was entered", () => {
@@ -188,53 +190,54 @@ describe("LinkContentElementCreate", () => {
 		});
 	});
 
+	// wrapper.emitted() is cleared on unmount, so events emitted during unmount are asserted via listener spies
 	describe("when component is unmounted", () => {
 		it("should emit create:url if the current url is valid", async () => {
-			const { wrapper } = setup();
+			const { wrapper, onCreateUrl } = setup();
 
 			await wrapper.findComponent({ name: "v-textarea" }).setValue(VALID_URL);
 			wrapper.unmount();
 
-			expect(wrapper.emitted("create:url")).toEqual([[VALID_URL]]);
+			expect(onCreateUrl).toHaveBeenCalledTimes(1);
+			expect(onCreateUrl).toHaveBeenCalledWith(VALID_URL);
 		});
 
 		it("should not emit create:url if the current url is the same as existingUrl prop", async () => {
-			const { wrapper } = setup({ existingUrl: VALID_URL });
+			const { wrapper, onCreateUrl } = setup({ existingUrl: VALID_URL });
 
 			wrapper.unmount();
 
-			expect(wrapper.emitted("create:url")).toBeUndefined();
+			expect(onCreateUrl).not.toHaveBeenCalled();
 		});
 
 		it("should not emit create:url if the current url is invalid", async () => {
-			const { wrapper } = setup();
+			const { wrapper, onCreateUrl } = setup();
 
 			await wrapper.findComponent({ name: "v-textarea" }).setValue(INVALID_URL);
 			wrapper.unmount();
 
-			expect(wrapper.emitted("create:url")).toBeUndefined();
+			expect(onCreateUrl).not.toHaveBeenCalled();
 		});
 
 		it("should not emit create:url if the url field is empty", () => {
-			const { wrapper } = setup();
+			const { wrapper, onCreateUrl } = setup();
 
 			wrapper.unmount();
 
-			expect(wrapper.emitted("create:url")).toBeUndefined();
+			expect(onCreateUrl).not.toHaveBeenCalled();
 		});
 
 		it("should not emit create:url twice if url was already submitted via the button", async () => {
-			const { wrapper } = setup();
+			const { wrapper, onCreateUrl } = setup();
 			const textarea = wrapper.findComponent({ name: "v-textarea" });
 
 			await textarea.setValue(VALID_URL);
 			await textarea.trigger("keydown.enter");
 			await flushPromises();
 
-			const emittedBeforeUnmount = wrapper.emitted("create:url");
 			wrapper.unmount();
 
-			expect(emittedBeforeUnmount).toHaveLength(1);
+			expect(onCreateUrl).toHaveBeenCalledTimes(1);
 		});
 	});
 });

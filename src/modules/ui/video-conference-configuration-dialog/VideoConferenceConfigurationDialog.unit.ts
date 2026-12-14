@@ -35,7 +35,7 @@ describe("VideoConferenceConfigurationDialog", () => {
 			expect(wrapper).toBeDefined();
 		});
 
-		it("should open the dialog when isOpen is true", /* async */ () => {
+		it("should open the dialog when isOpen is true", () => {
 			const wrapper = setup({ isOpen: true });
 			const dialog = wrapper.getComponent(SvsDialog);
 			const isOpen = dialog.props().modelValue;

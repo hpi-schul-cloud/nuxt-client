@@ -98,9 +98,11 @@ export const useBoardImportJobsStore = defineStore("boardImportJobsStore", () =>
 
 	const addJob = (job: BoardImportJobResponse, targetType: BoardImportTargetType, targetId: string): void => {
 		if (target?.type !== targetType || target.id !== targetId) return;
+		// A job that a poll has already loaded is newer than the start response.
+		if (jobs.value.some((item) => item.id === job.id)) return;
 
 		generation++;
-		jobs.value = [job, ...jobs.value.filter((item) => item.id !== job.id)];
+		jobs.value = [job, ...jobs.value];
 		resume();
 	};
 
