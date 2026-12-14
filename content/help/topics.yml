@@ -1,0 +1,67 @@
+# Themenbereiche des neuen Hilfebereichs.
+# Reihenfolge = Reihenfolge auf der Startseite. `icon` = Name aus @mdi/js.
+- id: einstieg
+  title: Erste Schritte
+  description: Der schnelle Start – je nach Rolle das Wichtigste auf einen Blick.
+  teaser: Der Start je Rolle
+  icon: mdiRocketLaunchOutline
+- id: anmelden-und-konto
+  title: Anmelden & Konto
+  description: Anmeldung, Registrierung, Passwort, Sprache und Sicherheit des eigenen Kontos.
+  teaser: Login, Registrierung, Passwort, Sprache
+  icon: mdiAccountKeyOutline
+- id: raeume
+  title: Räume
+  description: Räume anlegen, Mitglieder verwalten und gemeinsam arbeiten.
+  teaser: Anlegen, Mitglieder, Einladungen, Rechte
+  icon: mdiDoorOpen
+- id: bereiche-und-inhalte
+  title: Bereiche & Inhalte
+  description: Bereiche, Karten, Texte, Dateien, Whiteboards und Office-Dokumente gestalten.
+  teaser: Karten, Texte, Dateien, Whiteboard, Office
+  icon: mdiViewDashboardEditOutline
+- id: aufgaben
+  title: Aufgaben
+  description: Aufgaben stellen, abgeben, bewerten und im Blick behalten.
+  teaser: Stellen, abgeben, bewerten
+  icon: mdiClipboardCheckOutline
+- id: videokonferenzen
+  title: Videokonferenzen
+  description: Konferenzen starten, moderieren, präsentieren und Probleme lösen.
+  teaser: Starten, moderieren, präsentieren
+  icon: mdiVideoOutline
+- id: dateien-und-medien
+  title: Dateien & Medien
+  description: Dateien ablegen, teilen und sichern, Medien aus dem Medienregal nutzen.
+  teaser: Dateien, Nextcloud, Medienregal
+  icon: mdiFolderMultipleImage
+- id: neuigkeiten-und-termine
+  title: Neuigkeiten & Termine
+  description: Neuigkeiten veröffentlichen, Termine planen und Informationen verteilen.
+  teaser: Neuigkeiten, Kalender, RSS-Feeds
+  icon: mdiNewspaperVariantOutline
+- id: schulverwaltung
+  title: Schulverwaltung
+  description: Für Admins – Nutzende, Klassen, Rollen, Schuleinstellungen und angebundene Systeme.
+  teaser: Nutzende, Klassen, Rollen, Einstellungen
+  icon: mdiSchoolOutline
+- id: schuljahreswechsel
+  title: Schuljahreswechsel
+  description: Das neue Schuljahr vorbereiten – Schritt für Schritt und ohne Datenverlust.
+  teaser: Klassen versetzen, Daten bereinigen
+  icon: mdiCalendarSync
+- id: umstieg-und-migration
+  title: Umstieg & Migration
+  description: Inhalte mitnehmen, exportieren und Anmeldesysteme umstellen.
+  teaser: Export, Import, Anmeldesysteme
+  icon: mdiSwapHorizontal
+- id: probleme-und-support
+  title: Probleme lösen & Kontakt
+  description: Bekannte Fehler, schnelle Lösungen und der Weg zum Support.
+  teaser: Bekannte Fehler, Browser, Support
+  icon: mdiLifebuoy
+- id: datenschutz-und-plattform
+  title: Datenschutz & Plattform
+  description: Datenschutz, Hintergründe zur Plattform, Veranstaltungen und Angebote.
+  teaser: Datenschutz, Veranstaltungen, Anbieter
+  icon: mdiShieldCheckOutline

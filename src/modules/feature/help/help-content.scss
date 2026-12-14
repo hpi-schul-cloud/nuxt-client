@@ -1,0 +1,241 @@
+// Gerenderter Hilfe-Inhalt (Hilfebereich, Seitenleiste, kleines Fenster). Nicht scoped: das HTML kommt aus v-dompurify-html.
+.help-prose {
+	font-size: 1.0625rem;
+	line-height: 1.6;
+	max-width: var(--content-max-width);
+	color: rgb(var(--v-theme-on-surface));
+	overflow-wrap: anywhere;
+
+	> :first-child {
+		margin-top: 0;
+	}
+
+	p,
+	ul,
+	ol,
+	table,
+	blockquote {
+		margin: 0 0 1em;
+	}
+
+	h2 {
+		font-size: var(--heading-4);
+		margin: 1.6em 0 0.5em;
+	}
+
+	h3 {
+		font-size: var(--heading-5);
+		margin: 1.4em 0 0.4em;
+	}
+
+	:is(h2, h3)[id] {
+		scroll-margin-top: 96px;
+	}
+
+	:is(h2, h3)[id]:focus {
+		outline: none;
+		animation: help-section-target 1.6s ease-out;
+		border-radius: 6px;
+	}
+
+	strong {
+		font-weight: 700;
+	}
+
+	ul {
+		padding-left: 1.3em;
+	}
+
+	// nummerierte Schritte als Schrittfolge
+	ol {
+		list-style: none;
+		counter-reset: step;
+		padding: 0;
+
+		> li {
+			counter-increment: step;
+			position: relative;
+			padding: 0.15em 0 0.9em 3em;
+
+			&::before {
+				content: counter(step);
+				position: absolute;
+				left: 0;
+				top: 0;
+				width: 2em;
+				height: 2em;
+				border-radius: 50%;
+				display: grid;
+				place-items: center;
+				font-weight: 700;
+				font-size: 0.9em;
+				background: rgb(var(--v-theme-primary-lighten));
+				color: rgb(var(--v-theme-primary));
+			}
+
+			&:not(:last-child)::after {
+				content: "";
+				position: absolute;
+				left: calc(1em - 1px);
+				top: 2.2em;
+				bottom: 0.2em;
+				border-left: 2px solid rgb(var(--v-theme-primary-lighten));
+			}
+
+			> p {
+				margin: 0 0 0.5em;
+			}
+		}
+	}
+
+	// Screenshots stützen den Schritt: begrenzt, Details per Klick (Vergrößerung)
+	img {
+		display: block;
+		max-width: min(100%, 560px);
+		height: auto;
+		border-radius: 8px;
+		border: 1px solid rgba(var(--v-theme-on-surface), 0.12);
+		margin: 0.5em 0 0.75em;
+		cursor: zoom-in;
+		box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+
+		&:hover {
+			border-color: rgb(var(--v-theme-primary));
+		}
+	}
+
+	table {
+		border-collapse: collapse;
+		width: 100%;
+		font-size: 0.95em;
+		display: block;
+		overflow-x: auto;
+	}
+
+	th,
+	td {
+		border-bottom: 1px solid rgba(var(--v-theme-on-surface), 0.12);
+		padding: 0.5em 0.75em;
+		text-align: left;
+		vertical-align: top;
+	}
+
+	th {
+		background: rgb(var(--v-theme-surface-light));
+		font-weight: 700;
+	}
+
+	code {
+		background: rgb(var(--v-theme-surface-light));
+		padding: 0.1em 0.35em;
+		border-radius: 4px;
+		font-size: 0.9em;
+	}
+
+	.help-callout {
+		border-left: 4px solid rgba(var(--v-theme-on-surface), 0.25);
+		padding: 0.75em 1em;
+		margin: 0 0 1em;
+		background: rgb(var(--v-theme-surface-light));
+		border-radius: 0 8px 8px 0;
+
+		&::before {
+			content: attr(data-label);
+			display: block;
+			font-weight: 700;
+			font-size: 0.85em;
+			margin-bottom: 0.2em;
+		}
+
+		> :last-child {
+			margin-bottom: 0;
+		}
+	}
+
+	.help-callout--tip {
+		border-color: rgb(var(--v-theme-success));
+		background: rgba(var(--v-theme-success), 0.08);
+
+		&::before {
+			color: #0b7a63;
+		}
+	}
+
+	.help-callout--note,
+	.help-callout--important {
+		border-color: rgb(var(--v-theme-info));
+		background: rgba(var(--v-theme-info), 0.07);
+
+		&::before {
+			color: rgb(var(--v-theme-info));
+		}
+	}
+
+	.help-callout--warning,
+	.help-callout--caution {
+		border-color: rgb(var(--v-theme-warning));
+		background: rgba(var(--v-theme-warning), 0.09);
+
+		&::before {
+			color: #a34d00;
+		}
+	}
+
+	// Kurztext-Markierung (::: kurz) ist im Fließtext unsichtbar
+	.help-short {
+		display: contents;
+	}
+
+	// Instanzblöcke erscheinen nur ohne bekannte Instanz (Entwicklung) – dann mit Kennzeichnung
+	.help-tenant {
+		border: 1px dashed rgb(var(--v-theme-primary));
+		border-radius: 8px;
+		padding: 0.6em 1em;
+		margin: 0 0 1em;
+
+		&::before {
+			content: attr(data-label);
+			font-size: 0.78em;
+			font-weight: 700;
+			color: rgb(var(--v-theme-primary));
+			display: block;
+			margin-bottom: 0.2em;
+		}
+
+		> :last-child {
+			margin-bottom: 0;
+		}
+	}
+
+	&.help-prose--compact {
+		font-size: 0.975rem;
+
+		h2 {
+			font-size: 1.1rem;
+		}
+
+		h3 {
+			font-size: 1rem;
+		}
+	}
+}
+
+@keyframes help-section-target {
+	0%,
+	40% {
+		background: rgb(var(--v-theme-primary-lighten));
+		box-shadow: 0 0 0 6px rgb(var(--v-theme-primary-lighten));
+	}
+
+	100% {
+		background: transparent;
+		box-shadow: 0 0 0 6px transparent;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.help-prose :is(h2, h3)[id]:focus {
+		animation: none;
+		text-decoration: underline;
+	}
+}

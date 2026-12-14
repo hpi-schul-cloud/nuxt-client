@@ -7,6 +7,15 @@ const h5pId = "[a-z0-9]+";
 const invitationToken = "[A-Za-z0-9_-]{21}";
 
 const vueRoutes = [
+	`^/help/?$`,
+	`^/help/search/?$`,
+	`^/help/first-steps/?$`,
+	`^/help/topics/[a-z0-9-]+/?$`,
+	`^/help/articles/?$`,
+	`^/help/articles/[a-z0-9-]+/?$`,
+	`^/help/guides/[a-z0-9-]+/?$`,
+	// help center images (bundled into /_nuxt/ in production, served from source in dev)
+	`^/content/help/`,
 	`^/favicon.png$`,
 	`^/collabora/doc.docx$`,
 	`^/collabora/presentation.pptx$`,

@@ -1,0 +1,39 @@
+id: anmeldung
+title: Anmeldung klappt nicht?
+summary: In zwei, drei Fragen zur passenden Lösung – ohne langes Suchen.
+icon: mdiLogin
+start: start
+nodes:
+  start:
+    question: Was trifft am ehesten zu?
+    options:
+      - label: Ich habe noch keine Zugangsdaten oder weiß nicht, wie ich mich anmelde
+        units: [zugangsdaten-erhalten, anmeldewege-ueberblick, registrierung-ueberblick]
+      - label: Ich habe mein Passwort vergessen
+        next: wer
+      - label: Ich gebe meine Daten ein, aber die Anmeldung schlägt fehl
+        units: [ich-kann-mich-nicht-anmelden, browser-empfehlung, passwort-regeln]
+      - label: Mein Registrierungslink funktioniert nicht
+        units: [registrierungslink-funktioniert-nicht, registrierungscode-erneut-anfordern, registrierung-ueberblick]
+      - label: Ich werde während der Arbeit abgemeldet
+        units: [automatisches-ausloggen]
+  wer:
+    question: Für wen gilt das Passwort?
+    options:
+      - label: Ich bin Lernende oder Lernender
+        units: [passwort-vergessen-lernende]
+        hint: Am schnellsten hilft dir oft deine Lernbegleitung oder der Admin deiner Schule – sie können dein Passwort zurücksetzen.
+      - label: Ich bin Lernbegleitung, Schulleitung oder Admin
+        next: mail
+      - label: Ich möchte das Passwort einer oder eines Lernenden zurücksetzen
+        units: [passwort-fuer-lernende-zuruecksetzen]
+  mail:
+    question: Haben Sie schon versucht, das Passwort selbst zurückzusetzen?
+    options:
+      - label: Nein, noch nicht
+        units: [passwort-vergessen-zuruecksetzen, passwort-zuruecksetzen-mail-kommt-nicht-an]
+      - label: Ja, aber die E-Mail kommt nicht an
+        units: [passwort-zuruecksetzen-mail-kommt-nicht-an, passwort-vergessen-zuruecksetzen]
+      - label: Ich melde mich über ein anderes System an (z. B. Schulportal)
+        units: [anmeldewege-ueberblick, ich-kann-mich-nicht-anmelden]
+        hint: Wenn Sie sich über ein anderes System anmelden, ändern Sie Ihr Passwort dort – nicht in der Cloud.

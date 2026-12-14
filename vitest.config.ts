@@ -1,3 +1,4 @@
+import { HelpContent } from "./config/vite/help-content-plugin";
 import { StripVueStyles } from "./config/vite/strip-vue-styles-plugin";
 import { getTsconfigAliases } from "./config/vite/tsconfig-aliases";
 import Vue from "@vitejs/plugin-vue";
@@ -7,6 +8,7 @@ import { configDefaults, defineConfig } from "vitest/config";
 
 export default defineConfig({
 	plugins: [
+		HelpContent(),
 		Vue({
 			template: {
 				transformAssetUrls,

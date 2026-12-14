@@ -1,0 +1,19 @@
+id: videokonferenz
+title: Probleme in der Videokonferenz?
+summary: Ton, Bildschirm, Verbindung oder Start – finden Sie die passende Lösung.
+icon: mdiVideoOutline
+start: start
+nodes:
+  start:
+    question: Was funktioniert nicht?
+    options:
+      - label: Die Videokonferenz startet nicht oder ich komme nicht hinein
+        units: [videokonferenz-startet-nicht, videokonferenz-voraussetzungen, wer-darf-videokonferenz-starten]
+      - label: Ton oder Mikrofon
+        units: [mikrofon-funktioniert-nicht-in-videokonferenz, videokonferenz-einstellungen-anpassen]
+      - label: Bildschirm teilen
+        units: [bildschirmfreigabe-funktioniert-nicht, bildschirm-in-videokonferenz-freigeben]
+      - label: Bild ruckelt oder Verbindung bricht ab
+        units: [videokonferenz-ruckelt-oder-bricht-ab, tipps-fuer-eine-gute-videokonferenz]
+      - label: Eine externe Person kommt nicht hinein
+        units: [an-videokonferenz-als-externe-person-teilnehmen, externe-personen-einladen, warteraum-aktivieren]

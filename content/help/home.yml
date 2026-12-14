@@ -1,0 +1,23 @@
+# Kuratierte „Häufige Anliegen“ auf der Startseite – je Zielgruppe die wichtigsten Einheiten (IDs).
+top_tasks:
+  alle: [ich-kann-mich-nicht-anmelden, passwort-vergessen-zuruecksetzen, was-ist-ein-raum, raum-erstellen, videokonferenz-beitreten, aufgabe-erstellen]
+  lehrende: [raum-erstellen, mitglieder-zu-einem-raum-hinzufuegen, bereich-erstellen, aufgabe-erstellen, videokonferenz-in-raum-hinzufuegen, office-dokument-in-karte-erstellen]
+  lernende: [erste-anmeldung-lernende, passwort-vergessen-lernende, aufgabe-abgeben, videokonferenz-beitreten, aufgabe-abgeben-bewertung-ansehen, registrierung-lernende]
+  schulleitung: [schulverwaltung-ueberblick, rollen-und-berechtigungen-ueberblick, einverstaendnis-einholen-ueberblick, datenschutz-was-passiert-mit-meinen-daten, raeume-in-der-verwaltung-ansehen, zusaetzliche-admins-benennen]
+  admins: [nutzende-hinzufuegen-ueberblick, nutzende-csv-importieren, klasse-anlegen, passwort-fuer-lernende-zuruecksetzen, schuleinstellungen-ueberblick, externes-tool-hinzufuegen]
+# Häufige Probleme unter „Etwas klappt nicht?“
+top_problems: [ich-kann-mich-nicht-anmelden, passwort-zuruecksetzen-mail-kommt-nicht-an, einladungslink-funktioniert-nicht, mikrofon-funktioniert-nicht-in-videokonferenz, registrierungslink-funktioniert-nicht]
+# Themen auf der Startseite, gruppiert nach Absicht (entspricht grob den Rollen)
+topic_groups:
+  - id: konto
+    title: Konto & Hilfe
+    description: Für alle – vom ersten Login bis zur Lösung eines Problems.
+    topics: [anmelden-und-konto, probleme-und-support, datenschutz-und-plattform]
+  - id: unterricht
+    title: Unterricht & Zusammenarbeit
+    description: Für Lernbegleitende und Lernende.
+    topics: [raeume, bereiche-und-inhalte, aufgaben, videokonferenzen, dateien-und-medien, neuigkeiten-und-termine]
+  - id: verwaltung
+    title: Schule verwalten
+    description: Für Admins und Schulleitung.
+    topics: [schulverwaltung, schuljahreswechsel, umstieg-und-migration]

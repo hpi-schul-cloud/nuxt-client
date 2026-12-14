@@ -1,0 +1,30 @@
+# Kontexthilfe: Hilfe an einer bestimmten Stelle der Oberfläche.
+#
+# Die Entwicklung setzt einmal einen Hilfepunkt in den Code:  <HelpContext id="rooms.was-ist" />
+# Was dort erscheint, steht hier – Redaktion, Product Owner und Projektmanagement ändern es ohne Code.
+#
+# Ziel (ref):
+#   einheit              ganze Einheit (Seitenleiste)
+#   einheit#anker        ein Abschnitt (## … {#anker}) oder ein markierter Kurztext (::: kurz anker … :::)
+#   einheit#kurz         der Kurztext (summary) aus dem Frontmatter
+#
+# Darstellung (automatisch): kurze Texte (bis 300 Zeichen, ohne Bild, Liste oder Tabelle) erscheinen in
+# einem kleinen Fenster direkt an der Stelle, alles andere in der Seitenleiste. `form: fenster` oder
+# `form: seitenleiste` legt die Darstellung fest.
+#
+# Ist die Kontexthilfe ausgeschaltet (FEATURE_HELP_CONTEXT_ENABLED), die Einheit in dieser Instanz nicht
+# vorhanden oder ihre Funktion abgeschaltet (features.yml), zeigt der Hilfepunkt nichts an.
+# `npm run help:validate` prüft, ob jedes Ziel existiert; die im Code verwendeten Schlüssel prüft
+# config/help-content/help-content.unit.ts.
+
+# Räume
+rooms.was-ist: was-ist-ein-raum#was-ist
+rooms.erstellen: raum-erstellen
+room.members.rollen: raumrollen-und-rechte
+room.members.rollen-kurz: raumrollen-und-rechte#kurz-erklaert
+room.invitation-link: einladungslink-erstellen
+
+# Bereiche, Videokonferenz, Medienregal
+boards.was-ist: was-ist-ein-bereich#was-ist
+videoconference.was-ist: was-ist-eine-videokonferenz#was-ist
+media-shelf.was-ist: was-ist-das-medienregal#was-ist

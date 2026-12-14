@@ -10,6 +10,8 @@ COPY vite.config.ts index.html LICENSE.md tsconfig.json ./
 COPY public ./public
 COPY src ./src
 COPY config/vite ./config/vite
+COPY config/help-content ./config/help-content
+COPY content ./content
 COPY types ./types
 ARG SC_THEME=default
 ENV SC_THEME=${SC_THEME}

@@ -1,0 +1,26 @@
+id: anmeldung
+title: Login not working?
+summary: Two or three questions to the right solution – without a long search.
+nodes:
+  start:
+    question: Which of these fits best?
+    options:
+      - label: I do not have login details yet or I do not know how to log in
+      - label: I forgot my password
+      - label: I enter my details, but logging in fails
+      - label: My registration link does not work
+      - label: I get logged out while I am working
+  wer:
+    question: Who is the password for?
+    options:
+      - label: I am a student
+        hint: Your teacher or your school's admin can often help you fastest – they can reset your password.
+      - label: I am a teacher, school leader or admin
+      - label: I want to reset the password of a student
+  mail:
+    question: Have you already tried to reset the password yourself?
+    options:
+      - label: No, not yet
+      - label: Yes, but the email does not arrive
+      - label: I log in through another system (e.g. a school portal)
+        hint: If you log in through another system, change your password there – not in the cloud.

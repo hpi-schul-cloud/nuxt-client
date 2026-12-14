@@ -23,7 +23,10 @@
 		"generate-client:common-cartridge": "npm run generate-client -- --generator-key common-cartridge-api",
 		"generate-client:board-import": "npm run generate-client -- --generator-key board-import-api",
 		"generate-client:notification": "npm run generate-client -- --generator-key notification-api",
-		"generate-client": "openapi-generator-cli generate -c ./openapitools.json"
+		"generate-client": "openapi-generator-cli generate -c ./openapitools.json",
+		"help:validate": "node config/help-content/validate.mjs",
+		"help:export-ai": "node config/help-content/export-ai.mjs",
+		"help:scaffold": "node config/help-content/scaffold.mjs"
 	},
 	"dependencies": {
 		"@braintree/sanitize-url": "^7.1.2",
@@ -41,6 +44,7 @@
 		"katex": "^0.19.1",
 		"lodash-es": "^4.18.1",
 		"maska": "^3.2.0",
+		"minisearch": "^7.2.0",
 		"mobile-drag-drop": "2.3.0-rc.2",
 		"pinia": "^3.0.4",
 		"qrcode.vue": "^3.9.1",
@@ -62,6 +66,7 @@
 		"@openapitools/openapi-generator-cli": "^2.42.0",
 		"@pinia/testing": "^1.0.3",
 		"@types/katex": "^0.16.8",
+		"@types/markdown-it": "^14.2.0",
 		"@types/sortablejs": "^1.15.9",
 		"@vitejs/plugin-vue": "^6.0.7",
 		"@vitest/coverage-v8": "^4.1.12",
@@ -79,6 +84,7 @@
 		"globals": "^17.6.0",
 		"http-proxy-middleware": "^4.1.1",
 		"jsdom": "^29.1.1",
+		"markdown-it": "^14.3.3",
 		"npm-run-all2": "^9.0.1",
 		"prettier": "^3.8.3",
 		"resize-observer-polyfill": "^1.5.1",
@@ -92,7 +98,8 @@
 		"vitest": "^4.1.12",
 		"vitest-mock-extended": "^4.0.0",
 		"vue-router-mock": "^2.0.2",
-		"vue-tsc": "^3.3.7"
+		"vue-tsc": "^3.3.7",
+		"yaml": "^2.9.1"
 	},
 	"overrides": {
 		"@openapitools/openapi-generator-cli": {
