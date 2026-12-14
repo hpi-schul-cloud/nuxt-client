@@ -918,6 +918,15 @@ export default {
 	"feature-autoLogout.message.extending-session-success": "Sesión ampliada correctamente.",
 	"feature-autoLogout.warning.remainingTime": "menos de un minuto | un minuto | {remainingTime} minutos",
 	"feature-autoLogout.warning": "Atención: te desconectarás automáticamente en {0}. Amplía ahora tu sesión dos horas.",
+	"feature-board-import.dialog.check.boardNotShared":
+		"No se puede acceder al tablero con este enlace. Comprueba los ajustes para compartir en {source}.",
+	"feature-board-import.dialog.check.boardTypeNotSupported": "Este tipo de tablero no se puede importar.",
+	"feature-board-import.dialog.check.cards": "ninguna tarjeta | 1 tarjeta | {count} tarjetas",
+	"feature-board-import.dialog.check.checking": "Comprobando...",
+	"feature-board-import.dialog.check.linkNotABoard": "Este enlace no lleva a ningún tablero de {source}.",
+	"feature-board-import.dialog.check.notChecked":
+		"En este momento no se pudo comprobar el tablero. Puedes iniciar la importación de todos modos.",
+	"feature-board-import.dialog.check.sections": "ninguna sección | 1 sección | {count} secciones",
 	"feature-board-import.dialog.closeHint":
 		"Puedes cerrar esta ventana. La importación continúa en segundo plano. Puedes ver el progreso en la tarjeta de esta página.",
 	"feature-board-import.dialog.edumapsLinkNotice":
@@ -931,6 +940,8 @@ export default {
 		"La importación ha fallado: Este tipo de tablero no es compatible.",
 	"feature-board-import.dialog.failure.sourceFileNotReadable":
 		"La importación ha fallado: No se pudo cargar un archivo del tablero.",
+	"feature-board-import.dialog.failure.sourceLinkNotABoard":
+		"La importación ha fallado: El enlace no lleva a ningún tablero.",
 	"feature-board-import.dialog.failure.sourceNotReadable": "La importación ha fallado: No se pudo leer el tablero.",
 	"feature-board-import.dialog.failure.sourceTooLarge": "La importación ha fallado: El tablero es demasiado grande.",
 	"feature-board-import.dialog.failure.unknown": "La importación ha fallado.",
@@ -977,8 +988,6 @@ export default {
 	"feature-board-import.dialog.jobLimitReached":
 		"Ya hay demasiadas importaciones tuyas en curso. Espera a que termine una importación.",
 	"feature-board-import.dialog.link": "Enlace para compartir",
-	"feature-board-import.dialog.linkOfOtherSource":
-		"Este enlace pertenece a {source}. Selecciona {source} como origen o pega otro enlace.",
 	"feature-board-import.dialog.linkRejected.invalid":
 		"El enlace no es válido. Usa el enlace https para compartir el tablero.",
 	"feature-board-import.dialog.linkRejected.sourceDisabled":

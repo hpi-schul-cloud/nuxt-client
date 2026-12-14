@@ -30,6 +30,7 @@ export const BoardImportJobFailureReason = {
     ACCOUNT_DEACTIVATED: 'account-deactivated',
     BOARD_API_FORBIDDEN: 'board-api-forbidden',
     SOURCE_LINK_REJECTED: 'source-link-rejected',
+    SOURCE_LINK_NOT_A_BOARD: 'source-link-not-a-board',
     SOURCE_NOT_READABLE: 'source-not-readable',
     SOURCE_RESPONSE_TOO_LARGE: 'source-response-too-large',
     SOURCE_TOO_MANY_REDIRECTS: 'source-too-many-redirects',

@@ -914,6 +914,15 @@ export default {
 	"feature-autoLogout.warning.remainingTime": "менше однієї хвилини | одна хвилина | {remainingTime} хвилини (хвилин)",
 	"feature-autoLogout.warning":
 		"Увага! Ви автоматично вийдете з системи через {0}. Тепер продовжте час сеансу до двох годин.",
+	"feature-board-import.dialog.check.boardNotShared":
+		"Дошка недоступна за цим посиланням. Перевірте налаштування доступу в {source}.",
+	"feature-board-import.dialog.check.boardTypeNotSupported": "Цей тип дошки неможливо імпортувати.",
+	"feature-board-import.dialog.check.cards": "Карток: {count}",
+	"feature-board-import.dialog.check.checking": "Перевірка …",
+	"feature-board-import.dialog.check.linkNotABoard": "Це посилання не веде до дошки в {source}.",
+	"feature-board-import.dialog.check.notChecked":
+		"Наразі не вдалося перевірити дошку. Ви все одно можете розпочати імпорт.",
+	"feature-board-import.dialog.check.sections": "Розділів: {count}",
 	"feature-board-import.dialog.closeHint":
 		"Ви можете закрити це вікно. Імпорт триває у фоновому режимі. Перебіг видно на плитці на цій сторінці.",
 	"feature-board-import.dialog.edumapsLinkNotice":
@@ -926,6 +935,7 @@ export default {
 	"feature-board-import.dialog.failure.sourceBoardTypeNotSupported":
 		"Імпорт не вдався: Цей тип дошки не підтримується.",
 	"feature-board-import.dialog.failure.sourceFileNotReadable": "Імпорт не вдався: Не вдалося завантажити файл дошки.",
+	"feature-board-import.dialog.failure.sourceLinkNotABoard": "Імпорт не вдався: Посилання не веде до дошки.",
 	"feature-board-import.dialog.failure.sourceNotReadable": "Імпорт не вдався: Не вдалося прочитати дошку.",
 	"feature-board-import.dialog.failure.sourceTooLarge": "Імпорт не вдався: Дошка занадто велика.",
 	"feature-board-import.dialog.failure.unknown": "Імпорт не вдався.",
@@ -970,8 +980,6 @@ export default {
 	"feature-board-import.dialog.jobLimitReached":
 		"Уже виконується забагато ваших імпортів. Зачекайте, доки один імпорт завершиться.",
 	"feature-board-import.dialog.link": "Посилання для спільного доступу",
-	"feature-board-import.dialog.linkOfOtherSource":
-		"Це посилання належить до {source}. Виберіть {source} як джерело або вставте інше посилання.",
 	"feature-board-import.dialog.linkRejected.invalid":
 		"Посилання недійсне. Використайте https-посилання для спільного доступу до дошки.",
 	"feature-board-import.dialog.linkRejected.sourceDisabled": "Імпорт із цього джерела зараз вимкнено.",
