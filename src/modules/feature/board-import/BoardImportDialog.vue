@@ -106,6 +106,11 @@
 					data-testid="board-import-link"
 					@keydown.enter.prevent="onEnter"
 				/>
+				<BoardImportSourcePreview
+					:is-checking="isCheckRunning"
+					:board="previewBoard"
+					:is-not-checked="isCheckSkipped"
+				/>
 				<div class="mt-3">
 					<button
 						type="button"
@@ -158,29 +163,34 @@
 <script setup lang="ts">
 import {
 	type BoardImportErrorField,
+	CHECK_LIMIT_REACHED_ERROR_TYPE,
+	checkStatusFields,
 	MAX_FILE_SIZE_BYTES,
 	useBoardImportMessages,
 } from "./board-import-messages.composable";
 import { getBoardImportProgressPercent } from "./board-import-progress";
-import {
-	BOARD_IMPORT_SOURCE_LABELS,
-	BoardImportSource,
-	detectBoardImportSource,
-	isFileSource,
-} from "./board-import-source";
+import { BOARD_IMPORT_SOURCE_LABELS, BoardImportSource, isFileSource } from "./board-import-source";
 import BoardImportFileArea from "./BoardImportFileArea.vue";
+import BoardImportSourcePreview from "./BoardImportSourcePreview.vue";
 import { formatBytes } from "@/utils/fileSize";
 import { useUid } from "@/utils/uid";
-import { BoardImportJobStatus, BoardImportTargetType } from "@api-board-import";
-import { isBoardImportJobOpen, useBoardImportJob, useBoardImportJobsStore } from "@data-board-import";
+import { BoardImportJobStatus, BoardImportSourceCheckStatus, BoardImportTargetType } from "@api-board-import";
+import {
+	isBoardImportJobOpen,
+	useBoardImportJob,
+	useBoardImportJobsStore,
+	useBoardImportSourceCheck,
+} from "@data-board-import";
 import { mdiChevronDown, mdiChevronUp } from "@icons/material";
 import { ErrorAlert, InfoAlert } from "@ui-alert";
 import { SvsDialog, SvsDialogBtnCancel, SvsDialogBtnConfirm } from "@ui-dialog";
+import { watchDebounced } from "@vueuse/core";
 import { computed, nextTick, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 const DEFAULT_SOURCE = BoardImportSource.TASKCARDS;
 const HELP_STEP_COUNT = 4;
+const LINK_CHECK_DEBOUNCE_MS = 500;
 const GOOD_TO_KNOW_KEYS = ["duration", "original", "limits", "background"].map(
 	(name) => `feature-board-import.dialog.goodToKnow.${name}`
 );
@@ -196,8 +206,25 @@ const { t } = useI18n();
 const { uid } = useUid();
 const { job, hasError, errorMessages, errorType, isStarting, startImport, startFileImport, reset } =
 	useBoardImportJob();
-const { getFailureMessage, getErrorMessage, getErrorField, getFileTooLargeMessage, getJobTitle, getCardCount } =
-	useBoardImportMessages();
+const {
+	getFailureMessage,
+	getErrorMessage,
+	getErrorField,
+	getCheckStatusMessage,
+	getFileTooLargeMessage,
+	getJobTitle,
+	getSourceLabel,
+	getCardCount,
+} = useBoardImportMessages();
+const {
+	result: checkResult,
+	isChecking,
+	errorType: checkErrorType,
+	isNotChecked,
+	checkLink,
+	checkFile,
+	reset: resetCheck,
+} = useBoardImportSourceCheck();
 
 const jobTitle = computed(() => (job.value ? getJobTitle(job.value) : ""));
 const dialogTitle = computed(() => jobTitle.value || "feature-board-import.title");
@@ -217,8 +244,6 @@ const sourceAnnouncement = computed(() => {
 });
 
 const link = ref("");
-const linkSource = computed(() => detectBoardImportSource(link.value));
-const isLinkSourceMismatchShown = ref(false);
 // The link field mounts again when the user selects a link source, and must not take the focus from the radios then.
 const isLinkAutofocused = ref(true);
 const trimmedLink = computed(() => link.value.trim());
@@ -230,6 +255,33 @@ const fileHint = computed(() =>
 const isFileTooLarge = computed(() => !!file.value && file.value.size > MAX_FILE_SIZE_BYTES);
 const isReadingFile = ref(false);
 const isFileUnreadable = ref(false);
+// The text of the selected file, read when the user selects it.
+const fileContent = ref<string>();
+
+// False from a change of the input until the check of this input starts.
+const isCheckOfCurrentInput = ref(false);
+const isCheckRunning = computed(() => isCheckOfCurrentInput.value && isChecking.value);
+const hasCheckError = computed(() => !!checkErrorType.value && checkErrorType.value !== CHECK_LIMIT_REACHED_ERROR_TYPE);
+const isCheckSkipped = computed(
+	() =>
+		isCheckOfCurrentInput.value &&
+		!isChecking.value &&
+		(isNotChecked.value || checkErrorType.value === CHECK_LIMIT_REACHED_ERROR_TYPE)
+);
+const isCheckPassed = computed(
+	() =>
+		isCheckOfCurrentInput.value &&
+		!isChecking.value &&
+		!hasCheckError.value &&
+		(isCheckSkipped.value || checkResult.value?.status === BoardImportSourceCheckStatus.READABLE)
+);
+const previewBoard = computed(() =>
+	isCheckOfCurrentInput.value &&
+	!isChecking.value &&
+	checkResult.value?.status === BoardImportSourceCheckStatus.READABLE
+		? checkResult.value.board
+		: undefined
+);
 
 const isHelpOpen = ref(false);
 const helpId = `board-import-help-${uid.value}`;
@@ -268,20 +320,30 @@ const startError = computed(() => {
 	};
 });
 
-const getFieldErrors = (field: BoardImportErrorField): string[] =>
-	startError.value?.field === field ? startError.value.messages : [];
+const checkError = computed(() => {
+	if (!isCheckOfCurrentInput.value || isChecking.value) return undefined;
+
+	const status = checkResult.value?.status;
+	if (status) {
+		const message = getCheckStatusMessage(status, getSourceLabel(checkResult.value?.sourceType ?? ""));
+
+		return message ? { field: checkStatusFields[status], message } : undefined;
+	}
+
+	const message = getErrorMessage(checkErrorType.value);
+	const field = getErrorField(checkErrorType.value);
+
+	return message && field && isFieldShown(field) ? { field, message } : undefined;
+});
+
+const getFieldErrors = (field: BoardImportErrorField): string[] => [
+	...(checkError.value?.field === field ? [checkError.value.message] : []),
+	...(startError.value?.field === field ? startError.value.messages : []),
+];
 
 const sourceErrorMessages = computed(() => getFieldErrors("source"));
 
-const linkErrorMessages = computed(() => {
-	if (isLinkSourceMismatchShown.value && linkSource.value) {
-		return [
-			t("feature-board-import.dialog.linkOfOtherSource", { source: BOARD_IMPORT_SOURCE_LABELS[linkSource.value] }),
-		];
-	}
-
-	return getFieldErrors("link");
-});
+const linkErrorMessages = computed(() => getFieldErrors("link"));
 
 const fileErrorMessages = computed(() => {
 	if (isFileTooLarge.value) return [getFileTooLargeMessage()];
@@ -297,24 +359,42 @@ const isGeneralErrorShown = computed(() =>
 const isStartDisabled = computed(() => {
 	const isInputMissing = isFileSourceSelected.value ? !file.value || isFileTooLarge.value : !trimmedLink.value;
 
-	return isInputMissing || isStarting.value || isReadingFile.value;
+	return isInputMissing || isStarting.value || isReadingFile.value || !isCheckPassed.value;
 });
 
 watch(source, () => {
 	isHelpOpen.value = false;
 });
 
+const checkCurrentInput = async (): Promise<void> => {
+	if (isFileSourceSelected.value) {
+		if (fileContent.value === undefined) return;
+
+		isCheckOfCurrentInput.value = true;
+		await checkFile(source.value, fileContent.value);
+	} else if (trimmedLink.value) {
+		isCheckOfCurrentInput.value = true;
+		await checkLink(trimmedLink.value);
+	}
+};
+
+const clearCheck = (): void => {
+	isCheckOfCurrentInput.value = false;
+	resetCheck();
+};
+
 // The link and the file stay when the source changes. The start uses only the input of the selected source.
 const selectSource = (selectedSource: BoardImportSource): void => {
 	source.value = selectedSource;
 	isStartErrorOutdated.value = true;
-	isLinkSourceMismatchShown.value = false;
 };
 
 const onSourceSelected = (selectedSource: BoardImportSource): void => {
 	detectedSource.value = undefined;
 	isLinkAutofocused.value = false;
 	selectSource(selectedSource);
+	clearCheck();
+	checkCurrentInput();
 };
 
 // The focus trap of the dialog goes to the last element only from the first radio. The focus is on the selected radio.
@@ -332,53 +412,50 @@ const focusSelectedSource = async (): Promise<void> => {
 	sourceGroup.value?.querySelector<HTMLInputElement>("input:checked")?.focus();
 };
 
-watch(link, () => {
+watch(trimmedLink, () => {
 	isStartErrorOutdated.value = true;
-	isLinkSourceMismatchShown.value = false;
-
-	const detected = linkSource.value;
+	clearCheck();
 	// An Edumaps link clears the field itself, so its notice must stay when the field becomes empty.
-	if (!detected && detectedSource.value && !isFileSource(detectedSource.value)) detectedSource.value = undefined;
-	if (!detected || detected === source.value) return;
+	if (detectedSource.value && !isFileSource(detectedSource.value)) detectedSource.value = undefined;
+});
 
-	detectedSource.value = detected;
-	if (isFileSource(detected)) {
+watchDebounced(
+	trimmedLink,
+	(value) => {
+		if (value) checkCurrentInput();
+	},
+	{ debounce: LINK_CHECK_DEBOUNCE_MS }
+);
+
+watch(checkResult, (value) => {
+	if (!value) return;
+
+	const answerSource = Object.values(BoardImportSource).find((candidate) => candidate === value.sourceType);
+	const isFileRequired =
+		value.status === BoardImportSourceCheckStatus.FILE_REQUIRED ||
+		(!!answerSource && !isFileSourceSelected.value && isFileSource(answerSource));
+	if (isFileRequired) {
+		detectedSource.value = BoardImportSource.EDUMAPS;
 		// A file source cannot use the link. The link field leaves the page, so the focus moves to the selected source.
 		link.value = "";
-		selectSource(detected);
+		selectSource(BoardImportSource.EDUMAPS);
 		focusSelectedSource();
-	} else {
-		source.value = detected;
+	} else if (answerSource && answerSource !== source.value) {
+		detectedSource.value = answerSource;
+		source.value = answerSource;
 	}
 });
 
-// A read that never ends must not block the dialog after another file is selected or the dialog is closed.
-watch(file, (value) => {
-	if (value) detectedSource.value = undefined;
-	isStartErrorOutdated.value = true;
-	isFileUnreadable.value = false;
-	isReadingFile.value = false;
-});
+// A change of the source closes the help in the same update, so this watcher runs after it.
+watch(
+	() => checkResult.value?.status,
+	(status) => {
+		if (status === BoardImportSourceCheckStatus.BOARD_NOT_SHARED) isHelpOpen.value = true;
+	},
+	{ flush: "post" }
+);
 
-const startLinkImport = async (): Promise<void> => {
-	// The server takes the source from the link, so the link must belong to the selected source.
-	if (linkSource.value && linkSource.value !== source.value) {
-		isLinkSourceMismatchShown.value = true;
-		return;
-	}
-
-	isStartErrorOutdated.value = false;
-	await startImport(trimmedLink.value, props.targetType, props.targetId);
-};
-
-const onConfirm = async (): Promise<void> => {
-	const selectedFile = file.value;
-	if (!isFileSourceSelected.value || !selectedFile) {
-		await startLinkImport();
-		return;
-	}
-
-	isFileUnreadable.value = false;
+const readAndCheckFile = async (selectedFile: File): Promise<void> => {
 	isReadingFile.value = true;
 	let content: string;
 	try {
@@ -393,8 +470,30 @@ const onConfirm = async (): Promise<void> => {
 	// The dialog was closed or another file was selected while the file was read.
 	if (file.value !== selectedFile) return;
 
+	fileContent.value = content;
+	await checkCurrentInput();
+};
+
+// A read that never ends must not block the dialog after another file is selected or the dialog is closed.
+watch(file, (value) => {
+	if (value) detectedSource.value = undefined;
+	isStartErrorOutdated.value = true;
+	isFileUnreadable.value = false;
+	isReadingFile.value = false;
+	fileContent.value = undefined;
+	clearCheck();
+	if (value && !isFileTooLarge.value) readAndCheckFile(value);
+});
+
+const onConfirm = async (): Promise<void> => {
 	isStartErrorOutdated.value = false;
-	await startFileImport(source.value, content, props.targetType, props.targetId);
+	if (isFileSourceSelected.value) {
+		if (fileContent.value === undefined) return;
+
+		await startFileImport(source.value, fileContent.value, props.targetType, props.targetId);
+	} else {
+		await startImport(trimmedLink.value, props.targetType, props.targetId);
+	}
 };
 
 const onEnter = (): void => {
@@ -441,8 +540,9 @@ const resetForm = (): void => {
 	file.value = null;
 	isHelpOpen.value = false;
 	detectedSource.value = undefined;
-	isLinkSourceMismatchShown.value = false;
 	isLinkAutofocused.value = true;
+	fileContent.value = undefined;
+	clearCheck();
 	reset();
 };
 

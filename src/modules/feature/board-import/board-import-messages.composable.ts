@@ -6,6 +6,7 @@ import {
 	BoardImportJobResponse,
 	BoardImportNoteResponse,
 	BoardImportNoteType,
+	BoardImportSourceCheckStatus,
 } from "@api-board-import";
 import { useI18n } from "vue-i18n";
 
@@ -13,6 +14,26 @@ import { useI18n } from "vue-i18n";
 export const MAX_FILE_SIZE_BYTES = 2 * 1024 * 1024;
 
 const FILE_TOO_LARGE_ERROR_TYPE = "BOARD_IMPORT_FILE_TOO_LARGE";
+
+// The check has no text for this error, because the import can still start.
+export const CHECK_LIMIT_REACHED_ERROR_TYPE = "BOARD_IMPORT_SOURCE_CHECK_LIMIT_REACHED";
+
+const checkStatusKeys: Partial<Record<BoardImportSourceCheckStatus, string>> = {
+	[BoardImportSourceCheckStatus.LINK_NOT_A_BOARD]: "feature-board-import.dialog.check.linkNotABoard",
+	[BoardImportSourceCheckStatus.BOARD_NOT_SHARED]: "feature-board-import.dialog.check.boardNotShared",
+	[BoardImportSourceCheckStatus.BOARD_TYPE_NOT_SUPPORTED]: "feature-board-import.dialog.check.boardTypeNotSupported",
+	[BoardImportSourceCheckStatus.FILE_NOT_READABLE]: "feature-board-import.dialog.check.fileNotReadable",
+};
+
+export const checkStatusFields: Record<BoardImportSourceCheckStatus, "link" | "file"> = {
+	[BoardImportSourceCheckStatus.READABLE]: "link",
+	[BoardImportSourceCheckStatus.LINK_NOT_A_BOARD]: "link",
+	[BoardImportSourceCheckStatus.BOARD_NOT_SHARED]: "link",
+	[BoardImportSourceCheckStatus.BOARD_TYPE_NOT_SUPPORTED]: "link",
+	[BoardImportSourceCheckStatus.FILE_NOT_READABLE]: "file",
+	[BoardImportSourceCheckStatus.FILE_REQUIRED]: "link",
+	[BoardImportSourceCheckStatus.NOT_CHECKED]: "link",
+};
 
 const errorTypeKeys: Record<string, string> = {
 	BOARD_IMPORT_EDUMAPS_FILE_NOT_JSON: "feature-board-import.dialog.fileRejected.notJson",
@@ -41,6 +62,7 @@ const errorTypeFields: Record<string, BoardImportErrorField> = {
 // Other reasons are internal and get the general text with the reason code.
 const failureReasonKeys: Partial<Record<BoardImportJobFailureReason, string>> = {
 	[BoardImportJobFailureReason.SOURCE_NOT_READABLE]: "feature-board-import.dialog.failure.sourceNotReadable",
+	[BoardImportJobFailureReason.SOURCE_LINK_NOT_A_BOARD]: "feature-board-import.dialog.failure.sourceLinkNotABoard",
 	[BoardImportJobFailureReason.SOURCE_BOARD_TYPE_NOT_SUPPORTED]:
 		"feature-board-import.dialog.failure.sourceBoardTypeNotSupported",
 	[BoardImportJobFailureReason.SOURCE_RESPONSE_TOO_LARGE]: "feature-board-import.dialog.failure.sourceTooLarge",
@@ -111,6 +133,12 @@ export const useBoardImportMessages = () => {
 	const getErrorField = (errorType?: string): BoardImportErrorField | undefined =>
 		errorType ? errorTypeFields[errorType] : undefined;
 
+	const getCheckStatusMessage = (status: BoardImportSourceCheckStatus, sourceLabel: string): string | undefined => {
+		const key = checkStatusKeys[status];
+
+		return key ? t(key, { source: sourceLabel }) : undefined;
+	};
+
 	const getElementName = (note: BoardImportNoteResponse): string => {
 		if (isH5pFile(note)) return t("feature-board-import.dialog.notes.element.h5p");
 		const key = note.elementType ? elementKeys[note.elementType] : undefined;
@@ -175,6 +203,7 @@ export const useBoardImportMessages = () => {
 		getNoteMessage,
 		getErrorMessage,
 		getErrorField,
+		getCheckStatusMessage,
 		getFileTooLargeMessage,
 		getJobTitle,
 		getSourceLabel,

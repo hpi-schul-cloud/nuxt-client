@@ -1,7 +1,7 @@
 import { useBoardImportMessages } from "./board-import-messages.composable";
 import { boardImportJobResponseFactory, mountComposable } from "@@/tests/test-utils";
 import { createTestingI18n } from "@@/tests/test-utils/setup";
-import { BoardImportJobFailureReason, BoardImportNoteType } from "@api-board-import";
+import { BoardImportJobFailureReason, BoardImportNoteType, BoardImportSourceCheckStatus } from "@api-board-import";
 
 describe("useBoardImportMessages", () => {
 	const setup = () =>
@@ -44,6 +44,7 @@ describe("useBoardImportMessages", () => {
 				BoardImportJobFailureReason.SOURCE_FILE_NOT_READABLE,
 				"feature-board-import.dialog.failure.sourceFileNotReadable",
 			],
+			[BoardImportJobFailureReason.SOURCE_LINK_NOT_A_BOARD, "feature-board-import.dialog.failure.sourceLinkNotABoard"],
 		])("should return the text of the reason %s that the user can understand", (reason, expectedKey) => {
 			const { getFailureMessage } = setup();
 
@@ -124,6 +125,36 @@ describe("useBoardImportMessages", () => {
 			const { getErrorMessage } = setup();
 
 			const message = getErrorMessage(errorType);
+
+			expect(message).toBeUndefined();
+		});
+	});
+
+	describe("getCheckStatusMessage", () => {
+		it.each([
+			[BoardImportSourceCheckStatus.LINK_NOT_A_BOARD, "feature-board-import.dialog.check.linkNotABoard"],
+			[BoardImportSourceCheckStatus.BOARD_NOT_SHARED, "feature-board-import.dialog.check.boardNotShared"],
+			[
+				BoardImportSourceCheckStatus.BOARD_TYPE_NOT_SUPPORTED,
+				"feature-board-import.dialog.check.boardTypeNotSupported",
+			],
+			[BoardImportSourceCheckStatus.FILE_NOT_READABLE, "feature-board-import.dialog.check.fileNotReadable"],
+		])("should return the text of the status %s", (status, expectedKey) => {
+			const { getCheckStatusMessage } = setup();
+
+			const message = getCheckStatusMessage(status, "Padlet");
+
+			expect(message).toBe(expectedKey);
+		});
+
+		it.each([
+			[BoardImportSourceCheckStatus.READABLE],
+			[BoardImportSourceCheckStatus.FILE_REQUIRED],
+			[BoardImportSourceCheckStatus.NOT_CHECKED],
+		])("should return no text for the status %s", (status) => {
+			const { getCheckStatusMessage } = setup();
+
+			const message = getCheckStatusMessage(status, "Padlet");
 
 			expect(message).toBeUndefined();
 		});

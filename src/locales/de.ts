@@ -926,6 +926,16 @@ export default {
 	"feature-autoLogout.warning.remainingTime": "weniger als einer Minute | einer Minute | {remainingTime} Minuten",
 	"feature-autoLogout.warning":
 		"Achtung: Du wirst in {0} automatisch ausgeloggt. Verlängere jetzt deine Sitzung auf zwei Stunden.",
+	"feature-board-import.dialog.check.boardNotShared":
+		"Der Bereich ist über diesen Link nicht erreichbar. Prüfe die Freigabe in {source}.",
+	"feature-board-import.dialog.check.boardTypeNotSupported": "Diese Art von Bereich kann nicht importiert werden.",
+	"feature-board-import.dialog.check.cards": "keine Karte | 1 Karte | {count} Karten",
+	"feature-board-import.dialog.check.checking": "Wird geprüft …",
+	"feature-board-import.dialog.check.fileNotReadable": "Die Datei enthält keinen Bereich, der sich importieren lässt.",
+	"feature-board-import.dialog.check.linkNotABoard": "Dieser Link führt zu keinem Bereich in {source}.",
+	"feature-board-import.dialog.check.notChecked":
+		"Der Bereich konnte gerade nicht geprüft werden. Du kannst den Import trotzdem starten.",
+	"feature-board-import.dialog.check.sections": "kein Abschnitt | 1 Abschnitt | {count} Abschnitte",
 	"feature-board-import.dialog.closeHint":
 		"Du kannst dieses Fenster schließen. Der Import läuft im Hintergrund weiter. Den Fortschritt siehst du auf der Kachel auf dieser Seite.",
 	"feature-board-import.dialog.edumapsLinkNotice":
@@ -939,6 +949,8 @@ export default {
 		"Der Import ist fehlgeschlagen: Diese Art von Bereich wird nicht unterstützt.",
 	"feature-board-import.dialog.failure.sourceFileNotReadable":
 		"Der Import ist fehlgeschlagen: Eine Datei des Bereichs konnte nicht geladen werden.",
+	"feature-board-import.dialog.failure.sourceLinkNotABoard":
+		"Der Import ist fehlgeschlagen: Der Link führt zu keinem Bereich.",
 	"feature-board-import.dialog.failure.sourceNotReadable":
 		"Der Import ist fehlgeschlagen: Der Bereich konnte nicht gelesen werden.",
 	"feature-board-import.dialog.failure.sourceTooLarge": "Der Import ist fehlgeschlagen: Der Bereich ist zu groß.",
@@ -983,8 +995,6 @@ export default {
 	"feature-board-import.dialog.jobLimitReached":
 		"Es laufen bereits zu viele deiner Importe. Warte, bis ein Import beendet ist.",
 	"feature-board-import.dialog.link": "Freigabelink",
-	"feature-board-import.dialog.linkOfOtherSource":
-		"Dieser Link gehört zu {source}. Wähle {source} als Quelle oder füge einen anderen Link ein.",
 	"feature-board-import.dialog.linkRejected.invalid":
 		"Der Link ist ungültig. Verwende den https-Freigabelink des Bereichs.",
 	"feature-board-import.dialog.linkRejected.sourceDisabled": "Der Import aus dieser Quelle ist zurzeit ausgeschaltet.",
