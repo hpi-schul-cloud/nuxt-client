@@ -963,23 +963,25 @@ export default {
 		"Nicht alles lässt sich übernehmen, zum Beispiel Kommentare. Was fehlt, steht im Importbericht.",
 	"feature-board-import.dialog.goodToKnow.original": "Dein Original bleibt unverändert.",
 	"feature-board-import.dialog.goodToKnow.title": "Gut zu wissen",
-	"feature-board-import.dialog.help.edumaps.step1":
-		"Öffne deinen Bereich in Edumaps und wechsle in den Bearbeitungsmodus.",
-	"feature-board-import.dialog.help.edumaps.step2": "Öffne das Menü des Bereichs und wähle „Exportieren“.",
-	"feature-board-import.dialog.help.edumaps.step3": "Exportiere den Bereich als JSON-Datei und speichere die Datei.",
+	"feature-board-import.dialog.help.edumaps.step1": "Öffne deine Map in Edumaps im Bearbeitungsmodus.",
+	"feature-board-import.dialog.help.edumaps.step2":
+		"Öffne oben rechts das Menü mit den drei Punkten und wähle „Exportieren“.",
+	"feature-board-import.dialog.help.edumaps.step3": "Wähle „Edumaps-Datei (json)“ und speichere die Datei.",
 	"feature-board-import.dialog.help.edumaps.step4": "Lege die Datei hier ab oder wähle sie mit „Datei auswählen“ aus.",
 	"feature-board-import.dialog.help.exportTitle": "So exportierst du deinen Bereich aus {source}",
-	"feature-board-import.dialog.help.padlet.step1": "Öffne dein Padlet.",
-	"feature-board-import.dialog.help.padlet.step2": "Wähle „Teilen“.",
+	"feature-board-import.dialog.help.padlet.step1": "Öffne dein Padlet und wähle oben „Teilen“.",
+	"feature-board-import.dialog.help.padlet.step2": "Stelle die Besucherberechtigungen mindestens auf „Leser“.",
 	"feature-board-import.dialog.help.padlet.step3":
-		"Stelle die Sichtbarkeit so ein, dass jede Person mit dem Link das Padlet sehen kann. Ein Passwort darf nicht gesetzt sein.",
+		"Schalte „Passwort erforderlich“ und „Anmeldung für Besucher erforderlich“ aus.",
 	"feature-board-import.dialog.help.padlet.step4": "Kopiere den Link und füge ihn hier ein.",
 	"feature-board-import.dialog.help.shareTitle": "So gibst du einen Bereich in {source} frei",
-	"feature-board-import.dialog.help.taskcards.step1": "Öffne deinen Bereich in TaskCards.",
-	"feature-board-import.dialog.help.taskcards.step2": "Wähle „Teilen“.",
+	"feature-board-import.dialog.help.taskcards.step1":
+		"Öffne deine Pinnwand in TaskCards und wähle oben rechts „Berechtigungen“ (Symbol mit Schlüssel).",
+	"feature-board-import.dialog.help.taskcards.step2": "Lege mit „+“ eine neue Berechtigung an und gib ihr einen Namen.",
 	"feature-board-import.dialog.help.taskcards.step3":
-		"Erlaube den Lesezugriff über einen Link. Ein Passwort darf nicht gesetzt sein.",
-	"feature-board-import.dialog.help.taskcards.step4": "Kopiere den Link und füge ihn hier ein.",
+		"Lass das Passwort leer, wähle bei den Rechten „Lesen“ und speichere.",
+	"feature-board-import.dialog.help.taskcards.step4":
+		"Kopiere den Link der Berechtigung mit dem Symbol „Teilen“ und füge ihn hier ein.",
 	"feature-board-import.dialog.jobLimitReached":
 		"Es laufen bereits zu viele deiner Importe. Warte, bis ein Import beendet ist.",
 	"feature-board-import.dialog.link": "Freigabelink",

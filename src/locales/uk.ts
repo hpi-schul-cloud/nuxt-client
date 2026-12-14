@@ -948,22 +948,25 @@ export default {
 		"Не все можна перенести, наприклад коментарі. Чого бракує, показує звіт про імпорт.",
 	"feature-board-import.dialog.goodToKnow.original": "Ваш оригінал залишається без змін.",
 	"feature-board-import.dialog.goodToKnow.title": "Корисно знати",
-	"feature-board-import.dialog.help.edumaps.step1": "Відкрийте свою дошку в Edumaps і перейдіть у режим редагування.",
-	"feature-board-import.dialog.help.edumaps.step2": "Відкрийте меню дошки й виберіть «Exportieren» (експорт).",
-	"feature-board-import.dialog.help.edumaps.step3": "Експортуйте дошку як файл JSON і збережіть файл.",
+	"feature-board-import.dialog.help.edumaps.step1": "Відкрийте свою карту в Edumaps у режимі редагування.",
+	"feature-board-import.dialog.help.edumaps.step2":
+		"Відкрийте меню з трьома крапками вгорі праворуч і виберіть «Exportieren» (експорт).",
+	"feature-board-import.dialog.help.edumaps.step3": "Виберіть «Edumaps-Datei (json)» і збережіть файл.",
 	"feature-board-import.dialog.help.edumaps.step4": "Перетягніть файл сюди або виберіть його кнопкою «Вибрати файл».",
 	"feature-board-import.dialog.help.exportTitle": "Як експортувати дошку з {source}",
-	"feature-board-import.dialog.help.padlet.step1": "Відкрийте свій падлет.",
-	"feature-board-import.dialog.help.padlet.step2": "Виберіть «Поділитися».",
+	"feature-board-import.dialog.help.padlet.step1": "Відкрийте свій падлет і виберіть «Поділитися» вгорі.",
+	"feature-board-import.dialog.help.padlet.step2": "Надайте відвідувачам щонайменше право читача («Reader»).",
 	"feature-board-import.dialog.help.padlet.step3":
-		"Налаштуйте видимість так, щоб кожен, хто має посилання, міг бачити падлет. Не встановлюйте пароль.",
+		"Вимкніть пароль («Require password») і вхід для відвідувачів («Require visitors to log in»).",
 	"feature-board-import.dialog.help.padlet.step4": "Скопіюйте посилання та вставте його сюди.",
 	"feature-board-import.dialog.help.shareTitle": "Як надати доступ до дошки в {source}",
-	"feature-board-import.dialog.help.taskcards.step1": "Відкрийте свою дошку в TaskCards.",
-	"feature-board-import.dialog.help.taskcards.step2": "Виберіть «Teilen» (поділитися).",
+	"feature-board-import.dialog.help.taskcards.step1":
+		"Відкрийте свою дошку в TaskCards і виберіть «Berechtigungen» (дозволи, значок із ключем) вгорі праворуч.",
+	"feature-board-import.dialog.help.taskcards.step2": "Створіть новий дозвіл кнопкою «+» і дайте йому назву.",
 	"feature-board-import.dialog.help.taskcards.step3":
-		"Дозвольте доступ для читання через посилання. Не встановлюйте пароль.",
-	"feature-board-import.dialog.help.taskcards.step4": "Скопіюйте посилання та вставте його сюди.",
+		"Залиште пароль порожнім, виберіть у правах «Lesen» (читання) і збережіть.",
+	"feature-board-import.dialog.help.taskcards.step4":
+		"Скопіюйте посилання дозволу значком «Teilen» (поділитися) та вставте його сюди.",
 	"feature-board-import.dialog.jobLimitReached":
 		"Уже виконується забагато ваших імпортів. Зачекайте, доки один імпорт завершиться.",
 	"feature-board-import.dialog.link": "Посилання для спільного доступу",

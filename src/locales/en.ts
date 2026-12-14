@@ -933,21 +933,24 @@ export default {
 		"Not everything can be transferred, for example comments. The import report lists what is missing.",
 	"feature-board-import.dialog.goodToKnow.original": "Your original stays unchanged.",
 	"feature-board-import.dialog.goodToKnow.title": "Good to know",
-	"feature-board-import.dialog.help.edumaps.step1": "Open your board in Edumaps and switch to the edit mode.",
-	"feature-board-import.dialog.help.edumaps.step2": "Open the menu of the board and select “Exportieren” (export).",
-	"feature-board-import.dialog.help.edumaps.step3": "Export the board as a JSON file and save the file.",
+	"feature-board-import.dialog.help.edumaps.step1": "Open your map in Edumaps in the edit mode.",
+	"feature-board-import.dialog.help.edumaps.step2":
+		"Open the menu with the three dots at the top right and select “Export”.",
+	"feature-board-import.dialog.help.edumaps.step3": "Select “Edumaps file (json)” and save the file.",
 	"feature-board-import.dialog.help.edumaps.step4": "Drop the file here or select it with “Select file”.",
 	"feature-board-import.dialog.help.exportTitle": "How to export your board from {source}",
-	"feature-board-import.dialog.help.padlet.step1": "Open your padlet.",
-	"feature-board-import.dialog.help.padlet.step2": "Select “Share”.",
-	"feature-board-import.dialog.help.padlet.step3":
-		"Set the visibility so that everybody with the link can see the padlet. Do not set a password.",
+	"feature-board-import.dialog.help.padlet.step1": "Open your padlet and select “Share” at the top.",
+	"feature-board-import.dialog.help.padlet.step2": "Set the visitor permissions to “Reader” or higher.",
+	"feature-board-import.dialog.help.padlet.step3": "Switch off “Require password” and “Require visitors to log in”.",
 	"feature-board-import.dialog.help.padlet.step4": "Copy the link and paste it here.",
 	"feature-board-import.dialog.help.shareTitle": "How to share a board in {source}",
-	"feature-board-import.dialog.help.taskcards.step1": "Open your board in TaskCards.",
-	"feature-board-import.dialog.help.taskcards.step2": "Select “Teilen” (share).",
-	"feature-board-import.dialog.help.taskcards.step3": "Permit read access through a link. Do not set a password.",
-	"feature-board-import.dialog.help.taskcards.step4": "Copy the link and paste it here.",
+	"feature-board-import.dialog.help.taskcards.step1":
+		"Open your board in TaskCards and select “Berechtigungen” (permissions, the icon with a key) at the top right.",
+	"feature-board-import.dialog.help.taskcards.step2": "Create a new permission with “+” and give it a name.",
+	"feature-board-import.dialog.help.taskcards.step3":
+		"Leave the password empty, select “Lesen” (read) for the rights and save.",
+	"feature-board-import.dialog.help.taskcards.step4":
+		"Copy the link of the permission with the icon “Teilen” (share) and paste it here.",
 	"feature-board-import.dialog.jobLimitReached":
 		"Too many of your imports are running. Please wait until one import has ended.",
 	"feature-board-import.dialog.link": "Share link",

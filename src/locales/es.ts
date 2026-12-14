@@ -954,22 +954,25 @@ export default {
 		"No todo se puede transferir, por ejemplo los comentarios. Lo que falta aparece en el informe de importación.",
 	"feature-board-import.dialog.goodToKnow.original": "Tu original no cambia.",
 	"feature-board-import.dialog.goodToKnow.title": "Bueno saber",
-	"feature-board-import.dialog.help.edumaps.step1": "Abre tu tablero en Edumaps y cambia al modo de edición.",
-	"feature-board-import.dialog.help.edumaps.step2": "Abre el menú del tablero y selecciona «Exportieren» (exportar).",
-	"feature-board-import.dialog.help.edumaps.step3": "Exporta el tablero como archivo JSON y guarda el archivo.",
+	"feature-board-import.dialog.help.edumaps.step1": "Abre tu mapa en Edumaps en el modo de edición.",
+	"feature-board-import.dialog.help.edumaps.step2":
+		"Abre el menú de los tres puntos, arriba a la derecha, y selecciona «Exportieren» (exportar).",
+	"feature-board-import.dialog.help.edumaps.step3": "Selecciona «Edumaps-Datei (json)» y guarda el archivo.",
 	"feature-board-import.dialog.help.edumaps.step4": "Suelta el archivo aquí o selecciónalo con «Seleccionar archivo».",
 	"feature-board-import.dialog.help.exportTitle": "Cómo exportar tu tablero desde {source}",
-	"feature-board-import.dialog.help.padlet.step1": "Abre tu padlet.",
-	"feature-board-import.dialog.help.padlet.step2": "Selecciona «Compartir».",
+	"feature-board-import.dialog.help.padlet.step1": "Abre tu padlet y selecciona «Compartir» en la parte superior.",
+	"feature-board-import.dialog.help.padlet.step2": "Da a los visitantes como mínimo el permiso de lector («Reader»).",
 	"feature-board-import.dialog.help.padlet.step3":
-		"Ajusta la visibilidad para que cualquier persona con el enlace pueda ver el padlet. No pongas una contraseña.",
+		"Desactiva la contraseña («Require password») y el inicio de sesión de los visitantes («Require visitors to log in»).",
 	"feature-board-import.dialog.help.padlet.step4": "Copia el enlace y pégalo aquí.",
 	"feature-board-import.dialog.help.shareTitle": "Cómo compartir un tablero en {source}",
-	"feature-board-import.dialog.help.taskcards.step1": "Abre tu tablero en TaskCards.",
-	"feature-board-import.dialog.help.taskcards.step2": "Selecciona «Teilen» (compartir).",
+	"feature-board-import.dialog.help.taskcards.step1":
+		"Abre tu tablero en TaskCards y selecciona «Berechtigungen» (permisos, el icono con una llave) arriba a la derecha.",
+	"feature-board-import.dialog.help.taskcards.step2": "Crea un permiso nuevo con «+» y ponle un nombre.",
 	"feature-board-import.dialog.help.taskcards.step3":
-		"Permite el acceso de lectura mediante un enlace. No pongas una contraseña.",
-	"feature-board-import.dialog.help.taskcards.step4": "Copia el enlace y pégalo aquí.",
+		"Deja la contraseña vacía, selecciona «Lesen» (leer) en los derechos y guarda.",
+	"feature-board-import.dialog.help.taskcards.step4":
+		"Copia el enlace del permiso con el icono «Teilen» (compartir) y pégalo aquí.",
 	"feature-board-import.dialog.jobLimitReached":
 		"Ya hay demasiadas importaciones tuyas en curso. Espera a que termine una importación.",
 	"feature-board-import.dialog.link": "Enlace para compartir",
