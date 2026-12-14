@@ -189,13 +189,28 @@ describe("useBoardImportJobsStore", () => {
 			expect(store.jobs).toEqual([job]);
 		});
 
-		it("should replace the job when a poll has already loaded it", async () => {
-			const job = boardImportJobResponseFactory.build({ status: BoardImportJobStatus.RUNNING });
-			const { store } = await setupWatchedTarget([job]);
+		it("should keep the job that a poll has already loaded", async () => {
+			const polledJob = boardImportJobResponseFactory.build({ status: BoardImportJobStatus.RUNNING });
+			const { store } = await setupWatchedTarget([polledJob]);
+			const startedJob = { ...polledJob, status: BoardImportJobStatus.WAITING };
 
-			store.addJob(job, targetType, targetId);
+			store.addJob(startedJob, targetType, targetId);
 
-			expect(store.jobs).toEqual([job]);
+			expect(store.jobs).toEqual([polledJob]);
+		});
+
+		it("should not end the job again when the start response arrives after the end", async () => {
+			const runningJob = boardImportJobResponseFactory.build({ status: BoardImportJobStatus.RUNNING });
+			const finishedJob = { ...runningJob, status: BoardImportJobStatus.FINISHED };
+			const { store, onJobEnded } = await setupWatchedTarget([runningJob]);
+			boardImportApi.boardImportControllerGetJobs.mockResolvedValue(mockJobsResponse([finishedJob]));
+			await vi.advanceTimersByTimeAsync(2000);
+
+			store.addJob({ ...runningJob, status: BoardImportJobStatus.WAITING }, targetType, targetId);
+			await vi.advanceTimersByTimeAsync(10000);
+
+			expect(store.jobs).toEqual([finishedJob]);
+			expect(onJobEnded).toHaveBeenCalledTimes(1);
 		});
 
 		it("should not add the job of another target", async () => {
