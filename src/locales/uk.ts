@@ -950,23 +950,22 @@ export default {
 	"feature-board-import.dialog.goodToKnow.title": "Корисно знати",
 	"feature-board-import.dialog.help.edumaps.step1": "Відкрийте свою карту в Edumaps у режимі редагування.",
 	"feature-board-import.dialog.help.edumaps.step2":
-		"Відкрийте меню з трьома крапками вгорі праворуч і виберіть «Exportieren» (експорт).",
-	"feature-board-import.dialog.help.edumaps.step3": "Виберіть «Edumaps-Datei (json)» і збережіть файл.",
+		"Відкрийте меню з трьома крапками вгорі праворуч і виберіть «Експорт».",
+	"feature-board-import.dialog.help.edumaps.step3": "Виберіть файл Edumaps (json) і збережіть файл.",
 	"feature-board-import.dialog.help.edumaps.step4": "Перетягніть файл сюди або виберіть його кнопкою «Вибрати файл».",
 	"feature-board-import.dialog.help.exportTitle": "Як експортувати дошку з {source}",
 	"feature-board-import.dialog.help.padlet.step1": "Відкрийте свій падлет і виберіть «Поділитися» вгорі.",
-	"feature-board-import.dialog.help.padlet.step2": "Надайте відвідувачам щонайменше право читача («Reader»).",
-	"feature-board-import.dialog.help.padlet.step3":
-		"Вимкніть пароль («Require password») і вхід для відвідувачів («Require visitors to log in»).",
+	"feature-board-import.dialog.help.padlet.step2": "Надайте відвідувачам щонайменше право читача.",
+	"feature-board-import.dialog.help.padlet.step3": "Вимкніть пароль і обов’язковий вхід для відвідувачів.",
 	"feature-board-import.dialog.help.padlet.step4": "Скопіюйте посилання та вставте його сюди.",
 	"feature-board-import.dialog.help.shareTitle": "Як надати доступ до дошки в {source}",
 	"feature-board-import.dialog.help.taskcards.step1":
-		"Відкрийте свою дошку в TaskCards і виберіть «Berechtigungen» (дозволи, значок із ключем) вгорі праворуч.",
+		"Відкрийте свою дошку в TaskCards і виберіть дозволи (значок із ключем) вгорі праворуч.",
 	"feature-board-import.dialog.help.taskcards.step2": "Створіть новий дозвіл кнопкою «+» і дайте йому назву.",
 	"feature-board-import.dialog.help.taskcards.step3":
-		"Залиште пароль порожнім, виберіть у правах «Lesen» (читання) і збережіть.",
+		"Залиште пароль порожнім, виберіть у правах «Читання» і збережіть.",
 	"feature-board-import.dialog.help.taskcards.step4":
-		"Скопіюйте посилання дозволу значком «Teilen» (поділитися) та вставте його сюди.",
+		"Скопіюйте посилання дозволу значком «Поділитися» та вставте його сюди.",
 	"feature-board-import.dialog.jobLimitReached":
 		"Уже виконується забагато ваших імпортів. Зачекайте, доки один імпорт завершиться.",
 	"feature-board-import.dialog.link": "Посилання для спільного доступу",

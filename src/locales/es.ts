@@ -956,23 +956,23 @@ export default {
 	"feature-board-import.dialog.goodToKnow.title": "Bueno saber",
 	"feature-board-import.dialog.help.edumaps.step1": "Abre tu mapa en Edumaps en el modo de edición.",
 	"feature-board-import.dialog.help.edumaps.step2":
-		"Abre el menú de los tres puntos, arriba a la derecha, y selecciona «Exportieren» (exportar).",
-	"feature-board-import.dialog.help.edumaps.step3": "Selecciona «Edumaps-Datei (json)» y guarda el archivo.",
+		"Abre el menú de los tres puntos, arriba a la derecha, y selecciona «Exportar».",
+	"feature-board-import.dialog.help.edumaps.step3": "Selecciona el archivo de Edumaps (json) y guarda el archivo.",
 	"feature-board-import.dialog.help.edumaps.step4": "Suelta el archivo aquí o selecciónalo con «Seleccionar archivo».",
 	"feature-board-import.dialog.help.exportTitle": "Cómo exportar tu tablero desde {source}",
 	"feature-board-import.dialog.help.padlet.step1": "Abre tu padlet y selecciona «Compartir» en la parte superior.",
-	"feature-board-import.dialog.help.padlet.step2": "Da a los visitantes como mínimo el permiso de lector («Reader»).",
+	"feature-board-import.dialog.help.padlet.step2": "Da a los visitantes como mínimo el permiso de lector.",
 	"feature-board-import.dialog.help.padlet.step3":
-		"Desactiva la contraseña («Require password») y el inicio de sesión de los visitantes («Require visitors to log in»).",
+		"Desactiva la contraseña y el inicio de sesión obligatorio para los visitantes.",
 	"feature-board-import.dialog.help.padlet.step4": "Copia el enlace y pégalo aquí.",
 	"feature-board-import.dialog.help.shareTitle": "Cómo compartir un tablero en {source}",
 	"feature-board-import.dialog.help.taskcards.step1":
-		"Abre tu tablero en TaskCards y selecciona «Berechtigungen» (permisos, el icono con una llave) arriba a la derecha.",
+		"Abre tu tablero en TaskCards y selecciona los permisos (el icono con una llave) arriba a la derecha.",
 	"feature-board-import.dialog.help.taskcards.step2": "Crea un permiso nuevo con «+» y ponle un nombre.",
 	"feature-board-import.dialog.help.taskcards.step3":
-		"Deja la contraseña vacía, selecciona «Lesen» (leer) en los derechos y guarda.",
+		"Deja la contraseña vacía, selecciona «Leer» en los derechos y guarda.",
 	"feature-board-import.dialog.help.taskcards.step4":
-		"Copia el enlace del permiso con el icono «Teilen» (compartir) y pégalo aquí.",
+		"Copia el enlace del permiso con el icono de compartir y pégalo aquí.",
 	"feature-board-import.dialog.jobLimitReached":
 		"Ya hay demasiadas importaciones tuyas en curso. Espera a que termine una importación.",
 	"feature-board-import.dialog.link": "Enlace para compartir",

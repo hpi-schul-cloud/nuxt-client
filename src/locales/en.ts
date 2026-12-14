@@ -945,12 +945,12 @@ export default {
 	"feature-board-import.dialog.help.padlet.step4": "Copy the link and paste it here.",
 	"feature-board-import.dialog.help.shareTitle": "How to share a board in {source}",
 	"feature-board-import.dialog.help.taskcards.step1":
-		"Open your board in TaskCards and select “Berechtigungen” (permissions, the icon with a key) at the top right.",
+		"Open your board in TaskCards and select the permissions (the icon with a key) at the top right.",
 	"feature-board-import.dialog.help.taskcards.step2": "Create a new permission with “+” and give it a name.",
 	"feature-board-import.dialog.help.taskcards.step3":
-		"Leave the password empty, select “Lesen” (read) for the rights and save.",
+		"Leave the password empty, select “Read” for the rights and save.",
 	"feature-board-import.dialog.help.taskcards.step4":
-		"Copy the link of the permission with the icon “Teilen” (share) and paste it here.",
+		"Copy the link of the permission with the share icon and paste it here.",
 	"feature-board-import.dialog.jobLimitReached":
 		"Too many of your imports are running. Please wait until one import has ended.",
 	"feature-board-import.dialog.link": "Share link",
