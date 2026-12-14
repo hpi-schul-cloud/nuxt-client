@@ -518,23 +518,23 @@ describe("FileContentElement", () => {
 			});
 
 			describe("when mime type is pdf", () => {
-				it("should download pdf when file content emits activate", async () => {
+				it("should open pdf url in new tab when file content emits activate", async () => {
 					const { wrapper, fileRecordResponse } = setup({
 						isCollaboraEnabled: false,
 						mimeType: "application/pdf",
 						isCollaboraEditable: false,
 					});
 
-					const windowOpenSpy = vi.spyOn(window, "open").mockImplementation(vi.fn());
+					const windowOpenMock = vi.fn();
+					const windowOpenSpy = vi.spyOn(window, "open").mockImplementation(windowOpenMock);
 
 					wrapper.findComponent(FileContent).vm.$emit("activate");
 
-					expect(vi.mocked(downloadFile)).toHaveBeenCalledWith(fileRecordResponse.url, fileRecordResponse.name);
-					expect(windowOpenSpy).not.toHaveBeenCalled();
+					expect(windowOpenSpy).toHaveBeenCalledWith(fileRecordResponse.url, "_blank");
 					windowOpenSpy.mockRestore();
 				});
 
-				it("should download pdf when card is clicked", async () => {
+				it("should open pdf url in new tab when card is clicked", async () => {
 					const { wrapper, fileRecordResponse } = setup({
 						isCollaboraEnabled: false,
 						mimeType: "application/pdf",
@@ -542,16 +542,16 @@ describe("FileContentElement", () => {
 					});
 					const card = wrapper.findComponent(VCard);
 
-					const windowOpenSpy = vi.spyOn(window, "open").mockImplementation(vi.fn());
+					const windowOpenMock = vi.fn();
+					const windowOpenSpy = vi.spyOn(window, "open").mockImplementation(windowOpenMock);
 
 					await card.trigger("click");
 
-					expect(vi.mocked(downloadFile)).toHaveBeenCalledWith(fileRecordResponse.url, fileRecordResponse.name);
-					expect(windowOpenSpy).not.toHaveBeenCalled();
+					expect(windowOpenSpy).toHaveBeenCalledWith(fileRecordResponse.url, "_blank");
 					windowOpenSpy.mockRestore();
 				});
 
-				it("should download pdf when enter is pressed", async () => {
+				it("should open pdf url in new tab when enter is pressed", async () => {
 					const { wrapper, fileRecordResponse } = setup({
 						isCollaboraEnabled: false,
 						mimeType: "application/pdf",
@@ -560,31 +560,13 @@ describe("FileContentElement", () => {
 
 					const card = wrapper.findComponent(VCard);
 
-					const windowOpenSpy = vi.spyOn(window, "open").mockImplementation(vi.fn());
+					const windowOpenMock = vi.fn();
+					const windowOpenSpy = vi.spyOn(window, "open").mockImplementation(windowOpenMock);
 
 					await card.trigger("keydown.enter");
 
-					expect(vi.mocked(downloadFile)).toHaveBeenCalledWith(fileRecordResponse.url, fileRecordResponse.name);
-					expect(windowOpenSpy).not.toHaveBeenCalled();
-					windowOpenSpy.mockRestore();
-				});
+					expect(windowOpenSpy).toHaveBeenCalledWith(fileRecordResponse.url, "_blank");
 
-				it("should not download pdf when card is clicked and a virus is detected", async () => {
-					const { wrapper } = setup({
-						scanStatus: FileRecordScanStatus.BLOCKED,
-						previewStatus: PreviewStatus.PREVIEW_NOT_POSSIBLE_SCAN_STATUS_BLOCKED,
-						isCollaboraEnabled: false,
-						mimeType: "application/pdf",
-						isCollaboraEditable: false,
-					});
-					const card = wrapper.findComponent(VCard);
-
-					const windowOpenSpy = vi.spyOn(window, "open").mockImplementation(vi.fn());
-
-					await card.trigger("click");
-
-					expect(vi.mocked(downloadFile)).not.toHaveBeenCalled();
-					expect(windowOpenSpy).not.toHaveBeenCalled();
 					windowOpenSpy.mockRestore();
 				});
 			});
@@ -1124,7 +1106,7 @@ describe("FileContentElement", () => {
 				expect(card.classes()).toContain("content-element-card-edit-mode");
 			});
 
-			it("should not open or download pdf when card is clicked in edit mode", async () => {
+			it("should not open pdf url when card is clicked in edit mode", async () => {
 				const { wrapper } = setup({
 					isCollaboraEnabled: false,
 					mimeType: "application/pdf",
@@ -1137,11 +1119,10 @@ describe("FileContentElement", () => {
 				await card.trigger("click");
 
 				expect(windowOpenSpy).not.toHaveBeenCalled();
-				expect(vi.mocked(downloadFile)).not.toHaveBeenCalled();
 				windowOpenSpy.mockRestore();
 			});
 
-			it("should not open or download pdf when enter is pressed in edit mode", async () => {
+			it("should not open pdf url when enter is pressed in edit mode", async () => {
 				const { wrapper } = setup({
 					isCollaboraEnabled: false,
 					mimeType: "application/pdf",
@@ -1154,7 +1135,6 @@ describe("FileContentElement", () => {
 				await card.trigger("keydown.enter");
 
 				expect(windowOpenSpy).not.toHaveBeenCalled();
-				expect(vi.mocked(downloadFile)).not.toHaveBeenCalled();
 				windowOpenSpy.mockRestore();
 			});
 

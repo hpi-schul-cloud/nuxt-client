@@ -245,6 +245,28 @@ describe("GroupModule", () => {
 		});
 	});
 
+	describe("fetchSuccessorProposal", () => {
+		it("calls GET /v1/classes/successor/:id and returns data", async () => {
+			const proposal = { name: "a", gradeLevel: 6, year: "year2", predecessor: "class1", userIds: ["s1"] };
+			axiosMock.get.mockResolvedValue({ data: proposal });
+
+			const { fetchSuccessorProposal } = useGroupClasses();
+			const result = await fetchSuccessorProposal("class1");
+
+			expect(axiosMock.get).toHaveBeenCalledWith("/v1/classes/successor/class1");
+			expect(result).toEqual(proposal);
+		});
+
+		it("returns undefined when the request fails", async () => {
+			axiosMock.get.mockRejectedValue(axiosErrorFactory.build());
+
+			const { fetchSuccessorProposal } = useGroupClasses();
+			const result = await fetchSuccessorProposal("class1");
+
+			expect(result).toBeUndefined();
+		});
+	});
+
 	describe("createClass", () => {
 		it("calls POST /v1/classes and returns result", async () => {
 			const payload = { name: "a", gradeLevel: 5, year: "year1" };
@@ -257,6 +279,16 @@ describe("GroupModule", () => {
 			expect(axiosMock.post).toHaveBeenCalledWith("/v1/classes", payload);
 			expect(success).toBe(true);
 			expect(data).toEqual(createdData);
+		});
+
+		it("sends predecessor and userIds when creating a successor", async () => {
+			const payload = { name: "a", gradeLevel: 6, year: "year2", predecessor: "class1", userIds: ["s1"] };
+			axiosMock.post.mockResolvedValue({ data: { _id: "newClass", ...payload } });
+
+			const { createClass } = useGroupClasses();
+			await createClass(payload);
+
+			expect(axiosMock.post).toHaveBeenCalledWith("/v1/classes", payload);
 		});
 	});
 

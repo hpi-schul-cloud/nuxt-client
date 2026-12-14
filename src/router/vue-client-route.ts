@@ -31,6 +31,7 @@ const vueRoutes = [
 	`^/administration/classes/create/?$`,
 	`^/administration/classes/${mongoId}/edit/?$`,
 	`^/administration/classes/${mongoId}/manage/?$`,
+	`^/administration/classes/${mongoId}/createSuccessor/?$`,
 	`^/administration/rooms/new/?$`,
 	`^/administration/rooms/manage/?$`,
 	`^/administration/rooms/manage/${mongoId}?$`,

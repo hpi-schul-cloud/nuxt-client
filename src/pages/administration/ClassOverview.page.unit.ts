@@ -290,12 +290,15 @@ describe("ClassOverview", () => {
 
 		describe("when class is upgradable", () => {
 			describe("when clicking on the upgrade class button", () => {
-				it("should redirect to legacy class upgrade page", () => {
+				it("should link to class successor page", () => {
 					const { wrapper, useGroupClassMock } = setup();
 					const classId = useGroupClassMock.classes.value[1].id;
 
-					const successorBtn = wrapper.find('[data-testid="class-table-successor-btn"]');
-					expect(successorBtn.attributes().href).toStrictEqual(`/administration/classes/${classId}/createSuccessor`);
+					const successorBtn = wrapper.findComponent<typeof VBtn>('[data-testid="class-table-successor-btn"]');
+					expect(successorBtn.props("to")).toStrictEqual({
+						name: "administration-classes-create-successor",
+						params: { classId },
+					});
 				});
 			});
 		});

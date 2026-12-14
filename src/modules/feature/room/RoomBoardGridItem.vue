@@ -25,6 +25,17 @@
 			</VCardTitle>
 		</RouterLink>
 
+		<div v-if="isImportIncomplete" class="px-4">
+			<WarningChip
+				role="button"
+				:aria-label="importIncompleteLabel"
+				:data-testid="`board-grid-item-import-incomplete-${index}`"
+				@click="onImportIncompleteClick"
+			>
+				{{ t("feature-board-import.job.incomplete") }}
+			</WarningChip>
+		</div>
+
 		<KebabMenu v-if="hasAnyAllowedOperation" class="board-grid-item-menu" :data-testid="`board-dot-menu-${index}`">
 			<KebabMenuActionPublish
 				v-if="board.allowedOperations?.updateBoardVisibility && isDraft"
@@ -34,6 +45,14 @@
 				v-if="board.allowedOperations?.updateBoardVisibility && !isDraft"
 				@click="emit('update:visibility', board, false)"
 			/>
+			<KebabMenuAction
+				v-if="hasImportReport"
+				:icon="mdiFileDocumentOutline"
+				data-test-id="kebab-menu-action-import-report"
+				@click="boardImportJobsStore.showReportOfBoard(board.id)"
+			>
+				{{ t("feature-board-import.report.show") }}
+			</KebabMenuAction>
 			<KebabMenuActionDuplicate v-if="board.allowedOperations?.copyBoard" @click="emit('duplicate:board', board)" />
 			<KebabMenuActionDelete v-if="board.allowedOperations?.deleteBoard" @click="emit('delete:board', board)" />
 		</KebabMenu>
@@ -58,9 +77,12 @@
 import { BoardLayout } from "@/types/board/Board";
 import { RoomBoardItem } from "@/types/room/Room";
 import { RoomBoardItemResponse } from "@api-server";
-import { mdiViewAgendaOutline, mdiViewDashboardOutline } from "@icons/material";
+import { useBoardImportJobsStore } from "@data-board-import";
+import { mdiFileDocumentOutline, mdiViewAgendaOutline, mdiViewDashboardOutline } from "@icons/material";
+import { WarningChip } from "@ui-chip";
 import {
 	KebabMenu,
+	KebabMenuAction,
 	KebabMenuActionDelete,
 	KebabMenuActionDuplicate,
 	KebabMenuActionPublish,
@@ -83,9 +105,25 @@ const emit = defineEmits<{
 	"duplicate:board": [board: RoomBoardItemResponse];
 }>();
 
+const boardImportJobsStore = useBoardImportJobsStore();
+// The store has only the jobs of the current user, so only the user that imported the board has a report.
+const hasImportReport = computed(() => boardImportJobsStore.reportBoardIds.includes(props.board.id));
+const isImportIncomplete = computed(() => boardImportJobsStore.incompleteBoardIds.includes(props.board.id));
+const importIncompleteLabel = computed(
+	() => `${t("feature-board-import.job.incomplete")}: ${t("feature-board-import.report.show")}`
+);
+
+// The grid prevents the default of the click that ends a drag.
+// VChip also prevents the default of Enter and Space and emits them as click.
+const onImportIncompleteClick = (event: Event): void => {
+	if (event instanceof KeyboardEvent || !event.defaultPrevented) {
+		boardImportJobsStore.showReportOfBoard(props.board.id);
+	}
+};
+
 const hasAnyAllowedOperation = computed(() => {
 	const { copyBoard, deleteBoard, updateBoardVisibility } = props.board?.allowedOperations ?? {};
-	return copyBoard || deleteBoard || updateBoardVisibility;
+	return copyBoard || deleteBoard || updateBoardVisibility || hasImportReport.value;
 });
 
 const isListBoard = computed(() => props.board.layout === BoardLayout.LIST);

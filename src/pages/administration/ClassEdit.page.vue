@@ -17,7 +17,10 @@
 			<VBtn
 				variant="outlined"
 				size="small"
-				:href="`/administration/classes/${classId}/createSuccessor`"
+				:to="{
+					name: 'administration-classes-create-successor',
+					params: { classId: classId },
+				}"
 				data-testid="link_create_successor"
 			>
 				<VIcon :icon="mdiArrowUp" class="me-1" />

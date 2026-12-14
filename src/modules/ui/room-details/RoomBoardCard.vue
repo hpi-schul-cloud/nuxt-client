@@ -34,6 +34,17 @@
 			<h2 class="text-h4 board-title mt-1 mb-1" :data-testid="`board-title-${boardCardIndex}`">
 				{{ boardTitle }}
 			</h2>
+			<!-- The card opens the board on a click and has its own keys, so the events of the chip stay here. -->
+			<span v-if="isImportIncomplete" @click.stop @keydown.stop>
+				<WarningChip
+					role="button"
+					:aria-label="importIncompleteLabel"
+					:data-testid="`board-card-import-incomplete-${boardCardIndex}`"
+					@click="onImportIncompleteClick"
+				>
+					{{ t("feature-board-import.job.incomplete") }}
+				</WarningChip>
+			</span>
 		</VCardText>
 		<VCardActions v-if="isDraft && userRole === Roles.TEACHER" data-testid="board-card-actions">
 			<VBtn
@@ -57,6 +68,7 @@ import { BoardLayout, ImportUserResponseRoleNames as Roles } from "@api-server";
 import { useEnvConfig } from "@data-env";
 import {
 	mdiContentCopy,
+	mdiFileDocumentOutline,
 	mdiPencilOutline,
 	mdiShareVariantOutline,
 	mdiTrashCanOutline,
@@ -64,6 +76,7 @@ import {
 	mdiViewAgendaOutline,
 	mdiViewDashboardOutline,
 } from "@icons/material";
+import { WarningChip } from "@ui-chip";
 import { computed, PropType, toRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
@@ -79,6 +92,8 @@ const props = defineProps({
 	},
 	userRole: { type: String as PropType<Roles>, required: true },
 	boardCardIndex: { type: Number, required: true },
+	hasImportReport: { type: Boolean, default: false },
+	isImportIncomplete: { type: Boolean, default: false },
 });
 
 const emit = defineEmits([
@@ -89,6 +104,7 @@ const emit = defineEmits([
 	"share-board",
 	"update-visibility",
 	"delete-board",
+	"show-import-report",
 ]);
 
 const router = useRouter();
@@ -109,6 +125,10 @@ const cardTitle = computed(() => {
 
 const isDraft = computed(() => !props.columnBoardItem.published);
 
+const importIncompleteLabel = computed(
+	() => `${t("feature-board-import.job.incomplete")}: ${t("feature-board-import.report.show")}`
+);
+
 const isListBoard = computed(() => props.columnBoardItem.layout === BoardLayout.LIST);
 
 const titleIcon = computed(() => {
@@ -127,6 +147,12 @@ const onUnpublish = () => {
 const openBoard = async () => {
 	if (!props.dragInProgress) {
 		await router.push(`/boards/${props.columnBoardItem.columnBoardId}`);
+	}
+};
+
+const onImportIncompleteClick = (): void => {
+	if (!props.dragInProgress) {
+		emit("show-import-report");
 	}
 };
 
@@ -177,6 +203,15 @@ const actionsMenuItems = computed(() => {
 		name: t("common.actions.duplicate"),
 		dataTestId: `board-card-menu-action-copy-${toRef(props, "boardCardIndex").value}`,
 	});
+
+	if (props.hasImportReport) {
+		actions.push({
+			icon: mdiFileDocumentOutline,
+			action: () => emit("show-import-report"),
+			name: t("feature-board-import.report.show"),
+			dataTestId: `board-card-menu-action-import-report-${toRef(props, "boardCardIndex").value}`,
+		});
+	}
 
 	if (useEnvConfig().value.FEATURE_COLUMN_BOARD_SHARE) {
 		actions.push({

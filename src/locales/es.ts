@@ -918,6 +918,19 @@ export default {
 	"feature-autoLogout.message.extending-session-success": "Sesión ampliada correctamente.",
 	"feature-autoLogout.warning.remainingTime": "menos de un minuto | un minuto | {remainingTime} minutos",
 	"feature-autoLogout.warning": "Atención: te desconectarás automáticamente en {0}. Amplía ahora tu sesión dos horas.",
+	"feature-board-import.dialog.check.boardNotShared":
+		"No se puede acceder al tablero con este enlace. Comprueba los ajustes para compartir en {source}.",
+	"feature-board-import.dialog.check.boardTypeNotSupported": "Este tipo de tablero no se puede importar.",
+	"feature-board-import.dialog.check.cards": "ninguna tarjeta | 1 tarjeta | {count} tarjetas",
+	"feature-board-import.dialog.check.checking": "Comprobando...",
+	"feature-board-import.dialog.check.linkNotABoard": "Este enlace no lleva a ningún tablero de {source}.",
+	"feature-board-import.dialog.check.notChecked":
+		"En este momento no se pudo comprobar el tablero. Puedes iniciar la importación de todos modos.",
+	"feature-board-import.dialog.check.sections": "ninguna sección | 1 sección | {count} secciones",
+	"feature-board-import.dialog.closeHint":
+		"Puedes cerrar esta ventana. La importación continúa en segundo plano. Puedes ver el progreso en la tarjeta de esta página.",
+	"feature-board-import.dialog.edumapsLinkNotice":
+		"Los tableros de Edumaps se importan con un archivo de exportación, no con un enlace.",
 	"feature-board-import.dialog.error": "No se pudo iniciar la importación o no se pudo consultar su estado.",
 	"feature-board-import.dialog.failure.forbidden":
 		"La importación ha fallado: No tienes permiso para crear un tablero en esta sala o curso.",
@@ -927,10 +940,16 @@ export default {
 		"La importación ha fallado: Este tipo de tablero no es compatible.",
 	"feature-board-import.dialog.failure.sourceFileNotReadable":
 		"La importación ha fallado: No se pudo cargar un archivo del tablero.",
+	"feature-board-import.dialog.failure.sourceLinkNotABoard":
+		"La importación ha fallado: El enlace no lleva a ningún tablero.",
 	"feature-board-import.dialog.failure.sourceNotReadable": "La importación ha fallado: No se pudo leer el tablero.",
 	"feature-board-import.dialog.failure.sourceTooLarge": "La importación ha fallado: El tablero es demasiado grande.",
 	"feature-board-import.dialog.failure.unknown": "La importación ha fallado.",
 	"feature-board-import.dialog.file": "Archivo de exportación de Edumaps",
+	"feature-board-import.dialog.fileArea.drop": "Suelta aquí el archivo de exportación",
+	"feature-board-import.dialog.fileArea.hint": "Archivo JSON, {maxSize} como máximo",
+	"feature-board-import.dialog.fileArea.removeFile": "Quitar el archivo {name}",
+	"feature-board-import.dialog.fileArea.select": "Seleccionar archivo",
 	"feature-board-import.dialog.fileRejected.formatVersionNotSupported":
 		"El archivo es una exportación de una versión de Edumaps que no es compatible.",
 	"feature-board-import.dialog.fileRejected.mapTitleMissing": "El archivo no contiene ningún mapa con título.",
@@ -938,7 +957,34 @@ export default {
 		"El archivo no es un archivo JSON. Selecciona el archivo de exportación de Edumaps.",
 	"feature-board-import.dialog.fileTooLarge": "El archivo es demasiado grande. El tamaño máximo es {maxSize}.",
 	"feature-board-import.dialog.fileUnreadable": "No se pudo leer el archivo.",
-	"feature-board-import.dialog.jobId": "ID del trabajo",
+	"feature-board-import.dialog.goodToKnow.background":
+		"La importación continúa en segundo plano aunque cierres la ventana. Después, el tablero aparece sin volver a cargar la página.",
+	"feature-board-import.dialog.goodToKnow.draft": "El tablero se crea como borrador.",
+	"feature-board-import.dialog.goodToKnow.duration":
+		"La importación suele tardar hasta 3 minutos y, con mucha carga, hasta 15 minutos.",
+	"feature-board-import.dialog.goodToKnow.limits":
+		"No todo se puede transferir, por ejemplo los comentarios. Lo que falta aparece en el informe de importación.",
+	"feature-board-import.dialog.goodToKnow.original": "Tu original no cambia.",
+	"feature-board-import.dialog.goodToKnow.title": "Bueno saber",
+	"feature-board-import.dialog.help.edumaps.step1": "Abre tu mapa en Edumaps en el modo de edición.",
+	"feature-board-import.dialog.help.edumaps.step2":
+		"Abre el menú de los tres puntos, arriba a la derecha, y selecciona «Exportar».",
+	"feature-board-import.dialog.help.edumaps.step3": "Selecciona el archivo de Edumaps (json) y guarda el archivo.",
+	"feature-board-import.dialog.help.edumaps.step4": "Suelta el archivo aquí o selecciónalo con «Seleccionar archivo».",
+	"feature-board-import.dialog.help.exportTitle": "Cómo exportar tu tablero desde {source}",
+	"feature-board-import.dialog.help.padlet.step1": "Abre tu padlet y selecciona «Compartir» en la parte superior.",
+	"feature-board-import.dialog.help.padlet.step2": "Da a los visitantes como mínimo el permiso de lector.",
+	"feature-board-import.dialog.help.padlet.step3":
+		"Desactiva la contraseña y el inicio de sesión obligatorio para los visitantes.",
+	"feature-board-import.dialog.help.padlet.step4": "Copia el enlace y pégalo aquí.",
+	"feature-board-import.dialog.help.shareTitle": "Cómo compartir un tablero en {source}",
+	"feature-board-import.dialog.help.taskcards.step1":
+		"Abre tu tablero en TaskCards y selecciona los permisos (el icono con una llave) arriba a la derecha.",
+	"feature-board-import.dialog.help.taskcards.step2": "Crea un permiso nuevo con «+» y ponle un nombre.",
+	"feature-board-import.dialog.help.taskcards.step3":
+		"Deja la contraseña vacía, selecciona «Leer» en los derechos y guarda.",
+	"feature-board-import.dialog.help.taskcards.step4":
+		"Copia el enlace del permiso con el icono de compartir y pégalo aquí.",
 	"feature-board-import.dialog.jobLimitReached":
 		"Ya hay demasiadas importaciones tuyas en curso. Espera a que termine una importación.",
 	"feature-board-import.dialog.link": "Enlace para compartir",
@@ -952,38 +998,103 @@ export default {
 		'El título del tablero quedó vacío tras la importación y se ha sustituido por "Import".',
 	"feature-board-import.dialog.notes.boardTitleShortened": "El título del tablero se ha acortado.",
 	"feature-board-import.dialog.notes.cardAccessRestrictionLeftOut":
-		"La tarjeta o su contenido no era visible para todos los lectores en el origen. Revísala antes de publicar el tablero (sección: {section}, tarjeta: {card})",
-	"feature-board-import.dialog.notes.cardLabelLeftOut":
-		"La etiqueta de la tarjeta no se ha importado (sección: {section}, tarjeta: {card})",
+		"La tarjeta o su contenido no era visible para todos los lectores en el origen. Revísala antes de publicar el tablero.",
+	"feature-board-import.dialog.notes.cardLabelLeftOut": "La etiqueta de la tarjeta no se ha importado.",
+	"feature-board-import.dialog.notes.cardReferenceSimplified":
+		"Una referencia a otra tarjeta se ha importado como texto sin enlace.",
 	"feature-board-import.dialog.notes.connectionsLeftOut":
 		"Las flechas y las etiquetas entre las tarjetas no se han importado.",
-	"feature-board-import.dialog.notes.element.h5p": "Contenido interactivo (H5P)",
+	"feature-board-import.dialog.notes.element.h5p": "Elemento de aprendizaje interactivo (H5P)",
 	"feature-board-import.dialog.notes.element.location": "Ubicación",
 	"feature-board-import.dialog.notes.element.other": "Contenido ({kind})",
-	"feature-board-import.dialog.notes.elementLeftOut":
-		"No se ha importado: {element} (sección: {section}, tarjeta: {card})",
-	"feature-board-import.dialog.notes.elementSimplified":
-		"Se ha importado de forma simplificada: {element} (sección: {section}, tarjeta: {card})",
+	"feature-board-import.dialog.notes.elementLeftOut": "No se ha importado: {element}.",
+	"feature-board-import.dialog.notes.elementSimplified": "Se ha importado de forma simplificada: {element}.",
 	"feature-board-import.dialog.notes.fileReplacedByLink":
-		"Archivo no importado. En su lugar, la tarjeta contiene un enlace al archivo en la fuente. El enlace puede caducar, guarde el archivo a tiempo (sección: {section}, tarjeta: {card})",
+		"Archivo no importado. En su lugar, la tarjeta contiene un enlace al archivo en la fuente. El enlace puede caducar, guarde el archivo a tiempo.",
 	"feature-board-import.dialog.notes.freeArrangementLeftOut":
 		"La disposición libre de las tarjetas no se ha importado.",
 	"feature-board-import.dialog.notes.h5pKeptAsFile":
-		"Contenido interactivo (H5P) importado solo como archivo (sección: {section}, tarjeta: {card})",
+		"Elemento de aprendizaje interactivo (H5P) importado solo como archivo.",
+	"feature-board-import.dialog.notes.hiddenContentVisible":
+		"El contenido oculto de la fuente es visible para todos en el tablero, por ejemplo soluciones o texto desplegable. Revísalo antes de publicar el tablero.",
 	"feature-board-import.dialog.notes.mapViewLeftOut":
 		"La vista de mapa no se ha importado. Las tarjetas con un lugar empiezan con las coordenadas como enlace a OpenStreetMap.",
-	"feature-board-import.dialog.notes.none": "No hay notas de importación.",
 	"feature-board-import.dialog.notes.other": "Otra nota de importación ({type})",
+	"feature-board-import.dialog.notes.qrCodeSimplified":
+		"Código QR importado como enlace o como texto. Ya no se puede escanear en el tablero.",
 	"feature-board-import.dialog.notes.sectionAccessRestrictionLeftOut":
 		"La sección no era visible para todos los lectores en el origen. Revísala antes de publicar el tablero (sección: {section})",
 	"feature-board-import.dialog.notes.sectionDescriptionLeftOut":
 		"La descripción de la sección no se ha importado (sección: {section})",
 	"feature-board-import.dialog.notes.sourceLayoutNotKnown":
 		"No se conoce la disposición en el origen. La organización de las tarjetas puede ser diferente a la del origen.",
-	"feature-board-import.dialog.notes.textFormattingLost": "Algunos textos tenían un formato que no se pudo importar.",
-	"feature-board-import.dialog.notes.title": "Notas de importación",
+	"feature-board-import.dialog.notes.textFormattingLost":
+		"La presentación se ha simplificado en algunos lugares, por ejemplo colores, formato de texto o tarjetas contraídas.",
+	"feature-board-import.dialog.notes.textMediaLeftOut":
+		"Una imagen o un contenido incrustado en el texto no se ha importado.",
 	"feature-board-import.dialog.notes.withoutTitle": "sin título",
-	"feature-board-import.dialog.progress": "{imported} de {total} secciones y tarjetas creadas",
+	"feature-board-import.dialog.source.detected": "Fuente detectada: {source}",
+	"feature-board-import.dialog.source.label": "¿De qué aplicación viene tu tablero?",
+	"feature-board-import.dialog.start": "Iniciar importación",
+	"feature-board-import.dialog.startAnother": "Iniciar otra importación",
+	"feature-board-import.dialog.status.finished": "La importación ha finalizado.",
+	"feature-board-import.dialog.status.running": "Tu importación está en curso.",
+	"feature-board-import.dialog.status.waiting": "Tu importación espera su inicio.",
+	"feature-board-import.failureDialog.incompleteBoard":
+		"El contenido que la importación ya ha transferido se queda como un tablero incompleto. Verás este tablero cuando ocultes el mensaje. Entonces podrás eliminarlo.",
+	"feature-board-import.failureDialog.original": "Tu original no ha cambiado.",
+	"feature-board-import.failureDialog.title": "Importación fallida: {title}",
+	"feature-board-import.job.cardCount": "{imported} de {total} tarjetas",
+	"feature-board-import.job.details": "Detalles",
+	"feature-board-import.job.detailsLabel": "Detalles de la importación fallida: {title}",
+	"feature-board-import.job.hide": "Ocultar",
+	"feature-board-import.job.hideFailed": "No se ha podido ocultar el mensaje.",
+	"feature-board-import.job.incomplete": "Importación incompleta",
+	"feature-board-import.job.menuLabel": "Menú de la importación: {title}",
+	"feature-board-import.job.progressLabel": "Progreso de la importación: {title}",
+	"feature-board-import.job.startNew": "Iniciar nueva importación",
+	"feature-board-import.job.startNewLabel": "Iniciar una nueva importación para: {title}",
+	"feature-board-import.job.status.failed": "Importación fallida",
+	"feature-board-import.job.status.running": "Importando",
+	"feature-board-import.job.status.waiting": "En espera de inicio",
+	"feature-board-import.job.titleFallback": "Importación desde {source}",
+	"feature-board-import.notification.failed": "Importación fallida: {title}",
+	"feature-board-import.notification.finished": "Importación finalizada: {title}",
+	"feature-board-import.notification.finishedWithMissingContent":
+		"Importación finalizada: {title}. Falta parte del contenido.",
+	"feature-board-import.notification.summary.failed": "1 importación fallida | {n} importaciones fallidas",
+	"feature-board-import.notification.summary.finished": "1 importación finalizada | {n} importaciones finalizadas",
+	"feature-board-import.notification.summary.missingContent":
+		"Falta contenido en 1 tablero. | Falta contenido en {n} tableros.",
+	"feature-board-import.report.availableUntil": "El informe está disponible hasta el {date}.",
+	"feature-board-import.report.check.item": "{card}: {message}",
+	"feature-board-import.report.check.title": "Por favor, revisa",
+	"feature-board-import.report.filter.adjusted": "Adaptado ({count})",
+	"feature-board-import.report.filter.all": "Todos ({count})",
+	"feature-board-import.report.filter.label": "Filtrar la lista",
+	"feature-board-import.report.filter.missing": "Falta ({count})",
+	"feature-board-import.report.general.title": "Para todo el tablero",
+	"feature-board-import.report.meta": "Importado desde {source} el {date} a las {time}.",
+	"feature-board-import.report.noRows": "No hay tarjetas con diferencias. Se importaron las {count} tarjetas.",
+	"feature-board-import.report.onlyYou": "Solo tú ves este informe.",
+	"feature-board-import.report.openBoard": "Abrir tablero",
+	"feature-board-import.report.openOriginal": "Ver el original en {source}",
+	"feature-board-import.report.result.adjusted": "Adaptado",
+	"feature-board-import.report.result.complete": "Completo",
+	"feature-board-import.report.result.missing": "Falta",
+	"feature-board-import.report.show": "Mostrar informe de importación",
+	"feature-board-import.report.summary.adjusted.text": "No falta nada.",
+	"feature-board-import.report.summary.adjusted.title": "Algunos contenidos se ven diferentes.",
+	"feature-board-import.report.summary.complete.text": "No hay nada que revisar.",
+	"feature-board-import.report.summary.complete.title": "Se importó todo.",
+	"feature-board-import.report.summary.missing.text": "La lista de abajo muestra dónde.",
+	"feature-board-import.report.summary.missing.title": "Algunos contenidos se ven diferentes o faltan.",
+	"feature-board-import.report.table.card": "Tarjeta",
+	"feature-board-import.report.table.note": "Nota",
+	"feature-board-import.report.table.result": "Resultado",
+	"feature-board-import.report.table.section": "Sección",
+	"feature-board-import.report.table.title": "Tarjetas afectadas",
+	"feature-board-import.report.title": "Informe de importación: {title}",
 	"feature-board-import.title": "Importar tablero",
 	"feature-loggedout.title": "Sesión expirada",
 	"feature-loggedout.message": "La sesión ha expirado por razones de seguridad.",
@@ -1191,6 +1302,7 @@ export default {
 	"pages.administration.classes.form.sectionGeneral": "Información general",
 	"pages.administration.classes.form.sectionTeachers": "Docentes de la clase",
 	"pages.administration.classes.form.keepYear": "Mantener asignación de año escolar",
+	"pages.administration.classes.form.moveToSchoolYear": "Mover clase al año escolar {year}",
 	"pages.administration.classes.form.previewTitle": "Vista previa",
 	"pages.administration.classes.form.previewClassName": "Nombre de la clase:",
 	"pages.administration.common.hint":
