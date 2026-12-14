@@ -130,33 +130,34 @@ describe("useBoardImportMessages", () => {
 		});
 	});
 
-	describe("getCheckStatusMessage", () => {
+	describe("getCheckStatusError", () => {
 		it.each([
-			[BoardImportSourceCheckStatus.LINK_NOT_A_BOARD, "feature-board-import.dialog.check.linkNotABoard"],
-			[BoardImportSourceCheckStatus.BOARD_NOT_SHARED, "feature-board-import.dialog.check.boardNotShared"],
+			[BoardImportSourceCheckStatus.LINK_NOT_A_BOARD, "feature-board-import.dialog.check.linkNotABoard", "link"],
+			[BoardImportSourceCheckStatus.BOARD_NOT_SHARED, "feature-board-import.dialog.check.boardNotShared", "link"],
 			[
 				BoardImportSourceCheckStatus.BOARD_TYPE_NOT_SUPPORTED,
 				"feature-board-import.dialog.check.boardTypeNotSupported",
+				"link",
 			],
-			[BoardImportSourceCheckStatus.FILE_NOT_READABLE, "feature-board-import.dialog.check.fileNotReadable"],
-		])("should return the text of the status %s", (status, expectedKey) => {
-			const { getCheckStatusMessage } = setup();
+			[BoardImportSourceCheckStatus.FILE_NOT_READABLE, "feature-board-import.dialog.check.fileNotReadable", "file"],
+		])("should return the text and the field of the status %s", (status, expectedKey, expectedField) => {
+			const { getCheckStatusError } = setup();
 
-			const message = getCheckStatusMessage(status, "Padlet");
+			const error = getCheckStatusError(status, "Padlet");
 
-			expect(message).toBe(expectedKey);
+			expect(error).toEqual({ field: expectedField, message: expectedKey });
 		});
 
 		it.each([
 			[BoardImportSourceCheckStatus.READABLE],
 			[BoardImportSourceCheckStatus.FILE_REQUIRED],
 			[BoardImportSourceCheckStatus.NOT_CHECKED],
-		])("should return no text for the status %s", (status) => {
-			const { getCheckStatusMessage } = setup();
+		])("should return nothing for the status %s", (status) => {
+			const { getCheckStatusError } = setup();
 
-			const message = getCheckStatusMessage(status, "Padlet");
+			const error = getCheckStatusError(status, "Padlet");
 
-			expect(message).toBeUndefined();
+			expect(error).toBeUndefined();
 		});
 	});
 

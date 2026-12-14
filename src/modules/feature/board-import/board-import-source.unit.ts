@@ -1,4 +1,4 @@
-import { BoardImportSource, isFileSource } from "./board-import-source";
+import { BoardImportSource, isFileSource, parseBoardImportSource } from "./board-import-source";
 
 describe("board-import-source", () => {
 	describe("isFileSource", () => {
@@ -6,6 +6,16 @@ describe("board-import-source", () => {
 			const fileSources = Object.values(BoardImportSource).filter(isFileSource);
 
 			expect(fileSources).toEqual([BoardImportSource.EDUMAPS]);
+		});
+	});
+
+	describe("parseBoardImportSource", () => {
+		it.each(Object.values(BoardImportSource))("should return the source for %s", (source) => {
+			expect(parseBoardImportSource(source)).toBe(source);
+		});
+
+		it("should return undefined for an unknown value", () => {
+			expect(parseBoardImportSource("unknown")).toBeUndefined();
 		});
 	});
 });

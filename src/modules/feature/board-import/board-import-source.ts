@@ -10,4 +10,7 @@ export const BOARD_IMPORT_SOURCE_LABELS: Record<BoardImportSource, string> = {
 	[BoardImportSource.PADLET]: "Padlet",
 };
 
+export const parseBoardImportSource = (value: string): BoardImportSource | undefined =>
+	Object.values(BoardImportSource).find((source) => source === value);
+
 export const isFileSource = (source: BoardImportSource): boolean => source === BoardImportSource.EDUMAPS;

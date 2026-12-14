@@ -15,21 +15,24 @@ export const MAX_FILE_SIZE_BYTES = 2 * 1024 * 1024;
 
 const FILE_TOO_LARGE_ERROR_TYPE = "BOARD_IMPORT_FILE_TOO_LARGE";
 
-const checkStatusKeys: Partial<Record<BoardImportSourceCheckStatus, string>> = {
-	[BoardImportSourceCheckStatus.LINK_NOT_A_BOARD]: "feature-board-import.dialog.check.linkNotABoard",
-	[BoardImportSourceCheckStatus.BOARD_NOT_SHARED]: "feature-board-import.dialog.check.boardNotShared",
-	[BoardImportSourceCheckStatus.BOARD_TYPE_NOT_SUPPORTED]: "feature-board-import.dialog.check.boardTypeNotSupported",
-	[BoardImportSourceCheckStatus.FILE_NOT_READABLE]: "feature-board-import.dialog.check.fileNotReadable",
-};
-
-export const checkStatusFields: Record<BoardImportSourceCheckStatus, "link" | "file"> = {
-	[BoardImportSourceCheckStatus.READABLE]: "link",
-	[BoardImportSourceCheckStatus.LINK_NOT_A_BOARD]: "link",
-	[BoardImportSourceCheckStatus.BOARD_NOT_SHARED]: "link",
-	[BoardImportSourceCheckStatus.BOARD_TYPE_NOT_SUPPORTED]: "link",
-	[BoardImportSourceCheckStatus.FILE_NOT_READABLE]: "file",
-	[BoardImportSourceCheckStatus.FILE_REQUIRED]: "link",
-	[BoardImportSourceCheckStatus.NOT_CHECKED]: "link",
+// Only the statuses that block the start have a text.
+const checkStatusTexts: Partial<Record<BoardImportSourceCheckStatus, { key: string; field: "link" | "file" }>> = {
+	[BoardImportSourceCheckStatus.LINK_NOT_A_BOARD]: {
+		key: "feature-board-import.dialog.check.linkNotABoard",
+		field: "link",
+	},
+	[BoardImportSourceCheckStatus.BOARD_NOT_SHARED]: {
+		key: "feature-board-import.dialog.check.boardNotShared",
+		field: "link",
+	},
+	[BoardImportSourceCheckStatus.BOARD_TYPE_NOT_SUPPORTED]: {
+		key: "feature-board-import.dialog.check.boardTypeNotSupported",
+		field: "link",
+	},
+	[BoardImportSourceCheckStatus.FILE_NOT_READABLE]: {
+		key: "feature-board-import.dialog.check.fileNotReadable",
+		field: "file",
+	},
 };
 
 const errorTypeKeys: Record<string, string> = {
@@ -130,10 +133,13 @@ export const useBoardImportMessages = () => {
 	const getErrorField = (errorType?: string): BoardImportErrorField | undefined =>
 		errorType ? errorTypeFields[errorType] : undefined;
 
-	const getCheckStatusMessage = (status: BoardImportSourceCheckStatus, sourceLabel: string): string | undefined => {
-		const key = checkStatusKeys[status];
+	const getCheckStatusError = (
+		status: BoardImportSourceCheckStatus,
+		sourceLabel: string
+	): { field: "link" | "file"; message: string } | undefined => {
+		const text = checkStatusTexts[status];
 
-		return key ? t(key, { source: sourceLabel }) : undefined;
+		return text ? { field: text.field, message: t(text.key, { source: sourceLabel }) } : undefined;
 	};
 
 	const getElementName = (note: BoardImportNoteResponse): string => {
@@ -200,7 +206,7 @@ export const useBoardImportMessages = () => {
 		getNoteMessage,
 		getErrorMessage,
 		getErrorField,
-		getCheckStatusMessage,
+		getCheckStatusError,
 		getFileTooLargeMessage,
 		getJobTitle,
 		getSourceLabel,
