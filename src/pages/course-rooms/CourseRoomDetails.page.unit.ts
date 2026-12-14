@@ -3,6 +3,7 @@ import CourseRoomLockedPage from "./CourseRoomLocked.page.vue";
 import CourseCommonCartridgeExportModal from "@/components/course-rooms/CourseCommonCartridgeExportModal.vue";
 import { ContentItemTypeEnum } from "@/types/enum/content-item-type.enum";
 import {
+	boardImportJobResponseFactory,
 	createTestAppStore,
 	createTestEnvStore,
 	mockComposable,
@@ -10,7 +11,7 @@ import {
 	singleColumnBoardResponseFactory,
 } from "@@/tests/test-utils";
 import { createTestingI18n, createTestingVuetify } from "@@/tests/test-utils/setup";
-import { BoardImportTargetType } from "@api-board-import";
+import { BoardImportJobStatus, BoardImportTargetType } from "@api-board-import";
 import {
 	BoardElementResponse,
 	BoardElementResponseType as BoardTypes,
@@ -21,6 +22,7 @@ import {
 	Permission,
 	ShareTokenBodyParamsParentType,
 } from "@api-server";
+import { useBoardImportJobsStore } from "@data-board-import";
 import { useCourseRoomDetailsStore } from "@data-course-rooms";
 import { BoardImportDialog } from "@feature-board-import";
 import { useCopyFlow } from "@feature-copy";
@@ -33,7 +35,7 @@ import { flushPromises, shallowMount, VueWrapper } from "@vue/test-utils";
 import { setActivePinia } from "pinia";
 import { Mocked } from "vitest";
 import { mock } from "vitest-mock-extended";
-import { nextTick } from "vue";
+import { nextTick, reactive, ref } from "vue";
 import { createRouterMock, injectRouterMock, RouterMock } from "vue-router-mock";
 import { VBtn, VListItem } from "vuetify/components";
 import { TabItem } from "vuetify/lib/components/VTabs/VTabs.mjs";
@@ -41,6 +43,11 @@ import { TabItem } from "vuetify/lib/components/VTabs/VTabs.mjs";
 vi.mock("@data-common-cartridge");
 vi.mock("@feature-copy/copy-flow.composable");
 vi.mock("@feature-share/share-flow.composable");
+
+const mockRuntimeConfig = ref<Record<string, unknown>>({});
+vi.mock("@data-runtime-config", () => ({
+	useRuntimeConfigStore: () => reactive({ runtimeConfig: mockRuntimeConfig }),
+}));
 
 const boardElements: Array<BoardElementResponse> = [
 	{
@@ -79,6 +86,7 @@ describe("CourseRoomDetails.page.vue", () => {
 
 	beforeEach(() => {
 		setActivePinia(createTestingPinia({ stubActions: false }));
+		mockRuntimeConfig.value = {};
 		router = createRouterMock();
 		injectRouterMock(router);
 
@@ -264,6 +272,20 @@ describe("CourseRoomDetails.page.vue", () => {
 					expect(wrapper.findComponent(BoardImportDialog).exists()).toBe(false);
 				});
 
+				it("should not offer the import when all sources are switched off", async () => {
+					createTestEnvStore({ FEATURE_BOARD_IMPORT_ENABLED: true });
+					mockRuntimeConfig.value = {
+						BOARD_IMPORT_EDUMAPS_ENABLED: false,
+						BOARD_IMPORT_TASKCARDS_ENABLED: false,
+						BOARD_IMPORT_PADLET_ENABLED: false,
+					};
+					const { wrapper } = setup({ permissionData: [Permission.COURSE_EDIT] });
+					await flushPromises();
+
+					expect(getImportAction(wrapper)).toBeUndefined();
+					expect(wrapper.findComponent(BoardImportDialog).exists()).toBe(false);
+				});
+
 				it("should open the import dialog for the course", async () => {
 					createTestEnvStore({ FEATURE_BOARD_IMPORT_ENABLED: true });
 					const { wrapper } = setup({ permissionData: [Permission.COURSE_EDIT] });
@@ -280,12 +302,25 @@ describe("CourseRoomDetails.page.vue", () => {
 					});
 				});
 
-				it("should reload the course content when a board was imported", async () => {
+				it("should watch the import jobs of the course", async () => {
 					createTestEnvStore({ FEATURE_BOARD_IMPORT_ENABLED: true });
-					const { wrapper, courseRoomDetailsStore } = setup({ permissionData: [Permission.COURSE_EDIT] });
+					setup({ permissionData: [Permission.COURSE_EDIT] });
 					await flushPromises();
 
-					wrapper.findComponent(BoardImportDialog).vm.$emit("imported");
+					expect(mockedPiniaStoreTyping(useBoardImportJobsStore).watchTarget).toHaveBeenCalledWith(
+						BoardImportTargetType.COURSE,
+						useCourseRoomDetailsStore().roomData.roomId
+					);
+				});
+
+				it("should reload the course content when an import ends", async () => {
+					createTestEnvStore({ FEATURE_BOARD_IMPORT_ENABLED: true });
+					const { courseRoomDetailsStore } = setup({ permissionData: [Permission.COURSE_EDIT] });
+					await flushPromises();
+
+					mockedPiniaStoreTyping(useBoardImportJobsStore).onJobEnded.mock.calls[0][0](
+						boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FINISHED })
+					);
 					await flushPromises();
 
 					// fetchContent is called once during initialization and once after the import

@@ -1,24 +1,30 @@
 import { BoardImportSource } from "./board-import-source";
 import BoardImportDialog from "./BoardImportDialog.vue";
 import BoardImportFileArea from "./BoardImportFileArea.vue";
-import { mockComposable } from "@@/tests/test-utils";
+import { boardImportJobResponseFactory, mockComposable, mockedPiniaStoreTyping } from "@@/tests/test-utils";
 import { createTestingI18n, createTestingVuetify } from "@@/tests/test-utils/setup";
 import {
 	BoardImportJobFailureReason,
 	BoardImportJobResponse,
 	BoardImportJobStatus,
-	BoardImportNoteResponse,
-	BoardImportNoteType,
 	BoardImportTargetType,
 } from "@api-board-import";
-import { useBoardImportJob } from "@data-board-import";
+import { useBoardImportJob, useBoardImportJobsStore } from "@data-board-import";
 import { createTestingPinia } from "@pinia/testing";
 import { DOMWrapper, flushPromises, mount } from "@vue/test-utils";
 import { setActivePinia } from "pinia";
-import { nextTick, ref } from "vue";
+import { computed, nextTick, reactive, ref } from "vue";
 import { VTextField } from "vuetify/components";
 
-vi.mock("@data-board-import");
+vi.mock("@data-board-import", async (importOriginal) => ({
+	...(await importOriginal<typeof import("@data-board-import")>()),
+	useBoardImportJob: vi.fn(),
+}));
+
+const mockRuntimeConfig = ref<Record<string, unknown>>({});
+vi.mock("@data-runtime-config", () => ({
+	useRuntimeConfigStore: () => reactive({ runtimeConfig: mockRuntimeConfig }),
+}));
 
 describe("@feature-board-import/BoardImportDialog", () => {
 	let wrapper: ReturnType<typeof mount>;
@@ -37,12 +43,15 @@ describe("@feature-board-import/BoardImportDialog", () => {
 		hasError?: boolean;
 		errorMessages?: string[];
 		errorType?: string;
+		runtimeConfig?: Record<string, unknown>;
 	}) => {
+		mockRuntimeConfig.value = options?.runtimeConfig ?? {};
+		const job = ref(options?.job);
 		const hasError = ref(options?.hasError ?? false);
 		const errorType = ref(options?.errorType);
 		const boardImportJob = mockComposable(useBoardImportJob, {
-			job: ref(options?.job),
-			hasError,
+			job: computed(() => job.value),
+			hasError: computed(() => hasError.value),
 			errorMessages: ref(options?.errorMessages ?? []),
 			errorType,
 			isStarting: ref(false),
@@ -59,7 +68,8 @@ describe("@feature-board-import/BoardImportDialog", () => {
 					createTestingI18n({
 						messages: {
 							en: {
-								"feature-board-import.dialog.progress": "{imported} of {total}",
+								"feature-board-import.job.titleFallback": "import from {source}",
+								"feature-board-import.job.cardCount": "{imported} of {total} cards",
 								"feature-board-import.dialog.source.detected": "detected {source}",
 								"feature-board-import.dialog.help.shareTitle": "share {source}",
 								"feature-board-import.dialog.help.exportTitle": "export {source}",
@@ -89,7 +99,7 @@ describe("@feature-board-import/BoardImportDialog", () => {
 			await nextTick();
 		};
 
-		return { wrapper, boardImportJob, targetType, targetId, selectSource, getSelectedSource, failStart };
+		return { wrapper, boardImportJob, job, targetType, targetId, selectSource, getSelectedSource, failStart };
 	};
 
 	const getElement = (testId: string) => document.querySelector<HTMLElement>(`[data-testid='${testId}']`);
@@ -334,6 +344,64 @@ describe("@feature-board-import/BoardImportDialog", () => {
 			await wrapper.findComponent(VTextField).setValue("");
 
 			expect(getElement("board-import-source-detected")?.textContent?.trim()).toBe("");
+		});
+	});
+
+	describe("when a source is switched off", () => {
+		it("should offer only the other sources", () => {
+			setup({ runtimeConfig: { BOARD_IMPORT_PADLET_ENABLED: false } });
+
+			expect(getElement("board-import-source-padlet")).toBeNull();
+			expect(getElement("board-import-source-edumaps")).not.toBeNull();
+			expect(getElement("board-import-source-taskcards")).not.toBeNull();
+		});
+
+		it("should select the first other source when TaskCards is switched off", () => {
+			const { getSelectedSource } = setup({ runtimeConfig: { BOARD_IMPORT_TASKCARDS_ENABLED: false } });
+
+			expect(getSelectedSource()).toBe(BoardImportSource.EDUMAPS);
+		});
+
+		it("should select another source when the selected source is switched off later", async () => {
+			const { getSelectedSource } = setup();
+
+			mockRuntimeConfig.value = { BOARD_IMPORT_TASKCARDS_ENABLED: false };
+			await nextTick();
+
+			expect(getSelectedSource()).toBe(BoardImportSource.EDUMAPS);
+		});
+
+		it("should show an error and not select the source for a link of this source", async () => {
+			const { wrapper, getSelectedSource } = setup({ runtimeConfig: { BOARD_IMPORT_PADLET_ENABLED: false } });
+			const link = "https://padlet.com/user/board-1";
+
+			await wrapper.findComponent(VTextField).setValue(link);
+
+			expect(getSelectedSource()).toBe(BoardImportSource.TASKCARDS);
+			expect(wrapper.findComponent(VTextField).props("modelValue")).toBe(link);
+			expect(wrapper.findComponent(VTextField).props("errorMessages")).toEqual([
+				"feature-board-import.dialog.linkRejected.sourceDisabled",
+			]);
+			expect(getElement("board-import-source-detected")?.textContent?.trim()).toBe("");
+		});
+
+		it("should disable the start button for a link of this source", async () => {
+			const { wrapper } = setup({ runtimeConfig: { BOARD_IMPORT_PADLET_ENABLED: false } });
+
+			await wrapper.findComponent(VTextField).setValue("https://padlet.com/user/board-1");
+
+			const startButton = wrapper.findComponent("[data-testid='board-import-dialog-confirm']");
+			expect(startButton.attributes("disabled")).toBeDefined();
+		});
+
+		it("should keep the link field for an Edumaps link when Edumaps is switched off", async () => {
+			const { wrapper, getSelectedSource } = setup({ runtimeConfig: { BOARD_IMPORT_EDUMAPS_ENABLED: false } });
+
+			await wrapper.findComponent(VTextField).setValue("https://www.edumaps.de/1/2/abc");
+			await nextTick();
+
+			expect(getSelectedSource()).toBe(BoardImportSource.TASKCARDS);
+			expect(wrapper.findComponent(VTextField).exists()).toBe(true);
 		});
 	});
 
@@ -589,138 +657,138 @@ describe("@feature-board-import/BoardImportDialog", () => {
 
 	describe("when an import was started", () => {
 		it("should move the focus to the close button", async () => {
-			const { wrapper, boardImportJob } = setup();
+			const { wrapper, job } = setup();
 			await wrapper.findComponent(VTextField).setValue("https://example.com/board");
 
-			boardImportJob.job.value = { id: "job-id", status: BoardImportJobStatus.WAITING, notes: [] };
+			job.value = boardImportJobResponseFactory.build({ status: BoardImportJobStatus.WAITING });
 			await flushPromises();
 
 			expect(document.activeElement).toBe(getElement("board-import-dialog-cancel"));
 		});
 
-		it("should show the id and the status of the job", () => {
-			const job = { id: "job-id", status: BoardImportJobStatus.RUNNING, notes: [] };
-			const { wrapper } = setup({ job });
+		it.each([BoardImportJobStatus.WAITING, BoardImportJobStatus.RUNNING])(
+			"should show the status %s as a sentence, the progress bar and the hint in place of the form",
+			(status) => {
+				const { wrapper } = setup({ job: boardImportJobResponseFactory.build({ status }) });
+				const statusElement = getElement("board-import-job-status");
 
-			expect(document.querySelector("[data-testid='board-import-job-id']")?.textContent).toBe(job.id);
-			expect(document.querySelector("[data-testid='board-import-job-status']")?.textContent?.trim()).toBe(job.status);
-			expect(document.querySelector("[data-testid='board-import-progress']")).not.toBeNull();
-			expect(wrapper.findComponent("[data-testid='board-import-link']").exists()).toBe(false);
+				expect(statusElement?.textContent?.trim()).toBe(`feature-board-import.dialog.status.${status}`);
+				expect(statusElement?.dataset.status).toBe(status);
+				expect(getElement("board-import-progress")).not.toBeNull();
+				expect(getElement("board-import-close-hint")).not.toBeNull();
+				expect(wrapper.findComponent("[data-testid='board-import-link']").exists()).toBe(false);
+			}
+		);
+
+		it("should show the title of the board as the title of the dialog", () => {
+			setup({ job: boardImportJobResponseFactory.build({ title: "Board title" }) });
+
+			expect(getElement("board-import-dialog-title")?.textContent?.trim()).toBe("Board title");
+		});
+
+		it("should name the source in the title of the dialog while the job has no title", () => {
+			setup({ job: boardImportJobResponseFactory.build({ sourceType: BoardImportSource.PADLET }) });
+
+			expect(getElement("board-import-dialog-title")?.textContent?.trim()).toBe("import from Padlet");
+		});
+
+		it("should offer to start another import and to close the dialog", () => {
+			setup({ job: boardImportJobResponseFactory.build() });
+
+			expect(getElement("board-import-start-another")).not.toBeNull();
+			expect(getElement("board-import-dialog-cancel")?.textContent?.trim()).toBe("common.labels.close");
+			expect(getElement("board-import-dialog-confirm")).toBeNull();
+		});
+
+		it("should show the form again when the user starts another import", async () => {
+			const { wrapper, boardImportJob, job } = setup({ job: boardImportJobResponseFactory.build() });
+			vi.mocked(boardImportJob.reset).mockImplementation(() => {
+				job.value = undefined;
+			});
+
+			await new DOMWrapper(getElement("board-import-start-another")).trigger("click");
+
+			expect(wrapper.findComponent("[data-testid='board-import-link']").exists()).toBe(true);
+			expect(wrapper.emitted("update:modelValue")).toBeUndefined();
 		});
 	});
 
 	describe("when the running job has a progress", () => {
-		const setupProgress = () => {
-			const progress = { total: 8, imported: 2 };
-			setup({ job: { id: "job-id", status: BoardImportJobStatus.RUNNING, notes: [], progress } });
-			const progressBar = document.querySelector("[data-testid='board-import-progress']");
-			const progressCount = document.querySelector("[data-testid='board-import-progress-count']");
-
-			return { progressBar, progressCount };
-		};
-
 		it("should show the progress as a part of the progress bar", () => {
-			const { progressBar } = setupProgress();
+			const progress = { total: 8, imported: 2 };
+			setup({ job: boardImportJobResponseFactory.build({ status: BoardImportJobStatus.RUNNING, progress }) });
 
-			expect(progressBar?.getAttribute("aria-valuenow")).toBe("25");
+			expect(getElement("board-import-progress")?.getAttribute("aria-valuenow")).toBe("25");
 		});
 
-		it("should show the count of the imported sections and cards", () => {
-			const { progressCount } = setupProgress();
+		it("should show the imported cards and all cards below the progress bar", () => {
+			const progress = { total: 8, imported: 2 };
+			setup({ job: boardImportJobResponseFactory.build({ status: BoardImportJobStatus.RUNNING, progress }) });
 
-			expect(progressCount?.textContent?.trim()).toBe("2 of 8");
+			expect(getElement("board-import-card-count")?.textContent?.trim()).toBe("2 of 8 cards");
+		});
+
+		it("should keep the count out of the status that a screen reader announces", () => {
+			const progress = { total: 8, imported: 2 };
+			setup({ job: boardImportJobResponseFactory.build({ status: BoardImportJobStatus.RUNNING, progress }) });
+
+			expect(getElement("board-import-job-status")?.textContent).not.toContain("2 of 8 cards");
 		});
 	});
 
 	describe("when the running job has no progress", () => {
-		it("should show a progress bar without a value and no count", () => {
-			setup({ job: { id: "job-id", status: BoardImportJobStatus.RUNNING, notes: [] } });
+		it("should show a progress bar without a value", () => {
+			setup({ job: boardImportJobResponseFactory.build({ status: BoardImportJobStatus.RUNNING }) });
 
-			const progressBar = document.querySelector("[data-testid='board-import-progress']");
+			expect(getElement("board-import-progress")?.getAttribute("aria-valuenow")).toBeNull();
+		});
 
-			expect(progressBar?.getAttribute("aria-valuenow")).toBeNull();
-			expect(document.querySelector("[data-testid='board-import-progress-count']")).toBeNull();
+		it("should show no count", () => {
+			setup({ job: boardImportJobResponseFactory.build({ status: BoardImportJobStatus.RUNNING }) });
+
+			expect(getElement("board-import-card-count")).toBeNull();
 		});
 	});
 
-	describe("when the plan of the job has no sections", () => {
-		it("should show a progress bar without a value and no count", () => {
+	describe("when the plan of the job has no cards", () => {
+		it("should show a progress bar without a value", () => {
 			const progress = { total: 0, imported: 0 };
-			setup({ job: { id: "job-id", status: BoardImportJobStatus.RUNNING, notes: [], progress } });
+			setup({ job: boardImportJobResponseFactory.build({ status: BoardImportJobStatus.RUNNING, progress }) });
 
-			const progressBar = document.querySelector("[data-testid='board-import-progress']");
-
-			expect(progressBar?.getAttribute("aria-valuenow")).toBeNull();
-			expect(document.querySelector("[data-testid='board-import-progress-count']")).toBeNull();
-		});
-	});
-
-	describe("when the import ended", () => {
-		it("should still show the count of the imported sections and cards", () => {
-			const progress = { total: 8, imported: 8 };
-			setup({ job: { id: "job-id", status: BoardImportJobStatus.FINISHED, notes: [], progress } });
-
-			expect(document.querySelector("[data-testid='board-import-progress-count']")).not.toBeNull();
+			expect(getElement("board-import-progress")?.getAttribute("aria-valuenow")).toBeNull();
 		});
 
-		it("should not show the progress bar", () => {
-			setup({ job: { id: "job-id", status: BoardImportJobStatus.FINISHED, notes: [] } });
+		it("should show no count", () => {
+			const progress = { total: 0, imported: 0 };
+			setup({ job: boardImportJobResponseFactory.build({ status: BoardImportJobStatus.RUNNING, progress }) });
 
-			expect(document.querySelector("[data-testid='board-import-progress']")).toBeNull();
+			expect(getElement("board-import-card-count")).toBeNull();
 		});
 	});
 
 	describe("when the import is running", () => {
-		it("should show no failure and no notes", () => {
-			setup({ job: { id: "job-id", status: BoardImportJobStatus.RUNNING, notes: [] } });
+		it("should show no failure and not open the report", () => {
+			setup({ job: boardImportJobResponseFactory.build({ status: BoardImportJobStatus.RUNNING }) });
 
 			expect(document.querySelector("[data-testid='board-import-failure']")).toBeNull();
-			expect(document.querySelector("[data-testid='board-import-notes']")).toBeNull();
+			expect(mockedPiniaStoreTyping(useBoardImportJobsStore).showReport).not.toHaveBeenCalled();
 		});
 	});
 
 	describe("when the import finished", () => {
-		const setupFinished = (notes: BoardImportNoteResponse[]) => {
-			setup({ job: { id: "job-id", status: BoardImportJobStatus.FINISHED, notes } });
-			const noteTexts = [...document.querySelectorAll("[data-testid='board-import-note']")].map((note) =>
-				note.textContent?.trim()
-			);
+		it("should open the report of the job and close", async () => {
+			const job = boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FINISHED });
+			setup({ job });
+			await nextTick();
 
-			return { noteTexts };
-		};
-
-		it("should show that there are no notes when the job has none", () => {
-			const { noteTexts } = setupFinished([]);
-
-			expect(noteTexts).toEqual([]);
-			expect(document.querySelector("[data-testid='board-import-no-notes']")).not.toBeNull();
-		});
-
-		it("should show one entry for each note", () => {
-			const { noteTexts } = setupFinished([
-				{ type: BoardImportNoteType.BOARD_TITLE_SHORTENED },
-				{ type: BoardImportNoteType.BOARD_DESCRIPTION_LEFT_OUT },
-				{ type: BoardImportNoteType.ELEMENT_LEFT_OUT, sectionTitle: "Section", cardTitle: "Card", elementType: "link" },
-			]);
-
-			expect(noteTexts).toEqual([
-				"feature-board-import.dialog.notes.boardTitleShortened",
-				"feature-board-import.dialog.notes.boardDescriptionLeftOut",
-				"feature-board-import.dialog.notes.elementLeftOut",
-			]);
-			expect(document.querySelector("[data-testid='board-import-no-notes']")).toBeNull();
-		});
-
-		it("should show no failure", () => {
-			setupFinished([]);
-
-			expect(document.querySelector("[data-testid='board-import-failure']")).toBeNull();
+			expect(mockedPiniaStoreTyping(useBoardImportJobsStore).showReport).toHaveBeenCalledWith(job);
+			expect(wrapper.emitted("update:modelValue")?.at(-1)).toEqual([false]);
 		});
 	});
 
 	describe("when the import failed", () => {
 		const setupFailed = (failureReason?: BoardImportJobFailureReason) => {
-			setup({ job: { id: "job-id", status: BoardImportJobStatus.FAILED, failureReason, notes: [] } });
+			setup({ job: boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FAILED, failureReason }) });
 			const failureText = document.querySelector("[data-testid='board-import-failure']")?.textContent?.trim();
 
 			return { failureText };
@@ -732,10 +800,18 @@ describe("@feature-board-import/BoardImportDialog", () => {
 			expect(failureText).toBe("feature-board-import.dialog.failure.sourceNotReadable");
 		});
 
-		it("should show no notes", () => {
+		it("should not show the progress bar and the hint", () => {
 			setupFailed();
 
-			expect(document.querySelector("[data-testid='board-import-notes']")).toBeNull();
+			expect(getElement("board-import-progress")).toBeNull();
+			expect(getElement("board-import-close-hint")).toBeNull();
+			expect(getElement("board-import-job-status")?.dataset.status).toBe(BoardImportJobStatus.FAILED);
+		});
+
+		it("should not open the report", () => {
+			setupFailed();
+
+			expect(mockedPiniaStoreTyping(useBoardImportJobsStore).showReport).not.toHaveBeenCalled();
 		});
 	});
 
@@ -770,20 +846,24 @@ describe("@feature-board-import/BoardImportDialog", () => {
 		});
 
 		it("should show the error also when the status of a started job could not be read", () => {
-			setup({ job: { id: "job-id", status: BoardImportJobStatus.RUNNING, notes: [] }, hasError: true });
+			setup({ job: boardImportJobResponseFactory.build({ status: BoardImportJobStatus.RUNNING }), hasError: true });
 
 			expect(getElement("board-import-error")).not.toBeNull();
 		});
 
 		it("should show the messages of the backend when the status of a started job could not be read", () => {
 			const errorMessages = ["Not Found: The job does not exist."];
-			setup({ job: { id: "job-id", status: BoardImportJobStatus.RUNNING, notes: [] }, hasError: true, errorMessages });
+			setup({
+				job: boardImportJobResponseFactory.build({ status: BoardImportJobStatus.RUNNING }),
+				hasError: true,
+				errorMessages,
+			});
 
 			expect(getElement("board-import-error")?.textContent).toContain(errorMessages[0]);
 		});
 
 		it("should not show the progress bar when the status could not be read", () => {
-			setup({ job: { id: "job-id", status: BoardImportJobStatus.RUNNING, notes: [] }, hasError: true });
+			setup({ job: boardImportJobResponseFactory.build({ status: BoardImportJobStatus.RUNNING }), hasError: true });
 
 			expect(document.querySelector("[data-testid='board-import-progress']")).toBeNull();
 		});
@@ -805,22 +885,6 @@ describe("@feature-board-import/BoardImportDialog", () => {
 			await wrapper.setProps({ modelValue: false });
 
 			expect(boardImportJob.reset).toHaveBeenCalled();
-		});
-
-		it("should emit imported when the import finished", async () => {
-			const { wrapper } = setup({ job: { id: "job-id", status: BoardImportJobStatus.FINISHED, notes: [] } });
-
-			await wrapper.setProps({ modelValue: false });
-
-			expect(wrapper.emitted("imported")).toHaveLength(1);
-		});
-
-		it("should not emit imported when the import did not finish", async () => {
-			const { wrapper } = setup({ job: { id: "job-id", status: BoardImportJobStatus.FAILED, notes: [] } });
-
-			await wrapper.setProps({ modelValue: false });
-
-			expect(wrapper.emitted("imported")).toBeUndefined();
 		});
 	});
 });

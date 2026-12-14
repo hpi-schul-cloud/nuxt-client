@@ -926,6 +926,8 @@ export default {
 	"feature-autoLogout.warning.remainingTime": "weniger als einer Minute | einer Minute | {remainingTime} Minuten",
 	"feature-autoLogout.warning":
 		"Achtung: Du wirst in {0} automatisch ausgeloggt. Verlängere jetzt deine Sitzung auf zwei Stunden.",
+	"feature-board-import.dialog.closeHint":
+		"Du kannst dieses Fenster schließen. Der Import läuft im Hintergrund weiter. Den Fortschritt siehst du auf der Kachel auf dieser Seite.",
 	"feature-board-import.dialog.edumapsLinkNotice":
 		"Bereiche aus Edumaps importierst du über eine Exportdatei, nicht über einen Link.",
 	"feature-board-import.dialog.error": "Der Import konnte nicht gestartet oder der Status nicht abgefragt werden.",
@@ -978,7 +980,6 @@ export default {
 	"feature-board-import.dialog.help.taskcards.step3":
 		"Erlaube den Lesezugriff über einen Link. Ein Passwort darf nicht gesetzt sein.",
 	"feature-board-import.dialog.help.taskcards.step4": "Kopiere den Link und füge ihn hier ein.",
-	"feature-board-import.dialog.jobId": "Job-ID",
 	"feature-board-import.dialog.jobLimitReached":
 		"Es laufen bereits zu viele deiner Importe. Warte, bis ein Import beendet ist.",
 	"feature-board-import.dialog.link": "Freigabelink",
@@ -993,27 +994,28 @@ export default {
 		'Der Titel des Bereichs war nach dem Import leer und wurde durch "Import" ersetzt.',
 	"feature-board-import.dialog.notes.boardTitleShortened": "Der Titel des Bereichs wurde gekürzt.",
 	"feature-board-import.dialog.notes.cardAccessRestrictionLeftOut":
-		"Die Karte oder ihr Inhalt war in der Quelle nicht für alle Lesenden sichtbar. Prüfe sie, bevor du den Bereich veröffentlichst (Abschnitt: {section}, Karte: {card})",
-	"feature-board-import.dialog.notes.cardLabelLeftOut":
-		"Das Etikett der Karte wurde nicht übernommen (Abschnitt: {section}, Karte: {card})",
+		"Die Karte oder ihr Inhalt war in der Quelle nicht für alle Lesenden sichtbar. Prüfe sie, bevor du den Bereich veröffentlichst.",
+	"feature-board-import.dialog.notes.cardLabelLeftOut": "Das Etikett der Karte wurde nicht übernommen.",
+	"feature-board-import.dialog.notes.cardReferenceSimplified":
+		"Ein Verweis auf eine andere Karte wurde als Text ohne Link übernommen.",
 	"feature-board-import.dialog.notes.connectionsLeftOut":
 		"Pfeile und Beschriftungen zwischen den Karten wurden nicht übernommen.",
 	"feature-board-import.dialog.notes.element.h5p": "Interaktiver Inhalt (H5P)",
 	"feature-board-import.dialog.notes.element.location": "Ort",
 	"feature-board-import.dialog.notes.element.other": "Inhalt ({kind})",
-	"feature-board-import.dialog.notes.elementLeftOut":
-		"{element} nicht übernommen (Abschnitt: {section}, Karte: {card})",
-	"feature-board-import.dialog.notes.elementSimplified":
-		"{element} vereinfacht übernommen (Abschnitt: {section}, Karte: {card})",
+	"feature-board-import.dialog.notes.elementLeftOut": "{element} nicht übernommen.",
+	"feature-board-import.dialog.notes.elementSimplified": "{element} vereinfacht übernommen.",
 	"feature-board-import.dialog.notes.fileReplacedByLink":
-		"Datei nicht übernommen. Die Karte enthält stattdessen einen Link auf die Datei in der Quelle. Der Link kann ablaufen, bitte die Datei rechtzeitig sichern (Abschnitt: {section}, Karte: {card})",
+		"Datei nicht übernommen. Die Karte enthält stattdessen einen Link auf die Datei in der Quelle. Der Link kann ablaufen, bitte die Datei rechtzeitig sichern.",
 	"feature-board-import.dialog.notes.freeArrangementLeftOut": "Die freie Anordnung der Karten wurde nicht übernommen.",
-	"feature-board-import.dialog.notes.h5pKeptAsFile":
-		"Interaktiver Inhalt (H5P) nur als Datei übernommen (Abschnitt: {section}, Karte: {card})",
+	"feature-board-import.dialog.notes.h5pKeptAsFile": "Interaktiver Inhalt (H5P) nur als Datei übernommen.",
+	"feature-board-import.dialog.notes.hiddenContentVisible":
+		"Verdeckte Inhalte der Quelle sind im Bereich für alle sichtbar, zum Beispiel Lösungen oder aufklappbarer Text. Prüfe sie, bevor du den Bereich veröffentlichst.",
 	"feature-board-import.dialog.notes.mapViewLeftOut":
 		"Die Kartenansicht wurde nicht übernommen. Karten mit einem Ort beginnen mit den Koordinaten als Link auf OpenStreetMap.",
-	"feature-board-import.dialog.notes.none": "Keine Importhinweise.",
 	"feature-board-import.dialog.notes.other": "Anderer Importhinweis ({type})",
+	"feature-board-import.dialog.notes.qrCodeSimplified":
+		"QR-Code als Link oder Text übernommen. Er lässt sich im Bereich nicht mehr scannen.",
 	"feature-board-import.dialog.notes.sectionAccessRestrictionLeftOut":
 		"Der Abschnitt war in der Quelle nicht für alle Lesenden sichtbar. Prüfe ihn, bevor du den Bereich veröffentlichst (Abschnitt: {section})",
 	"feature-board-import.dialog.notes.sectionDescriptionLeftOut":
@@ -1021,13 +1023,65 @@ export default {
 	"feature-board-import.dialog.notes.sourceLayoutNotKnown":
 		"Die Darstellung in der Quelle ist nicht bekannt. Die Anordnung der Karten kann von der Quelle abweichen.",
 	"feature-board-import.dialog.notes.textFormattingLost":
-		"Einige Texte enthielten Formatierung, die nicht übernommen werden konnte.",
-	"feature-board-import.dialog.notes.title": "Importhinweise",
+		"Die Darstellung wurde an einigen Stellen vereinfacht, zum Beispiel Farben, Textformatierung oder eingeklappte Karten.",
+	"feature-board-import.dialog.notes.textMediaLeftOut":
+		"Ein Bild oder ein eingebetteter Inhalt im Text wurde nicht übernommen.",
 	"feature-board-import.dialog.notes.withoutTitle": "ohne Titel",
-	"feature-board-import.dialog.progress": "{imported} von {total} Abschnitten und Karten angelegt",
 	"feature-board-import.dialog.source.detected": "Quelle erkannt: {source}",
 	"feature-board-import.dialog.source.label": "Aus welcher Anwendung kommt dein Bereich?",
 	"feature-board-import.dialog.start": "Import starten",
+	"feature-board-import.dialog.startAnother": "Weiteren Import starten",
+	"feature-board-import.dialog.status.finished": "Der Import ist abgeschlossen.",
+	"feature-board-import.dialog.status.running": "Dein Import läuft.",
+	"feature-board-import.dialog.status.waiting": "Dein Import wartet auf den Start.",
+	"feature-board-import.failureDialog.incompleteBoard":
+		"Inhalte, die der Import schon übernommen hat, bleiben als unvollständiger Bereich stehen. Du siehst diesen Bereich, wenn du die Meldung ausblendest. Dann kannst du ihn löschen.",
+	"feature-board-import.failureDialog.original": "Dein Original ist unverändert.",
+	"feature-board-import.job.cardCount": "{imported} von {total} Karten",
+	"feature-board-import.job.details": "Details",
+	"feature-board-import.job.detailsLabel": "Details zum fehlgeschlagenen Import: {title}",
+	"feature-board-import.job.hide": "Ausblenden",
+	"feature-board-import.job.hideFailed": "Die Meldung konnte nicht ausgeblendet werden.",
+	"feature-board-import.job.menuLabel": "Menü für den Import: {title}",
+	"feature-board-import.job.progressLabel": "Fortschritt des Imports: {title}",
+	"feature-board-import.job.status.failed": "Import fehlgeschlagen",
+	"feature-board-import.job.status.running": "Wird importiert",
+	"feature-board-import.job.status.waiting": "Wartet auf Start",
+	"feature-board-import.job.titleFallback": "Import aus {source}",
+	"feature-board-import.notification.failed": "Import fehlgeschlagen: {title}",
+	"feature-board-import.notification.finished": "Import abgeschlossen: {title}",
+	"feature-board-import.report.availableUntil": "Der Bericht ist bis zum {date} verfügbar.",
+	"feature-board-import.report.check.item": "{card}: {message}",
+	"feature-board-import.report.check.title": "Bitte prüfen",
+	"feature-board-import.report.filter.adjusted": "Angepasst ({count})",
+	"feature-board-import.report.filter.all": "Alle ({count})",
+	"feature-board-import.report.filter.label": "Liste filtern",
+	"feature-board-import.report.filter.missing": "Fehlt ({count})",
+	"feature-board-import.report.footer":
+		"Der Bericht enthält Titel von Abschnitten und Karten. Deshalb sieht ihn nur die Person, die importiert hat.",
+	"feature-board-import.report.general.title": "Für den ganzen Bereich",
+	"feature-board-import.report.meta": "Aus {source} importiert am {date} um {time} Uhr.",
+	"feature-board-import.report.noRows": "Es gibt keine abweichenden Karten. Alle {count} Karten wurden übernommen.",
+	"feature-board-import.report.onlyYou": "Nur du siehst diesen Bericht.",
+	"feature-board-import.report.openBoard": "Bereich öffnen",
+	"feature-board-import.report.openOriginal": "Original in {source} ansehen",
+	"feature-board-import.report.result.adjusted": "Angepasst",
+	"feature-board-import.report.result.complete": "Alles da",
+	"feature-board-import.report.result.missing": "Fehlt",
+	"feature-board-import.report.show": "Importbericht anzeigen",
+	"feature-board-import.report.showResult": "Ergebnis ansehen",
+	"feature-board-import.report.summary.adjusted.text": "Es fehlt nichts.",
+	"feature-board-import.report.summary.adjusted.title": "Einige Inhalte sehen anders aus.",
+	"feature-board-import.report.summary.complete.text": "Es gibt nichts zu prüfen.",
+	"feature-board-import.report.summary.complete.title": "Alles wurde übernommen.",
+	"feature-board-import.report.summary.missing.text": "Die Liste unten zeigt, wo.",
+	"feature-board-import.report.summary.missing.title": "Einige Inhalte sehen anders aus oder fehlen.",
+	"feature-board-import.report.table.card": "Karte",
+	"feature-board-import.report.table.note": "Hinweis",
+	"feature-board-import.report.table.result": "Ergebnis",
+	"feature-board-import.report.table.section": "Abschnitt",
+	"feature-board-import.report.table.title": "Betroffene Karten",
+	"feature-board-import.report.title": "Importbericht: {title}",
 	"feature-board-import.title": "Bereich importieren",
 	"feature-loggedout.title": "Sitzung abgelaufen",
 	"feature-loggedout.message": "Die Sitzung ist aus Sicherheitsgründen abgelaufen.",

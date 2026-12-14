@@ -1,6 +1,7 @@
 <template>
 	<div>
 		<div v-if="role === Roles.TEACHER">
+			<BoardImportJobTile v-for="job in importTileJobs" :key="job.id" :job="job" actions-align="start" class="mb-4" />
 			<draggable
 				v-model="roomData.elements"
 				item-key="id"
@@ -15,7 +16,7 @@
 				@end="endDragging"
 			>
 				<template #item="{ element: item, index }">
-					<div>
+					<div v-show="!isBoardOfImportTile(item)">
 						<RoomBoardCard
 							v-if="item.type === cardTypes.COLUMN_BOARD"
 							:ref="(el) => setItemRef(el, index)"
@@ -29,6 +30,7 @@
 								courseId: roomData.roomId,
 							}"
 							:aria-label="t('pages.room.cards.aria', boardLayoutAriaLabel(item.content.layout))"
+							:has-import-report="importReportBoardIds.includes(item.content.columnBoardId)"
 							@move-element="moveByKeyboard"
 							@on-drag="isDragging = !isDragging"
 							@tab-pressed="isDragging = false"
@@ -36,6 +38,7 @@
 							@update-visibility="updateCardVisibility(item.content.id, $event)"
 							@delete-board="onDeleteItem(item.content, item.type)"
 							@share-board="onShareItem(item.content.columnBoardId, ShareTokenBodyParamsParentType.COLUMN_BOARD)"
+							@show-import-report="boardImportJobsStore.showReportOfBoard(item.content.columnBoardId)"
 						/>
 						<CourseRoomTaskCard
 							v-if="item.type === cardTypes.TASK"
@@ -149,7 +152,11 @@
 				/>
 			</div>
 		</div>
-		<EmptyState v-if="roomIsEmpty" data-testid="empty-state-item" :title="t('pages.room.learningContent.emptyState')">
+		<EmptyState
+			v-if="roomIsEmpty && importTileJobs.length === 0"
+			data-testid="empty-state-item"
+			:title="t('pages.room.learningContent.emptyState')"
+		>
 			<template #media>
 				<LearningContentEmptyStateSvg />
 			</template>
@@ -172,7 +179,9 @@ import {
 	SingleColumnBoardResponse,
 	TaskResponse,
 } from "@api-server";
+import { useBoardImportJobsStore } from "@data-board-import";
 import { useCourseRoomDetailsStore } from "@data-course-rooms";
+import { BoardImportJobTile } from "@feature-board-import";
 import { ShareParams } from "@feature-share";
 import { EmptyState, LearningContentEmptyStateSvg } from "@ui-empty-state";
 import { RoomBoardCard, RoomLessonCard } from "@ui-room-details";
@@ -194,6 +203,18 @@ const { t } = useI18n();
 
 const courseRoomDetailsStore = useCourseRoomDetailsStore();
 const { roomIsEmpty, roomData } = storeToRefs(courseRoomDetailsStore);
+const boardImportJobsStore = useBoardImportJobsStore();
+const {
+	tileJobs: importTileJobs,
+	tileBoardIds: importTileBoardIds,
+	reportBoardIds: importReportBoardIds,
+} = storeToRefs(boardImportJobsStore);
+
+// The board of an import that still runs or that failed shows as the tile of the import. The element stays in the
+// list, because the sorting uses the positions in the list.
+const isBoardOfImportTile = (item: SingleColumnBoardResponse["elements"][number]): boolean =>
+	item.type === BoardElementResponseType.COLUMN_BOARD &&
+	importTileBoardIds.value.includes((item.content as BoardColumnBoardResponse).columnBoardId);
 
 const cardTypes = BoardElementResponseType;
 const Roles = ImportUserResponseRoleNames;
@@ -238,14 +259,19 @@ const onSort = async (items: Array<{ content: { id: string } }>) => {
 
 const moveByKeyboard = async (e: { id: string; moveIndex: number }) => {
 	if (props.role === Roles.STUDENT) return;
-	const items = roomData.value.elements.map((item) => item.content.id);
+	const elements = roomData.value.elements;
+	const items = elements.map((item) => item.content.id);
 	const itemIndex = items.findIndex((item: string) => item === e.id);
-	const position = itemIndex + e.moveIndex;
+	let position = itemIndex + e.moveIndex;
+	// A move over a hidden board would not change the visible order.
+	while (elements[position] && isBoardOfImportTile(elements[position])) {
+		position += e.moveIndex;
+	}
 	if (position < 0 || position > items.length - 1) {
 		return;
 	}
 
-	[items[itemIndex], items[itemIndex + e.moveIndex]] = [items[itemIndex + e.moveIndex], items[itemIndex]];
+	[items[itemIndex], items[position]] = [items[position], items[itemIndex]];
 
 	await courseRoomDetailsStore.sortElements({ elements: items });
 	await nextTick();

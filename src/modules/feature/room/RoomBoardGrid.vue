@@ -29,6 +29,9 @@
 				@duplicate:board="emit('duplicate:board', $event)"
 			/>
 		</template>
+		<template #footer>
+			<slot name="append" />
+		</template>
 	</Sortable>
 </template>
 
@@ -62,7 +65,8 @@ const emit = defineEmits<{
 const { t } = useI18n();
 const { execute, error: reorderError } = useSafeTask();
 
-const { fetchRoomAndBoards, moveBoard } = useRoomDetailsStore();
+const roomDetailsStore = useRoomDetailsStore();
+const { fetchRoomAndBoards, moveBoard } = roomDetailsStore;
 const { generateErrorText } = useErrorHandler();
 const { allowedOperations } = useRoomAllowedOperations();
 
@@ -78,21 +82,33 @@ const onItemClick = (evt: Event) => {
 	}
 };
 
+// The grid can hide boards of the room, but the server counts the position among all boards of the room.
+const getRoomPosition = (gridIndex: number): number => {
+	const boardAtIndex = props.boards[gridIndex];
+	const position = roomDetailsStore.roomBoards.findIndex((roomBoard) => roomBoard.id === boardAtIndex?.id);
+
+	return position === -1 ? gridIndex : position;
+};
+
 const reorderRoom = (newIndex: number, oldIndex: number) => {
 	if (newIndex === oldIndex) return;
 
 	const board = props.boards[oldIndex];
+	const toPosition = getRoomPosition(newIndex);
 	execute(async () => {
 		if (document.startViewTransition) {
 			await document.startViewTransition(async () => {
-				await moveBoard(props.roomId, board.id, newIndex);
+				await moveBoard(props.roomId, board.id, toPosition);
 				await fetchRoomAndBoards(props.roomId);
 			}).finished;
 		} else {
-			await moveBoard(props.roomId, board.id, newIndex);
+			await moveBoard(props.roomId, board.id, toPosition);
 			await fetchRoomAndBoards(props.roomId);
 		}
 
+		// The move renders the boards again, so the moved board loses its focus.
+		await nextTick();
+		focusedBoard.value?.focus();
 		notifyOnScreenReader(t("common.actions.moved", { elementName: board.title, position: newIndex + 1 }));
 	});
 };
@@ -132,14 +148,6 @@ watch(reorderError, (newError) => {
 		notifyError(generateErrorText("notMoved", "board"));
 	}
 });
-
-watch(
-	() => props.boards,
-	async () => {
-		await nextTick();
-		focusedBoard.value?.focus();
-	}
-);
 </script>
 <style scoped>
 .room-content-grid {

@@ -1,5 +1,12 @@
+import { getBoardImportProgress } from "./board-import-progress";
+import { BOARD_IMPORT_SOURCE_LABELS, BoardImportSource } from "./board-import-source";
 import { formatBytes } from "@/utils/fileSize";
-import { BoardImportJobFailureReason, BoardImportNoteResponse, BoardImportNoteType } from "@api-board-import";
+import {
+	BoardImportJobFailureReason,
+	BoardImportJobResponse,
+	BoardImportNoteResponse,
+	BoardImportNoteType,
+} from "@api-board-import";
 import { useI18n } from "vue-i18n";
 
 // Must match the limit of the Edumaps source in the server.
@@ -53,6 +60,19 @@ const elementKeys: Record<string, string> = {
 // Other elements also send their kind, for example an element that the board does not support.
 const isH5pFile = (note: BoardImportNoteResponse): boolean => note.elementType === "file" && note.elementKind === "h5p";
 
+// These notes are for the whole board. Their texts name no place.
+const boardNoteKeys: Partial<Record<BoardImportNoteType, string>> = {
+	[BoardImportNoteType.BOARD_TITLE_SHORTENED]: "feature-board-import.dialog.notes.boardTitleShortened",
+	[BoardImportNoteType.BOARD_TITLE_REPLACED]: "feature-board-import.dialog.notes.boardTitleReplaced",
+	[BoardImportNoteType.BOARD_DESCRIPTION_LEFT_OUT]: "feature-board-import.dialog.notes.boardDescriptionLeftOut",
+	[BoardImportNoteType.TEXT_FORMATTING_LOST]: "feature-board-import.dialog.notes.textFormattingLost",
+	[BoardImportNoteType.HIDDEN_CONTENT_VISIBLE]: "feature-board-import.dialog.notes.hiddenContentVisible",
+	[BoardImportNoteType.MAP_VIEW_LEFT_OUT]: "feature-board-import.dialog.notes.mapViewLeftOut",
+	[BoardImportNoteType.FREE_ARRANGEMENT_LEFT_OUT]: "feature-board-import.dialog.notes.freeArrangementLeftOut",
+	[BoardImportNoteType.CONNECTIONS_LEFT_OUT]: "feature-board-import.dialog.notes.connectionsLeftOut",
+	[BoardImportNoteType.SOURCE_LAYOUT_NOT_KNOWN]: "feature-board-import.dialog.notes.sourceLayoutNotKnown",
+};
+
 // The texts of these notes name the place of the note. A text uses only the parameters that it needs.
 const placedNoteKeys: Partial<Record<BoardImportNoteType, string>> = {
 	[BoardImportNoteType.SECTION_DESCRIPTION_LEFT_OUT]: "feature-board-import.dialog.notes.sectionDescriptionLeftOut",
@@ -61,6 +81,9 @@ const placedNoteKeys: Partial<Record<BoardImportNoteType, string>> = {
 	[BoardImportNoteType.ELEMENT_LEFT_OUT]: "feature-board-import.dialog.notes.elementLeftOut",
 	[BoardImportNoteType.ELEMENT_SIMPLIFIED]: "feature-board-import.dialog.notes.elementSimplified",
 	[BoardImportNoteType.FILE_REPLACED_BY_LINK]: "feature-board-import.dialog.notes.fileReplacedByLink",
+	[BoardImportNoteType.QR_CODE_SIMPLIFIED]: "feature-board-import.dialog.notes.qrCodeSimplified",
+	[BoardImportNoteType.CARD_REFERENCE_SIMPLIFIED]: "feature-board-import.dialog.notes.cardReferenceSimplified",
+	[BoardImportNoteType.TEXT_MEDIA_LEFT_OUT]: "feature-board-import.dialog.notes.textMediaLeftOut",
 };
 
 export const useBoardImportMessages = () => {
@@ -72,6 +95,23 @@ export const useBoardImportMessages = () => {
 		if (reason) return t("feature-board-import.dialog.failure.other", { reason });
 
 		return t("feature-board-import.dialog.failure.unknown");
+	};
+
+	const getSourceLabel = (sourceType: string): string =>
+		BOARD_IMPORT_SOURCE_LABELS[sourceType as BoardImportSource] ?? sourceType;
+
+	// The job has the title of the board only after the import has read the source.
+	const getJobTitle = (job: BoardImportJobResponse): string => {
+		if (job.title) return job.title;
+
+		return t("feature-board-import.job.titleFallback", { source: getSourceLabel(job.sourceType) });
+	};
+
+	const getCardCount = (job?: BoardImportJobResponse): string | undefined => {
+		const progress = getBoardImportProgress(job);
+		if (!progress) return undefined;
+
+		return t("feature-board-import.job.cardCount", { imported: progress.imported, total: progress.total });
 	};
 
 	const getFileTooLargeMessage = (): string =>
@@ -98,30 +138,9 @@ export const useBoardImportMessages = () => {
 	};
 
 	const getNoteMessage = (note: BoardImportNoteResponse): string => {
-		if (note.type === BoardImportNoteType.BOARD_TITLE_SHORTENED) {
-			return t("feature-board-import.dialog.notes.boardTitleShortened");
-		}
-		if (note.type === BoardImportNoteType.BOARD_TITLE_REPLACED) {
-			return t("feature-board-import.dialog.notes.boardTitleReplaced");
-		}
-		if (note.type === BoardImportNoteType.BOARD_DESCRIPTION_LEFT_OUT) {
-			return t("feature-board-import.dialog.notes.boardDescriptionLeftOut");
-		}
-		if (note.type === BoardImportNoteType.TEXT_FORMATTING_LOST) {
-			return t("feature-board-import.dialog.notes.textFormattingLost");
-		}
-		if (note.type === BoardImportNoteType.MAP_VIEW_LEFT_OUT) {
-			return t("feature-board-import.dialog.notes.mapViewLeftOut");
-		}
-		if (note.type === BoardImportNoteType.FREE_ARRANGEMENT_LEFT_OUT) {
-			return t("feature-board-import.dialog.notes.freeArrangementLeftOut");
-		}
-		if (note.type === BoardImportNoteType.CONNECTIONS_LEFT_OUT) {
-			return t("feature-board-import.dialog.notes.connectionsLeftOut");
-		}
-		if (note.type === BoardImportNoteType.SOURCE_LAYOUT_NOT_KNOWN) {
-			return t("feature-board-import.dialog.notes.sourceLayoutNotKnown");
-		}
+		const boardNoteKey = boardNoteKeys[note.type];
+		if (boardNoteKey) return t(boardNoteKey);
+
 		// A card title is also sent for a card without title, so only a note for a section has none.
 		const isSectionAccessNote =
 			note.type === BoardImportNoteType.ACCESS_RESTRICTION_LEFT_OUT && note.cardTitle === undefined;
@@ -146,5 +165,14 @@ export const useBoardImportMessages = () => {
 		return t("feature-board-import.dialog.notes.other", { type: note.type });
 	};
 
-	return { getFailureMessage, getNoteMessage, getErrorMessage, getErrorField, getFileTooLargeMessage };
+	return {
+		getFailureMessage,
+		getNoteMessage,
+		getErrorMessage,
+		getErrorField,
+		getFileTooLargeMessage,
+		getJobTitle,
+		getSourceLabel,
+		getCardCount,
+	};
 };

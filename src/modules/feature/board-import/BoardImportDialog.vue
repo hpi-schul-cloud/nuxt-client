@@ -1,52 +1,43 @@
 <template>
 	<SvsDialog
 		v-model="isOpen"
-		title="feature-board-import.title"
+		:title="dialogTitle"
 		data-testid="board-import-dialog"
 		confirm-btn-lang-key="feature-board-import.dialog.start"
-		:cancel-btn-lang-key="job ? 'common.labels.close' : 'common.actions.cancel'"
 		:max-width="560"
 		is-open-state-managed-externally
 		:is-loading="isStarting || isReadingFile"
-		:no-confirm="!!job"
 		:confirm-btn-disabled="isStartDisabled"
 		@confirm="onConfirm"
 		@cancel="isOpen = false"
 	>
 		<template #content>
 			<div v-if="job" ref="jobView" class="d-flex flex-column ga-4">
-				<div class="d-flex align-center ga-3">
-					<span>{{ t("common.labels.status") }}</span>
-					<VChip :color="statusColor" variant="flat" size="small" data-testid="board-import-job-status">
-						{{ job.status }}
-					</VChip>
+				<div data-testid="board-import-job-status" :data-status="job.status" aria-live="polite">
+					<ErrorAlert v-if="job.status === BoardImportJobStatus.FAILED" data-testid="board-import-failure">
+						{{ failureMessage }}
+					</ErrorAlert>
+					<template v-else>{{ t(`feature-board-import.dialog.status.${job.status}`) }}</template>
 				</div>
-				<VProgressLinear
-					v-if="isPending"
-					:model-value="progressPercent"
-					:indeterminate="progressPercent === undefined"
-					color="primary"
-					data-testid="board-import-progress"
-				/>
-				<div v-if="job.progress?.total" aria-live="polite" data-testid="board-import-progress-count">
-					{{ t("feature-board-import.dialog.progress", { ...job.progress }) }}
-				</div>
-				<ErrorAlert v-if="job.status === BoardImportJobStatus.FAILED" data-testid="board-import-failure">
-					{{ failureMessage }}
-				</ErrorAlert>
-				<div v-if="job.status === BoardImportJobStatus.FINISHED" data-testid="board-import-notes">
-					<div class="font-weight-bold">{{ t("feature-board-import.dialog.notes.title") }}</div>
-					<ul v-if="noteMessages.length" class="pl-6">
-						<li v-for="(message, index) in noteMessages" :key="index" data-testid="board-import-note">
-							{{ message }}
-						</li>
-					</ul>
-					<div v-else data-testid="board-import-no-notes">{{ t("feature-board-import.dialog.notes.none") }}</div>
-				</div>
-				<div class="text-caption text-medium-emphasis">
-					{{ t("feature-board-import.dialog.jobId") }}:
-					<code data-testid="board-import-job-id">{{ job.id }}</code>
-				</div>
+				<template v-if="isPending">
+					<div>
+						<VProgressLinear
+							:model-value="progressPercent"
+							:indeterminate="progressPercent === undefined"
+							:aria-label="t('feature-board-import.job.progressLabel', { title: jobTitle })"
+							color="primary"
+							height="6"
+							rounded
+							data-testid="board-import-progress"
+						/>
+						<div v-if="cardCount" class="board-import-count text-body-2" data-testid="board-import-card-count">
+							{{ cardCount }}
+						</div>
+					</div>
+					<InfoAlert data-testid="board-import-close-hint">
+						{{ t("feature-board-import.dialog.closeHint") }}
+					</InfoAlert>
+				</template>
 			</div>
 			<div v-else class="d-flex flex-column">
 				<fieldset
@@ -59,7 +50,7 @@
 					<legend class="mb-2">{{ t("feature-board-import.dialog.source.label") }}</legend>
 					<div class="d-flex ga-2">
 						<label
-							v-for="(label, value) in BOARD_IMPORT_SOURCE_LABELS"
+							v-for="value in enabledSources"
 							:key="value"
 							class="source-option"
 							:data-testid="`board-import-source-${value}`"
@@ -72,7 +63,7 @@
 								:checked="source === value"
 								@change="onSourceSelected(value)"
 							/>
-							<span class="source-option-label rounded">{{ label }}</span>
+							<span class="source-option-label rounded">{{ BOARD_IMPORT_SOURCE_LABELS[value] }}</span>
 						</label>
 					</div>
 					<div
@@ -149,6 +140,18 @@
 				<template v-else>{{ t("feature-board-import.dialog.error") }}</template>
 			</ErrorAlert>
 		</template>
+		<template v-if="job" #actions>
+			<SvsDialogBtnCancel
+				text-lang-key="feature-board-import.dialog.startAnother"
+				data-testid="board-import-start-another"
+				@click="resetForm"
+			/>
+			<SvsDialogBtnConfirm
+				text-lang-key="common.labels.close"
+				data-testid="board-import-dialog-cancel"
+				@click="isOpen = false"
+			/>
+		</template>
 	</SvsDialog>
 </template>
 
@@ -158,24 +161,26 @@ import {
 	MAX_FILE_SIZE_BYTES,
 	useBoardImportMessages,
 } from "./board-import-messages.composable";
+import { getBoardImportProgressPercent } from "./board-import-progress";
 import {
 	BOARD_IMPORT_SOURCE_LABELS,
 	BoardImportSource,
 	detectBoardImportSource,
 	isFileSource,
 } from "./board-import-source";
+import { useBoardImportSources } from "./board-import-sources.composable";
 import BoardImportFileArea from "./BoardImportFileArea.vue";
 import { formatBytes } from "@/utils/fileSize";
 import { useUid } from "@/utils/uid";
 import { BoardImportJobStatus, BoardImportTargetType } from "@api-board-import";
-import { useBoardImportJob } from "@data-board-import";
+import { isBoardImportJobOpen, useBoardImportJob, useBoardImportJobsStore } from "@data-board-import";
 import { mdiChevronDown, mdiChevronUp } from "@icons/material";
 import { ErrorAlert, InfoAlert } from "@ui-alert";
-import { SvsDialog } from "@ui-dialog";
+import { SvsDialog, SvsDialogBtnCancel, SvsDialogBtnConfirm } from "@ui-dialog";
 import { computed, nextTick, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
-const DEFAULT_SOURCE = BoardImportSource.TASKCARDS;
+const PREFERRED_SOURCE = BoardImportSource.TASKCARDS;
 const HELP_STEP_COUNT = 4;
 const GOOD_TO_KNOW_KEYS = ["duration", "original", "limits", "background"].map(
 	(name) => `feature-board-import.dialog.goodToKnow.${name}`
@@ -186,20 +191,25 @@ const props = defineProps<{
 	targetId: string;
 }>();
 
-const emit = defineEmits<{
-	imported: [];
-}>();
-
 const isOpen = defineModel({ type: Boolean, default: false });
 
 const { t } = useI18n();
 const { uid } = useUid();
 const { job, hasError, errorMessages, errorType, isStarting, startImport, startFileImport, reset } =
 	useBoardImportJob();
-const { getFailureMessage, getNoteMessage, getErrorMessage, getErrorField, getFileTooLargeMessage } =
+const { getFailureMessage, getErrorMessage, getErrorField, getFileTooLargeMessage, getJobTitle, getCardCount } =
 	useBoardImportMessages();
 
-const source = ref(DEFAULT_SOURCE);
+const { enabledSources } = useBoardImportSources();
+const isSourceEnabled = (value: BoardImportSource): boolean => enabledSources.value.includes(value);
+const defaultSource = computed(() =>
+	isSourceEnabled(PREFERRED_SOURCE) ? PREFERRED_SOURCE : (enabledSources.value[0] ?? PREFERRED_SOURCE)
+);
+
+const jobTitle = computed(() => (job.value ? getJobTitle(job.value) : ""));
+const dialogTitle = computed(() => jobTitle.value || "feature-board-import.title");
+
+const source = ref(defaultSource.value);
 const isFileSourceSelected = computed(() => isFileSource(source.value));
 const sourceGroup = ref<HTMLElement>();
 const sourceGroupName = `board-import-source-${uid.value}`;
@@ -215,6 +225,7 @@ const sourceAnnouncement = computed(() => {
 
 const link = ref("");
 const linkSource = computed(() => detectBoardImportSource(link.value));
+const isLinkSourceDisabled = computed(() => !!linkSource.value && !isSourceEnabled(linkSource.value));
 const isLinkSourceMismatchShown = ref(false);
 // The link field mounts again when the user selects a link source, and must not take the focus from the radios then.
 const isLinkAutofocused = ref(true);
@@ -271,6 +282,7 @@ const getFieldErrors = (field: BoardImportErrorField): string[] =>
 const sourceErrorMessages = computed(() => getFieldErrors("source"));
 
 const linkErrorMessages = computed(() => {
+	if (isLinkSourceDisabled.value) return [t("feature-board-import.dialog.linkRejected.sourceDisabled")];
 	if (isLinkSourceMismatchShown.value && linkSource.value) {
 		return [
 			t("feature-board-import.dialog.linkOfOtherSource", { source: BOARD_IMPORT_SOURCE_LABELS[linkSource.value] }),
@@ -292,13 +304,20 @@ const isGeneralErrorShown = computed(() =>
 );
 
 const isStartDisabled = computed(() => {
-	const isInputMissing = isFileSourceSelected.value ? !file.value || isFileTooLarge.value : !trimmedLink.value;
+	const isInputUnusable = isFileSourceSelected.value
+		? !file.value || isFileTooLarge.value
+		: !trimmedLink.value || isLinkSourceDisabled.value;
 
-	return isInputMissing || isStarting.value || isReadingFile.value;
+	return isInputUnusable || isStarting.value || isReadingFile.value;
 });
 
 watch(source, () => {
 	isHelpOpen.value = false;
+});
+
+// The switches can load after the dialog.
+watch(enabledSources, () => {
+	if (!isSourceEnabled(source.value)) source.value = defaultSource.value;
 });
 
 // The link and the file stay when the source changes. The start uses only the input of the selected source.
@@ -333,7 +352,8 @@ watch(link, () => {
 	isStartErrorOutdated.value = true;
 	isLinkSourceMismatchShown.value = false;
 
-	const detected = linkSource.value;
+	// A link does not select a source that is off.
+	const detected = isLinkSourceDisabled.value ? undefined : linkSource.value;
 	// An Edumaps link clears the field itself, so its notice must stay when the field becomes empty.
 	if (!detected && detectedSource.value && !isFileSource(detectedSource.value)) detectedSource.value = undefined;
 	if (!detected || detected === source.value) return;
@@ -411,49 +431,48 @@ watch(job, async (value, oldValue) => {
 		?.focus();
 });
 
-const statusColors: Record<BoardImportJobStatus, string> = {
-	[BoardImportJobStatus.WAITING]: "info",
-	[BoardImportJobStatus.RUNNING]: "info",
-	[BoardImportJobStatus.FINISHED]: "success",
-	[BoardImportJobStatus.FAILED]: "error",
-};
+const isPending = computed(() => !hasError.value && !!job.value && isBoardImportJobOpen(job.value));
 
-const statusColor = computed(() => (job.value ? statusColors[job.value.status] : undefined));
-
-const isPending = computed(
-	() =>
-		!hasError.value &&
-		(job.value?.status === BoardImportJobStatus.WAITING || job.value?.status === BoardImportJobStatus.RUNNING)
-);
-
-// A plan without sections has no steps, so the bar has no value to show.
-const progressPercent = computed(() => {
-	const progress = job.value?.progress;
-	if (!progress || progress.total === 0) return undefined;
-
-	return Math.round((progress.imported / progress.total) * 100);
-});
+const progressPercent = computed(() => getBoardImportProgressPercent(job.value));
+const cardCount = computed(() => getCardCount(job.value));
 
 const failureMessage = computed(() => getFailureMessage(job.value?.failureReason));
-const noteMessages = computed(() => (job.value?.notes ?? []).map(getNoteMessage));
+
+const boardImportJobsStore = useBoardImportJobsStore();
+
+// The report takes the place of this dialog when the import finishes while the user waits.
+watch(
+	() => job.value?.status,
+	(status) => {
+		if (!job.value || status !== BoardImportJobStatus.FINISHED || !isOpen.value) return;
+
+		boardImportJobsStore.showReport(job.value);
+		isOpen.value = false;
+	},
+	{ immediate: true }
+);
+
+const resetForm = (): void => {
+	source.value = defaultSource.value;
+	link.value = "";
+	file.value = null;
+	isHelpOpen.value = false;
+	detectedSource.value = undefined;
+	isLinkSourceMismatchShown.value = false;
+	isLinkAutofocused.value = true;
+	reset();
+};
 
 watch(isOpen, (open) => {
-	if (!open) {
-		const isImported = job.value?.status === BoardImportJobStatus.FINISHED;
-		source.value = DEFAULT_SOURCE;
-		link.value = "";
-		file.value = null;
-		isHelpOpen.value = false;
-		detectedSource.value = undefined;
-		isLinkSourceMismatchShown.value = false;
-		isLinkAutofocused.value = true;
-		reset();
-		if (isImported) emit("imported");
-	}
+	if (!open) resetForm();
 });
 </script>
 
 <style scoped>
+.board-import-count {
+	margin-top: 6px;
+}
+
 .plain-fieldset {
 	border: none;
 	min-width: 0;
