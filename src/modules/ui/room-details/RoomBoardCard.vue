@@ -57,6 +57,7 @@ import { BoardLayout, ImportUserResponseRoleNames as Roles } from "@api-server";
 import { useEnvConfig } from "@data-env";
 import {
 	mdiContentCopy,
+	mdiFileDocumentOutline,
 	mdiPencilOutline,
 	mdiShareVariantOutline,
 	mdiTrashCanOutline,
@@ -79,6 +80,7 @@ const props = defineProps({
 	},
 	userRole: { type: String as PropType<Roles>, required: true },
 	boardCardIndex: { type: Number, required: true },
+	hasImportReport: { type: Boolean, default: false },
 });
 
 const emit = defineEmits([
@@ -89,6 +91,7 @@ const emit = defineEmits([
 	"share-board",
 	"update-visibility",
 	"delete-board",
+	"show-import-report",
 ]);
 
 const router = useRouter();
@@ -177,6 +180,15 @@ const actionsMenuItems = computed(() => {
 		name: t("common.actions.duplicate"),
 		dataTestId: `board-card-menu-action-copy-${toRef(props, "boardCardIndex").value}`,
 	});
+
+	if (props.hasImportReport) {
+		actions.push({
+			icon: mdiFileDocumentOutline,
+			action: () => emit("show-import-report"),
+			name: t("feature-board-import.report.show"),
+			dataTestId: `board-card-menu-action-import-report-${toRef(props, "boardCardIndex").value}`,
+		});
+	}
 
 	if (useEnvConfig().value.FEATURE_COLUMN_BOARD_SHARE) {
 		actions.push({

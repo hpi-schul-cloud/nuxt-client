@@ -56,6 +56,7 @@
 			:target-id="room.id"
 		/>
 		<BoardImportFailureDialog v-if="canImportBoard" />
+		<BoardImportReportDialog v-if="canImportBoard" />
 		<LeaveRoomProhibitedDialog v-model="isLeaveRoomProhibitedDialogOpen" />
 	</DefaultWireframe>
 </template>
@@ -74,6 +75,7 @@ import {
 	BoardImportDialog,
 	BoardImportFailureDialog,
 	BoardImportJobTile,
+	BoardImportReportDialog,
 	useBoardImportJobsOnPage,
 	useBoardImportSources,
 } from "@feature-board-import";

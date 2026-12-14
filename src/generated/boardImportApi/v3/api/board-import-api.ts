@@ -134,7 +134,7 @@ export const BoardImportApiAxiosParamCreator = function (configuration?: Configu
         },
         /**
          * 
-         * @summary Hide a failed import job that the current user started. The list of jobs leaves out a hidden job. The job is not deleted.
+         * @summary Hide a failed import job that the current user started. An open job above the maximum age of open jobs fails and is hidden. The list of jobs leaves out a hidden job. The job is not deleted.
          * @param {string} jobId The id of the import job.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -249,7 +249,7 @@ export const BoardImportApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
-         * @summary Hide a failed import job that the current user started. The list of jobs leaves out a hidden job. The job is not deleted.
+         * @summary Hide a failed import job that the current user started. An open job above the maximum age of open jobs fails and is hidden. The list of jobs leaves out a hidden job. The job is not deleted.
          * @param {string} jobId The id of the import job.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -307,7 +307,7 @@ export const BoardImportApiFactory = function (configuration?: Configuration, ba
         },
         /**
          * 
-         * @summary Hide a failed import job that the current user started. The list of jobs leaves out a hidden job. The job is not deleted.
+         * @summary Hide a failed import job that the current user started. An open job above the maximum age of open jobs fails and is hidden. The list of jobs leaves out a hidden job. The job is not deleted.
          * @param {string} jobId The id of the import job.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -355,7 +355,7 @@ export interface BoardImportApiInterface {
 
     /**
      * 
-     * @summary Hide a failed import job that the current user started. The list of jobs leaves out a hidden job. The job is not deleted.
+     * @summary Hide a failed import job that the current user started. An open job above the maximum age of open jobs fails and is hidden. The list of jobs leaves out a hidden job. The job is not deleted.
      * @param {string} jobId The id of the import job.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -404,7 +404,7 @@ export class BoardImportApi extends BaseAPI implements BoardImportApiInterface {
 
     /**
      * 
-     * @summary Hide a failed import job that the current user started. The list of jobs leaves out a hidden job. The job is not deleted.
+     * @summary Hide a failed import job that the current user started. An open job above the maximum age of open jobs fails and is hidden. The list of jobs leaves out a hidden job. The job is not deleted.
      * @param {string} jobId The id of the import job.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}

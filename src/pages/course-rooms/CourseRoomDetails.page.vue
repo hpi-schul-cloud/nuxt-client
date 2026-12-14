@@ -80,6 +80,7 @@
 			:target-id="roomData.roomId"
 		/>
 		<BoardImportFailureDialog v-if="canImportBoard" />
+		<BoardImportReportDialog v-if="canImportBoard" />
 	</DefaultWireframe>
 </template>
 
@@ -105,6 +106,7 @@ import { RoomVariant, useRoomDetailsStore } from "@data-room";
 import {
 	BoardImportDialog,
 	BoardImportFailureDialog,
+	BoardImportReportDialog,
 	useBoardImportJobsOnPage,
 	useBoardImportSources,
 } from "@feature-board-import";

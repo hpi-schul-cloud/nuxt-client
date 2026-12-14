@@ -30,6 +30,7 @@
 								courseId: roomData.roomId,
 							}"
 							:aria-label="t('pages.room.cards.aria', boardLayoutAriaLabel(item.content.layout))"
+							:has-import-report="importReportBoardIds.includes(item.content.columnBoardId)"
 							@move-element="moveByKeyboard"
 							@on-drag="isDragging = !isDragging"
 							@tab-pressed="isDragging = false"
@@ -37,6 +38,7 @@
 							@update-visibility="updateCardVisibility(item.content.id, $event)"
 							@delete-board="onDeleteItem(item.content, item.type)"
 							@share-board="onShareItem(item.content.columnBoardId, ShareTokenBodyParamsParentType.COLUMN_BOARD)"
+							@show-import-report="boardImportJobsStore.showReportOfBoard(item.content.columnBoardId)"
 						/>
 						<CourseRoomTaskCard
 							v-if="item.type === cardTypes.TASK"
@@ -201,7 +203,12 @@ const { t } = useI18n();
 
 const courseRoomDetailsStore = useCourseRoomDetailsStore();
 const { roomIsEmpty, roomData } = storeToRefs(courseRoomDetailsStore);
-const { tileJobs: importTileJobs, tileBoardIds: importTileBoardIds } = storeToRefs(useBoardImportJobsStore());
+const boardImportJobsStore = useBoardImportJobsStore();
+const {
+	tileJobs: importTileJobs,
+	tileBoardIds: importTileBoardIds,
+	reportBoardIds: importReportBoardIds,
+} = storeToRefs(boardImportJobsStore);
 
 // The board of an import that still runs or that failed shows as the tile of the import. The element stays in the
 // list, because the sorting uses the positions in the list.

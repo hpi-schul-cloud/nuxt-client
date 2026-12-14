@@ -97,12 +97,14 @@ export const useBoardImportMessages = () => {
 		return t("feature-board-import.dialog.failure.unknown");
 	};
 
+	const getSourceLabel = (sourceType: string): string =>
+		BOARD_IMPORT_SOURCE_LABELS[sourceType as BoardImportSource] ?? sourceType;
+
 	// The job has the title of the board only after the import has read the source.
 	const getJobTitle = (job: BoardImportJobResponse): string => {
 		if (job.title) return job.title;
-		const source = BOARD_IMPORT_SOURCE_LABELS[job.sourceType as BoardImportSource] ?? job.sourceType;
 
-		return t("feature-board-import.job.titleFallback", { source });
+		return t("feature-board-import.job.titleFallback", { source: getSourceLabel(job.sourceType) });
 	};
 
 	const getCardCount = (job?: BoardImportJobResponse): string | undefined => {
@@ -170,6 +172,7 @@ export const useBoardImportMessages = () => {
 		getErrorField,
 		getFileTooLargeMessage,
 		getJobTitle,
+		getSourceLabel,
 		getCardCount,
 	};
 };
