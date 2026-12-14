@@ -388,6 +388,21 @@ describe("useBoardImportJobsStore", () => {
 		});
 	});
 
+	describe("startNewImport", () => {
+		it("should close the details and give the job to the listeners", () => {
+			const { store } = setup();
+			const job = boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FAILED });
+			const onNewImportRequested = vi.fn();
+			store.onNewImportRequested(onNewImportRequested);
+			store.showFailureDetails(job);
+
+			store.startNewImport(job);
+
+			expect(store.failureDetailsJob).toBeUndefined();
+			expect(onNewImportRequested).toHaveBeenCalledWith(job);
+		});
+	});
+
 	describe("reportBoardIds", () => {
 		it("should give the boards of the finished jobs", async () => {
 			const finishedJob = boardImportJobResponseFactory.build({

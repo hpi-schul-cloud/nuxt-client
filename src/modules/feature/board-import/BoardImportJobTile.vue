@@ -34,7 +34,11 @@
 					{{ t("feature-board-import.job.hide") }}
 				</KebabMenuAction>
 			</KebabMenu>
-			<VCardActions :class="{ 'justify-end pr-4': actionsAlign === 'end' }" data-testid="board-import-job-tile-actions">
+			<VCardActions
+				class="flex-wrap"
+				:class="{ 'justify-end pr-4': actionsAlign === 'end' }"
+				data-testid="board-import-job-tile-actions"
+			>
 				<VBtn
 					variant="text"
 					color="primary"
@@ -43,6 +47,15 @@
 					@click="boardImportJobsStore.showFailureDetails(job)"
 				>
 					{{ t("feature-board-import.job.details") }}
+				</VBtn>
+				<VBtn
+					variant="text"
+					color="primary"
+					:aria-label="t('feature-board-import.job.startNewLabel', { title })"
+					data-testid="board-import-job-tile-start-new"
+					@click="boardImportJobsStore.startNewImport(job)"
+				>
+					{{ t("feature-board-import.job.startNew") }}
 				</VBtn>
 			</VCardActions>
 		</template>

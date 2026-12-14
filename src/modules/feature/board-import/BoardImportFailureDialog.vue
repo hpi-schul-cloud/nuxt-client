@@ -5,8 +5,9 @@
 		data-testid="board-import-failure-dialog"
 		:max-width="560"
 		is-open-state-managed-externally
-		no-confirm
+		confirm-btn-lang-key="feature-board-import.job.startNew"
 		cancel-btn-lang-key="common.labels.close"
+		@confirm="onStartNew"
 		@cancel="boardImportJobsStore.closeFailureDetails()"
 		@update:model-value="(open: boolean) => !open && boardImportJobsStore.closeFailureDetails()"
 	>
@@ -49,6 +50,12 @@ watch(
 	{ immediate: true }
 );
 
-const title = computed(() => (shownJob.value ? getJobTitle(shownJob.value) : ""));
+const title = computed(() =>
+	shownJob.value ? t("feature-board-import.failureDialog.title", { title: getJobTitle(shownJob.value) }) : ""
+);
 const failureMessage = computed(() => getFailureMessage(shownJob.value?.failureReason));
+
+const onStartNew = (): void => {
+	if (job.value) boardImportJobsStore.startNewImport(job.value);
+};
 </script>

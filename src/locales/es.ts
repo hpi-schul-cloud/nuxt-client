@@ -1029,6 +1029,7 @@ export default {
 	"feature-board-import.failureDialog.incompleteBoard":
 		"El contenido que la importación ya ha transferido se queda como un tablero incompleto. Verás este tablero cuando ocultes el mensaje. Entonces podrás eliminarlo.",
 	"feature-board-import.failureDialog.original": "Tu original no ha cambiado.",
+	"feature-board-import.failureDialog.title": "Importación fallida: {title}",
 	"feature-board-import.job.cardCount": "{imported} de {total} tarjetas",
 	"feature-board-import.job.details": "Detalles",
 	"feature-board-import.job.detailsLabel": "Detalles de la importación fallida: {title}",
@@ -1036,6 +1037,8 @@ export default {
 	"feature-board-import.job.hideFailed": "No se ha podido ocultar el mensaje.",
 	"feature-board-import.job.menuLabel": "Menú de la importación: {title}",
 	"feature-board-import.job.progressLabel": "Progreso de la importación: {title}",
+	"feature-board-import.job.startNew": "Iniciar nueva importación",
+	"feature-board-import.job.startNewLabel": "Iniciar una nueva importación para: {title}",
 	"feature-board-import.job.status.failed": "Importación fallida",
 	"feature-board-import.job.status.running": "Importando",
 	"feature-board-import.job.status.waiting": "En espera de inicio",

@@ -466,6 +466,16 @@ const resetForm = (): void => {
 watch(isOpen, (open) => {
 	if (!open) resetForm();
 });
+
+// A file source gets only the source, because the job does not keep the file.
+boardImportJobsStore.onNewImportRequested((failedJob) => {
+	resetForm();
+	const failedSource = Object.values(BoardImportSource).find((value) => value === failedJob.sourceType);
+	if (failedSource && isSourceEnabled(failedSource)) source.value = failedSource;
+	// The link of a source that is off stays, so that the form says why the import cannot start.
+	link.value = failedJob.sourceLink ?? "";
+	isOpen.value = true;
+});
 </script>
 
 <style scoped>
