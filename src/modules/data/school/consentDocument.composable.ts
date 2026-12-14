@@ -6,6 +6,11 @@ type PublishedConsentVersion = Omit<ConsentVersion, "consentData"> & {
 	consentData?: ConsentVersion["consentData"];
 };
 
+type ConsentVersionLookup = {
+	success: boolean;
+	consentVersion: PublishedConsentVersion | null;
+};
+
 export const useConsentDocument = () => {
 	const { execute, status } = useSafeAxiosTask();
 
@@ -13,7 +18,7 @@ export const useConsentDocument = () => {
 	const fetchLatestConsentVersion = async (
 		consentType: ConsentType,
 		schoolId?: string
-	): Promise<PublishedConsentVersion | null> => {
+	): Promise<ConsentVersionLookup> => {
 		const params = {
 			...(schoolId ? { schoolId } : {}),
 			consentTypes: [consentType],
@@ -22,9 +27,9 @@ export const useConsentDocument = () => {
 			$sort: { publishedAt: -1 },
 		};
 
-		const { result } = await execute(() => $axios.get("/v1/consentVersions", { params }));
+		const { result, success } = await execute(() => $axios.get("/v1/consentVersions", { params }));
 
-		return result?.data?.data?.[0] ?? null;
+		return { success, consentVersion: result?.data?.data?.[0] ?? null };
 	};
 
 	return {

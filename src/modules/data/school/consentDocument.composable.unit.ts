@@ -37,7 +37,7 @@ describe("consentDocument composable", () => {
 						$sort: { publishedAt: -1 },
 					},
 				});
-				expect(result).toEqual(consentVersion);
+				expect(result).toEqual({ success: true, consentVersion });
 			});
 		});
 
@@ -60,24 +60,24 @@ describe("consentDocument composable", () => {
 		});
 
 		describe("when no consent version exists", () => {
-			it("should return null", async () => {
+			it("should return a successful lookup without a consent version", async () => {
 				axiosMock.get.mockResolvedValueOnce({ data: { data: [] } });
 
 				const { fetchLatestConsentVersion } = useConsentDocument();
 				const result = await fetchLatestConsentVersion("privacy");
 
-				expect(result).toBeNull();
+				expect(result).toEqual({ success: true, consentVersion: null });
 			});
 		});
 
 		describe("when the request fails", () => {
-			it("should return null", async () => {
+			it("should return a failed lookup", async () => {
 				axiosMock.get.mockRejectedValueOnce(new Error("error"));
 
 				const { fetchLatestConsentVersion } = useConsentDocument();
 				const result = await fetchLatestConsentVersion("privacy");
 
-				expect(result).toBeNull();
+				expect(result).toEqual({ success: false, consentVersion: null });
 			});
 		});
 	});

@@ -1774,6 +1774,8 @@ export default {
 	"pages.courseRoomDetails.fab.add.lesson": "Nuevo tema",
 	"pages.courseRoomDetails.fab.add.task": "Nuevo tarea",
 	"pages.consentDocument.fileName.privacyThr": "Avisos de privacidad de la escuela",
+	"pages.consentDocument.loadError": "No se ha podido cargar el documento.",
+	"pages.consentDocument.retry": "Intentar de nuevo",
 	"pages.consentDocument.schoolDocumentDownloaded":
 		"Se ha descargado el documento de la escuela. Si la descarga no se ha iniciado automáticamente, se puede volver a iniciar aquí.",
 	"pages.courseRooms.groupName": "Cursos",
