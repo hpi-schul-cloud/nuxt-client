@@ -182,7 +182,7 @@ import { useI18n } from "vue-i18n";
 
 const PREFERRED_SOURCE = BoardImportSource.TASKCARDS;
 const HELP_STEP_COUNT = 4;
-const GOOD_TO_KNOW_KEYS = ["duration", "original", "limits", "background"].map(
+const GOOD_TO_KNOW_KEYS = ["duration", "original", "draft", "limits", "background"].map(
 	(name) => `feature-board-import.dialog.goodToKnow.${name}`
 );
 

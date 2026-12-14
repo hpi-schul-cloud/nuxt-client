@@ -186,6 +186,17 @@ describe("@feature-board-import/BoardImportReportDialog", () => {
 			]);
 		});
 
+		it("should list the note about visible hidden content first", () => {
+			const hiddenContentNote: BoardImportNoteResponse = { type: BoardImportNoteType.HIDDEN_CONTENT_VISIBLE };
+			setup(buildFinishedJob({ notes: [simplifiedNote, leftOutNote, hiddenContentNote] }));
+
+			expect(getTexts("board-import-report-check-item")).toEqual([
+				"feature-board-import.dialog.notes.hiddenContentVisible",
+				"Card 2: feature-board-import.dialog.notes.elementLeftOut",
+				"Card 1: feature-board-import.dialog.notes.elementSimplified",
+			]);
+		});
+
 		it("should list at most three notes to check", () => {
 			const notes = ["Card 1", "Card 2", "Card 3", "Card 4"].map((cardTitle) => ({ ...simplifiedNote, cardTitle }));
 			setup(buildFinishedJob({ notes }));

@@ -948,6 +948,7 @@ export default {
 	"feature-board-import.dialog.fileUnreadable": "No se pudo leer el archivo.",
 	"feature-board-import.dialog.goodToKnow.background":
 		"La importación continúa en segundo plano aunque cierres la ventana. Verás el tablero cuando vuelvas a cargar la página.",
+	"feature-board-import.dialog.goodToKnow.draft": "El tablero se crea como borrador.",
 	"feature-board-import.dialog.goodToKnow.duration":
 		"La importación suele tardar hasta 3 minutos y, con mucha carga, hasta 15 minutos.",
 	"feature-board-import.dialog.goodToKnow.limits":

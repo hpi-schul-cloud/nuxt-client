@@ -126,7 +126,7 @@ describe("@feature-board-import/BoardImportDialog", () => {
 		it("should show the facts about the import", () => {
 			setup();
 
-			expect(getElement("board-import-good-to-know")?.querySelectorAll("li")).toHaveLength(4);
+			expect(getElement("board-import-good-to-know")?.querySelectorAll("li")).toHaveLength(5);
 		});
 
 		it("should disable the start button while the link is empty", () => {
