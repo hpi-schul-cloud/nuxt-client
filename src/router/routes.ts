@@ -270,6 +270,31 @@ export const routes: Readonly<RouteRecordRaw>[] = [
 		},
 	},
 	{
+		path: "/help",
+		redirect: "/help/articles",
+	},
+	{
+		path: "/help/articles",
+		component: async () => (await import("@page-help")).HelpOverviewPage,
+		name: "help-articles",
+	},
+	{
+		path: "/help/confluence/:articleId(\\d+)",
+		component: async () => (await import("@page-help")).HelpArticlePage,
+		name: "help-article",
+		props: (to: RouteLocationNormalized) => ({ articleId: to.params.articleId }),
+	},
+	{
+		path: "/help/contact",
+		component: async () => (await import("@page-help")).HelpContactPage,
+		name: "help-contact",
+	},
+	{
+		path: "/help/faq/documents",
+		component: async () => (await import("@page-help")).HelpDocumentsPage,
+		name: "help-documents",
+	},
+	{
 		path: "/imprint",
 		component: () => import("@/pages/Imprint.page.vue"),
 		name: "imprint",

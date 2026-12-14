@@ -228,14 +228,12 @@ export const useSidebarItems = () => {
 			children: [
 				{
 					title: "global.sidebar.item.helpSection",
-					href: "/help",
-					target: "_self",
+					to: "/help",
 					testId: "sidebar-helpsection-helparticles",
 				},
 				{
 					title: "global.sidebar.item.contactSupport",
-					href: "/help/contact",
-					target: "_self",
+					to: "/help/contact",
 					testId: "sidebar-helpsection-contact",
 				},
 				{
