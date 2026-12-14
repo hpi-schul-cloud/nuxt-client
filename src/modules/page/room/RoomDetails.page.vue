@@ -125,8 +125,9 @@ const { tileJobs: importTileJobs, tileBoardIds: importTileBoardIds } = useBoardI
 	targetId: () => (canImportBoard.value ? room.value.id : undefined),
 	// Only the boards: fetchRoom shows the error page for an error, but the user did not start this reload.
 	onJobEnded: async () => {
-		const { boards } = await fetchBoardsOfRoom(room.value.id);
-		if (boards) roomBoards.value = boards;
+		const roomId = room.value.id;
+		const { boards } = await fetchBoardsOfRoom(roomId);
+		if (boards && room.value.id === roomId) roomBoards.value = boards;
 	},
 });
 
