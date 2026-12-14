@@ -1019,6 +1019,7 @@ export default {
 	"feature-board-import.failureDialog.incompleteBoard":
 		"Вміст, який імпорт уже переніс, залишається як неповна дошка. Ви побачите цю дошку, коли приховаєте повідомлення. Тоді її можна видалити.",
 	"feature-board-import.failureDialog.original": "Ваш оригінал не змінено.",
+	"feature-board-import.failureDialog.title": "Не вдалося імпортувати: {title}",
 	"feature-board-import.job.cardCount": "{imported} з {total} карток",
 	"feature-board-import.job.details": "Докладніше",
 	"feature-board-import.job.detailsLabel": "Докладніше про невдалий імпорт: {title}",
@@ -1026,6 +1027,8 @@ export default {
 	"feature-board-import.job.hideFailed": "Не вдалося приховати повідомлення.",
 	"feature-board-import.job.menuLabel": "Меню імпорту: {title}",
 	"feature-board-import.job.progressLabel": "Перебіг імпорту: {title}",
+	"feature-board-import.job.startNew": "Почати новий імпорт",
+	"feature-board-import.job.startNewLabel": "Почати новий імпорт для: {title}",
 	"feature-board-import.job.status.failed": "Імпорт не вдався",
 	"feature-board-import.job.status.running": "Імпортується",
 	"feature-board-import.job.status.waiting": "Очікує на запуск",

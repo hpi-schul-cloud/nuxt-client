@@ -1038,6 +1038,7 @@ export default {
 	"feature-board-import.failureDialog.incompleteBoard":
 		"Inhalte, die der Import schon übernommen hat, bleiben als unvollständiger Bereich stehen. Du siehst diesen Bereich, wenn du die Meldung ausblendest. Dann kannst du ihn löschen.",
 	"feature-board-import.failureDialog.original": "Dein Original ist unverändert.",
+	"feature-board-import.failureDialog.title": "Import fehlgeschlagen: {title}",
 	"feature-board-import.job.cardCount": "{imported} von {total} Karten",
 	"feature-board-import.job.details": "Details",
 	"feature-board-import.job.detailsLabel": "Details zum fehlgeschlagenen Import: {title}",
@@ -1045,6 +1046,8 @@ export default {
 	"feature-board-import.job.hideFailed": "Die Meldung konnte nicht ausgeblendet werden.",
 	"feature-board-import.job.menuLabel": "Menü für den Import: {title}",
 	"feature-board-import.job.progressLabel": "Fortschritt des Imports: {title}",
+	"feature-board-import.job.startNew": "Neuen Import starten",
+	"feature-board-import.job.startNewLabel": "Neuen Import starten für: {title}",
 	"feature-board-import.job.status.failed": "Import fehlgeschlagen",
 	"feature-board-import.job.status.running": "Wird importiert",
 	"feature-board-import.job.status.waiting": "Wartet auf Start",
