@@ -126,7 +126,6 @@
 							</div>
 						</template>
 					</VTable>
-					<p class="text-body-2 opacity-80 mt-2 mb-0">{{ t("feature-board-import.report.footer") }}</p>
 				</div>
 				<p v-else-if="report.counts.complete" class="ma-0" data-testid="board-import-report-no-rows">
 					{{ t("feature-board-import.report.noRows", { count: report.counts.complete }) }}
