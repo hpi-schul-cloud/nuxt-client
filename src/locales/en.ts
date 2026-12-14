@@ -927,6 +927,7 @@ export default {
 	"feature-board-import.dialog.fileUnreadable": "The file could not be read.",
 	"feature-board-import.dialog.goodToKnow.background":
 		"The import continues in the background when you close the window. You then see the board when you reload the page.",
+	"feature-board-import.dialog.goodToKnow.draft": "The board is created as a draft.",
 	"feature-board-import.dialog.goodToKnow.duration":
 		"The import usually takes up to 3 minutes, and up to 15 minutes when the load is high.",
 	"feature-board-import.dialog.goodToKnow.limits":
