@@ -8,6 +8,7 @@
 		no-confirm
 		cancel-btn-lang-key="common.labels.close"
 		@cancel="boardImportJobsStore.closeFailureDetails()"
+		@update:model-value="(open: boolean) => !open && boardImportJobsStore.closeFailureDetails()"
 	>
 		<template #content>
 			<ErrorAlert data-testid="board-import-failure-dialog-reason">

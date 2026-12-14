@@ -1006,6 +1006,8 @@ export default {
 	"feature-board-import.dialog.notes.cardAccessRestrictionLeftOut":
 		"Die Karte oder ihr Inhalt war in der Quelle nicht für alle Lesenden sichtbar. Prüfe sie, bevor du den Bereich veröffentlichst.",
 	"feature-board-import.dialog.notes.cardLabelLeftOut": "Das Etikett der Karte wurde nicht übernommen.",
+	"feature-board-import.dialog.notes.cardReferenceSimplified":
+		"Ein Verweis auf eine andere Karte wurde als Text ohne Link übernommen.",
 	"feature-board-import.dialog.notes.connectionsLeftOut":
 		"Pfeile und Beschriftungen zwischen den Karten wurden nicht übernommen.",
 	"feature-board-import.dialog.notes.element.h5p": "Interaktiver Inhalt (H5P)",
@@ -1017,9 +1019,13 @@ export default {
 		"Datei nicht übernommen. Die Karte enthält stattdessen einen Link auf die Datei in der Quelle. Der Link kann ablaufen, bitte die Datei rechtzeitig sichern.",
 	"feature-board-import.dialog.notes.freeArrangementLeftOut": "Die freie Anordnung der Karten wurde nicht übernommen.",
 	"feature-board-import.dialog.notes.h5pKeptAsFile": "Interaktiver Inhalt (H5P) nur als Datei übernommen.",
+	"feature-board-import.dialog.notes.hiddenContentVisible":
+		"Verdeckte Inhalte der Quelle sind im Bereich für alle sichtbar, zum Beispiel Lösungen oder aufklappbarer Text. Prüfe sie, bevor du den Bereich veröffentlichst.",
 	"feature-board-import.dialog.notes.mapViewLeftOut":
 		"Die Kartenansicht wurde nicht übernommen. Karten mit einem Ort beginnen mit den Koordinaten als Link auf OpenStreetMap.",
 	"feature-board-import.dialog.notes.other": "Anderer Importhinweis ({type})",
+	"feature-board-import.dialog.notes.qrCodeSimplified":
+		"QR-Code als Link oder Text übernommen. Er lässt sich im Bereich nicht mehr scannen.",
 	"feature-board-import.dialog.notes.sectionAccessRestrictionLeftOut":
 		"Der Abschnitt war in der Quelle nicht für alle Lesenden sichtbar. Prüfe ihn, bevor du den Bereich veröffentlichst (Abschnitt: {section})",
 	"feature-board-import.dialog.notes.sectionDescriptionLeftOut":
@@ -1027,7 +1033,9 @@ export default {
 	"feature-board-import.dialog.notes.sourceLayoutNotKnown":
 		"Die Darstellung in der Quelle ist nicht bekannt. Die Anordnung der Karten kann von der Quelle abweichen.",
 	"feature-board-import.dialog.notes.textFormattingLost":
-		"Einige Texte enthielten Formatierung, die nicht übernommen werden konnte.",
+		"Die Darstellung wurde an einigen Stellen vereinfacht, zum Beispiel Farben, Textformatierung oder eingeklappte Karten.",
+	"feature-board-import.dialog.notes.textMediaLeftOut":
+		"Ein Bild oder ein eingebetteter Inhalt im Text wurde nicht übernommen.",
 	"feature-board-import.dialog.notes.withoutTitle": "ohne Titel",
 	"feature-board-import.dialog.source.detected": "Quelle erkannt: {source}",
 	"feature-board-import.dialog.source.label": "Aus welcher Anwendung kommt dein Bereich?",

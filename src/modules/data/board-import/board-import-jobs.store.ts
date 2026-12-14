@@ -73,6 +73,14 @@ export const useBoardImportJobsStore = defineStore("boardImportJobsStore", () =>
 		let total = Infinity;
 		while (skip < total) {
 			const response = await boardImportApi.boardImportControllerGetJobs(type, id, skip, PAGE_SIZE);
+			// A job removed between two requests moves the older jobs to the previous page, so a job can be skipped.
+			if (skip > 0 && response.data.total < total) {
+				fetchedJobs.clear();
+				skip = 0;
+				total = Infinity;
+				continue;
+			}
+
 			const page = response.data.data;
 			if (page.length === 0) break;
 

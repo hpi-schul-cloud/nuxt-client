@@ -97,6 +97,24 @@ describe("useBoardImportJobsStore", () => {
 			});
 		});
 
+		describe("when a job is removed between two pages", () => {
+			it("should load all pages again", async () => {
+				const jobs = boardImportJobResponseFactory.buildList(4, { status: BoardImportJobStatus.FINISHED });
+				const { store } = setup();
+				boardImportApi.boardImportControllerGetJobs
+					.mockResolvedValueOnce(mockApiResponse({ data: { data: jobs.slice(0, 2), total: 4, skip: 0, limit: 2 } }))
+					.mockResolvedValueOnce(mockApiResponse({ data: { data: [jobs[3]], total: 3, skip: 2, limit: 2 } }))
+					.mockResolvedValueOnce(mockApiResponse({ data: { data: [jobs[0], jobs[2]], total: 3, skip: 0, limit: 2 } }))
+					.mockResolvedValueOnce(mockApiResponse({ data: { data: [jobs[3]], total: 3, skip: 2, limit: 2 } }));
+
+				store.watchTarget(targetType, targetId);
+				await vi.advanceTimersByTimeAsync(0);
+
+				expect(boardImportApi.boardImportControllerGetJobs).toHaveBeenCalledTimes(4);
+				expect(store.jobs).toEqual([jobs[0], jobs[2], jobs[3]]);
+			});
+		});
+
 		it("should not load the jobs again when no job is waiting or running", async () => {
 			await setupWatchedTarget([boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FINISHED })]);
 

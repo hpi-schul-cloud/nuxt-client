@@ -6,6 +6,7 @@
 		:max-width="880"
 		is-open-state-managed-externally
 		@cancel="boardImportJobsStore.closeReport()"
+		@update:model-value="(open: boolean) => !open && boardImportJobsStore.closeReport()"
 	>
 		<template #content>
 			<div v-if="shownJob && report" class="d-flex flex-column ga-4">

@@ -110,6 +110,15 @@ describe("@feature-board-import/BoardImportFailureDialog", () => {
 			expect(boardImportJobsStore.closeFailureDetails).toHaveBeenCalled();
 		});
 
+		it("should remove the selected job when the dialog closes itself, for example with the back button", async () => {
+			const { wrapper, boardImportJobsStore } = setup(buildFailedJob());
+
+			wrapper.getComponent(SvsDialog).vm.$emit("update:modelValue", false);
+			await nextTick();
+
+			expect(boardImportJobsStore.closeFailureDetails).toHaveBeenCalled();
+		});
+
 		it("should keep the title while it closes", async () => {
 			const { wrapper, boardImportJobsStore } = setup(buildFailedJob());
 

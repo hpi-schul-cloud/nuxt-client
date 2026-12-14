@@ -310,6 +310,15 @@ describe("@feature-board-import/BoardImportReportDialog", () => {
 			expect(boardImportJobsStore.closeReport).toHaveBeenCalled();
 		});
 
+		it("should remove the selected job when the dialog closes itself, for example with the back button", async () => {
+			const { wrapper, boardImportJobsStore } = setup(buildFinishedJob());
+
+			wrapper.getComponent(SvsDialog).vm.$emit("update:modelValue", false);
+			await nextTick();
+
+			expect(boardImportJobsStore.closeReport).toHaveBeenCalled();
+		});
+
 		it("should keep the content while it closes", async () => {
 			const { wrapper, boardImportJobsStore } = setup(buildFinishedJob());
 

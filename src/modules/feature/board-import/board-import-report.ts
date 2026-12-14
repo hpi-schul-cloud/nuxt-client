@@ -24,6 +24,7 @@ export interface BoardImportReport {
 const MISSING_NOTE_TYPES = new Set<BoardImportNoteType>([
 	BoardImportNoteType.ELEMENT_LEFT_OUT,
 	BoardImportNoteType.CARD_LABEL_LEFT_OUT,
+	BoardImportNoteType.TEXT_MEDIA_LEFT_OUT,
 	BoardImportNoteType.BOARD_DESCRIPTION_LEFT_OUT,
 	BoardImportNoteType.SECTION_DESCRIPTION_LEFT_OUT,
 	BoardImportNoteType.CONNECTIONS_LEFT_OUT,

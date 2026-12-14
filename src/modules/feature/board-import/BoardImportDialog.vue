@@ -50,7 +50,7 @@
 					<legend class="mb-2">{{ t("feature-board-import.dialog.source.label") }}</legend>
 					<div class="d-flex ga-2">
 						<label
-							v-for="(label, value) in BOARD_IMPORT_SOURCE_LABELS"
+							v-for="value in enabledSources"
 							:key="value"
 							class="source-option"
 							:data-testid="`board-import-source-${value}`"
@@ -63,7 +63,7 @@
 								:checked="source === value"
 								@change="onSourceSelected(value)"
 							/>
-							<span class="source-option-label rounded">{{ label }}</span>
+							<span class="source-option-label rounded">{{ BOARD_IMPORT_SOURCE_LABELS[value] }}</span>
 						</label>
 					</div>
 					<div
@@ -173,6 +173,7 @@ import {
 	isFileSource,
 	parseBoardImportSource,
 } from "./board-import-source";
+import { useBoardImportSources } from "./board-import-sources.composable";
 import BoardImportFileArea from "./BoardImportFileArea.vue";
 import BoardImportSourcePreview from "./BoardImportSourcePreview.vue";
 import { formatBytes } from "@/utils/fileSize";
@@ -191,7 +192,7 @@ import { useDebounceFn, useEventListener } from "@vueuse/core";
 import { computed, nextTick, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
-const DEFAULT_SOURCE = BoardImportSource.TASKCARDS;
+const PREFERRED_SOURCE = BoardImportSource.TASKCARDS;
 const HELP_STEP_COUNT = 4;
 const LINK_CHECK_DEBOUNCE_MS = 500;
 const VALIDATION_ERROR_TYPE = "API_VALIDATION_ERROR";
@@ -231,10 +232,16 @@ const {
 	reset: resetCheck,
 } = useBoardImportSourceCheck();
 
+const { enabledSources } = useBoardImportSources();
+const isSourceEnabled = (value: BoardImportSource): boolean => enabledSources.value.includes(value);
+const defaultSource = computed(() =>
+	isSourceEnabled(PREFERRED_SOURCE) ? PREFERRED_SOURCE : (enabledSources.value[0] ?? PREFERRED_SOURCE)
+);
+
 const jobTitle = computed(() => (job.value ? getJobTitle(job.value) : ""));
 const dialogTitle = computed(() => jobTitle.value || "feature-board-import.title");
 
-const source = ref(DEFAULT_SOURCE);
+const source = ref(defaultSource.value);
 const isFileSourceSelected = computed(() => isFileSource(source.value));
 const sourceGroup = ref<HTMLElement>();
 const sourceGroupName = `board-import-source-${uid.value}`;
@@ -264,8 +271,14 @@ const fileContent = ref<string>();
 
 // The link changed and its check has not started yet.
 const isLinkCheckPending = ref(false);
-// The kind of the input of the last check.
-const checkedKind = ref<"file" | "link">();
+// The input that the last check started for. The same input is not checked twice.
+const checkedInput = ref<{ kind: "file" | "link"; source: BoardImportSource; input: string }>();
+const isLinkSourceDisabled = computed(() => {
+	if (checkedInput.value?.kind !== "link" || isChecking.value) return false;
+	const answerSource = parseBoardImportSource(checkResult.value?.sourceType ?? "");
+
+	return !!answerSource && !isSourceEnabled(answerSource);
+});
 
 // An answer that the dialog cannot show at a visible field counts as "not checked".
 const isAnswerUnhandled = computed(() => {
@@ -333,10 +346,12 @@ const checkError = computed(() => {
 
 	const status = checkResult.value?.status;
 	if (status) {
-		return getCheckStatusError(status, getSourceLabel(checkResult.value?.sourceType ?? ""));
+		const error = getCheckStatusError(status, getSourceLabel(checkResult.value?.sourceType ?? ""));
+
+		return error && isFieldShown(error.field) ? error : undefined;
 	}
 
-	const isLinkCheck = checkedKind.value === "link";
+	const isLinkCheck = checkedInput.value?.kind === "link";
 	// The server rejects a link that is no https URL with a general validation error.
 	const type =
 		isLinkCheck && checkErrorType.value === VALIDATION_ERROR_TYPE ? LINK_INVALID_ERROR_TYPE : checkErrorType.value;
@@ -355,7 +370,9 @@ const getFieldErrors = (field: BoardImportErrorField): string[] => [
 
 const sourceErrorMessages = computed(() => getFieldErrors("source"));
 
-const linkErrorMessages = computed(() => getFieldErrors("link"));
+const linkErrorMessages = computed(() =>
+	isLinkSourceDisabled.value ? [t("feature-board-import.dialog.linkRejected.sourceDisabled")] : getFieldErrors("link")
+);
 
 const fileErrorMessages = computed(() => {
 	if (isFileTooLarge.value) return [getFileTooLargeMessage()];
@@ -369,17 +386,16 @@ const isGeneralErrorShown = computed(() =>
 );
 
 const isStartDisabled = computed(() => {
-	const isInputMissing = isFileSourceSelected.value ? !file.value || isFileTooLarge.value : !trimmedLink.value;
+	const isInputUnusable = isFileSourceSelected.value
+		? !file.value || isFileTooLarge.value
+		: !trimmedLink.value || isLinkSourceDisabled.value;
 
-	return isInputMissing || isStarting.value || isReadingFile.value || !isCheckPassed.value;
+	return isInputUnusable || isStarting.value || isReadingFile.value || !isCheckPassed.value;
 });
 
 watch(source, () => {
 	isHelpOpen.value = false;
 });
-
-// The input that the last check started for. The same input is not checked twice.
-let checkedInput: { kind: "file" | "link"; source: BoardImportSource; input: string } | undefined;
 
 const checkCurrentInput = async (): Promise<void> => {
 	const isFile = isFileSourceSelected.value;
@@ -387,20 +403,24 @@ const checkCurrentInput = async (): Promise<void> => {
 	if (input === undefined || (!isFile && !input)) return;
 
 	const kind = isFile ? "file" : "link";
-	if (checkedInput?.kind === kind && checkedInput.source === source.value && checkedInput.input === input) return;
+	const last = checkedInput.value;
+	if (last?.kind === kind && last.source === source.value && last.input === input) return;
 
-	checkedInput = { kind, source: source.value, input };
-	checkedKind.value = kind;
+	checkedInput.value = { kind, source: source.value, input };
 	if (isFile) await checkFile(source.value, input);
 	else await checkLink(input);
 };
 
 const clearCheck = (): void => {
-	checkedInput = undefined;
-	checkedKind.value = undefined;
+	checkedInput.value = undefined;
 	isLinkCheckPending.value = false;
 	resetCheck();
 };
+
+// The switches can load after the dialog.
+watch(enabledSources, () => {
+	if (!isSourceEnabled(source.value)) source.value = defaultSource.value;
+});
 
 // The link and the file stay when the source changes. The start uses only the input of the selected source.
 const selectSource = (selectedSource: BoardImportSource): void => {
@@ -449,7 +469,8 @@ watch(checkResult, async (value) => {
 	if (!value) return;
 
 	const answerSource = parseBoardImportSource(value.sourceType);
-	if (!answerSource) return;
+	// A link does not select a source that is off.
+	if (!answerSource || !isSourceEnabled(answerSource)) return;
 
 	const isFileRequired =
 		value.status === BoardImportSourceCheckStatus.FILE_REQUIRED ||
@@ -523,7 +544,7 @@ const onConfirm = async (): Promise<void> => {
 const checkAgainWhenNotShared = (): void => {
 	if (checkResult.value?.status !== BoardImportSourceCheckStatus.BOARD_NOT_SHARED || isChecking.value) return;
 
-	checkedInput = undefined;
+	checkedInput.value = undefined;
 	checkCurrentInput();
 };
 
@@ -571,7 +592,7 @@ watch(
 );
 
 const resetForm = (): void => {
-	source.value = DEFAULT_SOURCE;
+	source.value = defaultSource.value;
 	link.value = "";
 	file.value = null;
 	isHelpOpen.value = false;
