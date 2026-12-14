@@ -174,6 +174,22 @@ describe("useBoardImportSourceCheck", () => {
 			expect(isNotChecked.value).toBe(false);
 			expect(errorType.value).toBeUndefined();
 		});
+
+		it("should keep isChecking while the newer call runs", async () => {
+			const first = Promise.withResolvers<AxiosResponse<BoardImportSourceCheckResponse>>();
+			const second = Promise.withResolvers<AxiosResponse<BoardImportSourceCheckResponse>>();
+			boardImportApi.boardImportSourceCheckControllerCheckSource
+				.mockReturnValueOnce(first.promise)
+				.mockReturnValueOnce(second.promise);
+			const { checkLink, isChecking } = setup();
+
+			const firstCall = checkLink(link);
+			checkLink("https://example.com/other");
+			first.reject(new Error("canceled"));
+			await firstCall;
+
+			expect(isChecking.value).toBe(true);
+		});
 	});
 
 	describe("when the result of a running check is not necessary any longer", () => {
