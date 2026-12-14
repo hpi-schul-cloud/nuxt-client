@@ -263,9 +263,9 @@ const checkItems = computed(() => {
 	const hiddenContentItems = (report.value?.generalNotes ?? [])
 		.filter((note) => note.type === BoardImportNoteType.HIDDEN_CONTENT_VISIBLE)
 		.map(getNoteMessage);
-	const cardItems = sortedNotes
-		.slice(0, MAX_CHECK_ITEMS)
-		.map(({ card, note }) => t("feature-board-import.report.check.item", { card, message: getNoteMessage(note) }));
+	const cardItems = sortedNotes.map(({ card, note }) =>
+		t("feature-board-import.report.check.item", { card, message: getNoteMessage(note) })
+	);
 
 	return [...hiddenContentItems, ...cardItems].slice(0, MAX_CHECK_ITEMS);
 });
