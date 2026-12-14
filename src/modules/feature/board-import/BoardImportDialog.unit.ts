@@ -1396,13 +1396,16 @@ describe("@feature-board-import/BoardImportDialog", () => {
 
 		it("should start the import without more input", async () => {
 			const sourceLink = "https://padlet.com/user/board-1";
-			const { wrapper, boardImportJob, targetType, targetId } = await setupNewImport({
+			const { wrapper, boardImportJob, sourceCheck, answerCheck, targetType, targetId } = await setupNewImport({
 				sourceType: BoardImportSource.PADLET,
 				sourceLink,
 			});
+			vi.advanceTimersByTime(LINK_CHECK_DEBOUNCE_MS);
+			await answerCheck(BoardImportSource.PADLET);
 
 			await wrapper.findComponent("[data-testid='board-import-dialog-confirm']").trigger("click");
 
+			expect(sourceCheck.checkLink).toHaveBeenCalledWith(sourceLink);
 			expect(boardImportJob.startImport).toHaveBeenCalledWith(sourceLink, targetType, targetId);
 		});
 
@@ -1416,15 +1419,19 @@ describe("@feature-board-import/BoardImportDialog", () => {
 
 		it("should keep the link and show an error when the source of the job is switched off", async () => {
 			const sourceLink = "https://padlet.com/user/board-1";
-			const { wrapper, getSelectedSource } = await setupNewImport(
+			const { wrapper, getSelectedSource, answerCheck } = await setupNewImport(
 				{ sourceType: BoardImportSource.PADLET, sourceLink },
 				{ BOARD_IMPORT_PADLET_ENABLED: false }
 			);
+			vi.advanceTimersByTime(LINK_CHECK_DEBOUNCE_MS);
+			await answerCheck(BoardImportSource.PADLET);
 
 			expect(getSelectedSource()).toBe(BoardImportSource.TASKCARDS);
+			expect(wrapper.findComponent(VTextField).props("modelValue")).toBe(sourceLink);
 			expect(wrapper.findComponent(VTextField).props("errorMessages")).toEqual([
 				"feature-board-import.dialog.linkRejected.sourceDisabled",
 			]);
+			expect(wrapper.findComponent("[data-testid='board-import-dialog-confirm']").attributes("disabled")).toBeDefined();
 		});
 	});
 
