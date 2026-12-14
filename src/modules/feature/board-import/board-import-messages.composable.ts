@@ -15,24 +15,11 @@ export const MAX_FILE_SIZE_BYTES = 2 * 1024 * 1024;
 
 const FILE_TOO_LARGE_ERROR_TYPE = "BOARD_IMPORT_FILE_TOO_LARGE";
 
-// Only the statuses that block the start have a text.
-const checkStatusTexts: Partial<Record<BoardImportSourceCheckStatus, { key: string; field: "link" | "file" }>> = {
-	[BoardImportSourceCheckStatus.LINK_NOT_A_BOARD]: {
-		key: "feature-board-import.dialog.check.linkNotABoard",
-		field: "link",
-	},
-	[BoardImportSourceCheckStatus.BOARD_NOT_SHARED]: {
-		key: "feature-board-import.dialog.check.boardNotShared",
-		field: "link",
-	},
-	[BoardImportSourceCheckStatus.BOARD_TYPE_NOT_SUPPORTED]: {
-		key: "feature-board-import.dialog.check.boardTypeNotSupported",
-		field: "link",
-	},
-	[BoardImportSourceCheckStatus.FILE_NOT_READABLE]: {
-		key: "feature-board-import.dialog.check.fileNotReadable",
-		field: "file",
-	},
+// Only the statuses that block the start have a text. All of them are about the link.
+const checkStatusKeys: Partial<Record<BoardImportSourceCheckStatus, string>> = {
+	[BoardImportSourceCheckStatus.LINK_NOT_A_BOARD]: "feature-board-import.dialog.check.linkNotABoard",
+	[BoardImportSourceCheckStatus.BOARD_NOT_SHARED]: "feature-board-import.dialog.check.boardNotShared",
+	[BoardImportSourceCheckStatus.BOARD_TYPE_NOT_SUPPORTED]: "feature-board-import.dialog.check.boardTypeNotSupported",
 };
 
 const errorTypeKeys: Record<string, string> = {
@@ -152,10 +139,10 @@ export const useBoardImportMessages = () => {
 	const getCheckStatusError = (
 		status: BoardImportSourceCheckStatus,
 		sourceLabel: string
-	): { field: "link" | "file"; message: string } | undefined => {
-		const text = checkStatusTexts[status];
+	): { field: "link"; message: string } | undefined => {
+		const key = checkStatusKeys[status];
 
-		return text ? { field: text.field, message: t(text.key, { source: sourceLabel }) } : undefined;
+		return key ? { field: "link", message: t(key, { source: sourceLabel }) } : undefined;
 	};
 
 	const getElementName = (note: BoardImportNoteResponse): string => {

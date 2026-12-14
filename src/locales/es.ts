@@ -923,7 +923,6 @@ export default {
 	"feature-board-import.dialog.check.boardTypeNotSupported": "Este tipo de tablero no se puede importar.",
 	"feature-board-import.dialog.check.cards": "ninguna tarjeta | 1 tarjeta | {count} tarjetas",
 	"feature-board-import.dialog.check.checking": "Comprobando...",
-	"feature-board-import.dialog.check.fileNotReadable": "El archivo no contiene ningún tablero que se pueda importar.",
 	"feature-board-import.dialog.check.linkNotABoard": "Este enlace no lleva a ningún tablero de {source}.",
 	"feature-board-import.dialog.check.notChecked":
 		"En este momento no se pudo comprobar el tablero. Puedes iniciar la importación de todos modos.",

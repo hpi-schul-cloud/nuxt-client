@@ -1005,15 +1005,6 @@ describe("@feature-board-import/BoardImportDialog", () => {
 			expect(sourceCheck.checkFile).not.toHaveBeenCalled();
 		});
 
-		it("should show the text of the status at the file area when the file is not readable", async () => {
-			const { getFileErrors, startButton, answerCheck } = await setupFile();
-
-			await answerCheck(BoardImportSource.EDUMAPS, BoardImportSourceCheckStatus.FILE_NOT_READABLE);
-
-			expect(getFileErrors()).toEqual(["feature-board-import.dialog.check.fileNotReadable"]);
-			expect(startButton.attributes("disabled")).toBeDefined();
-		});
-
 		it("should disable the start button while the file is read", async () => {
 			const { boardImportJob, sourceCheck, startButton } = await setupFile({
 				text: Promise.withResolvers<string>().promise,

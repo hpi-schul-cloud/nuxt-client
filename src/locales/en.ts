@@ -903,7 +903,6 @@ export default {
 	"feature-board-import.dialog.check.boardTypeNotSupported": "This type of board cannot be imported.",
 	"feature-board-import.dialog.check.cards": "no cards | 1 card | {count} cards",
 	"feature-board-import.dialog.check.checking": "Checking...",
-	"feature-board-import.dialog.check.fileNotReadable": "The file does not contain a board that can be imported.",
 	"feature-board-import.dialog.check.linkNotABoard": "This link does not lead to a board in {source}.",
 	"feature-board-import.dialog.check.notChecked":
 		"The board could not be checked at the moment. You can start the import anyway.",

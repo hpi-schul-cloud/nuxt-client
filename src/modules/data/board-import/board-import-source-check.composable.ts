@@ -4,7 +4,7 @@ import {
 	BoardImportApiFactory,
 	BoardImportSourceCheckResponse,
 	BoardImportSourceCheckStatus,
-	CheckBoardImportSourceBodyParams,
+	BoardImportSourceInputBodyParams,
 } from "@api-board-import";
 import { tryOnScopeDispose } from "@vueuse/core";
 import { ref } from "vue";
@@ -31,7 +31,7 @@ export const useBoardImportSourceCheck = () => {
 		isNotChecked.value = false;
 	};
 
-	const check = async (params: CheckBoardImportSourceBodyParams): Promise<void> => {
+	const check = async (params: BoardImportSourceInputBodyParams): Promise<void> => {
 		generation++;
 		const requestGeneration = generation;
 		clearState();

@@ -142,7 +142,6 @@ describe("useBoardImportMessages", () => {
 				"feature-board-import.dialog.check.boardTypeNotSupported",
 				"link",
 			],
-			[BoardImportSourceCheckStatus.FILE_NOT_READABLE, "feature-board-import.dialog.check.fileNotReadable", "file"],
 		])("should return the text and the field of the status %s", (status, expectedKey, expectedField) => {
 			const { getCheckStatusError } = setup();
 

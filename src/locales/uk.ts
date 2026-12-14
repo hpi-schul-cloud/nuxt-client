@@ -919,7 +919,6 @@ export default {
 	"feature-board-import.dialog.check.boardTypeNotSupported": "Цей тип дошки неможливо імпортувати.",
 	"feature-board-import.dialog.check.cards": "Карток: {count}",
 	"feature-board-import.dialog.check.checking": "Перевірка …",
-	"feature-board-import.dialog.check.fileNotReadable": "Файл не містить дошки, яку можна імпортувати.",
 	"feature-board-import.dialog.check.linkNotABoard": "Це посилання не веде до дошки в {source}.",
 	"feature-board-import.dialog.check.notChecked":
 		"Наразі не вдалося перевірити дошку. Ви все одно можете розпочати імпорт.",

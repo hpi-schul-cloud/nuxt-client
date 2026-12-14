@@ -931,7 +931,6 @@ export default {
 	"feature-board-import.dialog.check.boardTypeNotSupported": "Diese Art von Bereich kann nicht importiert werden.",
 	"feature-board-import.dialog.check.cards": "keine Karte | 1 Karte | {count} Karten",
 	"feature-board-import.dialog.check.checking": "Wird geprüft …",
-	"feature-board-import.dialog.check.fileNotReadable": "Die Datei enthält keinen Bereich, der sich importieren lässt.",
 	"feature-board-import.dialog.check.linkNotABoard": "Dieser Link führt zu keinem Bereich in {source}.",
 	"feature-board-import.dialog.check.notChecked":
 		"Der Bereich konnte gerade nicht geprüft werden. Du kannst den Import trotzdem starten.",
