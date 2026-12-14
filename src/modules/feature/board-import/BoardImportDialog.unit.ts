@@ -44,6 +44,7 @@ describe("@feature-board-import/BoardImportDialog", () => {
 		errorMessages?: string[];
 		errorType?: string;
 		runtimeConfig?: Record<string, unknown>;
+		isOpen?: boolean;
 	}) => {
 		mockRuntimeConfig.value = options?.runtimeConfig ?? {};
 		const job = ref(options?.job);
@@ -79,7 +80,7 @@ describe("@feature-board-import/BoardImportDialog", () => {
 				],
 			},
 			props: {
-				modelValue: true,
+				modelValue: options?.isOpen ?? true,
 				targetType,
 				targetId,
 				"onUpdate:modelValue": (modelValue: boolean) => wrapper.setProps({ modelValue }),
@@ -126,7 +127,7 @@ describe("@feature-board-import/BoardImportDialog", () => {
 		it("should show the facts about the import", () => {
 			setup();
 
-			expect(getElement("board-import-good-to-know")?.querySelectorAll("li")).toHaveLength(4);
+			expect(getElement("board-import-good-to-know")?.querySelectorAll("li")).toHaveLength(5);
 		});
 
 		it("should disable the start button while the link is empty", () => {
@@ -866,6 +867,65 @@ describe("@feature-board-import/BoardImportDialog", () => {
 			setup({ job: boardImportJobResponseFactory.build({ status: BoardImportJobStatus.RUNNING }), hasError: true });
 
 			expect(document.querySelector("[data-testid='board-import-progress']")).toBeNull();
+		});
+	});
+
+	describe("when the user starts a new import from a failed job", () => {
+		const setupNewImport = async (
+			jobProps: Partial<BoardImportJobResponse>,
+			runtimeConfig?: Record<string, unknown>
+		) => {
+			const result = setup({ isOpen: false, runtimeConfig });
+			const boardImportJobsStore = mockedPiniaStoreTyping(useBoardImportJobsStore);
+			const failedJob = boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FAILED, ...jobProps });
+
+			boardImportJobsStore.onNewImportRequested.mock.calls[0][0](failedJob);
+			await flushPromises();
+
+			return result;
+		};
+
+		it("should open with the source and the link of the job", async () => {
+			const sourceLink = "https://padlet.com/user/board-1";
+			const { wrapper, getSelectedSource } = await setupNewImport({ sourceType: BoardImportSource.PADLET, sourceLink });
+
+			expect(wrapper.emitted("update:modelValue")).toEqual([[true]]);
+			expect(getSelectedSource()).toBe(BoardImportSource.PADLET);
+			expect(wrapper.findComponent(VTextField).props("modelValue")).toBe(sourceLink);
+			expect(getElement("board-import-source-detected")?.textContent?.trim()).toBe("");
+		});
+
+		it("should start the import without more input", async () => {
+			const sourceLink = "https://padlet.com/user/board-1";
+			const { wrapper, boardImportJob, targetType, targetId } = await setupNewImport({
+				sourceType: BoardImportSource.PADLET,
+				sourceLink,
+			});
+
+			await wrapper.findComponent("[data-testid='board-import-dialog-confirm']").trigger("click");
+
+			expect(boardImportJob.startImport).toHaveBeenCalledWith(sourceLink, targetType, targetId);
+		});
+
+		it("should open with only the source for a job of a file source", async () => {
+			const { wrapper, getSelectedSource } = await setupNewImport({ sourceType: BoardImportSource.EDUMAPS });
+
+			expect(getSelectedSource()).toBe(BoardImportSource.EDUMAPS);
+			expect(wrapper.findComponent(BoardImportFileArea).props("modelValue")).toBeNull();
+			expect(getElement("board-import-edumaps-link-notice")).toBeNull();
+		});
+
+		it("should keep the link and show an error when the source of the job is switched off", async () => {
+			const sourceLink = "https://padlet.com/user/board-1";
+			const { wrapper, getSelectedSource } = await setupNewImport(
+				{ sourceType: BoardImportSource.PADLET, sourceLink },
+				{ BOARD_IMPORT_PADLET_ENABLED: false }
+			);
+
+			expect(getSelectedSource()).toBe(BoardImportSource.TASKCARDS);
+			expect(wrapper.findComponent(VTextField).props("errorMessages")).toEqual([
+				"feature-board-import.dialog.linkRejected.sourceDisabled",
+			]);
 		});
 	});
 

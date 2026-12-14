@@ -30,6 +30,7 @@ describe("@feature-board-import/BoardImportJobTile", () => {
 								"feature-board-import.job.cardCount": "{imported} of {total} cards",
 								"feature-board-import.job.detailsLabel": "details of {title}",
 								"feature-board-import.job.menuLabel": "menu of {title}",
+								"feature-board-import.job.startNewLabel": "new import for {title}",
 							},
 						},
 					}),
@@ -123,6 +124,16 @@ describe("@feature-board-import/BoardImportJobTile", () => {
 
 			return { ...result, job, clickHide };
 		};
+
+		it("should start a new import from the job", async () => {
+			const { wrapper, job, boardImportJobsStore } = setupFailedJob();
+			const button = wrapper.find("[data-testid='board-import-job-tile-start-new']");
+
+			await button.trigger("click");
+
+			expect(button.attributes("aria-label")).toBe("new import for Board title");
+			expect(boardImportJobsStore.startNewImport).toHaveBeenCalledWith(job);
+		});
 
 		it("should align the actions to the end by default", () => {
 			const { wrapper } = setupFailedJob();

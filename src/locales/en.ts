@@ -926,28 +926,32 @@ export default {
 	"feature-board-import.dialog.fileTooLarge": "The file is too large. The maximum size is {maxSize}.",
 	"feature-board-import.dialog.fileUnreadable": "The file could not be read.",
 	"feature-board-import.dialog.goodToKnow.background":
-		"The import continues in the background when you close the window. You then see the board when you reload the page.",
+		"The import continues in the background when you close the window. The board then appears without a reload of the page.",
+	"feature-board-import.dialog.goodToKnow.draft": "The board is created as a draft.",
 	"feature-board-import.dialog.goodToKnow.duration":
 		"The import usually takes up to 3 minutes, and up to 15 minutes when the load is high.",
 	"feature-board-import.dialog.goodToKnow.limits":
-		"Not everything can be transferred, for example comments. After the import, the import notes in this window list what is missing.",
+		"Not everything can be transferred, for example comments. The import report lists what is missing.",
 	"feature-board-import.dialog.goodToKnow.original": "Your original stays unchanged.",
 	"feature-board-import.dialog.goodToKnow.title": "Good to know",
-	"feature-board-import.dialog.help.edumaps.step1": "Open your board in Edumaps and switch to the edit mode.",
-	"feature-board-import.dialog.help.edumaps.step2": "Open the menu of the board and select “Exportieren” (export).",
-	"feature-board-import.dialog.help.edumaps.step3": "Export the board as a JSON file and save the file.",
+	"feature-board-import.dialog.help.edumaps.step1": "Open your map in Edumaps in the edit mode.",
+	"feature-board-import.dialog.help.edumaps.step2":
+		"Open the menu with the three dots at the top right and select “Export”.",
+	"feature-board-import.dialog.help.edumaps.step3": "Select “Edumaps file (json)” and save the file.",
 	"feature-board-import.dialog.help.edumaps.step4": "Drop the file here or select it with “Select file”.",
-	"feature-board-import.dialog.help.exportTitle": "How to export your board in {source}",
-	"feature-board-import.dialog.help.padlet.step1": "Open your padlet.",
-	"feature-board-import.dialog.help.padlet.step2": "Select “Share”.",
-	"feature-board-import.dialog.help.padlet.step3":
-		"Set the visibility so that everybody with the link can see the padlet. Do not set a password.",
+	"feature-board-import.dialog.help.exportTitle": "How to export your board from {source}",
+	"feature-board-import.dialog.help.padlet.step1": "Open your padlet and select “Share” at the top.",
+	"feature-board-import.dialog.help.padlet.step2": "Set the visitor permissions to “Reader” or higher.",
+	"feature-board-import.dialog.help.padlet.step3": "Switch off “Require password” and “Require visitors to log in”.",
 	"feature-board-import.dialog.help.padlet.step4": "Copy the link and paste it here.",
 	"feature-board-import.dialog.help.shareTitle": "How to share a board in {source}",
-	"feature-board-import.dialog.help.taskcards.step1": "Open your board in TaskCards.",
-	"feature-board-import.dialog.help.taskcards.step2": "Select “Teilen” (share).",
-	"feature-board-import.dialog.help.taskcards.step3": "Permit read access through a link. Do not set a password.",
-	"feature-board-import.dialog.help.taskcards.step4": "Copy the link and paste it here.",
+	"feature-board-import.dialog.help.taskcards.step1":
+		"Open your board in TaskCards and select the permissions (the icon with a key) at the top right.",
+	"feature-board-import.dialog.help.taskcards.step2": "Create a new permission with “+” and give it a name.",
+	"feature-board-import.dialog.help.taskcards.step3":
+		"Leave the password empty, select “Read” for the rights and save.",
+	"feature-board-import.dialog.help.taskcards.step4":
+		"Copy the link of the permission with the share icon and paste it here.",
 	"feature-board-import.dialog.jobLimitReached":
 		"Too many of your imports are running. Please wait until one import has ended.",
 	"feature-board-import.dialog.link": "Share link",
@@ -967,7 +971,7 @@ export default {
 	"feature-board-import.dialog.notes.cardReferenceSimplified":
 		"A reference to another card was imported as text without a link.",
 	"feature-board-import.dialog.notes.connectionsLeftOut": "Arrows and labels between the cards were not imported.",
-	"feature-board-import.dialog.notes.element.h5p": "Interactive content (H5P)",
+	"feature-board-import.dialog.notes.element.h5p": "Interactive learning element (H5P)",
 	"feature-board-import.dialog.notes.element.location": "Location",
 	"feature-board-import.dialog.notes.element.other": "Content ({kind})",
 	"feature-board-import.dialog.notes.elementLeftOut": "{element} not imported.",
@@ -975,7 +979,7 @@ export default {
 	"feature-board-import.dialog.notes.fileReplacedByLink":
 		"File not imported. The card has a link to the file in the source instead. The link can expire, so save the file in time.",
 	"feature-board-import.dialog.notes.freeArrangementLeftOut": "The free arrangement of the cards was not imported.",
-	"feature-board-import.dialog.notes.h5pKeptAsFile": "Interactive content (H5P) imported only as a file.",
+	"feature-board-import.dialog.notes.h5pKeptAsFile": "Interactive learning element (H5P) imported only as a file.",
 	"feature-board-import.dialog.notes.hiddenContentVisible":
 		"Hidden content of the source is visible to everyone in the board, for example solutions or expandable text. Check it before you publish the board.",
 	"feature-board-import.dialog.notes.mapViewLeftOut":
@@ -1003,6 +1007,7 @@ export default {
 	"feature-board-import.failureDialog.incompleteBoard":
 		"Content that the import already transferred stays as an incomplete board. You see this board when you hide the message. Then you can delete it.",
 	"feature-board-import.failureDialog.original": "Your original is unchanged.",
+	"feature-board-import.failureDialog.title": "Import failed: {title}",
 	"feature-board-import.job.cardCount": "{imported} of {total} cards",
 	"feature-board-import.job.details": "Details",
 	"feature-board-import.job.detailsLabel": "Details of the failed import: {title}",
@@ -1010,6 +1015,8 @@ export default {
 	"feature-board-import.job.hideFailed": "The message could not be hidden.",
 	"feature-board-import.job.menuLabel": "Menu for the import: {title}",
 	"feature-board-import.job.progressLabel": "Progress of the import: {title}",
+	"feature-board-import.job.startNew": "Start new import",
+	"feature-board-import.job.startNewLabel": "Start a new import for: {title}",
 	"feature-board-import.job.status.failed": "Import failed",
 	"feature-board-import.job.status.running": "Importing",
 	"feature-board-import.job.status.waiting": "Waiting to start",
@@ -1023,8 +1030,6 @@ export default {
 	"feature-board-import.report.filter.all": "All ({count})",
 	"feature-board-import.report.filter.label": "Filter the list",
 	"feature-board-import.report.filter.missing": "Missing ({count})",
-	"feature-board-import.report.footer":
-		"The report contains titles of sections and cards. For this reason, only the person who started the import can see it.",
 	"feature-board-import.report.general.title": "For the whole board",
 	"feature-board-import.report.meta": "Imported from {source} on {date} at {time}.",
 	"feature-board-import.report.noRows": "No cards are different. All {count} cards were imported.",
@@ -1032,7 +1037,7 @@ export default {
 	"feature-board-import.report.openBoard": "Open board",
 	"feature-board-import.report.openOriginal": "View original in {source}",
 	"feature-board-import.report.result.adjusted": "Adjusted",
-	"feature-board-import.report.result.complete": "All there",
+	"feature-board-import.report.result.complete": "Complete",
 	"feature-board-import.report.result.missing": "Missing",
 	"feature-board-import.report.show": "Show import report",
 	"feature-board-import.report.showResult": "View result",
