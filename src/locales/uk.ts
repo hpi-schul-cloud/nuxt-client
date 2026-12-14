@@ -917,13 +917,13 @@ export default {
 	"feature-board-import.dialog.check.boardNotShared":
 		"Дошка недоступна за цим посиланням. Перевірте налаштування доступу в {source}.",
 	"feature-board-import.dialog.check.boardTypeNotSupported": "Цей тип дошки неможливо імпортувати.",
-	"feature-board-import.dialog.check.cards": "жодної картки | 1 картка | {count} карток",
+	"feature-board-import.dialog.check.cards": "Карток: {count}",
 	"feature-board-import.dialog.check.checking": "Перевірка …",
 	"feature-board-import.dialog.check.fileNotReadable": "Файл не містить дошки, яку можна імпортувати.",
 	"feature-board-import.dialog.check.linkNotABoard": "Це посилання не веде до дошки в {source}.",
 	"feature-board-import.dialog.check.notChecked":
 		"Наразі не вдалося перевірити дошку. Ви все одно можете розпочати імпорт.",
-	"feature-board-import.dialog.check.sections": "жодного розділу | 1 розділ | {count} розділів",
+	"feature-board-import.dialog.check.sections": "Розділів: {count}",
 	"feature-board-import.dialog.closeHint":
 		"Ви можете закрити це вікно. Імпорт триває у фоновому режимі. Перебіг видно на плитці на цій сторінці.",
 	"feature-board-import.dialog.edumapsLinkNotice":

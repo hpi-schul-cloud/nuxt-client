@@ -1,4 +1,4 @@
-import { getBackendErrorType } from "./board-import-job.composable";
+import { getBackendErrorType } from "./board-import-backend-error";
 import { $axios } from "@/utils/api";
 import {
 	BoardImportApiFactory,
@@ -8,6 +8,9 @@ import {
 } from "@api-board-import";
 import { tryOnScopeDispose } from "@vueuse/core";
 import { ref } from "vue";
+
+// The check must not leave the dialog in the checking state for ever.
+const CHECK_TIMEOUT_MS = 30000;
 
 const CHECK_LIMIT_REACHED_ERROR_TYPE = "BOARD_IMPORT_SOURCE_CHECK_LIMIT_REACHED";
 
@@ -35,7 +38,9 @@ export const useBoardImportSourceCheck = () => {
 		isChecking.value = true;
 
 		try {
-			const response = await boardImportApi.boardImportSourceCheckControllerCheckSource(params);
+			const response = await boardImportApi.boardImportSourceCheckControllerCheckSource(params, {
+				timeout: CHECK_TIMEOUT_MS,
+			});
 			if (requestGeneration !== generation) return;
 
 			result.value = response.data;

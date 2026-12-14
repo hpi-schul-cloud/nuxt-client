@@ -570,10 +570,28 @@ describe("@feature-board-import/BoardImportDialog", () => {
 		});
 	});
 
-	describe("when the check finds that the source is switched off", () => {
-		it("should show the text at the source selection and disable the start button", async () => {
+	describe("when the check of a link finds that the source is switched off", () => {
+		it("should show the text at the link field and disable the start button", async () => {
 			const { wrapper, enterLink, checkErrorType } = setup();
 			await enterLink("https://padlet.com/user/board-1");
+
+			checkErrorType.value = "BOARD_IMPORT_SOURCE_DISABLED";
+			await flushPromises();
+
+			expect(wrapper.findComponent(VTextField).props("errorMessages")).toEqual([
+				"feature-board-import.dialog.linkRejected.sourceDisabled",
+			]);
+			expect(getElement("board-import-source-error")?.textContent).toBe("");
+			expect(wrapper.findComponent("[data-testid='board-import-dialog-confirm']").attributes("disabled")).toBeDefined();
+		});
+	});
+
+	describe("when the check of a file finds that the source is switched off", () => {
+		it("should show the text at the source selection", async () => {
+			const { selectSource, wrapper, checkErrorType } = setup();
+			await selectSource(BoardImportSource.EDUMAPS);
+			await wrapper.findComponent(BoardImportFileArea).setValue(new File(["{}"], "board.json"));
+			await flushPromises();
 
 			checkErrorType.value = "BOARD_IMPORT_SOURCE_DISABLED";
 			await flushPromises();
@@ -581,7 +599,120 @@ describe("@feature-board-import/BoardImportDialog", () => {
 			expect(getElement("board-import-source-error")?.textContent).toBe(
 				"feature-board-import.dialog.linkRejected.sourceDisabled"
 			);
+		});
+	});
+
+	describe("when the server rejects the link with a validation error", () => {
+		it("should show the text for an invalid link at the link field and disable the start button", async () => {
+			const { wrapper, enterLink, checkErrorType } = setup();
+			await enterLink("hello");
+
+			checkErrorType.value = "API_VALIDATION_ERROR";
+			await flushPromises();
+
+			expect(wrapper.findComponent(VTextField).props("errorMessages")).toEqual([
+				"feature-board-import.dialog.linkRejected.invalid",
+			]);
+			expect(getElement("board-import-preview-not-checked")).toBeNull();
 			expect(wrapper.findComponent("[data-testid='board-import-dialog-confirm']").attributes("disabled")).toBeDefined();
+		});
+
+		it("should count the same error of a file check as not checked", async () => {
+			const { wrapper, selectSource, checkErrorType } = setup();
+			await selectSource(BoardImportSource.EDUMAPS);
+			await wrapper.findComponent(BoardImportFileArea).setValue(new File(["{}"], "board.json"));
+			await flushPromises();
+
+			checkErrorType.value = "API_VALIDATION_ERROR";
+			await flushPromises();
+
+			expect(getElement("board-import-preview-not-checked")).not.toBeNull();
+		});
+	});
+
+	describe("when the board is not shared and the user comes back", () => {
+		const setupNotShared = async (
+			status: BoardImportSourceCheckStatus = BoardImportSourceCheckStatus.BOARD_NOT_SHARED
+		) => {
+			const context = setup();
+			await context.enterLink("https://example.com/board");
+			await context.answerCheck(BoardImportSource.TASKCARDS, status);
+
+			return context;
+		};
+
+		it("should check the same link again when the window gets the focus", async () => {
+			const { sourceCheck } = await setupNotShared();
+
+			window.dispatchEvent(new Event("focus"));
+			await flushPromises();
+
+			expect(sourceCheck.checkLink).toHaveBeenCalledTimes(2);
+			expect(sourceCheck.checkLink).toHaveBeenLastCalledWith("https://example.com/board");
+		});
+
+		it("should check the same link again when the user presses Enter", async () => {
+			const { wrapper, sourceCheck } = await setupNotShared();
+
+			await wrapper.findComponent(VTextField).find("input").trigger("keydown", { key: "Enter" });
+
+			expect(sourceCheck.checkLink).toHaveBeenCalledTimes(2);
+		});
+
+		it("should not check again for another status", async () => {
+			const { sourceCheck } = await setupNotShared(BoardImportSourceCheckStatus.LINK_NOT_A_BOARD);
+
+			window.dispatchEvent(new Event("focus"));
+			await flushPromises();
+
+			expect(sourceCheck.checkLink).toHaveBeenCalledTimes(1);
+		});
+
+		it("should not check again when the dialog is closed", async () => {
+			const { wrapper, sourceCheck } = await setupNotShared();
+			await wrapper.setProps({ modelValue: false });
+
+			window.dispatchEvent(new Event("focus"));
+			await flushPromises();
+
+			expect(sourceCheck.checkLink).toHaveBeenCalledTimes(1);
+		});
+	});
+
+	describe("when the answer has a status that the dialog cannot show", () => {
+		it("should show the note and enable the start button", async () => {
+			const { wrapper, enterLink, answerCheck } = setup();
+			await enterLink("https://example.com/board");
+
+			await answerCheck("unknown-source", BoardImportSourceCheckStatus.FILE_REQUIRED);
+
+			expect(getElement("board-import-preview-not-checked")).not.toBeNull();
+			expect(
+				wrapper.findComponent("[data-testid='board-import-dialog-confirm']").attributes("disabled")
+			).toBeUndefined();
+		});
+	});
+
+	describe("when the user changed the link and the check did not start yet", () => {
+		it("should show the checking state until the check ends", async () => {
+			const { wrapper } = setup();
+
+			await wrapper.findComponent(VTextField).setValue("https://example.com/board");
+
+			expect(getElement("board-import-preview-checking")).not.toBeNull();
+
+			vi.advanceTimersByTime(LINK_CHECK_DEBOUNCE_MS);
+			await flushPromises();
+
+			expect(getElement("board-import-preview-checking")).toBeNull();
+		});
+
+		it("should show no checking state for an empty link", async () => {
+			const { wrapper } = setup();
+
+			await wrapper.findComponent(VTextField).setValue("   ");
+
+			expect(getElement("board-import-preview-checking")).toBeNull();
 		});
 	});
 

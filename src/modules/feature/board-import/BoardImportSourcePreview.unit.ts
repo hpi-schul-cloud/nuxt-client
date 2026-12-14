@@ -42,6 +42,7 @@ describe("@feature-board-import/BoardImportSourcePreview", () => {
 			const { wrapper } = setup({ board });
 
 			expect(wrapper.find("[data-testid='board-import-preview-title']").text()).toBe(board.title);
+			expect(wrapper.find("[data-testid='board-import-preview-title']").attributes("title")).toBe(board.title);
 			expect(wrapper.find("[data-testid='board-import-preview-counts']").text()).toContain("2 sections");
 			expect(wrapper.find("[data-testid='board-import-preview-counts']").text()).toContain("1 card");
 		});

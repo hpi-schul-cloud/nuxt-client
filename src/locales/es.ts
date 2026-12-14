@@ -922,7 +922,7 @@ export default {
 		"No se puede acceder al tablero con este enlace. Comprueba los ajustes para compartir en {source}.",
 	"feature-board-import.dialog.check.boardTypeNotSupported": "Este tipo de tablero no se puede importar.",
 	"feature-board-import.dialog.check.cards": "ninguna tarjeta | 1 tarjeta | {count} tarjetas",
-	"feature-board-import.dialog.check.checking": "Comprobando …",
+	"feature-board-import.dialog.check.checking": "Comprobando...",
 	"feature-board-import.dialog.check.fileNotReadable": "El archivo no contiene ningún tablero que se pueda importar.",
 	"feature-board-import.dialog.check.linkNotABoard": "Este enlace no lleva a ningún tablero de {source}.",
 	"feature-board-import.dialog.check.notChecked":

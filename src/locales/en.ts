@@ -901,13 +901,13 @@ export default {
 	"feature-board-import.dialog.check.boardNotShared":
 		"The board cannot be reached with this link. Check the sharing settings in {source}.",
 	"feature-board-import.dialog.check.boardTypeNotSupported": "This type of board cannot be imported.",
-	"feature-board-import.dialog.check.cards": "no card | 1 card | {count} cards",
-	"feature-board-import.dialog.check.checking": "Checking …",
+	"feature-board-import.dialog.check.cards": "no cards | 1 card | {count} cards",
+	"feature-board-import.dialog.check.checking": "Checking...",
 	"feature-board-import.dialog.check.fileNotReadable": "The file does not contain a board that can be imported.",
 	"feature-board-import.dialog.check.linkNotABoard": "This link does not lead to a board in {source}.",
 	"feature-board-import.dialog.check.notChecked":
 		"The board could not be checked at the moment. You can start the import anyway.",
-	"feature-board-import.dialog.check.sections": "no section | 1 section | {count} sections",
+	"feature-board-import.dialog.check.sections": "no sections | 1 section | {count} sections",
 	"feature-board-import.dialog.closeHint":
 		"You can close this window. The import continues in the background. You can see the progress on the tile on this page.",
 	"feature-board-import.dialog.edumapsLinkNotice":

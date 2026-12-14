@@ -1,3 +1,4 @@
+import { getBackendErrorType } from "./board-import-backend-error";
 import { useBoardImportJobsStore } from "./board-import-jobs.store";
 import { $axios } from "@/utils/api";
 import {
@@ -12,15 +13,6 @@ import { computed, ref } from "vue";
 
 const isStringArray = (value: unknown): value is string[] =>
 	Array.isArray(value) && value.every((item) => typeof item === "string");
-
-export const getBackendErrorType = (error: unknown): string | undefined => {
-	const payload: unknown = isAxiosError(error) ? error.response?.data : undefined;
-	if (!isObject(payload)) return undefined;
-
-	const { type } = payload as Record<string, unknown>;
-
-	return typeof type === "string" && type ? type : undefined;
-};
 
 const getBackendErrorMessages = (error: unknown): string[] => {
 	const payload: unknown = isAxiosError(error) ? error.response?.data : undefined;

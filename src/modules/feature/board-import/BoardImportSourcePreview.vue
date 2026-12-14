@@ -8,7 +8,12 @@
 			{{ t("feature-board-import.dialog.check.notChecked") }}
 		</InfoAlert>
 		<div v-else-if="board" class="text-body-2" data-testid="board-import-preview-board">
-			<div v-if="board.title" class="board-title font-weight-bold" data-testid="board-import-preview-title">
+			<div
+				v-if="board.title"
+				class="board-title font-weight-bold"
+				:title="board.title"
+				data-testid="board-import-preview-title"
+			>
 				{{ board.title }}
 			</div>
 			<div data-testid="board-import-preview-counts">

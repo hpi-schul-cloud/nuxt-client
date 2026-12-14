@@ -3,6 +3,7 @@ import { initializeAxios } from "@/utils/api";
 import { axiosErrorFactory, mockApi, mockApiResponse, mockAxiosInstance, mountComposable } from "@@/tests/test-utils";
 import * as boardImportApiModule from "@api-board-import";
 import { BoardImportSourceCheckResponse, BoardImportSourceCheckStatus } from "@api-board-import";
+import { AxiosResponse } from "axios";
 import { Mocked } from "vitest";
 
 describe("useBoardImportSourceCheck", () => {
@@ -10,9 +11,9 @@ describe("useBoardImportSourceCheck", () => {
 
 	const link = "https://example.com/board";
 	const readableResponse: BoardImportSourceCheckResponse = {
-		sourceType: "PADLET",
+		sourceType: "padlet",
 		status: BoardImportSourceCheckStatus.READABLE,
-		board: { title: "Board", columnCount: 2, cardCount: 5 } as never,
+		board: { title: "Board", sectionCount: 2, cardCount: 5 },
 	};
 
 	beforeEach(() => {
@@ -46,7 +47,10 @@ describe("useBoardImportSourceCheck", () => {
 
 			await checkLink(link);
 
-			expect(boardImportApi.boardImportSourceCheckControllerCheckSource).toHaveBeenCalledWith({ link });
+			expect(boardImportApi.boardImportSourceCheckControllerCheckSource).toHaveBeenCalledWith(
+				{ link },
+				{ timeout: 30000 }
+			);
 		});
 
 		it("should set the result and clear isChecking on a 200 answer", async () => {
@@ -66,7 +70,7 @@ describe("useBoardImportSourceCheck", () => {
 		});
 
 		it("should set isNotChecked on the status NOT_CHECKED", async () => {
-			const response = { sourceType: "PADLET", status: BoardImportSourceCheckStatus.NOT_CHECKED };
+			const response = { sourceType: "padlet", status: BoardImportSourceCheckStatus.NOT_CHECKED };
 			boardImportApi.boardImportSourceCheckControllerCheckSource.mockResolvedValue(mockApiResponse({ data: response }));
 			const { checkLink, result, isNotChecked } = setup();
 
@@ -135,10 +139,10 @@ describe("useBoardImportSourceCheck", () => {
 		});
 
 		it("should keep the answer of the last call when the first answer arrives last", async () => {
-			const first = Promise.withResolvers<ReturnType<typeof mockApiResponse>>();
-			const secondResponse = { ...readableResponse, sourceType: "OTHER" };
+			const first = Promise.withResolvers<AxiosResponse<BoardImportSourceCheckResponse>>();
+			const secondResponse = { ...readableResponse, sourceType: "taskcards" };
 			boardImportApi.boardImportSourceCheckControllerCheckSource
-				.mockReturnValueOnce(first.promise as never)
+				.mockReturnValueOnce(first.promise)
 				.mockResolvedValueOnce(mockApiResponse({ data: secondResponse }));
 			const { checkLink, result, isChecking } = setup();
 
@@ -152,6 +156,26 @@ describe("useBoardImportSourceCheck", () => {
 		});
 	});
 
+	describe("when an older call rejects after a newer call", () => {
+		it("should keep the answer of the newer call", async () => {
+			const first = Promise.withResolvers<AxiosResponse<BoardImportSourceCheckResponse>>();
+			boardImportApi.boardImportSourceCheckControllerCheckSource
+				.mockReturnValueOnce(first.promise)
+				.mockResolvedValueOnce(mockApiResponse({ data: readableResponse }));
+			const { checkLink, result, isChecking, isNotChecked, errorType } = setup();
+
+			const firstCall = checkLink(link);
+			await checkLink("https://example.com/other");
+			first.reject(new Error("Network Error"));
+			await firstCall;
+
+			expect(result.value).toEqual(readableResponse);
+			expect(isChecking.value).toBe(false);
+			expect(isNotChecked.value).toBe(false);
+			expect(errorType.value).toBeUndefined();
+		});
+	});
+
 	describe("checkFile", () => {
 		it("should send the source type and the content", async () => {
 			boardImportApi.boardImportSourceCheckControllerCheckSource.mockResolvedValue(
@@ -159,19 +183,19 @@ describe("useBoardImportSourceCheck", () => {
 			);
 			const { checkFile } = setup();
 
-			await checkFile("PADLET", "content");
+			await checkFile("edumaps", "content");
 
-			expect(boardImportApi.boardImportSourceCheckControllerCheckSource).toHaveBeenCalledWith({
-				sourceType: "PADLET",
-				content: "content",
-			});
+			expect(boardImportApi.boardImportSourceCheckControllerCheckSource).toHaveBeenCalledWith(
+				{ sourceType: "edumaps", content: "content" },
+				{ timeout: 30000 }
+			);
 		});
 	});
 
 	describe("reset", () => {
 		it("should ignore a late answer and clear isChecking", async () => {
-			const pending = Promise.withResolvers<ReturnType<typeof mockApiResponse>>();
-			boardImportApi.boardImportSourceCheckControllerCheckSource.mockReturnValueOnce(pending.promise as never);
+			const pending = Promise.withResolvers<AxiosResponse<BoardImportSourceCheckResponse>>();
+			boardImportApi.boardImportSourceCheckControllerCheckSource.mockReturnValueOnce(pending.promise);
 			const { checkLink, reset, result, isChecking, isNotChecked, errorType } = setup();
 
 			const call = checkLink(link);
@@ -182,6 +206,20 @@ describe("useBoardImportSourceCheck", () => {
 
 			expect(result.value).toBeUndefined();
 			expect(isChecking.value).toBe(false);
+			expect(isNotChecked.value).toBe(false);
+			expect(errorType.value).toBeUndefined();
+		});
+
+		it("should ignore a late rejection", async () => {
+			const pending = Promise.withResolvers<AxiosResponse<BoardImportSourceCheckResponse>>();
+			boardImportApi.boardImportSourceCheckControllerCheckSource.mockReturnValueOnce(pending.promise);
+			const { checkLink, reset, isNotChecked, errorType } = setup();
+
+			const call = checkLink(link);
+			reset();
+			pending.reject(new Error("Network Error"));
+			await call;
+
 			expect(isNotChecked.value).toBe(false);
 			expect(errorType.value).toBeUndefined();
 		});

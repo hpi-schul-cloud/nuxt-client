@@ -106,7 +106,11 @@
 					data-testid="board-import-link"
 					@keydown.enter.prevent="onEnter"
 				/>
-				<BoardImportSourcePreview :is-checking="isChecking" :board="previewBoard" :is-not-checked="isCheckSkipped" />
+				<BoardImportSourcePreview
+					:is-checking="isChecking || isLinkCheckPending"
+					:board="previewBoard"
+					:is-not-checked="isCheckSkipped"
+				/>
 				<div class="mt-3">
 					<button
 						type="button"
@@ -183,13 +187,15 @@ import {
 import { mdiChevronDown, mdiChevronUp } from "@icons/material";
 import { ErrorAlert, InfoAlert } from "@ui-alert";
 import { SvsDialog, SvsDialogBtnCancel, SvsDialogBtnConfirm } from "@ui-dialog";
-import { useDebounceFn } from "@vueuse/core";
+import { useDebounceFn, useEventListener } from "@vueuse/core";
 import { computed, nextTick, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 const DEFAULT_SOURCE = BoardImportSource.TASKCARDS;
 const HELP_STEP_COUNT = 4;
 const LINK_CHECK_DEBOUNCE_MS = 500;
+const VALIDATION_ERROR_TYPE = "API_VALIDATION_ERROR";
+const LINK_INVALID_ERROR_TYPE = "BOARD_IMPORT_LINK_INVALID";
 const GOOD_TO_KNOW_KEYS = ["duration", "original", "limits", "background"].map(
 	(name) => `feature-board-import.dialog.goodToKnow.${name}`
 );
@@ -256,9 +262,22 @@ const isReadingFile = ref(false);
 const isFileUnreadable = ref(false);
 const fileContent = ref<string>();
 
-// An error type that the dialog cannot show at a visible field counts as "not checked".
+// The link changed and its check has not started yet.
+const isLinkCheckPending = ref(false);
+// The kind of the input of the last check.
+const checkedKind = ref<"file" | "link">();
+
+// An answer that the dialog cannot show at a visible field counts as "not checked".
+const isAnswerUnhandled = computed(() => {
+	const answer = checkResult.value;
+	if (!answer || answer.status === BoardImportSourceCheckStatus.READABLE || checkError.value) return false;
+
+	return !(answer.status === BoardImportSourceCheckStatus.FILE_REQUIRED && parseBoardImportSource(answer.sourceType));
+});
 const isCheckSkipped = computed(
-	() => !isChecking.value && (isNotChecked.value || (!!checkErrorType.value && !checkError.value))
+	() =>
+		!isChecking.value &&
+		(isNotChecked.value || (!!checkErrorType.value && !checkError.value) || isAnswerUnhandled.value)
 );
 const isCheckPassed = computed(
 	() =>
@@ -317,8 +336,14 @@ const checkError = computed(() => {
 		return getCheckStatusError(status, getSourceLabel(checkResult.value?.sourceType ?? ""));
 	}
 
-	const message = getErrorMessage(checkErrorType.value);
-	const field = getErrorField(checkErrorType.value);
+	const isLinkCheck = checkedKind.value === "link";
+	// The server rejects a link that is no https URL with a general validation error.
+	const type =
+		isLinkCheck && checkErrorType.value === VALIDATION_ERROR_TYPE ? LINK_INVALID_ERROR_TYPE : checkErrorType.value;
+	const message = getErrorMessage(type);
+	const errorField = getErrorField(type);
+	// An error of the source that comes from a link belongs to the link field.
+	const field = isLinkCheck && errorField === "source" ? "link" : errorField;
 
 	return message && field && isFieldShown(field) ? { field, message } : undefined;
 });
@@ -365,12 +390,15 @@ const checkCurrentInput = async (): Promise<void> => {
 	if (checkedInput?.kind === kind && checkedInput.source === source.value && checkedInput.input === input) return;
 
 	checkedInput = { kind, source: source.value, input };
+	checkedKind.value = kind;
 	if (isFile) await checkFile(source.value, input);
 	else await checkLink(input);
 };
 
 const clearCheck = (): void => {
 	checkedInput = undefined;
+	checkedKind.value = undefined;
+	isLinkCheckPending.value = false;
 	resetCheck();
 };
 
@@ -403,11 +431,15 @@ const focusSelectedSource = async (): Promise<void> => {
 	sourceGroup.value?.querySelector<HTMLInputElement>("input:checked")?.focus();
 };
 
-const checkCurrentInputDebounced = useDebounceFn(checkCurrentInput, LINK_CHECK_DEBOUNCE_MS);
+const checkCurrentInputDebounced = useDebounceFn(async (): Promise<void> => {
+	isLinkCheckPending.value = false;
+	await checkCurrentInput();
+}, LINK_CHECK_DEBOUNCE_MS);
 
 watch(trimmedLink, () => {
 	isStartErrorOutdated.value = true;
 	clearCheck();
+	isLinkCheckPending.value = !!trimmedLink.value && !isFileSourceSelected.value;
 	checkCurrentInputDebounced();
 	// An Edumaps link clears the field itself, so its notice must stay when the field becomes empty.
 	if (detectedSource.value && !isFileSource(detectedSource.value)) detectedSource.value = undefined;
@@ -487,8 +519,21 @@ const onConfirm = async (): Promise<void> => {
 	}
 };
 
+// The user can share the board in another tab, so the same link gets a new check.
+const checkAgainWhenNotShared = (): void => {
+	if (checkResult.value?.status !== BoardImportSourceCheckStatus.BOARD_NOT_SHARED || isChecking.value) return;
+
+	checkedInput = undefined;
+	checkCurrentInput();
+};
+
+useEventListener(window, "focus", () => {
+	if (isOpen.value) checkAgainWhenNotShared();
+});
+
 const onEnter = (): void => {
-	if (!isStartDisabled.value) onConfirm();
+	if (isStartDisabled.value) checkAgainWhenNotShared();
+	else onConfirm();
 };
 
 const jobView = ref<HTMLElement>();
