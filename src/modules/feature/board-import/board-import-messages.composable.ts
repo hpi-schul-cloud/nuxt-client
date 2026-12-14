@@ -1,3 +1,4 @@
+import { getBoardImportProgress } from "./board-import-progress";
 import { BOARD_IMPORT_SOURCE_LABELS, BoardImportSource } from "./board-import-source";
 import { formatBytes } from "@/utils/fileSize";
 import {
@@ -88,6 +89,13 @@ export const useBoardImportMessages = () => {
 		return t("feature-board-import.job.titleFallback", { source });
 	};
 
+	const getCardCount = (job?: BoardImportJobResponse): string | undefined => {
+		const progress = getBoardImportProgress(job);
+		if (!progress) return undefined;
+
+		return t("feature-board-import.job.cardCount", { imported: progress.imported, total: progress.total });
+	};
+
 	const getFileTooLargeMessage = (): string =>
 		t("feature-board-import.dialog.fileTooLarge", { maxSize: formatBytes(MAX_FILE_SIZE_BYTES) });
 
@@ -160,5 +168,13 @@ export const useBoardImportMessages = () => {
 		return t("feature-board-import.dialog.notes.other", { type: note.type });
 	};
 
-	return { getFailureMessage, getNoteMessage, getErrorMessage, getErrorField, getFileTooLargeMessage, getJobTitle };
+	return {
+		getFailureMessage,
+		getNoteMessage,
+		getErrorMessage,
+		getErrorField,
+		getFileTooLargeMessage,
+		getJobTitle,
+		getCardCount,
+	};
 };

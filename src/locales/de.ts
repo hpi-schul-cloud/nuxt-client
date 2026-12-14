@@ -1032,6 +1032,7 @@ export default {
 	"feature-board-import.dialog.status.finished": "Der Import ist abgeschlossen.",
 	"feature-board-import.dialog.status.running": "Dein Import läuft.",
 	"feature-board-import.dialog.status.waiting": "Dein Import wartet auf den Start.",
+	"feature-board-import.job.cardCount": "{imported} von {total} Karten",
 	"feature-board-import.job.progressLabel": "Fortschritt des Imports: {title}",
 	"feature-board-import.job.status.running": "Wird importiert",
 	"feature-board-import.job.status.waiting": "Wartet auf Start",
