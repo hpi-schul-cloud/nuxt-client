@@ -1,7 +1,7 @@
 <template>
 	<div>
 		<div v-if="role === Roles.TEACHER">
-			<BoardImportJobTile v-for="job in openImportJobs" :key="job.id" :job="job" class="mb-4" />
+			<BoardImportJobTile v-for="job in importTileJobs" :key="job.id" :job="job" actions-align="start" class="mb-4" />
 			<draggable
 				v-model="roomData.elements"
 				item-key="id"
@@ -16,7 +16,7 @@
 				@end="endDragging"
 			>
 				<template #item="{ element: item, index }">
-					<div v-show="!isBoardOfOpenImport(item)">
+					<div v-show="!isBoardOfImportTile(item)">
 						<RoomBoardCard
 							v-if="item.type === cardTypes.COLUMN_BOARD"
 							:ref="(el) => setItemRef(el, index)"
@@ -151,7 +151,7 @@
 			</div>
 		</div>
 		<EmptyState
-			v-if="roomIsEmpty && openImportJobs.length === 0"
+			v-if="roomIsEmpty && importTileJobs.length === 0"
 			data-testid="empty-state-item"
 			:title="t('pages.room.learningContent.emptyState')"
 		>
@@ -201,13 +201,13 @@ const { t } = useI18n();
 
 const courseRoomDetailsStore = useCourseRoomDetailsStore();
 const { roomIsEmpty, roomData } = storeToRefs(courseRoomDetailsStore);
-const { openJobs: openImportJobs, openBoardIds: importingBoardIds } = storeToRefs(useBoardImportJobsStore());
+const { tileJobs: importTileJobs, tileBoardIds: importTileBoardIds } = storeToRefs(useBoardImportJobsStore());
 
-// A board that an import still fills shows as the tile of the import. The element stays in the list, because the
-// sorting uses the positions in the list.
-const isBoardOfOpenImport = (item: SingleColumnBoardResponse["elements"][number]): boolean =>
+// The board of an import that still runs or that failed shows as the tile of the import. The element stays in the
+// list, because the sorting uses the positions in the list.
+const isBoardOfImportTile = (item: SingleColumnBoardResponse["elements"][number]): boolean =>
 	item.type === BoardElementResponseType.COLUMN_BOARD &&
-	importingBoardIds.value.includes((item.content as BoardColumnBoardResponse).columnBoardId);
+	importTileBoardIds.value.includes((item.content as BoardColumnBoardResponse).columnBoardId);
 
 const cardTypes = BoardElementResponseType;
 const Roles = ImportUserResponseRoleNames;
@@ -252,14 +252,19 @@ const onSort = async (items: Array<{ content: { id: string } }>) => {
 
 const moveByKeyboard = async (e: { id: string; moveIndex: number }) => {
 	if (props.role === Roles.STUDENT) return;
-	const items = roomData.value.elements.map((item) => item.content.id);
+	const elements = roomData.value.elements;
+	const items = elements.map((item) => item.content.id);
 	const itemIndex = items.findIndex((item: string) => item === e.id);
-	const position = itemIndex + e.moveIndex;
+	let position = itemIndex + e.moveIndex;
+	// A move over a hidden board would not change the visible order.
+	while (elements[position] && isBoardOfImportTile(elements[position])) {
+		position += e.moveIndex;
+	}
 	if (position < 0 || position > items.length - 1) {
 		return;
 	}
 
-	[items[itemIndex], items[itemIndex + e.moveIndex]] = [items[itemIndex + e.moveIndex], items[itemIndex]];
+	[items[itemIndex], items[position]] = [items[position], items[itemIndex]];
 
 	await courseRoomDetailsStore.sortElements({ elements: items });
 	await nextTick();
