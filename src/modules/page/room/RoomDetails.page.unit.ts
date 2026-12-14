@@ -30,13 +30,18 @@ import { LeaveRoomProhibitedDialog, SelectBoardLayoutDialog } from "@ui-room-det
 import { flushPromises, VueWrapper } from "@vue/test-utils";
 import { setActivePinia } from "pinia";
 import { Mocked } from "vitest";
-import { nextTick } from "vue";
+import { nextTick, reactive, ref } from "vue";
 import { createRouterMock, injectRouterMock } from "vue-router-mock";
 import { VBreadcrumbsItem, VBtn, VCard, VFab } from "vuetify/components";
 
 vi.mock("@feature-copy/copy-flow.composable");
 vi.mock("@feature-share/share-flow.composable");
 vi.mock("@data-room/Rooms.state");
+
+const mockRuntimeConfig = ref<Record<string, unknown>>({});
+vi.mock("@data-runtime-config", () => ({
+	useRuntimeConfigStore: () => reactive({ runtimeConfig: mockRuntimeConfig }),
+}));
 
 describe("@pages/RoomsDetails.page.vue", () => {
 	let useCopyFlowMock: Mocked<ReturnType<typeof useCopyFlow>>;
@@ -63,6 +68,7 @@ describe("@pages/RoomsDetails.page.vue", () => {
 			isArchived: boolean;
 			isRoomArchiveEnabled: boolean;
 			isBoardImportEnabled: boolean;
+			runtimeConfig: Record<string, unknown>;
 		}>
 	) => {
 		const { roomBoards } = {
@@ -76,6 +82,7 @@ describe("@pages/RoomsDetails.page.vue", () => {
 		});
 
 		setActivePinia(createTestingPinia());
+		mockRuntimeConfig.value = options?.runtimeConfig ?? {};
 		createTestEnvStore({ FEATURE_ROOM_ARCHIVE_ENABLED: options?.isRoomArchiveEnabled ?? false });
 		const { roomStore } = createTestRoomStore();
 		createTestEnvStore({ FEATURE_BOARD_IMPORT_ENABLED: options?.isBoardImportEnabled ?? false });
@@ -503,6 +510,21 @@ describe("@pages/RoomsDetails.page.vue", () => {
 			const { wrapper } = setup({
 				allowedOperations: { accessRoom: true, editContent: true },
 				isBoardImportEnabled: false,
+			});
+
+			expect(getFabItems(wrapper)).toHaveLength(1);
+			expect(wrapper.findComponent(BoardImportDialog).exists()).toBe(false);
+		});
+
+		it("should not offer the import when all sources are switched off", () => {
+			const { wrapper } = setup({
+				allowedOperations: { accessRoom: true, editContent: true },
+				isBoardImportEnabled: true,
+				runtimeConfig: {
+					BOARD_IMPORT_EDUMAPS_ENABLED: false,
+					BOARD_IMPORT_TASKCARDS_ENABLED: false,
+					BOARD_IMPORT_PADLET_ENABLED: false,
+				},
 			});
 
 			expect(getFabItems(wrapper)).toHaveLength(1);

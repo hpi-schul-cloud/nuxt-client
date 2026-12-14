@@ -102,7 +102,12 @@ import { useAppStore } from "@data-app";
 import { useCourseRoomDetailsStore } from "@data-course-rooms";
 import { useEnvConfig } from "@data-env";
 import { RoomVariant, useRoomDetailsStore } from "@data-room";
-import { BoardImportDialog, BoardImportFailureDialog, useBoardImportJobsOnPage } from "@feature-board-import";
+import {
+	BoardImportDialog,
+	BoardImportFailureDialog,
+	useBoardImportJobsOnPage,
+	useBoardImportSources,
+} from "@feature-board-import";
 import { useCopyFlow } from "@feature-copy";
 import { EndCourseSyncDialog, StartExistingCourseSyncDialog } from "@feature-course-sync";
 import { ShareParams, useShareFlow } from "@feature-share";
@@ -172,7 +177,8 @@ const isBoardImportDialogOpen = ref(false);
 const canCreateBoard = computed(
 	() => useAppStore().userPermissions.includes(Permission.COURSE_EDIT) && useAppStore().isTeacher
 );
-const canImportBoard = computed(() => useEnvConfig().value.FEATURE_BOARD_IMPORT_ENABLED && canCreateBoard.value);
+const { isBoardImportAvailable } = useBoardImportSources();
+const canImportBoard = computed(() => isBoardImportAvailable.value && canCreateBoard.value);
 const canEditTools = computed(() => !!useAppStore().userPermissions?.includes(Permission.CONTEXT_TOOL_ADMIN));
 
 const breadcrumbs = computed<Breadcrumb[]>(() => [
