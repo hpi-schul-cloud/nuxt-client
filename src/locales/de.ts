@@ -956,11 +956,11 @@ export default {
 	"feature-board-import.dialog.fileTooLarge": "Die Datei ist zu groß. Die maximale Größe ist {maxSize}.",
 	"feature-board-import.dialog.fileUnreadable": "Die Datei konnte nicht gelesen werden.",
 	"feature-board-import.dialog.goodToKnow.background":
-		"Der Import läuft im Hintergrund weiter, auch wenn du das Fenster schließt. Den Bereich siehst du dann, wenn du die Seite neu lädst.",
+		"Der Import läuft im Hintergrund weiter, auch wenn du das Fenster schließt. Der Bereich erscheint danach, ohne dass du die Seite neu lädst.",
 	"feature-board-import.dialog.goodToKnow.duration":
 		"Der Import dauert meist bis zu 3 Minuten, bei hoher Auslastung bis zu 15 Minuten.",
 	"feature-board-import.dialog.goodToKnow.limits":
-		"Nicht alles lässt sich übernehmen, zum Beispiel Kommentare. Was fehlt, zeigt dieses Fenster nach dem Import in den Importhinweisen.",
+		"Nicht alles lässt sich übernehmen, zum Beispiel Kommentare. Was fehlt, steht im Importbericht.",
 	"feature-board-import.dialog.goodToKnow.original": "Dein Original bleibt unverändert.",
 	"feature-board-import.dialog.goodToKnow.title": "Gut zu wissen",
 	"feature-board-import.dialog.help.edumaps.step1":
@@ -968,7 +968,7 @@ export default {
 	"feature-board-import.dialog.help.edumaps.step2": "Öffne das Menü des Bereichs und wähle „Exportieren“.",
 	"feature-board-import.dialog.help.edumaps.step3": "Exportiere den Bereich als JSON-Datei und speichere die Datei.",
 	"feature-board-import.dialog.help.edumaps.step4": "Lege die Datei hier ab oder wähle sie mit „Datei auswählen“ aus.",
-	"feature-board-import.dialog.help.exportTitle": "So exportierst du deinen Bereich in {source}",
+	"feature-board-import.dialog.help.exportTitle": "So exportierst du deinen Bereich aus {source}",
 	"feature-board-import.dialog.help.padlet.step1": "Öffne dein Padlet.",
 	"feature-board-import.dialog.help.padlet.step2": "Wähle „Teilen“.",
 	"feature-board-import.dialog.help.padlet.step3":
@@ -1000,7 +1000,7 @@ export default {
 		"Ein Verweis auf eine andere Karte wurde als Text ohne Link übernommen.",
 	"feature-board-import.dialog.notes.connectionsLeftOut":
 		"Pfeile und Beschriftungen zwischen den Karten wurden nicht übernommen.",
-	"feature-board-import.dialog.notes.element.h5p": "Interaktiver Inhalt (H5P)",
+	"feature-board-import.dialog.notes.element.h5p": "Interaktives Lernelement (H5P)",
 	"feature-board-import.dialog.notes.element.location": "Ort",
 	"feature-board-import.dialog.notes.element.other": "Inhalt ({kind})",
 	"feature-board-import.dialog.notes.elementLeftOut": "{element} nicht übernommen.",
@@ -1008,11 +1008,11 @@ export default {
 	"feature-board-import.dialog.notes.fileReplacedByLink":
 		"Datei nicht übernommen. Die Karte enthält stattdessen einen Link auf die Datei in der Quelle. Der Link kann ablaufen, bitte die Datei rechtzeitig sichern.",
 	"feature-board-import.dialog.notes.freeArrangementLeftOut": "Die freie Anordnung der Karten wurde nicht übernommen.",
-	"feature-board-import.dialog.notes.h5pKeptAsFile": "Interaktiver Inhalt (H5P) nur als Datei übernommen.",
+	"feature-board-import.dialog.notes.h5pKeptAsFile": "Interaktives Lernelement (H5P) nur als Datei übernommen.",
 	"feature-board-import.dialog.notes.hiddenContentVisible":
 		"Verdeckte Inhalte der Quelle sind im Bereich für alle sichtbar, zum Beispiel Lösungen oder aufklappbarer Text. Prüfe sie, bevor du den Bereich veröffentlichst.",
 	"feature-board-import.dialog.notes.mapViewLeftOut":
-		"Die Kartenansicht wurde nicht übernommen. Karten mit einem Ort beginnen mit den Koordinaten als Link auf OpenStreetMap.",
+		"Die Ansicht als Landkarte wurde nicht übernommen. Karten mit einem Ort beginnen mit den Koordinaten als Link auf OpenStreetMap.",
 	"feature-board-import.dialog.notes.other": "Anderer Importhinweis ({type})",
 	"feature-board-import.dialog.notes.qrCodeSimplified":
 		"QR-Code als Link oder Text übernommen. Er lässt sich im Bereich nicht mehr scannen.",
@@ -1046,7 +1046,7 @@ export default {
 	"feature-board-import.job.progressLabel": "Fortschritt des Imports: {title}",
 	"feature-board-import.job.status.failed": "Import fehlgeschlagen",
 	"feature-board-import.job.status.running": "Wird importiert",
-	"feature-board-import.job.status.waiting": "Wartet auf Start",
+	"feature-board-import.job.status.waiting": "Wartet auf den Start",
 	"feature-board-import.job.titleFallback": "Import aus {source}",
 	"feature-board-import.notification.failed": "Import fehlgeschlagen: {title}",
 	"feature-board-import.notification.finished": "Import abgeschlossen: {title}",
@@ -1057,8 +1057,6 @@ export default {
 	"feature-board-import.report.filter.all": "Alle ({count})",
 	"feature-board-import.report.filter.label": "Liste filtern",
 	"feature-board-import.report.filter.missing": "Fehlt ({count})",
-	"feature-board-import.report.footer":
-		"Der Bericht enthält Titel von Abschnitten und Karten. Deshalb sieht ihn nur die Person, die importiert hat.",
 	"feature-board-import.report.general.title": "Für den ganzen Bereich",
 	"feature-board-import.report.meta": "Aus {source} importiert am {date} um {time} Uhr.",
 	"feature-board-import.report.noRows": "Es gibt keine abweichenden Karten. Alle {count} Karten wurden übernommen.",
@@ -1066,7 +1064,7 @@ export default {
 	"feature-board-import.report.openBoard": "Bereich öffnen",
 	"feature-board-import.report.openOriginal": "Original in {source} ansehen",
 	"feature-board-import.report.result.adjusted": "Angepasst",
-	"feature-board-import.report.result.complete": "Alles da",
+	"feature-board-import.report.result.complete": "Ohne Änderung",
 	"feature-board-import.report.result.missing": "Fehlt",
 	"feature-board-import.report.show": "Importbericht anzeigen",
 	"feature-board-import.report.showResult": "Ergebnis ansehen",

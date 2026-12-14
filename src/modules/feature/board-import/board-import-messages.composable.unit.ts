@@ -16,7 +16,7 @@ describe("useBoardImportMessages", () => {
 								"feature-board-import.dialog.fileTooLarge": "too large {maxSize}",
 								"feature-board-import.dialog.notes.elementLeftOut": "{element} / {section} / {card}",
 								"feature-board-import.dialog.notes.elementSimplified": "{element} simplified / {section} / {card}",
-								"feature-board-import.dialog.notes.element.h5p": "Interactive content (H5P)",
+								"feature-board-import.dialog.notes.element.h5p": "Interactive learning element (H5P)",
 								"feature-board-import.dialog.notes.element.location": "Location",
 								"feature-board-import.dialog.notes.element.other": "other element {kind}",
 								"feature-board-import.dialog.notes.fileReplacedByLink": "link / {section} / {card}",
@@ -312,7 +312,7 @@ describe("useBoardImportMessages", () => {
 				cardTitle: "Card",
 			});
 
-			expect(message).toBe("Interactive content (H5P) / Section / Card");
+			expect(message).toBe("Interactive learning element (H5P) / Section / Card");
 		});
 
 		it("should use the texts of the element type when an element that is not a file has the kind h5p", () => {
