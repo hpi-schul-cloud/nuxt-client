@@ -23,6 +23,7 @@
 </template>
 
 <script setup lang="ts">
+import { safeDecodePunycodeHostname } from "../util/punycode.util";
 import { injectStrict } from "@/utils/inject";
 import { mdiLink } from "@icons/material";
 import { ContentElementBar } from "@ui-board";
@@ -41,7 +42,7 @@ const props = defineProps<{
 const hostname = computed<string>(() => {
 	try {
 		const urlObject = new URL(props.url);
-		return urlObject.hostname;
+		return safeDecodePunycodeHostname(urlObject.hostname);
 	} catch {
 		return "";
 	}
