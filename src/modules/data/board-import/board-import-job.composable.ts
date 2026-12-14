@@ -13,7 +13,7 @@ import { computed, ref } from "vue";
 const isStringArray = (value: unknown): value is string[] =>
 	Array.isArray(value) && value.every((item) => typeof item === "string");
 
-const getBackendErrorType = (error: unknown): string | undefined => {
+export const getBackendErrorType = (error: unknown): string | undefined => {
 	const payload: unknown = isAxiosError(error) ? error.response?.data : undefined;
 	if (!isObject(payload)) return undefined;
 
