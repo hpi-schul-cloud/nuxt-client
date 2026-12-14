@@ -1066,7 +1066,7 @@ export default {
 	"feature-board-import.report.openBoard": "Bereich öffnen",
 	"feature-board-import.report.openOriginal": "Original in {source} ansehen",
 	"feature-board-import.report.result.adjusted": "Angepasst",
-	"feature-board-import.report.result.complete": "Ohne Änderung",
+	"feature-board-import.report.result.complete": "Vollständig",
 	"feature-board-import.report.result.missing": "Fehlt",
 	"feature-board-import.report.show": "Importbericht anzeigen",
 	"feature-board-import.report.showResult": "Ergebnis ansehen",

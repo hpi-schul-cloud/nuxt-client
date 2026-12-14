@@ -1033,7 +1033,7 @@ export default {
 	"feature-board-import.report.openBoard": "Open board",
 	"feature-board-import.report.openOriginal": "View original in {source}",
 	"feature-board-import.report.result.adjusted": "Adjusted",
-	"feature-board-import.report.result.complete": "Unchanged",
+	"feature-board-import.report.result.complete": "Complete",
 	"feature-board-import.report.result.missing": "Missing",
 	"feature-board-import.report.show": "Show import report",
 	"feature-board-import.report.showResult": "View result",

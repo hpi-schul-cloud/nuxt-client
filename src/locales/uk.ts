@@ -1047,7 +1047,7 @@ export default {
 	"feature-board-import.report.openBoard": "Відкрити дошку",
 	"feature-board-import.report.openOriginal": "Переглянути оригінал у {source}",
 	"feature-board-import.report.result.adjusted": "Змінено",
-	"feature-board-import.report.result.complete": "Без змін",
+	"feature-board-import.report.result.complete": "Повністю",
 	"feature-board-import.report.result.missing": "Відсутнє",
 	"feature-board-import.report.show": "Показати звіт про імпорт",
 	"feature-board-import.report.showResult": "Переглянути результат",

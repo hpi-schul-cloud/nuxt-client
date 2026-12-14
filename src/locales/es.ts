@@ -1060,7 +1060,7 @@ export default {
 	"feature-board-import.report.openBoard": "Abrir tablero",
 	"feature-board-import.report.openOriginal": "Ver el original en {source}",
 	"feature-board-import.report.result.adjusted": "Adaptado",
-	"feature-board-import.report.result.complete": "Sin cambios",
+	"feature-board-import.report.result.complete": "Completo",
 	"feature-board-import.report.result.missing": "Falta",
 	"feature-board-import.report.show": "Mostrar informe de importación",
 	"feature-board-import.report.showResult": "Ver resultado",
