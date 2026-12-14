@@ -25,7 +25,14 @@ describe("@feature-board-import/BoardImportFailureDialog", () => {
 		boardImportJobsStore.failureDetailsJob = job;
 		const wrapper = mount(BoardImportFailureDialog, {
 			attachTo: document.body,
-			global: { plugins: [createTestingVuetify(), createTestingI18n()] },
+			global: {
+				plugins: [
+					createTestingVuetify(),
+					createTestingI18n({
+						messages: { en: { "feature-board-import.failureDialog.title": "import failed: {title}" } },
+					}),
+				],
+			},
 		});
 
 		return { wrapper, boardImportJobsStore };
@@ -43,10 +50,13 @@ describe("@feature-board-import/BoardImportFailureDialog", () => {
 	});
 
 	describe("when a failed job is selected", () => {
-		it("should be open with the title of the board", () => {
+		it("should be open and name the failure and the board in the title", () => {
 			const { wrapper } = setup(buildFailedJob());
 
-			expect(wrapper.getComponent(SvsDialog).props()).toMatchObject({ modelValue: true, title: "Board title" });
+			expect(wrapper.getComponent(SvsDialog).props()).toMatchObject({
+				modelValue: true,
+				title: "import failed: Board title",
+			});
 		});
 
 		it("should show the text for the reason of the failure", () => {
@@ -94,11 +104,23 @@ describe("@feature-board-import/BoardImportFailureDialog", () => {
 			expect(document.body.textContent).not.toContain(job.id);
 		});
 
-		it("should offer only to close", () => {
+		it("should offer to close and to start a new import", () => {
 			setup(buildFailedJob());
 
 			expect(getElement("board-import-failure-dialog-cancel")?.textContent).toContain("common.labels.close");
-			expect(getElement("board-import-failure-dialog-confirm")).toBeNull();
+			expect(getElement("board-import-failure-dialog-confirm")?.textContent).toContain(
+				"feature-board-import.job.startNew"
+			);
+		});
+
+		it("should start a new import from the job when the user confirms", async () => {
+			const job = buildFailedJob();
+			const { wrapper, boardImportJobsStore } = setup(job);
+
+			wrapper.getComponent(SvsDialog).vm.$emit("confirm");
+			await nextTick();
+
+			expect(boardImportJobsStore.startNewImport).toHaveBeenCalledWith(job);
 		});
 
 		it("should remove the selected job when the user closes the dialog", async () => {
@@ -125,7 +147,10 @@ describe("@feature-board-import/BoardImportFailureDialog", () => {
 			boardImportJobsStore.failureDetailsJob = undefined;
 			await nextTick();
 
-			expect(wrapper.getComponent(SvsDialog).props()).toMatchObject({ modelValue: false, title: "Board title" });
+			expect(wrapper.getComponent(SvsDialog).props()).toMatchObject({
+				modelValue: false,
+				title: "import failed: Board title",
+			});
 		});
 	});
 });

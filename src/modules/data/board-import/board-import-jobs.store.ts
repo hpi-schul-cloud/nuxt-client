@@ -34,6 +34,8 @@ export const useBoardImportJobsStore = defineStore("boardImportJobsStore", () =>
 	const failureDetailsJob = ref<BoardImportJobResponse>();
 	const reportJob = ref<BoardImportJobResponse>();
 	const jobEnded = createEventHook<BoardImportJobResponse>();
+	// The failed job gives the source and the link to the form of the new import.
+	const newImportRequested = createEventHook<BoardImportJobResponse>();
 
 	let target: { type: BoardImportTargetType; id: string } | undefined;
 	// Only the response to the newest request can change the jobs. A change of the target or of the jobs also makes
@@ -172,6 +174,11 @@ export const useBoardImportJobsStore = defineStore("boardImportJobsStore", () =>
 		failureDetailsJob.value = undefined;
 	};
 
+	const startNewImport = (job: BoardImportJobResponse): void => {
+		failureDetailsJob.value = undefined;
+		newImportRequested.trigger(job);
+	};
+
 	const showReport = (job: BoardImportJobResponse): void => {
 		reportJob.value = job;
 	};
@@ -200,9 +207,11 @@ export const useBoardImportJobsStore = defineStore("boardImportJobsStore", () =>
 		hideJob,
 		showFailureDetails,
 		closeFailureDetails,
+		startNewImport,
 		showReport,
 		showReportOfBoard,
 		closeReport,
 		onJobEnded: jobEnded.on,
+		onNewImportRequested: newImportRequested.on,
 	};
 });
