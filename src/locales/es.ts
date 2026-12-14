@@ -958,30 +958,33 @@ export default {
 	"feature-board-import.dialog.fileTooLarge": "El archivo es demasiado grande. El tamaño máximo es {maxSize}.",
 	"feature-board-import.dialog.fileUnreadable": "No se pudo leer el archivo.",
 	"feature-board-import.dialog.goodToKnow.background":
-		"La importación continúa en segundo plano aunque cierres la ventana. Verás el tablero cuando vuelvas a cargar la página.",
+		"La importación continúa en segundo plano aunque cierres la ventana. Después, el tablero aparece sin volver a cargar la página.",
 	"feature-board-import.dialog.goodToKnow.draft": "El tablero se crea como borrador.",
 	"feature-board-import.dialog.goodToKnow.duration":
 		"La importación suele tardar hasta 3 minutos y, con mucha carga, hasta 15 minutos.",
 	"feature-board-import.dialog.goodToKnow.limits":
-		"No todo se puede transferir, por ejemplo los comentarios. Después de la importación, las notas de importación de esta ventana indican lo que falta.",
+		"No todo se puede transferir, por ejemplo los comentarios. Lo que falta aparece en el informe de importación.",
 	"feature-board-import.dialog.goodToKnow.original": "Tu original no cambia.",
 	"feature-board-import.dialog.goodToKnow.title": "Bueno saber",
-	"feature-board-import.dialog.help.edumaps.step1": "Abre tu tablero en Edumaps y cambia al modo de edición.",
-	"feature-board-import.dialog.help.edumaps.step2": "Abre el menú del tablero y selecciona «Exportieren» (exportar).",
-	"feature-board-import.dialog.help.edumaps.step3": "Exporta el tablero como archivo JSON y guarda el archivo.",
+	"feature-board-import.dialog.help.edumaps.step1": "Abre tu mapa en Edumaps en el modo de edición.",
+	"feature-board-import.dialog.help.edumaps.step2":
+		"Abre el menú de los tres puntos, arriba a la derecha, y selecciona «Exportar».",
+	"feature-board-import.dialog.help.edumaps.step3": "Selecciona el archivo de Edumaps (json) y guarda el archivo.",
 	"feature-board-import.dialog.help.edumaps.step4": "Suelta el archivo aquí o selecciónalo con «Seleccionar archivo».",
-	"feature-board-import.dialog.help.exportTitle": "Cómo exportar tu tablero en {source}",
-	"feature-board-import.dialog.help.padlet.step1": "Abre tu padlet.",
-	"feature-board-import.dialog.help.padlet.step2": "Selecciona «Compartir».",
+	"feature-board-import.dialog.help.exportTitle": "Cómo exportar tu tablero desde {source}",
+	"feature-board-import.dialog.help.padlet.step1": "Abre tu padlet y selecciona «Compartir» en la parte superior.",
+	"feature-board-import.dialog.help.padlet.step2": "Da a los visitantes como mínimo el permiso de lector.",
 	"feature-board-import.dialog.help.padlet.step3":
-		"Ajusta la visibilidad para que cualquier persona con el enlace pueda ver el padlet. No pongas una contraseña.",
+		"Desactiva la contraseña y el inicio de sesión obligatorio para los visitantes.",
 	"feature-board-import.dialog.help.padlet.step4": "Copia el enlace y pégalo aquí.",
 	"feature-board-import.dialog.help.shareTitle": "Cómo compartir un tablero en {source}",
-	"feature-board-import.dialog.help.taskcards.step1": "Abre tu tablero en TaskCards.",
-	"feature-board-import.dialog.help.taskcards.step2": "Selecciona «Teilen» (compartir).",
+	"feature-board-import.dialog.help.taskcards.step1":
+		"Abre tu tablero en TaskCards y selecciona los permisos (el icono con una llave) arriba a la derecha.",
+	"feature-board-import.dialog.help.taskcards.step2": "Crea un permiso nuevo con «+» y ponle un nombre.",
 	"feature-board-import.dialog.help.taskcards.step3":
-		"Permite el acceso de lectura mediante un enlace. No pongas una contraseña.",
-	"feature-board-import.dialog.help.taskcards.step4": "Copia el enlace y pégalo aquí.",
+		"Deja la contraseña vacía, selecciona «Leer» en los derechos y guarda.",
+	"feature-board-import.dialog.help.taskcards.step4":
+		"Copia el enlace del permiso con el icono de compartir y pégalo aquí.",
 	"feature-board-import.dialog.jobLimitReached":
 		"Ya hay demasiadas importaciones tuyas en curso. Espera a que termine una importación.",
 	"feature-board-import.dialog.link": "Enlace para compartir",
@@ -1001,7 +1004,7 @@ export default {
 		"Una referencia a otra tarjeta se ha importado como texto sin enlace.",
 	"feature-board-import.dialog.notes.connectionsLeftOut":
 		"Las flechas y las etiquetas entre las tarjetas no se han importado.",
-	"feature-board-import.dialog.notes.element.h5p": "Contenido interactivo (H5P)",
+	"feature-board-import.dialog.notes.element.h5p": "Elemento de aprendizaje interactivo (H5P)",
 	"feature-board-import.dialog.notes.element.location": "Ubicación",
 	"feature-board-import.dialog.notes.element.other": "Contenido ({kind})",
 	"feature-board-import.dialog.notes.elementLeftOut": "No se ha importado: {element}.",
@@ -1010,7 +1013,8 @@ export default {
 		"Archivo no importado. En su lugar, la tarjeta contiene un enlace al archivo en la fuente. El enlace puede caducar, guarde el archivo a tiempo.",
 	"feature-board-import.dialog.notes.freeArrangementLeftOut":
 		"La disposición libre de las tarjetas no se ha importado.",
-	"feature-board-import.dialog.notes.h5pKeptAsFile": "Contenido interactivo (H5P) importado solo como archivo.",
+	"feature-board-import.dialog.notes.h5pKeptAsFile":
+		"Elemento de aprendizaje interactivo (H5P) importado solo como archivo.",
 	"feature-board-import.dialog.notes.hiddenContentVisible":
 		"El contenido oculto de la fuente es visible para todos en el tablero, por ejemplo soluciones o texto desplegable. Revísalo antes de publicar el tablero.",
 	"feature-board-import.dialog.notes.mapViewLeftOut":
@@ -1062,8 +1066,6 @@ export default {
 	"feature-board-import.report.filter.all": "Todos ({count})",
 	"feature-board-import.report.filter.label": "Filtrar la lista",
 	"feature-board-import.report.filter.missing": "Falta ({count})",
-	"feature-board-import.report.footer":
-		"El informe contiene títulos de secciones y tarjetas. Por eso solo lo ve la persona que hizo la importación.",
 	"feature-board-import.report.general.title": "Para todo el tablero",
 	"feature-board-import.report.meta": "Importado desde {source} el {date} a las {time}.",
 	"feature-board-import.report.noRows": "No hay tarjetas con diferencias. Se importaron las {count} tarjetas.",
@@ -1071,7 +1073,7 @@ export default {
 	"feature-board-import.report.openBoard": "Abrir tablero",
 	"feature-board-import.report.openOriginal": "Ver el original en {source}",
 	"feature-board-import.report.result.adjusted": "Adaptado",
-	"feature-board-import.report.result.complete": "Todo está",
+	"feature-board-import.report.result.complete": "Completo",
 	"feature-board-import.report.result.missing": "Falta",
 	"feature-board-import.report.show": "Mostrar informe de importación",
 	"feature-board-import.report.showResult": "Ver resultado",
