@@ -11,6 +11,7 @@ export type AlertStatus = "success" | "error" | "warning" | "info";
  * status: The type of alert, which can be "success", "error", "warning", or "info".
  * autoClose: Optional boolean indicating whether the alert should automatically close after a duration. Default is true.
  * duration: Optional number specifying how long (in milliseconds) the alert should be displayed before auto-closing. Default is 5000ms.
+ * onRemoved: Optional callback that runs when the alert is gone, whatever removed it.
  */
 export interface AlertPayload {
 	text: string;
@@ -26,6 +27,7 @@ export interface AlertPayload {
 		text: string;
 		handler: () => void | Promise<void>;
 	};
+	onRemoved?: () => void;
 }
 
 export interface Alert extends AlertPayload {
@@ -42,7 +44,8 @@ export const useNotificationStore = defineStore("notifyStore", () => {
 		const index = notifierItems.value.findIndex((alert) => alert.id === id);
 		// the alert may already be gone (e.g. closed manually before its timeout fires)
 		if (index === -1) return;
-		notifierItems.value.splice(index, 1);
+		const [removed] = notifierItems.value.splice(index, 1);
+		removed.onRemoved?.();
 	};
 
 	/**
@@ -70,7 +73,8 @@ export const useNotificationStore = defineStore("notifyStore", () => {
 	};
 
 	const clearAll = () => {
-		notifierItems.value.length = 0;
+		const removed = notifierItems.value.splice(0);
+		removed.forEach((alert) => alert.onRemoved?.());
 	};
 
 	return {

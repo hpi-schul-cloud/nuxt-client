@@ -3,7 +3,7 @@ import { ContentItemTypeEnum } from "@/types/enum/content-item-type.enum";
 import * as confirmDialogUtils from "@/utils/confirmation-dialog.utils";
 import { boardImportJobResponseFactory, createTestEnvStore, mockedPiniaStoreTyping } from "@@/tests/test-utils";
 import { createTestingI18n, createTestingVuetify } from "@@/tests/test-utils/setup";
-import { BoardImportJobStatus } from "@api-board-import";
+import { BoardImportJobStatus, BoardImportNoteType } from "@api-board-import";
 import {
 	BoardElementResponseType,
 	BoardLayout,
@@ -827,6 +827,29 @@ describe("CourseRoomDashboard.vue", () => {
 			const { wrapper } = setup();
 
 			expect(wrapper.findComponent({ name: "RoomBoardCard" }).props("hasImportReport")).toBe(false);
+		});
+
+		it("should tell the board card that the import is incomplete when the finished import has missing content", () => {
+			const job = boardImportJobResponseFactory.build({
+				status: BoardImportJobStatus.FINISHED,
+				boardId: importingBoardId,
+				notes: [{ type: BoardImportNoteType.ELEMENT_LEFT_OUT }],
+			});
+			mockedPiniaStoreTyping(useBoardImportJobsStore).jobs = [job];
+			const { wrapper } = setup();
+
+			expect(wrapper.findComponent({ name: "RoomBoardCard" }).props("isImportIncomplete")).toBe(true);
+		});
+
+		it("should tell the board card that the import is not incomplete when the finished import has no missing content", () => {
+			const job = boardImportJobResponseFactory.build({
+				status: BoardImportJobStatus.FINISHED,
+				boardId: importingBoardId,
+			});
+			mockedPiniaStoreTyping(useBoardImportJobsStore).jobs = [job];
+			const { wrapper } = setup();
+
+			expect(wrapper.findComponent({ name: "RoomBoardCard" }).props("isImportIncomplete")).toBe(false);
 		});
 
 		it("should show the report of the finished import of the board", () => {

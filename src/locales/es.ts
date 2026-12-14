@@ -1049,6 +1049,7 @@ export default {
 	"feature-board-import.job.detailsLabel": "Detalles de la importación fallida: {title}",
 	"feature-board-import.job.hide": "Ocultar",
 	"feature-board-import.job.hideFailed": "No se ha podido ocultar el mensaje.",
+	"feature-board-import.job.incomplete": "Importación incompleta",
 	"feature-board-import.job.menuLabel": "Menú de la importación: {title}",
 	"feature-board-import.job.progressLabel": "Progreso de la importación: {title}",
 	"feature-board-import.job.startNew": "Iniciar nueva importación",
@@ -1059,6 +1060,12 @@ export default {
 	"feature-board-import.job.titleFallback": "Importación desde {source}",
 	"feature-board-import.notification.failed": "Importación fallida: {title}",
 	"feature-board-import.notification.finished": "Importación finalizada: {title}",
+	"feature-board-import.notification.finishedWithMissingContent":
+		"Importación finalizada: {title}. Falta parte del contenido.",
+	"feature-board-import.notification.summary.failed": "1 importación fallida | {n} importaciones fallidas",
+	"feature-board-import.notification.summary.finished": "1 importación finalizada | {n} importaciones finalizadas",
+	"feature-board-import.notification.summary.missingContent":
+		"Falta contenido en 1 tablero. | Falta contenido en {n} tableros.",
 	"feature-board-import.report.availableUntil": "El informe está disponible hasta el {date}.",
 	"feature-board-import.report.check.item": "{card}: {message}",
 	"feature-board-import.report.check.title": "Por favor, revisa",
@@ -1076,7 +1083,6 @@ export default {
 	"feature-board-import.report.result.complete": "Completo",
 	"feature-board-import.report.result.missing": "Falta",
 	"feature-board-import.report.show": "Mostrar informe de importación",
-	"feature-board-import.report.showResult": "Ver resultado",
 	"feature-board-import.report.summary.adjusted.text": "No falta nada.",
 	"feature-board-import.report.summary.adjusted.title": "Algunos contenidos se ven diferentes.",
 	"feature-board-import.report.summary.complete.text": "No hay nada que revisar.",

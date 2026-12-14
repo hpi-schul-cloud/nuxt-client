@@ -1,3 +1,4 @@
+import { hasBoardImportJobMissingCardContent } from "./board-import-note";
 import { $axios } from "@/utils/api";
 import {
 	BoardImportApiFactory,
@@ -53,12 +54,26 @@ export const useBoardImportJobsStore = defineStore("boardImportJobsStore", () =>
 			previousIds
 		)
 	);
+	// Only the newest finished job of a board counts: showReportOfBoard opens this job.
+	const getFinishedBoardIds = (isIncluded: (job: BoardImportJobResponse) => boolean = () => true): string[] => {
+		const checkedBoardIds = new Set<string>();
+
+		return jobs.value.flatMap((job) => {
+			if (job.status !== BoardImportJobStatus.FINISHED || !job.boardId || checkedBoardIds.has(job.boardId)) {
+				return [];
+			}
+			checkedBoardIds.add(job.boardId);
+			const boardIds = isIncluded(job) ? [job.boardId] : [];
+
+			return boardIds;
+		});
+	};
 	// A finished job is the report of its board.
-	const reportBoardIds = computed<string[]>((previousIds) =>
-		keepUnchangedIds(
-			jobs.value.flatMap((job) => (job.status === BoardImportJobStatus.FINISHED && job.boardId ? [job.boardId] : [])),
-			previousIds
-		)
+	const reportBoardIds = computed<string[]>((previousIds) => keepUnchangedIds(getFinishedBoardIds(), previousIds));
+	// The board of the job is incomplete when content of a card is missing. This describes the import, so it stays
+	// when the user changes the board.
+	const incompleteBoardIds = computed<string[]>((previousIds) =>
+		keepUnchangedIds(getFinishedBoardIds(hasBoardImportJobMissingCardContent), previousIds)
 	);
 
 	const setJobs = (fetchedJobs: BoardImportJobResponse[]): void => {
@@ -201,6 +216,7 @@ export const useBoardImportJobsStore = defineStore("boardImportJobsStore", () =>
 		failureDetailsJob,
 		reportJob,
 		reportBoardIds,
+		incompleteBoardIds,
 		watchTarget,
 		unwatchTarget,
 		addJob,
