@@ -19,6 +19,7 @@ api/courses-api.ts
 api/dashboard-api.ts
 api/deletion-request-api.ts
 api/group-api.ts
+api/help-api.ts
 api/helpdesk-api.ts
 api/lesson-api.ts
 api/me-api.ts
@@ -212,6 +213,8 @@ models/h5p-content-body.ts
 models/h5p-element-content-body.ts
 models/h5p-element-content.ts
 models/h5p-element-response.ts
+models/help-document-list-response.ts
+models/help-document-section-response.ts
 models/helpdesk-problem-create-params.ts
 models/helpdesk-wish-create-params.ts
 models/import-user-list-response.ts
