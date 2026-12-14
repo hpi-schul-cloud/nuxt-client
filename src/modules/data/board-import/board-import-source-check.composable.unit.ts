@@ -49,7 +49,7 @@ describe("useBoardImportSourceCheck", () => {
 
 			expect(boardImportApi.boardImportSourceCheckControllerCheckSource).toHaveBeenCalledWith(
 				{ link },
-				{ timeout: 30000 }
+				{ timeout: 30000, signal: expect.any(AbortSignal) }
 			);
 		});
 
@@ -176,6 +176,51 @@ describe("useBoardImportSourceCheck", () => {
 		});
 	});
 
+	describe("when the result of a running check is not necessary any longer", () => {
+		const setupRunningCheck = () => {
+			boardImportApi.boardImportSourceCheckControllerCheckSource.mockReturnValue(
+				Promise.withResolvers<AxiosResponse<BoardImportSourceCheckResponse>>().promise
+			);
+			const { checkLink, reset, wrapper } = setup();
+			checkLink(link);
+			const getSignal = (call: number) =>
+				boardImportApi.boardImportSourceCheckControllerCheckSource.mock.calls[call][1]?.signal;
+
+			return { checkLink, reset, wrapper, getSignal };
+		};
+
+		it("should not abort the request of the running check", () => {
+			const { getSignal } = setupRunningCheck();
+
+			expect(getSignal(0)?.aborted).toBe(false);
+		});
+
+		it("should abort the request on a new call, but not the new request", () => {
+			const { checkLink, getSignal } = setupRunningCheck();
+
+			checkLink("https://example.com/other");
+
+			expect(getSignal(0)?.aborted).toBe(true);
+			expect(getSignal(1)?.aborted).toBe(false);
+		});
+
+		it("should abort the request on reset", () => {
+			const { reset, getSignal } = setupRunningCheck();
+
+			reset();
+
+			expect(getSignal(0)?.aborted).toBe(true);
+		});
+
+		it("should abort the request on unmount", () => {
+			const { wrapper, getSignal } = setupRunningCheck();
+
+			wrapper.unmount();
+
+			expect(getSignal(0)?.aborted).toBe(true);
+		});
+	});
+
 	describe("checkFile", () => {
 		it("should send the source type and the content", async () => {
 			boardImportApi.boardImportSourceCheckControllerCheckSource.mockResolvedValue(
@@ -187,7 +232,7 @@ describe("useBoardImportSourceCheck", () => {
 
 			expect(boardImportApi.boardImportSourceCheckControllerCheckSource).toHaveBeenCalledWith(
 				{ sourceType: "edumaps", content: "content" },
-				{ timeout: 30000 }
+				{ timeout: 30000, signal: expect.any(AbortSignal) }
 			);
 		});
 	});
