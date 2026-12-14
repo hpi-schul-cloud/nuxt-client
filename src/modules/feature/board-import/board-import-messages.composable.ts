@@ -6,6 +6,7 @@ import {
 	BoardImportJobResponse,
 	BoardImportNoteResponse,
 	BoardImportNoteType,
+	BoardImportSourceCheckStatus,
 } from "@api-board-import";
 import { useI18n } from "vue-i18n";
 
@@ -13,6 +14,13 @@ import { useI18n } from "vue-i18n";
 export const MAX_FILE_SIZE_BYTES = 2 * 1024 * 1024;
 
 const FILE_TOO_LARGE_ERROR_TYPE = "BOARD_IMPORT_FILE_TOO_LARGE";
+
+// Only the statuses that block the start have a text. All of them are about the link.
+const checkStatusKeys: Partial<Record<BoardImportSourceCheckStatus, string>> = {
+	[BoardImportSourceCheckStatus.LINK_NOT_A_BOARD]: "feature-board-import.dialog.check.linkNotABoard",
+	[BoardImportSourceCheckStatus.BOARD_NOT_SHARED]: "feature-board-import.dialog.check.boardNotShared",
+	[BoardImportSourceCheckStatus.BOARD_TYPE_NOT_SUPPORTED]: "feature-board-import.dialog.check.boardTypeNotSupported",
+};
 
 const errorTypeKeys: Record<string, string> = {
 	BOARD_IMPORT_EDUMAPS_FILE_NOT_JSON: "feature-board-import.dialog.fileRejected.notJson",
@@ -41,6 +49,7 @@ const errorTypeFields: Record<string, BoardImportErrorField> = {
 // Other reasons are internal and get the general text with the reason code.
 const failureReasonKeys: Partial<Record<BoardImportJobFailureReason, string>> = {
 	[BoardImportJobFailureReason.SOURCE_NOT_READABLE]: "feature-board-import.dialog.failure.sourceNotReadable",
+	[BoardImportJobFailureReason.SOURCE_LINK_NOT_A_BOARD]: "feature-board-import.dialog.failure.sourceLinkNotABoard",
 	[BoardImportJobFailureReason.SOURCE_BOARD_TYPE_NOT_SUPPORTED]:
 		"feature-board-import.dialog.failure.sourceBoardTypeNotSupported",
 	[BoardImportJobFailureReason.SOURCE_RESPONSE_TOO_LARGE]: "feature-board-import.dialog.failure.sourceTooLarge",
@@ -127,6 +136,15 @@ export const useBoardImportMessages = () => {
 	const getErrorField = (errorType?: string): BoardImportErrorField | undefined =>
 		errorType ? errorTypeFields[errorType] : undefined;
 
+	const getCheckStatusError = (
+		status: BoardImportSourceCheckStatus,
+		sourceLabel: string
+	): { field: "link"; message: string } | undefined => {
+		const key = checkStatusKeys[status];
+
+		return key ? { field: "link", message: t(key, { source: sourceLabel }) } : undefined;
+	};
+
 	const getElementName = (note: BoardImportNoteResponse): string => {
 		if (isH5pFile(note)) return t("feature-board-import.dialog.notes.element.h5p");
 		const key = note.elementType ? elementKeys[note.elementType] : undefined;
@@ -170,6 +188,7 @@ export const useBoardImportMessages = () => {
 		getNoteMessage,
 		getErrorMessage,
 		getErrorField,
+		getCheckStatusError,
 		getFileTooLargeMessage,
 		getJobTitle,
 		getSourceLabel,

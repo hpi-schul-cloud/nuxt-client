@@ -914,6 +914,15 @@ export default {
 	"feature-autoLogout.warning.remainingTime": "менше однієї хвилини | одна хвилина | {remainingTime} хвилини (хвилин)",
 	"feature-autoLogout.warning":
 		"Увага! Ви автоматично вийдете з системи через {0}. Тепер продовжте час сеансу до двох годин.",
+	"feature-board-import.dialog.check.boardNotShared":
+		"Дошка недоступна за цим посиланням. Перевірте налаштування доступу в {source}.",
+	"feature-board-import.dialog.check.boardTypeNotSupported": "Цей тип дошки неможливо імпортувати.",
+	"feature-board-import.dialog.check.cards": "Карток: {count}",
+	"feature-board-import.dialog.check.checking": "Перевірка …",
+	"feature-board-import.dialog.check.linkNotABoard": "Це посилання не веде до дошки в {source}.",
+	"feature-board-import.dialog.check.notChecked":
+		"Наразі не вдалося перевірити дошку. Ви все одно можете розпочати імпорт.",
+	"feature-board-import.dialog.check.sections": "Розділів: {count}",
 	"feature-board-import.dialog.closeHint":
 		"Ви можете закрити це вікно. Імпорт триває у фоновому режимі. Перебіг видно на плитці на цій сторінці.",
 	"feature-board-import.dialog.edumapsLinkNotice":
@@ -926,6 +935,7 @@ export default {
 	"feature-board-import.dialog.failure.sourceBoardTypeNotSupported":
 		"Імпорт не вдався: Цей тип дошки не підтримується.",
 	"feature-board-import.dialog.failure.sourceFileNotReadable": "Імпорт не вдався: Не вдалося завантажити файл дошки.",
+	"feature-board-import.dialog.failure.sourceLinkNotABoard": "Імпорт не вдався: Посилання не веде до дошки.",
 	"feature-board-import.dialog.failure.sourceNotReadable": "Імпорт не вдався: Не вдалося прочитати дошку.",
 	"feature-board-import.dialog.failure.sourceTooLarge": "Імпорт не вдався: Дошка занадто велика.",
 	"feature-board-import.dialog.failure.unknown": "Імпорт не вдався.",
@@ -970,8 +980,6 @@ export default {
 	"feature-board-import.dialog.jobLimitReached":
 		"Уже виконується забагато ваших імпортів. Зачекайте, доки один імпорт завершиться.",
 	"feature-board-import.dialog.link": "Посилання для спільного доступу",
-	"feature-board-import.dialog.linkOfOtherSource":
-		"Це посилання належить до {source}. Виберіть {source} як джерело або вставте інше посилання.",
 	"feature-board-import.dialog.linkRejected.invalid":
 		"Посилання недійсне. Використайте https-посилання для спільного доступу до дошки.",
 	"feature-board-import.dialog.linkRejected.sourceDisabled": "Імпорт із цього джерела зараз вимкнено.",
@@ -1027,6 +1035,7 @@ export default {
 	"feature-board-import.job.detailsLabel": "Докладніше про невдалий імпорт: {title}",
 	"feature-board-import.job.hide": "Приховати",
 	"feature-board-import.job.hideFailed": "Не вдалося приховати повідомлення.",
+	"feature-board-import.job.incomplete": "Імпортовано неповністю",
 	"feature-board-import.job.menuLabel": "Меню імпорту: {title}",
 	"feature-board-import.job.progressLabel": "Перебіг імпорту: {title}",
 	"feature-board-import.job.startNew": "Почати новий імпорт",
@@ -1037,6 +1046,10 @@ export default {
 	"feature-board-import.job.titleFallback": "Імпорт із {source}",
 	"feature-board-import.notification.failed": "Не вдалося імпортувати: {title}",
 	"feature-board-import.notification.finished": "Імпорт завершено: {title}",
+	"feature-board-import.notification.finishedWithMissingContent": "Імпорт завершено: {title}. Деякий вміст відсутній.",
+	"feature-board-import.notification.summary.failed": "Не вдалося імпортувати: {n}",
+	"feature-board-import.notification.summary.finished": "Завершено імпортів: {n}",
+	"feature-board-import.notification.summary.missingContent": "Дошок, у яких відсутній вміст: {n}.",
 	"feature-board-import.report.availableUntil": "Звіт доступний до {date}.",
 	"feature-board-import.report.check.item": "{card}: {message}",
 	"feature-board-import.report.check.title": "Будь ласка, перевір",
@@ -1054,7 +1067,6 @@ export default {
 	"feature-board-import.report.result.complete": "Повністю",
 	"feature-board-import.report.result.missing": "Відсутнє",
 	"feature-board-import.report.show": "Показати звіт про імпорт",
-	"feature-board-import.report.showResult": "Переглянути результат",
 	"feature-board-import.report.summary.adjusted.text": "Нічого не бракує.",
 	"feature-board-import.report.summary.adjusted.title": "Деякий вміст виглядає інакше.",
 	"feature-board-import.report.summary.complete.text": "Перевіряти нічого не потрібно.",

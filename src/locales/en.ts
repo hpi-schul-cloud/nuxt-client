@@ -898,6 +898,15 @@ export default {
 	"feature-autoLogout.warning.remainingTime": "less than one minute | one minute | {remainingTime} minutes",
 	"feature-autoLogout.warning":
 		"Attention: You will be logged out automatically in {0}. Now extend your session to two hours.",
+	"feature-board-import.dialog.check.boardNotShared":
+		"The board cannot be reached with this link. Check the sharing settings in {source}.",
+	"feature-board-import.dialog.check.boardTypeNotSupported": "This type of board cannot be imported.",
+	"feature-board-import.dialog.check.cards": "no cards | 1 card | {count} cards",
+	"feature-board-import.dialog.check.checking": "Checking...",
+	"feature-board-import.dialog.check.linkNotABoard": "This link does not lead to a board in {source}.",
+	"feature-board-import.dialog.check.notChecked":
+		"The board could not be checked at the moment. You can start the import anyway.",
+	"feature-board-import.dialog.check.sections": "no sections | 1 section | {count} sections",
 	"feature-board-import.dialog.closeHint":
 		"You can close this window. The import continues in the background. You can see the progress on the tile on this page.",
 	"feature-board-import.dialog.edumapsLinkNotice":
@@ -911,6 +920,7 @@ export default {
 		"The import failed: This type of board is not supported.",
 	"feature-board-import.dialog.failure.sourceFileNotReadable":
 		"The import failed: A file of the board could not be loaded.",
+	"feature-board-import.dialog.failure.sourceLinkNotABoard": "The import failed: The link does not lead to a board.",
 	"feature-board-import.dialog.failure.sourceNotReadable": "The import failed: The board could not be read.",
 	"feature-board-import.dialog.failure.sourceTooLarge": "The import failed: The board is too large.",
 	"feature-board-import.dialog.failure.unknown": "The import failed.",
@@ -955,8 +965,6 @@ export default {
 	"feature-board-import.dialog.jobLimitReached":
 		"Too many of your imports are running. Please wait until one import has ended.",
 	"feature-board-import.dialog.link": "Share link",
-	"feature-board-import.dialog.linkOfOtherSource":
-		"This link belongs to {source}. Select {source} as the source or paste a different link.",
 	"feature-board-import.dialog.linkRejected.invalid": "The link is not valid. Use the https share link of the board.",
 	"feature-board-import.dialog.linkRejected.sourceDisabled":
 		"The import from this source is switched off at the moment.",
@@ -1013,6 +1021,7 @@ export default {
 	"feature-board-import.job.detailsLabel": "Details of the failed import: {title}",
 	"feature-board-import.job.hide": "Hide",
 	"feature-board-import.job.hideFailed": "The message could not be hidden.",
+	"feature-board-import.job.incomplete": "Incompletely imported",
 	"feature-board-import.job.menuLabel": "Menu for the import: {title}",
 	"feature-board-import.job.progressLabel": "Progress of the import: {title}",
 	"feature-board-import.job.startNew": "Start new import",
@@ -1023,6 +1032,11 @@ export default {
 	"feature-board-import.job.titleFallback": "Import from {source}",
 	"feature-board-import.notification.failed": "Import failed: {title}",
 	"feature-board-import.notification.finished": "Import complete: {title}",
+	"feature-board-import.notification.finishedWithMissingContent": "Import complete: {title}. Some content is missing.",
+	"feature-board-import.notification.summary.failed": "1 import failed | {n} imports failed",
+	"feature-board-import.notification.summary.finished": "1 import complete | {n} imports complete",
+	"feature-board-import.notification.summary.missingContent":
+		"Content is missing in 1 board. | Content is missing in {n} boards.",
 	"feature-board-import.report.availableUntil": "The report is available until {date}.",
 	"feature-board-import.report.check.item": "{card}: {message}",
 	"feature-board-import.report.check.title": "Please check",
@@ -1040,7 +1054,6 @@ export default {
 	"feature-board-import.report.result.complete": "Complete",
 	"feature-board-import.report.result.missing": "Missing",
 	"feature-board-import.report.show": "Show import report",
-	"feature-board-import.report.showResult": "View result",
 	"feature-board-import.report.summary.adjusted.text": "Nothing is missing.",
 	"feature-board-import.report.summary.adjusted.title": "Some content looks different.",
 	"feature-board-import.report.summary.complete.text": "There is nothing to check.",

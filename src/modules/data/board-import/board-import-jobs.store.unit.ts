@@ -2,7 +2,12 @@ import { useBoardImportJobsStore } from "./board-import-jobs.store";
 import { initializeAxios } from "@/utils/api";
 import { boardImportJobResponseFactory, mockApi, mockApiResponse, mockAxiosInstance } from "@@/tests/test-utils";
 import * as boardImportApiModule from "@api-board-import";
-import { BoardImportJobResponse, BoardImportJobStatus, BoardImportTargetType } from "@api-board-import";
+import {
+	BoardImportJobResponse,
+	BoardImportJobStatus,
+	BoardImportNoteType,
+	BoardImportTargetType,
+} from "@api-board-import";
 import { createPinia, setActivePinia } from "pinia";
 import { Mocked } from "vitest";
 
@@ -413,6 +418,48 @@ describe("useBoardImportJobsStore", () => {
 			const { store } = await setupWatchedTarget([finishedJob, failedJob]);
 
 			expect(store.reportBoardIds).toEqual(["board"]);
+		});
+	});
+
+	describe("incompleteBoardIds", () => {
+		it("should give the boards of the finished jobs with missing content of a card", async () => {
+			const incompleteJob = boardImportJobResponseFactory.build({
+				status: BoardImportJobStatus.FINISHED,
+				boardId: "incomplete",
+				notes: [{ type: BoardImportNoteType.ELEMENT_LEFT_OUT }],
+			});
+			const adjustedJob = boardImportJobResponseFactory.build({
+				status: BoardImportJobStatus.FINISHED,
+				boardId: "adjusted",
+				notes: [
+					{ type: BoardImportNoteType.TEXT_FORMATTING_LOST },
+					{ type: BoardImportNoteType.BOARD_DESCRIPTION_LEFT_OUT },
+				],
+			});
+			const failedJob = boardImportJobResponseFactory.build({
+				status: BoardImportJobStatus.FAILED,
+				boardId: "failed",
+				notes: [{ type: BoardImportNoteType.ELEMENT_LEFT_OUT }],
+			});
+			const { store } = await setupWatchedTarget([incompleteJob, adjustedJob, failedJob]);
+
+			expect(store.incompleteBoardIds).toEqual(["incomplete"]);
+		});
+
+		it("should use only the newest finished job of a board", async () => {
+			const newestJob = boardImportJobResponseFactory.build({
+				status: BoardImportJobStatus.FINISHED,
+				boardId: "board",
+				notes: [],
+			});
+			const olderJob = boardImportJobResponseFactory.build({
+				status: BoardImportJobStatus.FINISHED,
+				boardId: "board",
+				notes: [{ type: BoardImportNoteType.ELEMENT_LEFT_OUT }],
+			});
+			const { store } = await setupWatchedTarget([newestJob, olderJob]);
+
+			expect(store.incompleteBoardIds).toEqual([]);
 		});
 	});
 
