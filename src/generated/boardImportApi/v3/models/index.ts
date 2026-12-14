@@ -9,6 +9,6 @@ export * from './board-import-progress-response';
 export * from './board-import-source-check-board-response';
 export * from './board-import-source-check-response';
 export * from './board-import-source-check-status';
+export * from './board-import-source-input-body-params';
 export * from './board-import-target-type';
-export * from './check-board-import-source-body-params';
 export * from './create-board-import-job-body-params';

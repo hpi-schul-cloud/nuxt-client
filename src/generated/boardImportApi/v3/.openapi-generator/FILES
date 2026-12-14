@@ -18,7 +18,7 @@ models/board-import-progress-response.ts
 models/board-import-source-check-board-response.ts
 models/board-import-source-check-response.ts
 models/board-import-source-check-status.ts
+models/board-import-source-input-body-params.ts
 models/board-import-target-type.ts
-models/check-board-import-source-body-params.ts
 models/create-board-import-job-body-params.ts
 models/index.ts

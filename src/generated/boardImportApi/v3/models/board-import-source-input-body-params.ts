@@ -14,7 +14,7 @@
 
 
 
-export interface CheckBoardImportSourceBodyParams {
+export interface BoardImportSourceInputBodyParams {
     /**
      * The share link of the board. Only https links are valid. Give the link, or sourceType and content.
      */
