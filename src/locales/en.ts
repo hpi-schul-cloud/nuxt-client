@@ -938,6 +938,7 @@ export default {
 	"feature-board-import.dialog.fileUnreadable": "The file could not be read.",
 	"feature-board-import.dialog.goodToKnow.background":
 		"The import continues in the background when you close the window. You then see the board when you reload the page.",
+	"feature-board-import.dialog.goodToKnow.draft": "The board is created as a draft.",
 	"feature-board-import.dialog.goodToKnow.duration":
 		"The import usually takes up to 3 minutes, and up to 15 minutes when the load is high.",
 	"feature-board-import.dialog.goodToKnow.limits":
@@ -1012,6 +1013,7 @@ export default {
 	"feature-board-import.failureDialog.incompleteBoard":
 		"Content that the import already transferred stays as an incomplete board. You see this board when you hide the message. Then you can delete it.",
 	"feature-board-import.failureDialog.original": "Your original is unchanged.",
+	"feature-board-import.failureDialog.title": "Import failed: {title}",
 	"feature-board-import.job.cardCount": "{imported} of {total} cards",
 	"feature-board-import.job.details": "Details",
 	"feature-board-import.job.detailsLabel": "Details of the failed import: {title}",
@@ -1019,6 +1021,8 @@ export default {
 	"feature-board-import.job.hideFailed": "The message could not be hidden.",
 	"feature-board-import.job.menuLabel": "Menu for the import: {title}",
 	"feature-board-import.job.progressLabel": "Progress of the import: {title}",
+	"feature-board-import.job.startNew": "Start new import",
+	"feature-board-import.job.startNewLabel": "Start a new import for: {title}",
 	"feature-board-import.job.status.failed": "Import failed",
 	"feature-board-import.job.status.running": "Importing",
 	"feature-board-import.job.status.waiting": "Waiting to start",

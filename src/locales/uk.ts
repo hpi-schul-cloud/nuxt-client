@@ -953,6 +953,7 @@ export default {
 	"feature-board-import.dialog.fileUnreadable": "Не вдалося прочитати файл.",
 	"feature-board-import.dialog.goodToKnow.background":
 		"Імпорт продовжується у фоновому режимі, навіть якщо ви закриєте вікно. Дошку буде видно після перезавантаження сторінки.",
+	"feature-board-import.dialog.goodToKnow.draft": "Дошка створюється як чернетка.",
 	"feature-board-import.dialog.goodToKnow.duration":
 		"Імпорт зазвичай триває до 3 хвилин, а за високого навантаження — до 15 хвилин.",
 	"feature-board-import.dialog.goodToKnow.limits":
@@ -1027,6 +1028,7 @@ export default {
 	"feature-board-import.failureDialog.incompleteBoard":
 		"Вміст, який імпорт уже переніс, залишається як неповна дошка. Ви побачите цю дошку, коли приховаєте повідомлення. Тоді її можна видалити.",
 	"feature-board-import.failureDialog.original": "Ваш оригінал не змінено.",
+	"feature-board-import.failureDialog.title": "Не вдалося імпортувати: {title}",
 	"feature-board-import.job.cardCount": "{imported} з {total} карток",
 	"feature-board-import.job.details": "Докладніше",
 	"feature-board-import.job.detailsLabel": "Докладніше про невдалий імпорт: {title}",
@@ -1034,6 +1036,8 @@ export default {
 	"feature-board-import.job.hideFailed": "Не вдалося приховати повідомлення.",
 	"feature-board-import.job.menuLabel": "Меню імпорту: {title}",
 	"feature-board-import.job.progressLabel": "Перебіг імпорту: {title}",
+	"feature-board-import.job.startNew": "Почати новий імпорт",
+	"feature-board-import.job.startNewLabel": "Почати новий імпорт для: {title}",
 	"feature-board-import.job.status.failed": "Імпорт не вдався",
 	"feature-board-import.job.status.running": "Імпортується",
 	"feature-board-import.job.status.waiting": "Очікує на запуск",

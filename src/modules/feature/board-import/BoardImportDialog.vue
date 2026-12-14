@@ -197,7 +197,7 @@ const HELP_STEP_COUNT = 4;
 const LINK_CHECK_DEBOUNCE_MS = 500;
 const VALIDATION_ERROR_TYPE = "API_VALIDATION_ERROR";
 const LINK_INVALID_ERROR_TYPE = "BOARD_IMPORT_LINK_INVALID";
-const GOOD_TO_KNOW_KEYS = ["duration", "original", "limits", "background"].map(
+const GOOD_TO_KNOW_KEYS = ["duration", "original", "draft", "limits", "background"].map(
 	(name) => `feature-board-import.dialog.goodToKnow.${name}`
 );
 
@@ -605,6 +605,16 @@ const resetForm = (): void => {
 
 watch(isOpen, (open) => {
 	if (!open) resetForm();
+});
+
+// A file source gets only the source, because the job does not keep the file.
+boardImportJobsStore.onNewImportRequested((failedJob) => {
+	resetForm();
+	const failedSource = Object.values(BoardImportSource).find((value) => value === failedJob.sourceType);
+	if (failedSource && isSourceEnabled(failedSource)) source.value = failedSource;
+	// The link of a source that is off stays, so that the form says why the import cannot start.
+	link.value = failedJob.sourceLink ?? "";
+	isOpen.value = true;
 });
 </script>
 
