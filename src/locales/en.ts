@@ -1033,6 +1033,10 @@ export default {
 	"feature-board-import.notification.failed": "Import failed: {title}",
 	"feature-board-import.notification.finished": "Import complete: {title}",
 	"feature-board-import.notification.finishedWithMissingContent": "Import complete: {title}. Some content is missing.",
+	"feature-board-import.notification.summary.failed": "1 import failed | {n} imports failed",
+	"feature-board-import.notification.summary.finished": "1 import complete | {n} imports complete",
+	"feature-board-import.notification.summary.missingContent":
+		"Content is missing in 1 board. | Content is missing in {n} boards.",
 	"feature-board-import.report.availableUntil": "The report is available until {date}.",
 	"feature-board-import.report.check.item": "{card}: {message}",
 	"feature-board-import.report.check.title": "Please check",
