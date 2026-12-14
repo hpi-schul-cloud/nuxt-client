@@ -540,13 +540,14 @@ describe("@feature-board-import/BoardImportDialog", () => {
 			).toBeUndefined();
 		});
 
-		it("should enable the start button when the limit of checks is reached", async () => {
+		it("should treat an error type without a visible text as not checked", async () => {
 			const { wrapper, enterLink, checkErrorType } = setup();
 			await enterLink("https://example.com/board");
 
-			checkErrorType.value = "BOARD_IMPORT_SOURCE_CHECK_LIMIT_REACHED";
+			checkErrorType.value = "FORBIDDEN";
 			await flushPromises();
 
+			expect(getElement("board-import-preview-not-checked")).not.toBeNull();
 			expect(
 				wrapper.findComponent("[data-testid='board-import-dialog-confirm']").attributes("disabled")
 			).toBeUndefined();
@@ -589,6 +590,56 @@ describe("@feature-board-import/BoardImportDialog", () => {
 
 			expect(sourceCheck.checkLink).toHaveBeenCalledTimes(2);
 			expect(wrapper.findComponent("[data-testid='board-import-dialog-confirm']").attributes("disabled")).toBeDefined();
+		});
+	});
+
+	describe("when the user changes the source right after typing a link", () => {
+		it("should send one check only", async () => {
+			const { wrapper, sourceCheck, selectSource } = setup();
+
+			await wrapper.findComponent(VTextField).setValue("https://example.com/board");
+			await selectSource(BoardImportSource.PADLET);
+			vi.advanceTimersByTime(LINK_CHECK_DEBOUNCE_MS);
+			await flushPromises();
+
+			expect(sourceCheck.checkLink).toHaveBeenCalledTimes(1);
+		});
+	});
+
+	describe("when a file is kept and the link answer requires a file", () => {
+		it("should check the kept file again and permit the start after a successful check", async () => {
+			const { wrapper, sourceCheck, selectSource, enterLink, answerCheck } = setup();
+			const content = "{}";
+			await selectSource(BoardImportSource.EDUMAPS);
+			await wrapper.findComponent(BoardImportFileArea).setValue(new File([content], "board.json"));
+			await flushPromises();
+			await selectSource(BoardImportSource.TASKCARDS);
+			await enterLink("https://www.edumaps.de/1/2/abc");
+
+			await answerCheck(BoardImportSource.EDUMAPS, BoardImportSourceCheckStatus.FILE_REQUIRED);
+			await answerCheck(BoardImportSource.EDUMAPS);
+
+			expect(sourceCheck.checkFile).toHaveBeenCalledTimes(2);
+			expect(sourceCheck.checkFile).toHaveBeenLastCalledWith(BoardImportSource.EDUMAPS, content);
+			expect(
+				wrapper.findComponent("[data-testid='board-import-dialog-confirm']").attributes("disabled")
+			).toBeUndefined();
+		});
+	});
+
+	describe("when a kept file meets a changed source", () => {
+		it("should check the file again when the user selects the file source again", async () => {
+			const { wrapper, sourceCheck, selectSource } = setup();
+			const content = "{}";
+			await selectSource(BoardImportSource.EDUMAPS);
+			await wrapper.findComponent(BoardImportFileArea).setValue(new File([content], "board.json"));
+			await flushPromises();
+			await selectSource(BoardImportSource.TASKCARDS);
+
+			await selectSource(BoardImportSource.EDUMAPS);
+
+			expect(sourceCheck.checkFile).toHaveBeenCalledTimes(2);
+			expect(sourceCheck.checkFile).toHaveBeenLastCalledWith(BoardImportSource.EDUMAPS, content);
 		});
 	});
 
@@ -762,6 +813,22 @@ describe("@feature-board-import/BoardImportDialog", () => {
 			expect(getFileErrors()).toEqual(["feature-board-import.dialog.fileUnreadable"]);
 			expect(sourceCheck.checkFile).not.toHaveBeenCalled();
 			expect(startButton.attributes("disabled")).toBeDefined();
+		});
+
+		it("should clear the read error and check when the user selects the same file again", async () => {
+			const { wrapper, getFileErrors, sourceCheck, content, textSpy } = await setupFile({
+				text: Promise.reject(new DOMException("The file could not be read.", "NotReadableError")),
+			});
+			const fileArea = wrapper.findComponent(BoardImportFileArea);
+			const file = fileArea.props("modelValue") as File;
+			textSpy.mockResolvedValueOnce(content);
+
+			await fileArea.setValue(null);
+			await fileArea.setValue(file);
+			await flushPromises();
+
+			expect(getFileErrors()).toEqual([]);
+			expect(sourceCheck.checkFile).toHaveBeenCalledWith(BoardImportSource.EDUMAPS, content);
 		});
 
 		it("should not check the file when the dialog closes while the file is read", async () => {

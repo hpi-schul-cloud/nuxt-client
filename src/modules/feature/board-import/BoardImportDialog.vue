@@ -163,7 +163,6 @@
 <script setup lang="ts">
 import {
 	type BoardImportErrorField,
-	CHECK_LIMIT_REACHED_ERROR_TYPE,
 	checkStatusFields,
 	MAX_FILE_SIZE_BYTES,
 	useBoardImportMessages,
@@ -261,19 +260,19 @@ const fileContent = ref<string>();
 // False from a change of the input until the check of this input starts.
 const isCheckOfCurrentInput = ref(false);
 const isCheckRunning = computed(() => isCheckOfCurrentInput.value && isChecking.value);
-const hasCheckError = computed(() => !!checkErrorType.value && checkErrorType.value !== CHECK_LIMIT_REACHED_ERROR_TYPE);
+// An error type that the dialog cannot show at a visible field counts as "not checked".
 const isCheckSkipped = computed(
 	() =>
 		isCheckOfCurrentInput.value &&
 		!isChecking.value &&
-		(isNotChecked.value || checkErrorType.value === CHECK_LIMIT_REACHED_ERROR_TYPE)
+		(isNotChecked.value || (!!checkErrorType.value && !checkError.value))
 );
 const isCheckPassed = computed(
 	() =>
 		isCheckOfCurrentInput.value &&
 		!isChecking.value &&
-		!hasCheckError.value &&
-		(isCheckSkipped.value || checkResult.value?.status === BoardImportSourceCheckStatus.READABLE)
+		(isCheckSkipped.value ||
+			(!checkErrorType.value && checkResult.value?.status === BoardImportSourceCheckStatus.READABLE))
 );
 const previewBoard = computed(() =>
 	isCheckOfCurrentInput.value &&
@@ -366,19 +365,25 @@ watch(source, () => {
 	isHelpOpen.value = false;
 });
 
-const checkCurrentInput = async (): Promise<void> => {
-	if (isFileSourceSelected.value) {
-		if (fileContent.value === undefined) return;
+// The input that the last check started for. The same input is not checked twice.
+let checkedInputKey: string | undefined;
 
-		isCheckOfCurrentInput.value = true;
-		await checkFile(source.value, fileContent.value);
-	} else if (trimmedLink.value) {
-		isCheckOfCurrentInput.value = true;
-		await checkLink(trimmedLink.value);
-	}
+const checkCurrentInput = async (): Promise<void> => {
+	const isFile = isFileSourceSelected.value;
+	const input = isFile ? fileContent.value : trimmedLink.value;
+	if (input === undefined || (!isFile && !input)) return;
+
+	const key = `${isFile ? "file" : "link"}:${source.value}:${input}`;
+	if (key === checkedInputKey) return;
+
+	checkedInputKey = key;
+	isCheckOfCurrentInput.value = true;
+	if (isFile) await checkFile(source.value, input);
+	else await checkLink(input);
 };
 
 const clearCheck = (): void => {
+	checkedInputKey = undefined;
 	isCheckOfCurrentInput.value = false;
 	resetCheck();
 };
@@ -427,7 +432,7 @@ watchDebounced(
 	{ debounce: LINK_CHECK_DEBOUNCE_MS }
 );
 
-watch(checkResult, (value) => {
+watch(checkResult, async (value) => {
 	if (!value) return;
 
 	const answerSource = Object.values(BoardImportSource).find((candidate) => candidate === value.sourceType);
@@ -440,6 +445,9 @@ watch(checkResult, (value) => {
 		link.value = "";
 		selectSource(BoardImportSource.EDUMAPS);
 		focusSelectedSource();
+		// The change of the link resets the check. A file that the dialog already has needs its own check.
+		await nextTick();
+		checkCurrentInput();
 	} else if (answerSource && answerSource !== source.value) {
 		detectedSource.value = answerSource;
 		source.value = answerSource;

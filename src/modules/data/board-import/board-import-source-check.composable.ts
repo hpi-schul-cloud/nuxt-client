@@ -9,6 +9,8 @@ import {
 import { tryOnScopeDispose } from "@vueuse/core";
 import { ref } from "vue";
 
+const CHECK_LIMIT_REACHED_ERROR_TYPE = "BOARD_IMPORT_SOURCE_CHECK_LIMIT_REACHED";
+
 export const useBoardImportSourceCheck = () => {
 	const boardImportApi = BoardImportApiFactory(undefined, "/v3", $axios);
 
@@ -41,8 +43,9 @@ export const useBoardImportSourceCheck = () => {
 		} catch (error) {
 			if (requestGeneration !== generation) return;
 
-			errorType.value = getBackendErrorType(error);
-			isNotChecked.value = errorType.value === undefined;
+			const type = getBackendErrorType(error);
+			isNotChecked.value = type === undefined || type === CHECK_LIMIT_REACHED_ERROR_TYPE;
+			errorType.value = isNotChecked.value ? undefined : type;
 		} finally {
 			if (requestGeneration === generation) {
 				isChecking.value = false;

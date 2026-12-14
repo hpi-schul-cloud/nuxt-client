@@ -88,6 +88,16 @@ describe("useBoardImportSourceCheck", () => {
 			expect(isChecking.value).toBe(false);
 		});
 
+		it("should set isNotChecked and no errorType when the limit of checks is reached", async () => {
+			rejectWith(429, { code: 429, type: "BOARD_IMPORT_SOURCE_CHECK_LIMIT_REACHED" });
+			const { checkLink, errorType, isNotChecked } = setup();
+
+			await checkLink(link);
+
+			expect(isNotChecked.value).toBe(true);
+			expect(errorType.value).toBeUndefined();
+		});
+
 		it.each([
 			["429", 429, { code: 429, message: "Too many requests" }],
 			["500", 500, undefined],
