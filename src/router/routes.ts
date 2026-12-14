@@ -278,6 +278,24 @@ export const routes: Readonly<RouteRecordRaw>[] = [
 		},
 	},
 	{
+		path: "/termsofuse",
+		component: () => import("@/pages/ConsentDocument.page.vue"),
+		name: "terms-of-use",
+		props: { consentType: "termsOfUse" },
+		meta: {
+			isPublic: true,
+		},
+	},
+	{
+		path: "/privacypolicy",
+		component: () => import("@/pages/ConsentDocument.page.vue"),
+		name: "privacy-policy",
+		props: { consentType: "privacy" },
+		meta: {
+			isPublic: true,
+		},
+	},
+	{
 		path: "/migration",
 		component: () => import("@/pages/user-login-migration/UserLoginMigrationConsent.page.vue"),
 		name: "user-login-migration-consent",

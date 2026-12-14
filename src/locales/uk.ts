@@ -1749,6 +1749,9 @@ export default {
 	"pages.courseRoomDetails.fab.add.lesson": "Створити тему",
 	"pages.courseRoomDetails.fab.add.task": "Створити завдання",
 	"pages.courseRoomDetails.fab.add.board": "Нова дошка",
+	"pages.consentDocument.fileName.privacyThr": "Повідомлення про конфіденційність школи",
+	"pages.consentDocument.schoolDocumentDownloaded":
+		"Документ школи завантажено. Якщо завантаження не почалося автоматично, його можна запустити знову тут.",
 	"pages.courseRooms.groupName": "Курси",
 	"pages.courseRooms.headerSection.archived": "Архів",
 	"pages.courseRooms.headerSection.menu.ariaLabel": "Меню курсу",

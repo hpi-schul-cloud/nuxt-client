@@ -1773,6 +1773,9 @@ export default {
 	"pages.courseRoomDetails.fab.add.board": "Nuevo tablero",
 	"pages.courseRoomDetails.fab.add.lesson": "Nuevo tema",
 	"pages.courseRoomDetails.fab.add.task": "Nuevo tarea",
+	"pages.consentDocument.fileName.privacyThr": "Avisos de privacidad de la escuela",
+	"pages.consentDocument.schoolDocumentDownloaded":
+		"Se ha descargado el documento de la escuela. Si la descarga no se ha iniciado automáticamente, se puede volver a iniciar aquí.",
 	"pages.courseRooms.groupName": "Cursos",
 	"pages.courseRooms.headerSection.archived": "Archivo",
 	"pages.courseRooms.headerSection.menu.ariaLabel": "Menú del curso",

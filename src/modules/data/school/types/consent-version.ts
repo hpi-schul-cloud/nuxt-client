@@ -8,6 +8,8 @@ export type Base64File = {
 	data: string;
 };
 
+export type ConsentType = "privacy" | "termsOfUse";
+
 export type ConsentVersion = {
 	_id: string;
 	schoolId: string;
@@ -16,7 +18,7 @@ export type ConsentVersion = {
 	publishedAt: string;
 	createdAt: string;
 	updatedAt: string;
-	consentTypes: ("privacy" | "termsOfUse")[];
+	consentTypes: ConsentType[];
 	consentData: Base64File;
 };
 
@@ -25,7 +27,7 @@ export type CreateConsentVersionPayload = {
 	consentText?: string;
 	schoolId: string;
 	publishedAt: string;
-	consentTypes: ("privacy" | "termsOfUse")[];
+	consentTypes: ConsentType[];
 	consentData: string;
 };
 

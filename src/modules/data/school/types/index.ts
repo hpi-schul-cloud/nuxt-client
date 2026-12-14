@@ -1,4 +1,5 @@
 export {
+	type ConsentType,
 	type ConsentVersion,
 	type CreateConsentVersionPayload,
 	type CreateConsentVersionResponse,
