@@ -1884,6 +1884,9 @@ export default {
 	"pages.registrationExternalMembers.steps.success.explanation":
 		'Willkommen im neuen Raum. In Räumen können Inhalte an einem zentralen Ort erstellt, organisiert und mit unterschiedlichen Personengruppen geteilt werden - zum Beispiel mit Klassen, Kolleginnen und Kollegen, externen Personen oder interdisziplinären Teams. Im Menüpunkt „Räume" sind die Räume aufgelistet, in denen bereits eine Mitgliedschaft besteht.',
 	"pages.registrationExternalMembers.steps.success.button": "Zum Login",
+	"pages.releaseNotes.empty": "Es sind noch keine Release Notes vorhanden.",
+	"pages.releaseNotes.loadError": "Die Release Notes konnten nicht geladen werden.",
+	"pages.releaseNotes.title": "Release Notes",
 	"pages.room.boardCard.label.columnBoard": "Bereich {'|'} mehrspaltig",
 	"pages.room.boardCard.label.courseBoard": "Kurs-Bereich",
 	"pages.room.boardCard.label.listBoard": "Bereich {'|'} einspaltig",

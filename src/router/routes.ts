@@ -446,6 +446,11 @@ export const routes: Readonly<RouteRecordRaw>[] = [
 		},
 	},
 	{
+		path: "/system/releases",
+		component: () => import("@/pages/ReleaseNotes.page.vue"),
+		name: "system-releases",
+	},
+	{
 		path: "/tasks",
 		component: () => import("@/pages/tasks/TaskOverview.page.vue"),
 		name: "tasks",
