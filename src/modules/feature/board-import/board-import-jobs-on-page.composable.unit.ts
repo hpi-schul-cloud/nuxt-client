@@ -39,6 +39,8 @@ describe("useBoardImportJobsOnPage", () => {
 							messages: {
 								en: {
 									"feature-board-import.notification.finished": "finished {title}",
+									"feature-board-import.notification.finishedWithMissingContent":
+										"finished with missing content {title}",
 									"feature-board-import.notification.failed": "failed {title}",
 								},
 							},
@@ -145,14 +147,32 @@ describe("useBoardImportJobsOnPage", () => {
 			expect(notification.action).toBeUndefined();
 		});
 
-		it("should offer to show the result for a job with notes", () => {
+		it("should tell the user that content is missing for a job with a note for missing content of a card", () => {
+			const { notification } = setupFinishedJob("board-id", [
+				{ type: BoardImportNoteType.TEXT_FORMATTING_LOST },
+				{ type: BoardImportNoteType.ELEMENT_LEFT_OUT },
+			]);
+
+			expect(notification).toMatchObject({ text: "finished with missing content Board title", status: "success" });
+		});
+
+		it("should not tell the user that content is missing for a job with other notes only", () => {
+			const { notification } = setupFinishedJob("board-id", [
+				{ type: BoardImportNoteType.TEXT_FORMATTING_LOST },
+				{ type: BoardImportNoteType.BOARD_DESCRIPTION_LEFT_OUT },
+			]);
+
+			expect(notification).toMatchObject({ text: "finished Board title" });
+		});
+
+		it("should offer to show the report for a job with notes", () => {
 			const { notification, job, boardImportJobsStore, router } = setupFinishedJob("board-id", [
 				{ type: BoardImportNoteType.TEXT_FORMATTING_LOST },
 			]);
 
 			notification.action?.handler();
 
-			expect(notification.action?.text).toBe("feature-board-import.report.showResult");
+			expect(notification.action?.text).toBe("feature-board-import.report.show");
 			expect(boardImportJobsStore.showReport).toHaveBeenCalledWith(job);
 			expect(router.push).not.toHaveBeenCalled();
 		});

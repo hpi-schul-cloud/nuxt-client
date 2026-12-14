@@ -3,7 +3,7 @@ import { BoardLayout } from "@/types/board/Board";
 import { RoomBoardItem } from "@/types/room/Room";
 import { boardImportJobResponseFactory, mockedPiniaStoreTyping } from "@@/tests/test-utils";
 import { createTestingI18n, createTestingVuetify } from "@@/tests/test-utils/setup";
-import { BoardImportJobResponse, BoardImportJobStatus } from "@api-board-import";
+import { BoardImportJobResponse, BoardImportJobStatus, BoardImportNoteType } from "@api-board-import";
 import { useBoardImportJobsStore } from "@data-board-import";
 import { createTestingPinia } from "@pinia/testing";
 import { KebabMenuAction } from "@ui-kebab-menu";
@@ -112,6 +112,67 @@ describe("@feature-room/RoomBoardGridItem", () => {
 			await reportAction.trigger("click");
 
 			expect(boardImportJobsStore.showReportOfBoard).toHaveBeenCalledWith(mockBoard.id);
+		});
+	});
+
+	describe("chip for an incomplete import", () => {
+		const setupWithNotes = (noteTypes: BoardImportNoteType[]) => {
+			const job = boardImportJobResponseFactory.build({
+				status: BoardImportJobStatus.FINISHED,
+				boardId: mockBoard.id,
+				notes: noteTypes.map((type) => ({ type })),
+			});
+			const { wrapper, boardImportJobsStore } = setup({ board: mockBoard, index: 0, roomId: "Mathe" }, job);
+			const chip = wrapper.find("[data-testid='board-grid-item-import-incomplete-0']");
+
+			return { chip, boardImportJobsStore };
+		};
+
+		it("should show the chip when the import of the user has missing content", () => {
+			const { chip } = setupWithNotes([BoardImportNoteType.ELEMENT_LEFT_OUT]);
+
+			expect(chip.text()).toBe("feature-board-import.job.incomplete");
+		});
+
+		it("should show the report when the user selects the chip", async () => {
+			const { chip, boardImportJobsStore } = setupWithNotes([BoardImportNoteType.ELEMENT_LEFT_OUT]);
+
+			await chip.trigger("click");
+
+			expect(chip.attributes("aria-label")).toBe(
+				"feature-board-import.job.incomplete: feature-board-import.report.show"
+			);
+			expect(boardImportJobsStore.showReportOfBoard).toHaveBeenCalledWith(mockBoard.id);
+		});
+
+		it.each(["Enter", " "])('should show the report when the user presses "%s" on the chip', async (key) => {
+			const { chip, boardImportJobsStore } = setupWithNotes([BoardImportNoteType.ELEMENT_LEFT_OUT]);
+
+			await chip.trigger("keydown", { key });
+
+			expect(boardImportJobsStore.showReportOfBoard).toHaveBeenCalledWith(mockBoard.id);
+		});
+
+		it("should not show the report when the grid prevented the click at the end of a drag", () => {
+			const { chip, boardImportJobsStore } = setupWithNotes([BoardImportNoteType.ELEMENT_LEFT_OUT]);
+			const event = new MouseEvent("click", { cancelable: true });
+			event.preventDefault();
+
+			chip.element.dispatchEvent(event);
+
+			expect(boardImportJobsStore.showReportOfBoard).not.toHaveBeenCalled();
+		});
+
+		it("should not show the chip when the import of the user has no missing content", () => {
+			const { chip } = setupWithNotes([BoardImportNoteType.TEXT_FORMATTING_LOST]);
+
+			expect(chip.exists()).toBe(false);
+		});
+
+		it("should not show the chip when the user has no import for the board", () => {
+			const { wrapper } = setup();
+
+			expect(wrapper.find("[data-testid='board-grid-item-import-incomplete-0']").exists()).toBe(false);
 		});
 	});
 });
