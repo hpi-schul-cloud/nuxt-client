@@ -23,6 +23,12 @@ const { visibilityChangeListeners } = vi.hoisted(() => ({
 
 vi.mock("axios");
 
+const { createTicketMock } = vi.hoisted(() => ({ createTicketMock: vi.fn() }));
+vi.mock("@api-server", async (importOriginal) => ({
+	...(await importOriginal<typeof import("@api-server")>()),
+	BoardApiFactory: vi.fn(() => ({ boardCollaborationTicketControllerCreateTicket: createTicketMock })),
+}));
+
 vi.mock("vue-i18n");
 (useI18n as Mock).mockReturnValue({ t: (key: string) => key });
 
@@ -439,6 +445,34 @@ describe("socket.ts", () => {
 			getConnectedSocket();
 
 			expect(connected.value).toBe(false);
+		});
+	});
+
+	describe("connection ticket", () => {
+		const getAuthCallback = () => {
+			const [, options] = mockSocketIOClient.io.mock.calls[0] as [string, socketModule.SocketOptions];
+			return options.auth as (cb: (data: object) => void) => void;
+		};
+
+		it("should authenticate the connection with a freshly fetched ticket", async () => {
+			createTicketMock.mockResolvedValueOnce({ data: { ticket: "ticket-1" } });
+			setup();
+			const callback = vi.fn();
+
+			getAuthCallback()(callback);
+
+			await vi.waitFor(() => expect(callback).toHaveBeenCalledWith({ ticket: "ticket-1" }));
+			expect(createTicketMock).toHaveBeenCalledTimes(1);
+		});
+
+		it("should connect without ticket when fetching the ticket fails", async () => {
+			createTicketMock.mockRejectedValueOnce(new Error("network error"));
+			setup();
+			const callback = vi.fn();
+
+			getAuthCallback()(callback);
+
+			await vi.waitFor(() => expect(callback).toHaveBeenCalledWith({}));
 		});
 	});
 
