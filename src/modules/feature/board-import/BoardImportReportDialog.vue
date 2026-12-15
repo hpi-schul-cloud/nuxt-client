@@ -5,6 +5,7 @@
 		data-testid="board-import-report-dialog"
 		:max-width="880"
 		:fullscreen="xs"
+		:scrollable="xs"
 		is-open-state-managed-externally
 		@cancel="boardImportJobsStore.closeReport()"
 		@update:model-value="(open: boolean) => !open && boardImportJobsStore.closeReport()"
@@ -90,6 +91,7 @@
 					<ul
 						v-if="xs"
 						class="report-list d-flex flex-column ga-2 mt-2 pa-0"
+						role="list"
 						:aria-labelledby="tableTitleId"
 						data-testid="board-import-report-list"
 					>

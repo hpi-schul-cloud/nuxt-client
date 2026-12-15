@@ -302,17 +302,19 @@ describe("@feature-board-import/BoardImportReportDialog", () => {
 			return setup(buildFinishedJob({ notes: [simplifiedNote, leftOutNote] }));
 		};
 
-		it("should use the full screen", () => {
+		it("should use the full screen and keep the title and the buttons visible", () => {
 			const { wrapper } = setupOnSmallScreen();
 
-			expect(wrapper.getComponent(VDialog).props("fullscreen")).toBe(true);
+			const dialog = wrapper.getComponent(VDialog);
+			expect(dialog.props("fullscreen")).toBe(true);
+			expect(dialog.props("scrollable")).toBe(true);
 		});
 
 		it("should show a list in place of the table", () => {
 			setupOnSmallScreen();
 
 			expect(getElement("board-import-report-table")).toBeNull();
-			expect(getElement("board-import-report-list")).not.toBeNull();
+			expect(getElement("board-import-report-list")?.getAttribute("role")).toBe("list");
 		});
 
 		it("should show one list item for each card with card, section, result and note", () => {
@@ -345,7 +347,9 @@ describe("@feature-board-import/BoardImportReportDialog", () => {
 		it("should not use the full screen", () => {
 			const { wrapper } = setup(buildFinishedJob());
 
-			expect(wrapper.getComponent(VDialog).props("fullscreen")).toBe(false);
+			const dialog = wrapper.getComponent(VDialog);
+			expect(dialog.props("fullscreen")).toBe(false);
+			expect(dialog.props("scrollable")).toBe(false);
 		});
 	});
 
