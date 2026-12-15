@@ -35,8 +35,7 @@ import InfoMessage from "@/components/administration/InfoMessage.vue";
 import { dateFromToday } from "@/utils/date-time.utils";
 import { buildPageTitle } from "@/utils/pageTitle";
 import { RoleName } from "@api-server";
-import { useAppStore } from "@data-app";
-import { UserCreatingData, useUsersStore } from "@data-users";
+import { type UserCreationFields, useUsersStore } from "@data-users";
 import { DatePicker } from "@ui-date-time-picker";
 import { DefaultWireframe } from "@ui-layout";
 import { ref } from "vue";
@@ -66,14 +65,13 @@ const breadcrumbs = [
 ];
 document.title = buildPageTitle(t("pages.administration.students.new.title"));
 
-const createStudentHandler = async (userData: UserCreatingData) => {
+const createStudentHandler = async (userData: UserCreationFields) => {
 	const { error } = await createUser({
 		firstName: userData.firstName,
 		lastName: userData.lastName,
 		email: userData.email,
 		birthday: date.value ? new Date(date.value) : undefined,
-		roles: [RoleName.STUDENT],
-		schoolId: useAppStore().school?.id ?? "",
+		role: RoleName.STUDENT,
 		sendRegistration: sendRegistration.value,
 	});
 	if (error) {

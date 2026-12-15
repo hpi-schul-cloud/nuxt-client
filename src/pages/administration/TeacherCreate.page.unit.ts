@@ -60,9 +60,7 @@ describe("teachers/new", () => {
 				firstName: "Klara",
 				lastName: "Fall",
 				email: "klara.fall@mail.de",
-				generateRegistrationLink: true,
-				roles: ["teacher"],
-				schoolId: "school-1",
+				role: "teacher",
 				sendRegistration: false,
 			};
 
