@@ -4,6 +4,7 @@
 		:title="title"
 		data-testid="board-import-report-dialog"
 		:max-width="880"
+		:fullscreen="xs"
 		is-open-state-managed-externally
 		@cancel="boardImportJobsStore.closeReport()"
 		@update:model-value="(open: boolean) => !open && boardImportJobsStore.closeReport()"
@@ -21,15 +22,18 @@
 					{{ t(`feature-board-import.report.summary.${summary.name}.text`) }}
 				</component>
 
-				<div class="report-counts">
+				<div class="report-counts" :class="{ 'report-counts-compact': xs }">
 					<div
 						v-for="count in counts"
 						:key="count.name"
-						class="bg-surface-light rounded pa-4"
+						class="bg-surface-light rounded"
+						:class="xs ? 'd-flex align-center ga-3 px-4 py-2' : 'pa-4'"
 						:data-testid="`board-import-report-count-${count.name}`"
 					>
-						<div class="report-count-value text-h1 font-weight-bold">{{ count.value }}</div>
-						<div class="d-flex align-center ga-1 mt-1">
+						<div class="report-count-value font-weight-bold" :class="xs ? 'text-h2' : 'text-h1'">
+							{{ count.value }}
+						</div>
+						<div class="d-flex align-center ga-1" :class="{ 'mt-1': !xs }">
 							<VIcon size="20" :icon="count.icon" />
 							{{ t(`feature-board-import.report.result.${count.name}`) }}
 						</div>
@@ -64,6 +68,7 @@
 					<VChipGroup
 						v-model="filter"
 						mandatory
+						column
 						selected-class="report-filter-selected"
 						role="group"
 						:aria-label="t('feature-board-import.report.filter.label')"
@@ -82,7 +87,49 @@
 							{{ t(`feature-board-import.report.filter.${option.value}`, { count: option.count }) }}
 						</VChip>
 					</VChipGroup>
-					<VTable class="report-table mt-2" data-testid="board-import-report-table">
+					<ul
+						v-if="xs"
+						class="report-list d-flex flex-column ga-2 mt-2 pa-0"
+						:aria-labelledby="tableTitleId"
+						data-testid="board-import-report-list"
+					>
+						<li
+							v-for="(row, index) in filteredRows"
+							:key="index"
+							class="border rounded pa-3"
+							data-testid="board-import-report-row"
+							:data-result="row.result"
+						>
+							<div class="d-flex align-start justify-space-between ga-2">
+								<div class="text-break">
+									<div class="font-weight-bold" data-testid="board-import-report-row-card">
+										{{ row.cardTitle || withoutTitle }}
+									</div>
+									<div class="text-body-2 opacity-80" data-testid="board-import-report-row-section">
+										{{ t("feature-board-import.report.table.section") }}: {{ row.sectionTitle || withoutTitle }}
+									</div>
+								</div>
+								<VChip
+									class="flex-shrink-0"
+									size="small"
+									variant="tonal"
+									:color="resultColors[row.result]"
+									:prepend-icon="resultIcons[row.result]"
+								>
+									<span class="report-chip-text">{{ t(`feature-board-import.report.result.${row.result}`) }}</span>
+								</VChip>
+							</div>
+							<div
+								v-for="(message, noteIndex) in row.messages"
+								:key="noteIndex"
+								class="mt-2"
+								data-testid="board-import-report-row-note"
+							>
+								{{ message }}
+							</div>
+						</li>
+					</ul>
+					<VTable v-else class="report-table mt-2" data-testid="board-import-report-table">
 						<template #wrapper>
 							<!-- VTable puts its attributes on its outer div, so the table element gets the name here. -->
 							<div class="v-table__wrapper">
@@ -109,7 +156,7 @@
 												<VChip
 													size="small"
 													variant="tonal"
-													:color="row.result === BoardImportReportResult.MISSING ? 'warning' : 'info'"
+													:color="resultColors[row.result]"
 													:prepend-icon="resultIcons[row.result]"
 												>
 													<span class="report-chip-text">{{
@@ -173,6 +220,7 @@ import { storeToRefs } from "pinia";
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
+import { useDisplay } from "vuetify";
 
 const MAX_CHECK_ITEMS = 3;
 
@@ -181,6 +229,7 @@ type Filter = "all" | BoardImportReportResult;
 const { t } = useI18n();
 const router = useRouter();
 const { uid } = useUid();
+const { xs } = useDisplay();
 const { getJobTitle, getNoteMessage, getSourceLabel } = useBoardImportMessages();
 const boardImportJobsStore = useBoardImportJobsStore();
 const { reportJob: job } = storeToRefs(boardImportJobsStore);
@@ -223,6 +272,11 @@ const summary = computed(() => {
 const resultIcons: Record<BoardImportReportResult, string> = {
 	[BoardImportReportResult.ADJUSTED]: mdiPencilOutline,
 	[BoardImportReportResult.MISSING]: mdiMinus,
+};
+
+const resultColors: Record<BoardImportReportResult, string> = {
+	[BoardImportReportResult.ADJUSTED]: "info",
+	[BoardImportReportResult.MISSING]: "warning",
 };
 
 const counts = computed(() => {
@@ -289,6 +343,19 @@ const onOpenBoard = (): void => {
 
 .report-count-value {
 	line-height: 1.1;
+}
+
+.report-counts-compact {
+	grid-template-columns: 1fr;
+	gap: 8px;
+}
+
+.report-counts-compact .report-count-value {
+	min-width: 3ch;
+}
+
+.report-list {
+	list-style: none;
 }
 
 .report-check {

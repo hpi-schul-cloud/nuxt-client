@@ -12,8 +12,17 @@ import { createTestingPinia } from "@pinia/testing";
 import { SvsDialog } from "@ui-dialog";
 import { mount } from "@vue/test-utils";
 import { setActivePinia } from "pinia";
-import { nextTick } from "vue";
+import { nextTick, ref } from "vue";
 import { createRouterMock, injectRouterMock } from "vue-router-mock";
+import { VDialog } from "vuetify/components";
+
+const isSmallScreen = ref(false);
+
+vi.mock("vuetify", async () => {
+	const actual = await vi.importActual<typeof import("vuetify")>("vuetify");
+
+	return { ...actual, useDisplay: () => ({ ...actual.useDisplay(), xs: isSmallScreen }) };
+});
 
 describe("@feature-board-import/BoardImportReportDialog", () => {
 	beforeEach(() => {
@@ -21,6 +30,7 @@ describe("@feature-board-import/BoardImportReportDialog", () => {
 	});
 
 	afterEach(() => {
+		isSmallScreen.value = false;
 		document.body.innerHTML = "";
 	});
 
@@ -282,6 +292,60 @@ describe("@feature-board-import/BoardImportReportDialog", () => {
 			await nextTick();
 
 			expect(getRows()).toHaveLength(2);
+		});
+	});
+
+	describe("when the screen is small", () => {
+		const setupOnSmallScreen = () => {
+			isSmallScreen.value = true;
+
+			return setup(buildFinishedJob({ notes: [simplifiedNote, leftOutNote] }));
+		};
+
+		it("should use the full screen", () => {
+			const { wrapper } = setupOnSmallScreen();
+
+			expect(wrapper.getComponent(VDialog).props("fullscreen")).toBe(true);
+		});
+
+		it("should show a list in place of the table", () => {
+			setupOnSmallScreen();
+
+			expect(getElement("board-import-report-table")).toBeNull();
+			expect(getElement("board-import-report-list")).not.toBeNull();
+		});
+
+		it("should show one list item for each card with card, section, result and note", () => {
+			setupOnSmallScreen();
+
+			const items = [...document.body.querySelectorAll<HTMLElement>("[data-testid='board-import-report-row']")];
+			expect(items.map((item) => item.dataset.result)).toEqual(["adjusted", "missing"]);
+			expect(getTexts("board-import-report-row-card")).toEqual(["Card 1", "Card 2"]);
+			expect(getTexts("board-import-report-row-section")).toEqual([
+				"feature-board-import.report.table.section: Section A",
+				"feature-board-import.report.table.section: Section B",
+			]);
+			expect(getTexts("board-import-report-row-note")).toEqual([
+				"feature-board-import.dialog.notes.elementSimplified",
+				"feature-board-import.dialog.notes.elementLeftOut",
+			]);
+		});
+
+		it("should show only the list items of the selected filter", async () => {
+			setupOnSmallScreen();
+
+			getElement("board-import-report-filter-missing")?.click();
+			await nextTick();
+
+			expect(getTexts("board-import-report-row-card")).toEqual(["Card 2"]);
+		});
+	});
+
+	describe("when the screen is not small", () => {
+		it("should not use the full screen", () => {
+			const { wrapper } = setup(buildFinishedJob());
+
+			expect(wrapper.getComponent(VDialog).props("fullscreen")).toBe(false);
 		});
 	});
 
