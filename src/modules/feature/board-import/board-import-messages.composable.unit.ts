@@ -1,7 +1,7 @@
 import { useBoardImportMessages } from "./board-import-messages.composable";
-import { mountComposable } from "@@/tests/test-utils";
+import { boardImportJobResponseFactory, mountComposable } from "@@/tests/test-utils";
 import { createTestingI18n } from "@@/tests/test-utils/setup";
-import { BoardImportJobFailureReason, BoardImportNoteType } from "@api-board-import";
+import { BoardImportJobFailureReason, BoardImportNoteType, BoardImportSourceCheckStatus } from "@api-board-import";
 
 describe("useBoardImportMessages", () => {
 	const setup = () =>
@@ -12,14 +12,18 @@ describe("useBoardImportMessages", () => {
 						messages: {
 							en: {
 								"feature-board-import.dialog.failure.other": "other failure {reason}",
+								"feature-board-import.job.cardCount": "{imported} of {total} cards",
 								"feature-board-import.dialog.fileTooLarge": "too large {maxSize}",
 								"feature-board-import.dialog.notes.elementLeftOut": "{element} / {section} / {card}",
 								"feature-board-import.dialog.notes.elementSimplified": "{element} simplified / {section} / {card}",
-								"feature-board-import.dialog.notes.element.h5p": "Interactive content (H5P)",
+								"feature-board-import.dialog.notes.element.h5p": "Interactive learning element (H5P)",
 								"feature-board-import.dialog.notes.element.location": "Location",
 								"feature-board-import.dialog.notes.element.other": "other element {kind}",
 								"feature-board-import.dialog.notes.fileReplacedByLink": "link / {section} / {card}",
 								"feature-board-import.dialog.notes.h5pKeptAsFile": "only a file / {section} / {card}",
+								"feature-board-import.dialog.notes.qrCodeSimplified": "QR code / {section} / {card}",
+								"feature-board-import.dialog.notes.cardReferenceSimplified": "reference / {section} / {card}",
+								"feature-board-import.dialog.notes.textMediaLeftOut": "media / {section} / {card}",
 								"feature-board-import.dialog.notes.sectionDescriptionLeftOut": "description / {section}",
 								"feature-board-import.dialog.notes.cardLabelLeftOut": "label / {section} / {card}",
 								"feature-board-import.dialog.notes.sectionAccessRestrictionLeftOut": "section access / {section}",
@@ -43,6 +47,7 @@ describe("useBoardImportMessages", () => {
 				BoardImportJobFailureReason.SOURCE_FILE_NOT_READABLE,
 				"feature-board-import.dialog.failure.sourceFileNotReadable",
 			],
+			[BoardImportJobFailureReason.SOURCE_LINK_NOT_A_BOARD, "feature-board-import.dialog.failure.sourceLinkNotABoard"],
 		])("should return the text of the reason %s that the user can understand", (reason, expectedKey) => {
 			const { getFailureMessage } = setup();
 
@@ -66,6 +71,28 @@ describe("useBoardImportMessages", () => {
 			const message = getFailureMessage();
 
 			expect(message).toBe("feature-board-import.dialog.failure.unknown");
+		});
+	});
+
+	describe("getCardCount", () => {
+		it("should give the imported cards and all cards of the job", () => {
+			const job = boardImportJobResponseFactory.build({ progress: { total: 42, imported: 12 } });
+
+			expect(setup().getCardCount(job)).toBe("12 of 42 cards");
+		});
+
+		it("should give no count for a job without progress", () => {
+			expect(setup().getCardCount(boardImportJobResponseFactory.build())).toBeUndefined();
+		});
+
+		it("should give no count for a board without cards", () => {
+			const job = boardImportJobResponseFactory.build({ progress: { total: 0, imported: 0 } });
+
+			expect(setup().getCardCount(job)).toBeUndefined();
+		});
+
+		it("should give no count without a job", () => {
+			expect(setup().getCardCount()).toBeUndefined();
 		});
 	});
 
@@ -103,6 +130,36 @@ describe("useBoardImportMessages", () => {
 			const message = getErrorMessage(errorType);
 
 			expect(message).toBeUndefined();
+		});
+	});
+
+	describe("getCheckStatusError", () => {
+		it.each([
+			[BoardImportSourceCheckStatus.LINK_NOT_A_BOARD, "feature-board-import.dialog.check.linkNotABoard", "link"],
+			[BoardImportSourceCheckStatus.BOARD_NOT_SHARED, "feature-board-import.dialog.check.boardNotShared", "link"],
+			[
+				BoardImportSourceCheckStatus.BOARD_TYPE_NOT_SUPPORTED,
+				"feature-board-import.dialog.check.boardTypeNotSupported",
+				"link",
+			],
+		])("should return the text and the field of the status %s", (status, expectedKey, expectedField) => {
+			const { getCheckStatusError } = setup();
+
+			const error = getCheckStatusError(status, "Padlet");
+
+			expect(error).toEqual({ field: expectedField, message: expectedKey });
+		});
+
+		it.each([
+			[BoardImportSourceCheckStatus.READABLE],
+			[BoardImportSourceCheckStatus.FILE_REQUIRED],
+			[BoardImportSourceCheckStatus.NOT_CHECKED],
+		])("should return nothing for the status %s", (status) => {
+			const { getCheckStatusError } = setup();
+
+			const error = getCheckStatusError(status, "Padlet");
+
+			expect(error).toBeUndefined();
 		});
 	});
 
@@ -144,6 +201,7 @@ describe("useBoardImportMessages", () => {
 				BoardImportNoteType.BOARD_TITLE_REPLACED,
 				BoardImportNoteType.BOARD_DESCRIPTION_LEFT_OUT,
 				BoardImportNoteType.TEXT_FORMATTING_LOST,
+				BoardImportNoteType.HIDDEN_CONTENT_VISIBLE,
 				BoardImportNoteType.MAP_VIEW_LEFT_OUT,
 				BoardImportNoteType.FREE_ARRANGEMENT_LEFT_OUT,
 				BoardImportNoteType.CONNECTIONS_LEFT_OUT,
@@ -155,6 +213,7 @@ describe("useBoardImportMessages", () => {
 				"feature-board-import.dialog.notes.boardTitleReplaced",
 				"feature-board-import.dialog.notes.boardDescriptionLeftOut",
 				"feature-board-import.dialog.notes.textFormattingLost",
+				"feature-board-import.dialog.notes.hiddenContentVisible",
 				"feature-board-import.dialog.notes.mapViewLeftOut",
 				"feature-board-import.dialog.notes.freeArrangementLeftOut",
 				"feature-board-import.dialog.notes.connectionsLeftOut",
@@ -183,6 +242,18 @@ describe("useBoardImportMessages", () => {
 			});
 
 			expect(message).toBe("label / Section / without title");
+		});
+
+		it.each([
+			[BoardImportNoteType.QR_CODE_SIMPLIFIED, "QR code / Section / Card"],
+			[BoardImportNoteType.CARD_REFERENCE_SIMPLIFIED, "reference / Section / Card"],
+			[BoardImportNoteType.TEXT_MEDIA_LEFT_OUT, "media / Section / Card"],
+		])("should return the section and the card of a note of the type %s", (type, expectedMessage) => {
+			const { getNoteMessage } = setup();
+
+			const message = getNoteMessage({ type, sectionTitle: "Section", cardTitle: "Card" });
+
+			expect(message).toBe(expectedMessage);
 		});
 
 		it("should return the section of a section that was not visible to all readers in the source", () => {
@@ -272,7 +343,7 @@ describe("useBoardImportMessages", () => {
 				cardTitle: "Card",
 			});
 
-			expect(message).toBe("Interactive content (H5P) / Section / Card");
+			expect(message).toBe("Interactive learning element (H5P) / Section / Card");
 		});
 
 		it("should use the texts of the element type when an element that is not a file has the kind h5p", () => {
