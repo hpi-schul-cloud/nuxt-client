@@ -92,7 +92,7 @@
 						<p class="mb-2">{{ t("pages.help.unit.feedback.sorry") }}</p>
 						<VBtn
 							color="primary"
-							:href="CONTACT_PATH"
+							:to="contactPath(unit.id)"
 							:prepend-icon="mdiEmailOutline"
 							@click="store.track({ name: 'help_contact_open', from_unit: unit.id })"
 						>
@@ -172,7 +172,7 @@
 import HelpFrame from "./HelpFrame.vue";
 import HelpNotFound from "./HelpNotFound.vue";
 import { useHelpCenterStore } from "@data-help";
-import { CONTACT_PATH, HELP_ROUTE, helpIcon, HelpUnitContent, topicPath, unitPath } from "@feature-help";
+import { contactPath, HELP_ROUTE, helpIcon, HelpUnitContent, topicPath, unitPath } from "@feature-help";
 import {
 	mdiCheck,
 	mdiCheckCircleOutline,

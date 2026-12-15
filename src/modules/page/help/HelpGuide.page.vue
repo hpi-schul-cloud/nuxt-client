@@ -70,7 +70,12 @@
 						<VBtn color="primary" variant="tonal" :to="HELP_ROUTE" @click="solved(true)">
 							{{ t("pages.help.guide.solved.yes") }}
 						</VBtn>
-						<VBtn variant="outlined" :href="CONTACT_PATH" :prepend-icon="mdiEmailOutline" @click="solved(false)">
+						<VBtn
+							variant="outlined"
+							:to="contactPath(first?.id)"
+							:prepend-icon="mdiEmailOutline"
+							@click="solved(false)"
+						>
 							{{ t("pages.help.guide.solved.no") }}
 						</VBtn>
 					</div>
@@ -94,7 +99,7 @@
 import HelpFrame from "./HelpFrame.vue";
 import HelpNotFound from "./HelpNotFound.vue";
 import { type HelpGuideOption, type HelpUnit, useHelpCenterStore } from "@data-help";
-import { CONTACT_PATH, HELP_ROUTE, HelpUnitContent, unitPath } from "@feature-help";
+import { contactPath, HELP_ROUTE, HelpUnitContent, unitPath } from "@feature-help";
 import { mdiArrowLeft, mdiEmailOutline, mdiHistory, mdiLightbulbOnOutline, mdiTranslate } from "@icons/material";
 import type { Breadcrumb } from "@ui-layout";
 import { computed } from "vue";

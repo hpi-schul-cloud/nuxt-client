@@ -55,9 +55,9 @@
 			</div>
 			<p class="help-trouble__contact">
 				{{ t("pages.help.home.trouble.contact") }}
-				<a :href="CONTACT_PATH" @click="store.track({ name: 'help_contact_open', from_unit: null })">
+				<RouterLink :to="CONTACT_PATH" @click="store.track({ name: 'help_contact_open', from_unit: null })">
 					{{ t("pages.help.home.trouble.contact.link") }}
-				</a>
+				</RouterLink>
 			</p>
 		</section>
 

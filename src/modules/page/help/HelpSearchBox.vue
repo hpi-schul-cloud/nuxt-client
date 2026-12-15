@@ -74,7 +74,7 @@
 			</div>
 			<div v-else class="pa-4 text-body-2">
 				{{ t("pages.help.searchbox.none.before") }}
-				<a :href="CONTACT_PATH">{{ t("pages.help.searchbox.none.link") }}</a>.
+				<RouterLink :to="CONTACT_PATH">{{ t("pages.help.searchbox.none.link") }}</RouterLink>.
 			</div>
 		</VCard>
 	</div>

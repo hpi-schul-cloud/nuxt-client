@@ -233,8 +233,7 @@ export const useSidebarItems = () => {
 				},
 				{
 					title: "global.sidebar.item.contactSupport",
-					href: "/help/contact",
-					target: "_self",
+					to: "/help/contact",
 					testId: "sidebar-helpsection-contact",
 				},
 				{

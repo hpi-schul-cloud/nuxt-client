@@ -40,7 +40,7 @@
 		</p>
 		<p v-else-if="trimmed.length >= 2 && !hits.length" class="text-medium-emphasis" data-testid="help-search-none">
 			{{ t("pages.help.search.none.before", { q: trimmed }) }}
-			<a :href="CONTACT_PATH">{{ t("pages.help.search.none.link") }}</a>.
+			<RouterLink :to="CONTACT_PATH">{{ t("pages.help.search.none.link") }}</RouterLink>.
 		</p>
 		<ul class="help-hits">
 			<li v-for="(h, i) in filtered" :key="h.unit.id">

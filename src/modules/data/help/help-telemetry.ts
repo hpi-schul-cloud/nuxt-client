@@ -16,6 +16,8 @@ export type HelpTelemetryEvent =
 	| { name: "help_unit_view"; unit: string; topic: string; surface: HelpSurface; lang: string }
 	| { name: "help_feedback"; unit: string; helpful: boolean }
 	| { name: "help_contact_open"; from_unit: string | null }
+	| { name: "help_contact_suggestion_click"; unit: string; type: "problem" | "wish" }
+	| { name: "help_contact_sent"; type: "problem" | "wish"; success: boolean; attachments: number }
 	| { name: "help_guide_answer"; guide: string; node: string; option: number }
 	| { name: "help_guide_solved"; guide: string; solved: boolean }
 	| { name: "help_context_open"; context: string; form: "fenster" | "seitenleiste" | "seite" }

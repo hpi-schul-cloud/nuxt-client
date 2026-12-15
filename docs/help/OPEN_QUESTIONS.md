@@ -62,6 +62,11 @@ Beim Umschreiben der Confluence-Artikel in Einheiten sind Widersprüche und Lüc
 ## Probleme & Support, Datenschutz & Plattform
 - Die bekannten Fehler betreffen größtenteils Teams. Offen ist, ob sie noch auftreten.
 - Die Helpdesk-Bedienelemente stehen nicht in `de.ts` (Legacy-Client). Empfänger „HPI“ ist veraltet.
+- Kontaktseite (neu im Client, `/help/contact`):
+  - Werden die Bereichswerte („Raueme“, „Sonstige“ …) im Support zum Verteilen der Tickets genutzt? Dann bleiben sie, sonst können sie zu den Themen der Hilfe passen.
+  - Darf der Haken „Browser und Betriebssystem mitsenden“ vorausgewählt sein (war im alten Formular so)? Bitte mit dem Datenschutz klären.
+  - Was sollen nicht angemeldete Nutzende tun, z. B. bei Anmeldeproblemen? Heute: Hinweis zum Anmelden. Möglich wäre zusätzlich die Kontaktadresse der Instanz (steht in der Fußzeile).
+  - Die Einheit `support-kontaktieren` zeigt noch Bildschirmfotos des alten Formulars.
 - Die Thüringen-FAQ hat den Stand April 2019 und muss inhaltlich aktualisiert werden.
 - Informationen für Inhalteanbieter: enthalten Platzhalter, die Hinweise auf LTI 1.3 und die Kontaktadresse sind ungeprüft.
 - Veranstaltungen: Konkrete Termine wurden bewusst nicht übernommen.

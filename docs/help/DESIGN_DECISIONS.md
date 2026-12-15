@@ -71,6 +71,22 @@ Stand: 05.12.2026, dritte Fassung der Startseite.
 | „Hat Ihnen das geholfen?“ mit Weg zum Support bei „Nein“ | Rückmeldung für die Redaktion *und* sofortiger Ausweg für Nutzende. |
 | „Für die Redaktion“ eingeklappt | Nur für den Prototyp/Pitch: macht das Datenmodell sichtbar, stört Lesende nicht. |
 
+## Kontaktseite
+
+Ersetzt das Formular des alten Clients unter `/help/contact`. Der Abschnitt „Ist das Problem bereits bekannt?“ mit der eingebetteten Confluence-Liste entfällt. Gesendet wird an dieselbe Server-Schnittstelle wie bisher (`POST /v3/helpdesk/problem` bzw. `/wish`, mit Anhängen).
+
+| Entscheidung | Grund |
+|---|---|
+| **Drei nummerierte Schritte** (Worum geht es? → Beschreiben → Absenden), Schritt 2 und 3 erst nach der Wahl | Wer die Seite öffnet, muss nur eine Frage beantworten. Die Felder passen danach genau zur Art (Problem oder Idee). |
+| **Passende Hilfen beim Schreiben** (bis zu drei Einheiten, aus der Hilfesuche) | Ersetzt die Confluence-Liste „Bekannte Fehler“ durch eigene Inhalte. Selbsthilfe kommt im Moment des Problems, ohne den Weg zum Support zu versperren. Öffnet in neuem Tab, der Entwurf bleibt. |
+| **Leitfragen statt eines leeren Feldes** (Ziel, was passiert ist, seit wann) | Der Support bekommt die Angaben, nach denen er sonst zurückfragt. Nur „Was ist passiert?“ ist Pflicht. Die Antworten gehen zusammengefasst in die bisherige Problembeschreibung. |
+| **Idee als „Als … möchte ich …, um …“** | Entspricht den Feldern des Servers. Die Rolle ist aus der Anmeldung vorausgefüllt (Begriffe laut Glossar). |
+| **Bezug auf die zuletzt gelesene Einheit** (`?from=<id>`) | Wer aus einer Einheit kommt, muss nichts erklären: Bereich vorausgewählt, Einheit in der Nachricht genannt, als entfernbarer Hinweis sichtbar. |
+| **Offen zeigen, was mitgeht** („Erkannt: Chrome 131 · Windows 10/11 · Computer“) | Der Server liest Browser und Betriebssystem nur mit Zustimmung aus. Die Anzeige macht sichtbar, worum es geht. Haken vorausgewählt wie bisher [bitte prüfen: Datenschutz]. |
+| **Bereiche als Auswahl-Chips, Werte wie im alten Formular** | Der Support erhält dieselben Werte im Ticket („Problembereich“). Angezeigt werden verständliche Namen (z. B. „Anmeldung“ statt „Authentifizierung“). |
+| **Seite öffentlich, Senden nur angemeldet** | Die Server-Schnittstelle verlangt eine Anmeldung. Ohne Anmeldung sind Selbsthilfe und Entwurf trotzdem möglich; der Entwurf bleibt in der Sitzung und ist nach dem Anmelden wieder da (Anhänge ausgenommen). |
+| **Unpersönliche Ansprache** | Die Seite nutzen alle Rollen, auch Lernende (Regel aus `content/help/README.md`). |
+
 ## Gestaltung
 
 - **Weißer Grund, CD des nuxt-client** (PT Sans, Primärfarbe je Instanz): Die Inhalte erscheinen später auch *in* der Plattform – sie sollen dort nicht fremd wirken.

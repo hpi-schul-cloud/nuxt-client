@@ -1,5 +1,14 @@
 export { helpIcon, TYPE_ICONS } from "./help-icons";
-export { CONTACT_PATH, guidePath, HELP_ROUTE, searchPath, topicPath, UNIT_ROUTE_PREFIX, unitPath } from "./help-links";
+export {
+	CONTACT_PATH,
+	contactPath,
+	guidePath,
+	HELP_ROUTE,
+	searchPath,
+	topicPath,
+	UNIT_ROUTE_PREFIX,
+	unitPath,
+} from "./help-links";
 export type { HelpTour } from "./help-tour";
 export { useHelpTour } from "./help-tour";
 export { default as HelpContext } from "./HelpContext.vue";

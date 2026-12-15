@@ -14,6 +14,7 @@ const vueRoutes = [
 	`^/help/articles/?$`,
 	`^/help/articles/[a-z0-9-]+/?$`,
 	`^/help/guides/[a-z0-9-]+/?$`,
+	`^/help/contact/?$`,
 	// help center images (bundled into /_nuxt/ in production, served from source in dev)
 	`^/content/help/`,
 	`^/favicon.png$`,

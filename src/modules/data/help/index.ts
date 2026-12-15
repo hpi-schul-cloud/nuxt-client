@@ -1,4 +1,26 @@
 export { audienceForRoles, useHelpCenterStore } from "./help-center.store";
+export type {
+	HelpContactArea,
+	HelpContactMessage,
+	HelpContactType,
+	HelpDeviceInfo,
+	HelpProblemParts,
+} from "./help-contact";
+export {
+	areaForTopic,
+	areaLabelKey,
+	buildProblemDescription,
+	detectDevice,
+	formatMegabytes,
+	HELP_CONTACT_ACCEPT,
+	HELP_CONTACT_AREAS,
+	HELP_CONTACT_MAX_BYTES,
+	isAllowedAttachment,
+	roleKeyForAudience,
+	sendHelpdeskMessage,
+	toHelpdeskFormData,
+	totalBytes,
+} from "./help-contact";
 export type { HelpFeatureState } from "./help-features";
 export { isHelpAvailable } from "./help-features";
 export type { HelpFlag } from "./help-flags";

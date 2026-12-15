@@ -516,6 +516,13 @@ export const routes: Readonly<RouteRecordRaw>[] = [
 		meta: { isPublic: true, fullWidth: true },
 	},
 	{
+		// Kontakt-Assistent; die Seite ist öffentlich, Senden verlangt eine Anmeldung
+		path: "/help/contact",
+		component: async () => (await import("@page-help")).HelpContactPage,
+		name: "help-contact",
+		meta: { isPublic: true, fullWidth: true },
+	},
+	{
 		path: "/help/guides/:guideId",
 		component: async () => (await import("@page-help")).HelpGuidePage,
 		name: "help-guide",

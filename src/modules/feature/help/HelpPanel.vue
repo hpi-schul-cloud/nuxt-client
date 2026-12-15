@@ -123,9 +123,12 @@
 
 			<footer class="help-panel__foot text-caption">
 				<RouterLink :to="HELP_ROUTE" class="mr-4">{{ t("feature.help.panel.home") }}</RouterLink>
-				<a :href="CONTACT_PATH" @click="store.track({ name: 'help_contact_open', from_unit: current?.id ?? null })">
+				<RouterLink
+					:to="contactPath(current?.id)"
+					@click="store.track({ name: 'help_contact_open', from_unit: current?.id ?? null })"
+				>
 					{{ t("feature.help.panel.contact") }}
-				</a>
+				</RouterLink>
 			</footer>
 		</VCard>
 	</VDialog>
@@ -133,7 +136,7 @@
 
 <script setup lang="ts">
 import { TYPE_ICONS } from "./help-icons";
-import { CONTACT_PATH, HELP_ROUTE, unitPath } from "./help-links";
+import { contactPath, HELP_ROUTE, unitPath } from "./help-links";
 import HelpUnitContent from "./HelpUnitContent.vue";
 import { type HelpUnit, useHelpCenterStore } from "@data-help";
 import { mdiArrowLeft, mdiClose, mdiLifebuoy, mdiMagnify, mdiOpenInNew } from "@icons/material";
