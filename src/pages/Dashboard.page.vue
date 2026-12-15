@@ -8,7 +8,7 @@
 			<InfoAlert v-if="isDbc && isAdmin" class="mt-6">
 				<i18n-t keypath="loggedin.text.backupFeatures" scope="global">
 					<template #helpLink>
-						<a href="https://dbildungscloud.de/help/confluence/485132545" target="_blank" rel="noopener noreferrer">
+						<a href="/help/articles/485132545">
 							{{ t("loggedin.text.backupFeatures.helpLink") }}
 						</a>
 					</template>

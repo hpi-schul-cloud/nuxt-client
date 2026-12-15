@@ -71,7 +71,6 @@ describe("User Migration / Index", () => {
 			SC_TITLE: "dBildungscloud",
 			SC_THEME: SchulcloudTheme.DEFAULT,
 			FEATURE_USER_MIGRATION_ENABLED: true,
-			MIGRATION_WIZARD_DOCUMENTATION_LINK: "https://docs.dbildungscloud.de/x/VAEbDg?frameable=true",
 		});
 
 		importUsersStore.importUsersData.total = 100;
@@ -122,9 +121,8 @@ describe("User Migration / Index", () => {
 		const wrapper = getWrapperShallow();
 		const findText = wrapper.find("[data-testid=migration_tutorial]");
 
-		expect(findText.element.innerHTML).toMatch(
-			/<iframe.*https:\/\/docs.dbildungscloud\.de\/x\/VAEbDg\?frameable=true.*><\/iframe>/
-		);
+		expect(findText.find("iframe").exists()).toBe(false);
+		expect(findText.find("a").attributes("href")).toBe("/help/articles/236650836");
 	});
 
 	describe("Start user migration", () => {
@@ -777,7 +775,6 @@ describe("User Migration / Index", () => {
 					SC_TITLE: "dBildungscloud",
 					SC_THEME: SchulcloudTheme.N21,
 					FEATURE_USER_MIGRATION_ENABLED: true,
-					MIGRATION_WIZARD_DOCUMENTATION_LINK: "https://docs.dbildungscloud.de/x/VAEbDg?frameable=true",
 				});
 			});
 
@@ -936,7 +933,6 @@ describe("User Migration / Index", () => {
 				SC_TITLE: "dBildungscloud",
 				SC_THEME: SchulcloudTheme.DEFAULT,
 				FEATURE_USER_MIGRATION_ENABLED: false,
-				MIGRATION_WIZARD_DOCUMENTATION_LINK: "https://docs.dbildungscloud.de/x/VAEbDg?frameable=true",
 			});
 
 			createTestSchoolStore({
@@ -962,7 +958,6 @@ describe("User Migration / Index", () => {
 				SC_TITLE: "dBildungscloud",
 				SC_THEME: SchulcloudTheme.DEFAULT,
 				FEATURE_USER_MIGRATION_ENABLED: true,
-				MIGRATION_WIZARD_DOCUMENTATION_LINK: "https://docs.dbildungscloud.de/x/VAEbDg?frameable=true",
 			});
 
 			vi.spyOn(schoolStore, "fetchSchoolDetails").mockResolvedValue({
@@ -1025,7 +1020,6 @@ describe("User Migration / Index", () => {
 				SC_TITLE: "dBildungscloud",
 				SC_THEME: SchulcloudTheme.BRB,
 				FEATURE_USER_MIGRATION_ENABLED: true,
-				MIGRATION_WIZARD_DOCUMENTATION_LINK: "https://docs.dbildungscloud.de/x/VAEbDg?frameable=true",
 			});
 
 			vi.spyOn(importUsersStore, "fetchTotal").mockResolvedValue();
@@ -1042,7 +1036,6 @@ describe("User Migration / Index", () => {
 				SC_TITLE: "dBildungscloud",
 				SC_THEME: SchulcloudTheme.N21,
 				FEATURE_USER_MIGRATION_ENABLED: true,
-				MIGRATION_WIZARD_DOCUMENTATION_LINK: "https://docs.dbildungscloud.de/x/VAEbDg?frameable=true",
 			});
 
 			vi.spyOn(importUsersStore, "fetchTotal").mockResolvedValue();

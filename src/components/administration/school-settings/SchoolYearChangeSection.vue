@@ -9,9 +9,7 @@
 			<i18n-t keypath="components.administration.schoolYearChangeSection.info.part.two" scope="global">
 				<a
 					data-testid="school-year-change-doc-link"
-					href="https://docs.dbildungscloud.de/pages/viewpage.action?pageId=123407337"
-					target="_blank"
-					rel="noopener"
+					href="/help/articles/123407337"
 				>
 					{{ t("components.administration.schoolYearChangeSection.info.link") }}
 				</a>
