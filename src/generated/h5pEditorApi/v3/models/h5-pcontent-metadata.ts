@@ -14,24 +14,8 @@
 
 
 
-/**
- * 
- * @export
- * @interface H5PContentMetadata
- */
 export interface H5PContentMetadata {
-    /**
-     * 
-     * @type {string}
-     * @memberof H5PContentMetadata
-     */
-    title: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof H5PContentMetadata
-     */
-    mainLibrary: string;
+    'title': string;
+    'mainLibrary': string;
 }
-
 
