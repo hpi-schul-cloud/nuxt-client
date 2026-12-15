@@ -357,7 +357,8 @@ watch(
 .help-unit-nav__item--current {
 	border-left-color: rgb(var(--v-theme-primary));
 	background: rgb(var(--v-theme-primary-lighten));
-	color: rgb(var(--v-theme-primary));
+	// dunkler als die Primärfarbe: auf der hellen Fläche reicht deren Kontrast (4,3:1) nicht für WCAG 2.1 AA
+	color: color-mix(in srgb, rgb(var(--v-theme-primary)) 82%, black);
 	font-weight: 700;
 }
 

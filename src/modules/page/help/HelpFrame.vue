@@ -1,5 +1,5 @@
 <template>
-	<DefaultWireframe max-width="full" :breadcrumbs="breadcrumbs" :data-testid="testid">
+	<DefaultWireframe max-width="full" :breadcrumbs="crumbs" :data-testid="testid">
 		<template #header>
 			<!-- Unterseiten: Suchfeld immer erreichbar, ohne zurück zur Startseite zu müssen -->
 			<div v-if="withSearch" class="help-frame__search">
@@ -46,6 +46,9 @@ const store = useHelpCenterStore();
 
 useTitle(computed(() => (props.title ? `${props.title} – ${t("pages.help.title")}` : t("pages.help.title"))));
 onMounted(() => void store.ensureLoaded());
+
+// Die aktuelle Seite wird nicht als „deaktiviert“ gezeichnet: Vuetify dimmt sie auf 60 % (Kontrast 2,4:1, WCAG 2.1 AA verlangt 4,5:1)
+const crumbs = computed(() => props.breadcrumbs.map((b) => (b.to || b.href ? b : { ...b, disabled: false })));
 </script>
 
 <style lang="scss" scoped>

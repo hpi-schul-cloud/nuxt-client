@@ -1,6 +1,6 @@
 # Barrierefreiheit im Hilfebereich
 
-> Abnahmekriterium laut [ADR 0005](../adr/0005-hilfebereich-barrierefreiheit-und-einfache-sprache-als-abnahmekriterien.md). Stand: 2026-12-10. Die Abschnitte „Bereits umgesetzt“ und „Bekannte Lücken“ beruhen auf einer **Durchsicht des Codes**. Gemessen oder mit Hilfsmitteln getestet wurde noch nichts; das Prüfprotokoll unten ist leer.
+> Abnahmekriterium laut [ADR 0005](../adr/0005-hilfebereich-barrierefreiheit-und-einfache-sprache-als-abnahmekriterien.md). Stand: 2026-12-10. Die Abschnitte „Bereits umgesetzt“ und „Bekannte Lücken“ beruhen auf einer **Durchsicht des Codes**. Gemessen wurde bisher nur automatisch mit axe (siehe Prüfprotokoll); Tastatur-, Screenreader-, Zoom- und Mobiltests stehen aus.
 
 ## Was, warum, wie
 
@@ -59,7 +59,8 @@ Eine Abnahme gilt als bestanden, wenn alle Punkte erfüllt sind. Ergebnisse steh
 
 | Datum | Prüfung | Werkzeug / Umgebung | Ergebnis | Prüfende Person |
 | --- | --- | --- | --- | --- |
-| – | – | – | noch nicht durchgeführt | – |
+| 2026-12-15 | Automatische Prüfung WCAG 2.0/2.1 A und AA auf `/help`, `/help/search`, `/help/topics/…`, `/help/articles/…`, `/help/first-steps`, `/help/guides/…` (nur Desktop 1280 px, ausgeloggt) | axe-core 4.x in Chromium, Produktions-Build, Ersatz-Backend | Erster Lauf: 1 kritisch (Suchfeld: `role=combobox` auch am Feld-Container), mehrere schwer (Kontrast 2,4:1 bis 4,3:1). Behoben; zweiter Lauf: 0 Verstöße. Axe findet nur einen Teil der Probleme. | Claude (automatisiert) |
+| – | Tastatur-, Screenreader-, Zoom- und Mobiltest, axe in der CI | – | noch nicht durchgeführt | – |
 
 ## Einfache Sprache
 

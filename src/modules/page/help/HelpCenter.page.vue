@@ -154,6 +154,9 @@ const hasFirstSteps = computed(() => !!store.repo?.topic("einstieg"));
 </script>
 
 <style lang="scss" scoped>
+// Linkfarbe auf der hellen Primärfläche: Kontrast mind. 4,5:1 (WCAG 2.1 AA), die Primärfarbe selbst erreicht nur 4,3:1
+$help-link-on-tint: color-mix(in srgb, rgb(var(--v-theme-primary)) 82%, black);
+
 .help-hero {
 	max-width: 720px;
 	margin: 0 auto;
@@ -190,7 +193,7 @@ const hasFirstSteps = computed(() => !!store.repo?.topic("einstieg"));
 	padding: 4px 14px;
 	border-radius: 999px;
 	background: rgb(var(--v-theme-primary-lighten));
-	color: rgb(var(--v-theme-primary));
+	color: $help-link-on-tint;
 	text-decoration: none;
 	font-size: 0.93rem;
 	white-space: nowrap;
@@ -260,6 +263,7 @@ const hasFirstSteps = computed(() => !!store.repo?.topic("einstieg"));
 
 	a {
 		font-weight: 700;
+		color: $help-link-on-tint;
 	}
 }
 

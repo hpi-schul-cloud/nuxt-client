@@ -46,3 +46,5 @@ jobs:
         run: npm ci --prefer-offline --no-audit
       - name: npm run lint
         run: npm run lint
+      - name: npm run help:validate
+        run: npm run help:validate

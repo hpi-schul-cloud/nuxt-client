@@ -1,5 +1,5 @@
 <template>
-	<div class="help-search" :class="`help-search--${size}`" role="search">
+	<div ref="root" class="help-search" :class="`help-search--${size}`" role="search">
 		<VTextField
 			v-model="query"
 			:prepend-inner-icon="mdiMagnify"
@@ -13,9 +13,6 @@
 			hide-details
 			clearable
 			autocomplete="off"
-			role="combobox"
-			:aria-expanded="isOpen"
-			aria-controls="help-search-results"
 			data-testid="help-search-input"
 			@update:model-value="active = 0"
 			@focus="onFocus"
@@ -87,7 +84,7 @@
 import { useHelpCenterStore } from "@data-help";
 import { CONTACT_PATH, searchPath, TYPE_ICONS, unitPath } from "@feature-help";
 import { mdiKeyboardReturn, mdiMagnify } from "@icons/material";
-import { computed, onBeforeUnmount, ref, watch } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
 
@@ -109,6 +106,19 @@ const hits = computed(() =>
 	trimmed.value.length >= 2 ? store.search(trimmed.value, { limit: props.maxResults }) : []
 );
 const isOpen = computed(() => isFocused.value && trimmed.value.length >= 2);
+
+// Vuetify setzt `role` auch auf den Feld-Container (axe: aria-required-attr). Die Combobox-Rolle gehört nur an das Eingabefeld.
+const root = ref<HTMLElement>();
+const applyComboboxAttributes = () => {
+	const input = root.value?.querySelector("input");
+	if (!input) return;
+	input.setAttribute("role", "combobox");
+	input.setAttribute("aria-autocomplete", "list");
+	input.setAttribute("aria-controls", "help-search-results");
+	input.setAttribute("aria-expanded", String(isOpen.value));
+};
+onMounted(applyComboboxAttributes);
+watch(isOpen, applyComboboxAttributes);
 const topicTitle = (id: string) => store.repo?.topic(id)?.title ?? "";
 
 const onFocus = () => {
