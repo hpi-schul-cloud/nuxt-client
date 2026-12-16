@@ -13,6 +13,7 @@
 					{{ t("pages.administration.school.index.schoolPolicy.longText.willReplaceAndSendConsent") }}
 				</WarningAlert>
 				<VFileInput
+					ref="fileInput"
 					v-model="file"
 					class="input-file mb-2 truncate-file-input"
 					data-testid="input-file"
@@ -25,6 +26,8 @@
 					"
 					:persistent-hint="true"
 					:rules="[rules.required, rules.mustBePdf, rules.maxSize]"
+					validate-on="submit"
+					@update:model-value="validateSelectedFile"
 				/>
 			</VForm>
 		</template>
@@ -39,7 +42,7 @@ import { useSchoolStoreRefs } from "@data-app";
 import { CreateConsentVersionPayload } from "@data-school";
 import { WarningAlert } from "@ui-alert";
 import { SvsDialog } from "@ui-dialog";
-import { Ref, ref, useTemplateRef } from "vue";
+import { nextTick, Ref, ref, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 
 defineProps<{
@@ -55,6 +58,14 @@ const { t } = useI18n();
 
 const policyForm = useTemplateRef("policyForm");
 const file: Ref<File | null> = ref(null);
+const fileInput = useTemplateRef("fileInput");
+
+// opening the file picker blurs the input, so validating on blur shows the required error before a file could be picked
+const validateSelectedFile = async () => {
+	// the input gets the new value with the next render
+	await nextTick();
+	await fileInput.value?.validate();
+};
 const { schoolDetails } = useSchoolStoreRefs();
 
 const maxFileUploadSizeInKb = 4194304;
