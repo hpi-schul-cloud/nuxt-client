@@ -1902,6 +1902,9 @@ export default {
 	"pages.registrationExternalMembers.steps.success.explanation":
 		'Bienvenido a la nueva sala. En las salas, el contenido se puede crear, organizar y compartir con diferentes grupos de personas en un lugar central, por ejemplo con clases, colegas, personas externas o equipos interdisciplinarios. El elemento de menú "Salas" enumera las salas en las que ya tiene membresía.',
 	"pages.registrationExternalMembers.steps.success.button": "Ir al inicio de sesión",
+	"pages.releaseNotes.empty": "Todavía no hay notas de la versión.",
+	"pages.releaseNotes.loadError": "No se han podido cargar las notas de la versión.",
+	"pages.releaseNotes.title": "Notas de la versión",
 	"pages.room.boardCard.label.columnBoard": "Tablero de columna",
 	"pages.room.boardCard.label.courseBoard": "Junta del curso",
 	"pages.room.boardCard.label.listBoard": "Tablero de listas",

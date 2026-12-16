@@ -11,10 +11,16 @@ import { flushPromises } from "@vue/test-utils";
 import { AxiosInstance } from "axios";
 import { setActivePinia } from "pinia";
 import { Mocked } from "vitest";
+import { useRouter } from "vue-router";
+import { createRouterMock, injectRouterMock, RouterMock } from "vue-router-mock";
+
+vi.mock("vue-router");
+const useRouterMock = vi.mocked(useRouter);
 
 describe("DashboardReleaseDialog", () => {
 	let releasesApi: Mocked<ReleaseApiInterface>;
 	let axiosMock: Mocked<AxiosInstance>;
+	let router: RouterMock;
 
 	beforeEach(() => {
 		axiosMock = mockAxiosInstance();
@@ -24,6 +30,9 @@ describe("DashboardReleaseDialog", () => {
 		releasesApi = mockApi<ReleaseApiInterface>();
 
 		vi.spyOn(serverApi, "ReleaseApiFactory").mockReturnValue(releasesApi);
+
+		router = injectRouterMock(createRouterMock()).router;
+		useRouterMock.mockReturnValue(router);
 	});
 
 	const setup = (options?: { releaseDate?: string; latestReleasePublishedAt?: string }) => {
@@ -85,6 +94,22 @@ describe("DashboardReleaseDialog", () => {
 			await flushPromises();
 
 			expect(wrapper.findComponent(SvsDialog).props("modelValue")).toBe(false);
+		});
+
+		it("navigates to the release notes page when clicking more info", async () => {
+			const { wrapper } = setup({
+				latestReleasePublishedAt: "2024-06-01T00:00:00.000Z",
+				releaseDate: "2024-01-01T00:00:00.000Z",
+			});
+			await flushPromises();
+
+			await wrapper.findComponent(SvsDialog).findComponent({ name: "VBtn" }).trigger("click");
+			await flushPromises();
+
+			expect(useAppStore().updateUserPreferences).toHaveBeenCalledWith({
+				releaseDate: "2024-06-01T00:00:00.000Z",
+			});
+			expect(router.push).toHaveBeenCalledWith("/system/releases");
 		});
 
 		it("sets releaseDate preference when user has none and release exists", async () => {

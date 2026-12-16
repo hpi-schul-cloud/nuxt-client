@@ -70,6 +70,7 @@ const vueRoutes = [
 	`^/rooms/courses-list/?$`,
 	`^/rooms/courses-overview/?$`,
 	`^/rooms-overview/?$`,
+	`^/system/releases/?$`,
 	`^/system/security`,
 	`^/tasks/?$`,
 	`^/tools/context/tool-configuration/?$`,

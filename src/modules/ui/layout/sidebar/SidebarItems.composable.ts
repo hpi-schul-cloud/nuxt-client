@@ -155,8 +155,7 @@ export const useSidebarItems = () => {
 		},
 		{
 			title: "global.sidebar.item.releaseNotes",
-			href: "/system/releases",
-			target: "_self",
+			to: "/system/releases",
 			testId: "sidebar-system-releases",
 		},
 		{

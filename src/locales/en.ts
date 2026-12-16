@@ -1858,6 +1858,9 @@ export default {
 	"pages.registrationExternalMembers.steps.success.explanation":
 		'Welcome to the new room. In rooms, content can be created, organized and shared with different groups of people in one central place - for example with classes, colleagues, external persons or interdisciplinary teams. The menu item "Rooms" lists the rooms in which you already have membership.',
 	"pages.registrationExternalMembers.steps.success.button": "Go to login",
+	"pages.releaseNotes.empty": "There are no release notes yet.",
+	"pages.releaseNotes.loadError": "The release notes could not be loaded.",
+	"pages.releaseNotes.title": "Release Notes",
 	"pages.room.boardCard.label.columnBoard": "Column Board",
 	"pages.room.boardCard.label.courseBoard": "Course Board",
 	"pages.room.boardCard.label.listBoard": "List Board",

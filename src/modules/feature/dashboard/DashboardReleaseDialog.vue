@@ -26,8 +26,10 @@ import { useEnvConfig } from "@data-env";
 import { SvsDialog } from "@ui-dialog";
 import { computed, watch } from "vue";
 import { useI18n } from "vue-i18n";
+import { useRouter } from "vue-router";
 
 const envConfig = useEnvConfig();
+const router = useRouter();
 const { updateUserPreferences } = useAppStore();
 const { userPreferences } = useAppStoreRefs();
 const { t } = useI18n();
@@ -55,7 +57,7 @@ const setReleasePreferences = async () => {
 
 const toReleasesRoute = async () => {
 	await setReleasePreferences();
-	window.location.href = "/system/releases";
+	await router.push("/system/releases");
 };
 
 watch(

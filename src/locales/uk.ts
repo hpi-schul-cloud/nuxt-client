@@ -1872,6 +1872,9 @@ export default {
 	"pages.registrationExternalMembers.steps.success.explanation":
 		'Ласкаво просимо до нової кімнати. У кімнатах контент можна створювати, організовувати та ділитися з різними групами людей в одному центральному місці - наприклад, з класами, колегами, зовнішніми особами або міждисциплінарними командами. У пункті меню "Кімнати" перераховані кімнати, в яких ви вже маєте членство.',
 	"pages.registrationExternalMembers.steps.success.button": "Перейти до входу",
+	"pages.releaseNotes.empty": "Примітки до випуску ще відсутні.",
+	"pages.releaseNotes.loadError": "Не вдалося завантажити примітки до випуску.",
+	"pages.releaseNotes.title": "Примітки до випуску",
 	"pages.room.boardCard.label.columnBoard": "Колонна дошка",
 	"pages.room.boardCard.label.courseBoard": "Дошка оголошень",
 	"pages.room.boardCard.label.listBoard": "Список дошки оголошень",
