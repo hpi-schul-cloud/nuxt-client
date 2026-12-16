@@ -26,11 +26,11 @@
 <script setup lang="ts">
 import { downloadFile } from "@/utils/fileHelper";
 import { buildPageTitle } from "@/utils/pageTitle";
-import { SchulcloudTheme } from "@api-server";
+import { ConsentType, SchulcloudTheme } from "@api-server";
 import { useAppStore } from "@data-app";
 import { useEnvConfig } from "@data-env";
 import { useFilePaths } from "@data-file";
-import { ConsentType, useConsentDocument } from "@data-school";
+import { useConsentDocument } from "@data-school";
 import { ErrorAlert } from "@ui-alert";
 import { DefaultWireframe } from "@ui-layout";
 import { useTitle } from "@vueuse/core";
@@ -46,18 +46,18 @@ const props = defineProps<Props>();
 const { t } = useI18n();
 const appStore = useAppStore();
 const { specificFiles } = useFilePaths();
-const { fetchLatestConsentVersion } = useConsentDocument();
+const { fetchLatestDocument } = useConsentDocument();
 const envConfig = useEnvConfig();
 
 const isThr = computed(() => envConfig.value.SC_THEME === SchulcloudTheme.THR);
 
 const title = computed(() => {
-	if (props.consentType === "termsOfUse") return t("common.words.termsOfUse");
+	if (props.consentType === ConsentType.TERMS_OF_USE) return t("common.words.termsOfUse");
 	return isThr.value ? t("components.legacy.footer.privacy_policy_thr") : t("common.words.privacyPolicy");
 });
 
 const fileName = computed(() => {
-	if (props.consentType === "termsOfUse") return t("pages.administration.school.index.termsOfUse.fileName");
+	if (props.consentType === ConsentType.TERMS_OF_USE) return t("pages.administration.school.index.termsOfUse.fileName");
 	return isThr.value
 		? t("pages.consentDocument.fileName.privacyThr")
 		: t("pages.administration.school.index.schoolPolicy.fileName");
@@ -76,19 +76,21 @@ onBeforeUnmount(() => {
 
 const downloadSchoolDocument = () => {
 	if (schoolDocument.value) {
-		downloadFile(schoolDocument.value, fileName.value);
+		// with extension like the legacy download, browsers do not add it reliably for data urls
+		downloadFile(schoolDocument.value, `${fileName.value}.pdf`);
 	}
 };
 
 const openDefaultDocument = () => {
-	const defaultUrl = props.consentType === "termsOfUse" ? specificFiles.value.termsOfUse : specificFiles.value.privacy;
+	const defaultUrl =
+		props.consentType === ConsentType.TERMS_OF_USE ? specificFiles.value.termsOfUse : specificFiles.value.privacy;
 	window.location.replace(defaultUrl);
 };
 
 const loadDocument = async () => {
 	hasError.value = false;
 	const schoolId = appStore.isLoggedIn ? appStore.school?.id : undefined;
-	const { success, consentVersion } = await fetchLatestConsentVersion(props.consentType, schoolId);
+	const { success, document: consentDocument } = await fetchLatestDocument(props.consentType, schoolId);
 
 	if (!isActive) return;
 
@@ -98,12 +100,12 @@ const loadDocument = async () => {
 		return;
 	}
 
-	if (!consentVersion?.consentData?.data) {
+	if (!consentDocument) {
 		openDefaultDocument();
 		return;
 	}
 
-	schoolDocument.value = consentVersion.consentData.data;
+	schoolDocument.value = consentDocument.data;
 	downloadSchoolDocument();
 };
 

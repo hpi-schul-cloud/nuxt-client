@@ -26,6 +26,7 @@ export * from './api/board-column-api';
 export * from './api/board-element-api';
 export * from './api/board-error-report-api';
 export * from './api/collaborative-text-editor-api';
+export * from './api/consent-api';
 export * from './api/course-info-api';
 export * from './api/course-rooms-api';
 export * from './api/courses-api';

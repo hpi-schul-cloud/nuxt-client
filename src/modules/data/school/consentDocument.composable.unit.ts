@@ -1,83 +1,87 @@
 import { useConsentDocument } from "./consentDocument.composable";
-import { initializeAxios } from "@/utils/api";
-import { mockAxiosInstance, privacyPolicyFactory } from "@@/tests/test-utils";
+import { mockApi, mockApiResponse } from "@@/tests/test-utils";
+import * as serverApi from "@api-server";
+import { ConsentDocumentResponse, ConsentType, LatestConsentDocumentResponse } from "@api-server";
 import { createTestingPinia } from "@pinia/testing";
-import { AxiosInstance } from "axios";
 import { setActivePinia } from "pinia";
 import { Mocked } from "vitest";
 
 describe("consentDocument composable", () => {
-	let axiosMock: Mocked<AxiosInstance>;
+	let consentApiMock: Mocked<ReturnType<typeof serverApi.ConsentApiFactory>>;
+
+	const document: ConsentDocumentResponse = {
+		id: "versionId",
+		title: "title",
+		publishedAt: "2025-01-01T00:00:00.000Z",
+		isSchoolDocument: true,
+		data: "data:application/pdf;base64,AAAA",
+	};
 
 	beforeEach(() => {
 		setActivePinia(createTestingPinia({ stubActions: false }));
-		axiosMock = mockAxiosInstance();
-		initializeAxios(axiosMock);
+		consentApiMock = mockApi<ReturnType<typeof serverApi.ConsentApiFactory>>();
+		vi.spyOn(serverApi, "ConsentApiFactory").mockReturnValue(consentApiMock);
 	});
 
 	afterEach(() => {
 		vi.clearAllMocks();
 	});
 
-	describe("fetchLatestConsentVersion", () => {
+	describe("fetchLatestDocument", () => {
 		describe("when a school id is given", () => {
-			it("should request the latest consent version of the school", async () => {
-				const consentVersion = privacyPolicyFactory.build();
-				axiosMock.get.mockResolvedValueOnce({ data: { data: [consentVersion] } });
+			it("should request the latest document of the school", async () => {
+				consentApiMock.consentDocumentControllerGetLatestDocument.mockResolvedValueOnce(
+					mockApiResponse<LatestConsentDocumentResponse>({ data: { document } })
+				);
 
-				const { fetchLatestConsentVersion } = useConsentDocument();
-				const result = await fetchLatestConsentVersion("privacy", "schoolId");
+				const { fetchLatestDocument } = useConsentDocument();
+				const result = await fetchLatestDocument(ConsentType.PRIVACY, "schoolId");
 
-				expect(axiosMock.get).toHaveBeenCalledWith("/v1/consentVersions", {
-					params: {
-						schoolId: "schoolId",
-						consentTypes: ["privacy"],
-						$populate: "consentData",
-						$limit: 1,
-						$sort: { publishedAt: -1 },
-					},
-				});
-				expect(result).toEqual({ success: true, consentVersion });
+				expect(consentApiMock.consentDocumentControllerGetLatestDocument).toHaveBeenCalledWith(
+					ConsentType.PRIVACY,
+					"schoolId"
+				);
+				expect(result).toEqual({ success: true, document });
 			});
 		});
 
 		describe("when no school id is given", () => {
-			it("should request the latest consent version without a school id", async () => {
-				axiosMock.get.mockResolvedValueOnce({ data: { data: [] } });
+			it("should request the latest document without a school id", async () => {
+				consentApiMock.consentDocumentControllerGetLatestDocument.mockResolvedValueOnce(
+					mockApiResponse<LatestConsentDocumentResponse>({ data: { document: null } })
+				);
 
-				const { fetchLatestConsentVersion } = useConsentDocument();
-				await fetchLatestConsentVersion("termsOfUse");
+				const { fetchLatestDocument } = useConsentDocument();
+				await fetchLatestDocument(ConsentType.TERMS_OF_USE);
 
-				expect(axiosMock.get).toHaveBeenCalledWith("/v1/consentVersions", {
-					params: {
-						consentTypes: ["termsOfUse"],
-						$populate: "consentData",
-						$limit: 1,
-						$sort: { publishedAt: -1 },
-					},
-				});
+				expect(consentApiMock.consentDocumentControllerGetLatestDocument).toHaveBeenCalledWith(
+					ConsentType.TERMS_OF_USE,
+					undefined
+				);
 			});
 		});
 
-		describe("when no consent version exists", () => {
-			it("should return a successful lookup without a consent version", async () => {
-				axiosMock.get.mockResolvedValueOnce({ data: { data: [] } });
+		describe("when there is no document", () => {
+			it("should return a successful lookup without a document", async () => {
+				consentApiMock.consentDocumentControllerGetLatestDocument.mockResolvedValueOnce(
+					mockApiResponse<LatestConsentDocumentResponse>({ data: { document: null } })
+				);
 
-				const { fetchLatestConsentVersion } = useConsentDocument();
-				const result = await fetchLatestConsentVersion("privacy");
+				const { fetchLatestDocument } = useConsentDocument();
+				const result = await fetchLatestDocument(ConsentType.PRIVACY);
 
-				expect(result).toEqual({ success: true, consentVersion: null });
+				expect(result).toEqual({ success: true, document: null });
 			});
 		});
 
 		describe("when the request fails", () => {
 			it("should return a failed lookup", async () => {
-				axiosMock.get.mockRejectedValueOnce(new Error("error"));
+				consentApiMock.consentDocumentControllerGetLatestDocument.mockRejectedValueOnce(new Error("error"));
 
-				const { fetchLatestConsentVersion } = useConsentDocument();
-				const result = await fetchLatestConsentVersion("privacy");
+				const { fetchLatestDocument } = useConsentDocument();
+				const result = await fetchLatestDocument(ConsentType.PRIVACY);
 
-				expect(result).toEqual({ success: false, consentVersion: null });
+				expect(result).toEqual({ success: false, document: null });
 			});
 		});
 	});

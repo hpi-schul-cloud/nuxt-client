@@ -1,10 +1,10 @@
 import ConsentDocumentPage from "./ConsentDocument.page.vue";
 import { downloadFile } from "@/utils/fileHelper";
-import { createTestAppStoreWithSchool, createTestEnvStore, privacyPolicyFactory } from "@@/tests/test-utils";
+import { createTestAppStoreWithSchool, createTestEnvStore } from "@@/tests/test-utils";
 import { createTestingI18n, createTestingVuetify } from "@@/tests/test-utils/setup";
-import { SchulcloudTheme } from "@api-server";
+import { ConsentDocumentResponse, ConsentType, SchulcloudTheme } from "@api-server";
 import { useAppStore } from "@data-app";
-import { ConsentType, useConsentDocument } from "@data-school";
+import { useConsentDocument } from "@data-school";
 import { createTestingPinia } from "@pinia/testing";
 import { flushPromises } from "@vue/test-utils";
 import { setActivePinia } from "pinia";
@@ -21,15 +21,23 @@ describe("ConsentDocument page", () => {
 	const DOCUMENT_BASE_DIR = "https://documents.example.com/";
 	const originalLocation = window.location;
 	let replaceMock: Mock;
-	let fetchLatestConsentVersion: Mock;
+	let fetchLatestDocument: Mock;
+
+	const buildDocument = (): ConsentDocumentResponse => ({
+		id: "versionId",
+		title: "title",
+		publishedAt: "2025-01-01T00:00:00.000Z",
+		isSchoolDocument: true,
+		data: "data:application/pdf;base64,AAAA",
+	});
 
 	beforeEach(() => {
 		setActivePinia(createTestingPinia());
 		replaceMock = vi.fn();
 		Object.defineProperty(window, "location", { value: { replace: replaceMock }, writable: true });
-		fetchLatestConsentVersion = vi.fn();
+		fetchLatestDocument = vi.fn();
 		vi.mocked(useConsentDocument).mockReturnValue({
-			fetchLatestConsentVersion,
+			fetchLatestDocument,
 		} as unknown as ReturnType<typeof useConsentDocument>);
 	});
 
@@ -59,89 +67,76 @@ describe("ConsentDocument page", () => {
 
 	describe("when the user is logged in", () => {
 		it("should request the consent version of the school", async () => {
-			fetchLatestConsentVersion.mockResolvedValueOnce({ success: true, consentVersion: null });
+			fetchLatestDocument.mockResolvedValueOnce({ success: true, document: null });
 
-			await setup("privacy");
+			await setup(ConsentType.PRIVACY);
 
-			expect(fetchLatestConsentVersion).toHaveBeenCalledWith("privacy", "schoolId");
+			expect(fetchLatestDocument).toHaveBeenCalledWith(ConsentType.PRIVACY, "schoolId");
 		});
 	});
 
 	describe("when the user is logged out", () => {
 		it("should request the consent version without a school", async () => {
-			fetchLatestConsentVersion.mockResolvedValueOnce({ success: true, consentVersion: null });
+			fetchLatestDocument.mockResolvedValueOnce({ success: true, document: null });
 
-			await setup("termsOfUse", { isLoggedIn: false });
+			await setup(ConsentType.TERMS_OF_USE, { isLoggedIn: false });
 
-			expect(fetchLatestConsentVersion).toHaveBeenCalledWith("termsOfUse", undefined);
+			expect(fetchLatestDocument).toHaveBeenCalledWith(ConsentType.TERMS_OF_USE, undefined);
 		});
 	});
 
 	describe("when the school has its own document", () => {
 		it("should download the document", async () => {
-			const consentVersion = privacyPolicyFactory.build();
-			fetchLatestConsentVersion.mockResolvedValueOnce({ success: true, consentVersion: consentVersion });
+			const consentDocument = buildDocument();
+			fetchLatestDocument.mockResolvedValueOnce({ success: true, document: consentDocument });
 
-			const { wrapper } = await setup("privacy");
+			const { wrapper } = await setup(ConsentType.PRIVACY);
 
 			expect(downloadFile).toHaveBeenCalledWith(
-				consentVersion.consentData.data,
-				"pages.administration.school.index.schoolPolicy.fileName"
+				consentDocument.data,
+				"pages.administration.school.index.schoolPolicy.fileName.pdf"
 			);
 			expect(replaceMock).not.toHaveBeenCalled();
 			expect(wrapper.find("[data-testid='consent-document-downloaded']").exists()).toBe(true);
 		});
 
 		it("should download the document again on button click", async () => {
-			const consentVersion = privacyPolicyFactory.build();
-			fetchLatestConsentVersion.mockResolvedValueOnce({ success: true, consentVersion: consentVersion });
+			const consentDocument = buildDocument();
+			fetchLatestDocument.mockResolvedValueOnce({ success: true, document: consentDocument });
 
-			const { wrapper } = await setup("privacy");
+			const { wrapper } = await setup(ConsentType.PRIVACY);
 			await wrapper.find("[data-testid='consent-document-download']").trigger("click");
 
 			expect(downloadFile).toHaveBeenCalledTimes(2);
 		});
 
 		it("should use the theme specific file name in thr", async () => {
-			fetchLatestConsentVersion.mockResolvedValueOnce({ success: true, consentVersion: privacyPolicyFactory.build() });
+			fetchLatestDocument.mockResolvedValueOnce({ success: true, document: buildDocument() });
 
-			await setup("privacy", { theme: SchulcloudTheme.THR });
+			await setup(ConsentType.PRIVACY, { theme: SchulcloudTheme.THR });
 
-			expect(downloadFile).toHaveBeenCalledWith(expect.any(String), "pages.consentDocument.fileName.privacyThr");
+			expect(downloadFile).toHaveBeenCalledWith(expect.any(String), "pages.consentDocument.fileName.privacyThr.pdf");
 		});
 	});
 
 	describe("when the school has no own document", () => {
 		it("should open the default terms of use", async () => {
-			fetchLatestConsentVersion.mockResolvedValueOnce({ success: true, consentVersion: null });
+			fetchLatestDocument.mockResolvedValueOnce({ success: true, document: null });
 
-			await setup("termsOfUse");
+			await setup(ConsentType.TERMS_OF_USE);
 
 			expect(replaceMock).toHaveBeenCalledWith(
 				`${DOCUMENT_BASE_DIR}brb/Willkommensordner/Datenschutz/Nutzungsordnung_Schueler-innen.pdf`
 			);
 			expect(downloadFile).not.toHaveBeenCalled();
 		});
-
-		it("should open the default privacy policy when the version has no document", async () => {
-			fetchLatestConsentVersion.mockResolvedValueOnce({
-				success: true,
-				consentVersion: { ...privacyPolicyFactory.build(), consentData: undefined },
-			});
-
-			await setup("privacy");
-
-			expect(replaceMock).toHaveBeenCalledWith(
-				`${DOCUMENT_BASE_DIR}brb/Onlineeinwilligung/Datenschutzerklaerung-Muster-Schulen-Onlineeinwilligung.pdf`
-			);
-		});
 	});
 
 	describe("when the lookup fails", () => {
 		it("should show an error instead of the default document", async () => {
-			fetchLatestConsentVersion.mockResolvedValueOnce({ success: false, consentVersion: null });
+			fetchLatestDocument.mockResolvedValueOnce({ success: false, document: null });
 
-			const { wrapper } = await setup("privacy");
+			const { wrapper } = await setup(ConsentType.PRIVACY);
 
 			expect(wrapper.find('[data-testid="consent-document-error"]').exists()).toBe(true);
 			expect(replaceMock).not.toHaveBeenCalled();
@@ -149,15 +144,15 @@ describe("ConsentDocument page", () => {
 		});
 
 		it("should load the document again on retry", async () => {
-			fetchLatestConsentVersion
-				.mockResolvedValueOnce({ success: false, consentVersion: null })
-				.mockResolvedValueOnce({ success: true, consentVersion: null });
+			fetchLatestDocument
+				.mockResolvedValueOnce({ success: false, document: null })
+				.mockResolvedValueOnce({ success: true, document: null });
 
-			const { wrapper } = await setup("privacy");
+			const { wrapper } = await setup(ConsentType.PRIVACY);
 			await wrapper.find('[data-testid="consent-document-retry"]').trigger("click");
 			await flushPromises();
 
-			expect(fetchLatestConsentVersion).toHaveBeenCalledTimes(2);
+			expect(fetchLatestDocument).toHaveBeenCalledTimes(2);
 			expect(wrapper.find('[data-testid="consent-document-error"]').exists()).toBe(false);
 			expect(replaceMock).toHaveBeenCalled();
 		});
@@ -166,11 +161,11 @@ describe("ConsentDocument page", () => {
 	describe("when the page is left before the lookup finishes", () => {
 		it("should neither redirect nor download", async () => {
 			let resolveLookup: (value: unknown) => void = () => undefined;
-			fetchLatestConsentVersion.mockReturnValueOnce(new Promise((resolve) => (resolveLookup = resolve)));
+			fetchLatestDocument.mockReturnValueOnce(new Promise((resolve) => (resolveLookup = resolve)));
 
-			const { wrapper } = await setup("privacy");
+			const { wrapper } = await setup(ConsentType.PRIVACY);
 			wrapper.unmount();
-			resolveLookup({ success: true, consentVersion: privacyPolicyFactory.build() });
+			resolveLookup({ success: true, document: buildDocument() });
 			await flushPromises();
 
 			expect(replaceMock).not.toHaveBeenCalled();
@@ -180,11 +175,11 @@ describe("ConsentDocument page", () => {
 
 	describe("title", () => {
 		it.each([
-			["termsOfUse", SchulcloudTheme.BRB, "common.words.termsOfUse"],
-			["privacy", SchulcloudTheme.BRB, "common.words.privacyPolicy"],
-			["privacy", SchulcloudTheme.THR, "components.legacy.footer.privacy_policy_thr"],
+			[ConsentType.TERMS_OF_USE, SchulcloudTheme.BRB, "common.words.termsOfUse"],
+			[ConsentType.PRIVACY, SchulcloudTheme.BRB, "common.words.privacyPolicy"],
+			[ConsentType.PRIVACY, SchulcloudTheme.THR, "components.legacy.footer.privacy_policy_thr"],
 		] as const)("should show the title for %s in %s", async (consentType, theme, expectedTitle) => {
-			fetchLatestConsentVersion.mockResolvedValueOnce({ success: true, consentVersion: privacyPolicyFactory.build() });
+			fetchLatestDocument.mockResolvedValueOnce({ success: true, document: buildDocument() });
 
 			const { wrapper } = await setup(consentType, { theme });
 
