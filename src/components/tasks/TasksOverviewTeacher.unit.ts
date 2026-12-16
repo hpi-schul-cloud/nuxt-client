@@ -33,6 +33,7 @@ describe("TasksOverviewTeacher", () => {
 			openForTeacher: computed(() => []),
 			finishedTasks: ref([]),
 			finishedTasksLoadingState: computed(() => "idle"),
+			canLoadMoreFinishedTasks: computed(() => true),
 		});
 		vi.mocked(useTasksOfOverview).mockReturnValue(useTasksOfOverviewMock);
 
