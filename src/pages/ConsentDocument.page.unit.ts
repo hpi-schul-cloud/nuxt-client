@@ -125,7 +125,9 @@ describe("ConsentDocument page", () => {
 
 			const { wrapper } = await setup(ConsentType.PRIVACY);
 
-			expect(wrapper.find('[data-testid="consent-document-loading"]').exists()).toBe(true);
+			const loading = wrapper.find('[data-testid="consent-document-loading"]');
+			expect(loading.exists()).toBe(true);
+			expect(loading.attributes("aria-label")).toBe("common.loading.text");
 		});
 	});
 

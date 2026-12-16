@@ -6,7 +6,13 @@
 				{{ t("pages.consentDocument.retry") }}
 			</VBtn>
 		</div>
-		<VProgressCircular v-else indeterminate color="primary" data-testid="consent-document-loading" />
+		<VProgressCircular
+			v-else
+			indeterminate
+			color="primary"
+			:aria-label="t('common.loading.text')"
+			data-testid="consent-document-loading"
+		/>
 	</DefaultWireframe>
 </template>
 

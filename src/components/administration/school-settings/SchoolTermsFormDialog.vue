@@ -35,6 +35,7 @@
 </template>
 
 <script setup lang="ts">
+import { useFileSelectionValidation } from "./file-selection-validation.composable";
 import { nowUtcIso } from "@/utils/date-time.utils";
 import { toBase64 } from "@/utils/fileHelper";
 import { isValidOrFocusFirstInvalidInput } from "@/utils/validation";
@@ -42,7 +43,7 @@ import { useSchoolStoreRefs } from "@data-app";
 import { CreateConsentVersionPayload } from "@data-school";
 import { WarningAlert } from "@ui-alert";
 import { SvsDialog } from "@ui-dialog";
-import { nextTick, Ref, ref, useTemplateRef } from "vue";
+import { Ref, ref, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 
 defineProps<{
@@ -58,14 +59,7 @@ const { t } = useI18n();
 
 const termsForm = useTemplateRef("termsForm");
 const file: Ref<File | null> = ref(null);
-const fileInput = useTemplateRef("fileInput");
-
-// opening the file picker blurs the input, so validating on blur shows the required error before a file could be picked
-const validateSelectedFile = async () => {
-	// the input gets the new value with the next render
-	await nextTick();
-	await fileInput.value?.validate();
-};
+const { validateSelectedFile } = useFileSelectionValidation("fileInput");
 
 const { schoolDetails } = useSchoolStoreRefs();
 
