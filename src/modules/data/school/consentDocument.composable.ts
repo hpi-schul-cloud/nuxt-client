@@ -1,6 +1,6 @@
 import { useSafeAxiosTask } from "@/composables/async-tasks.composable";
 import { $axios } from "@/utils/api";
-import { ConsentApiFactory, ConsentDocumentResponse, ConsentType } from "@api-server";
+import { ConsentApiAxiosParamCreator, ConsentApiFactory, ConsentDocumentResponse, ConsentType } from "@api-server";
 
 type ConsentDocumentLookup = {
 	success: boolean;
@@ -20,8 +20,19 @@ export const useConsentDocument = () => {
 		return { success, document: result?.data.document ?? null };
 	};
 
+	// the browser opens this url in its pdf viewer (inline), which also offers the download
+	const getDocumentFileUrl = async (consentVersionId: string, fileName: string): Promise<string> => {
+		const { url } = await ConsentApiAxiosParamCreator().consentDocumentControllerGetDocumentFile(
+			consentVersionId,
+			fileName
+		);
+
+		return `/api/v3${url}`;
+	};
+
 	return {
 		status,
 		fetchLatestDocument,
+		getDocumentFileUrl,
 	};
 };

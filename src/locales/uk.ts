@@ -1755,8 +1755,6 @@ export default {
 	"pages.consentDocument.fileName.privacyThr": "Повідомлення про конфіденційність школи",
 	"pages.consentDocument.loadError": "Не вдалося завантажити документ.",
 	"pages.consentDocument.retry": "Спробувати ще раз",
-	"pages.consentDocument.schoolDocumentDownloaded":
-		"Документ школи завантажено. Якщо завантаження не почалося автоматично, його можна запустити знову тут.",
 	"pages.courseRooms.groupName": "Курси",
 	"pages.courseRooms.headerSection.archived": "Архів",
 	"pages.courseRooms.headerSection.menu.ariaLabel": "Меню курсу",

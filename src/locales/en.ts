@@ -1738,8 +1738,6 @@ export default {
 	"pages.consentDocument.fileName.privacyThr": "Privacy notice of the school",
 	"pages.consentDocument.loadError": "The document could not be loaded.",
 	"pages.consentDocument.retry": "Try again",
-	"pages.consentDocument.schoolDocumentDownloaded":
-		"The school's document has been downloaded. If the download did not start automatically, it can be started again here.",
 	"pages.courseRooms.groupName": "Courses",
 	"pages.courseRooms.headerSection.archived": "Archive",
 	"pages.courseRooms.headerSection.menu.ariaLabel": "Course menu",

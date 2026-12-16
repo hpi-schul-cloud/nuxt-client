@@ -6,25 +6,11 @@
 				{{ t("pages.consentDocument.retry") }}
 			</VBtn>
 		</div>
-		<VProgressCircular
-			v-else-if="!schoolDocument"
-			indeterminate
-			color="primary"
-			data-testid="consent-document-loading"
-		/>
-		<div v-else>
-			<p data-testid="consent-document-downloaded">
-				{{ t("pages.consentDocument.schoolDocumentDownloaded") }}
-			</p>
-			<VBtn color="primary" variant="flat" data-testid="consent-document-download" @click="downloadSchoolDocument">
-				{{ t("common.actions.download") }}
-			</VBtn>
-		</div>
+		<VProgressCircular v-else indeterminate color="primary" data-testid="consent-document-loading" />
 	</DefaultWireframe>
 </template>
 
 <script setup lang="ts">
-import { downloadFile } from "@/utils/fileHelper";
 import { buildPageTitle } from "@/utils/pageTitle";
 import { ConsentType, SchulcloudTheme } from "@api-server";
 import { useAppStore } from "@data-app";
@@ -46,7 +32,7 @@ const props = defineProps<Props>();
 const { t } = useI18n();
 const appStore = useAppStore();
 const { specificFiles } = useFilePaths();
-const { fetchLatestDocument } = useConsentDocument();
+const { fetchLatestDocument, getDocumentFileUrl } = useConsentDocument();
 const envConfig = useEnvConfig();
 
 const isThr = computed(() => envConfig.value.SC_THEME === SchulcloudTheme.THR);
@@ -65,21 +51,13 @@ const fileName = computed(() => {
 
 useTitle(buildPageTitle(title.value));
 
-const schoolDocument = ref<string>();
 const hasError = ref(false);
 
-// a late response must not redirect or download after the user has left the page
+// a late response must not redirect after the user has left the page
 let isActive = true;
 onBeforeUnmount(() => {
 	isActive = false;
 });
-
-const downloadSchoolDocument = () => {
-	if (schoolDocument.value) {
-		// with extension like the legacy download, browsers do not add it reliably for data urls
-		downloadFile(schoolDocument.value, `${fileName.value}.pdf`);
-	}
-};
 
 const openDefaultDocument = () => {
 	const defaultUrl =
@@ -105,8 +83,11 @@ const loadDocument = async () => {
 		return;
 	}
 
-	schoolDocument.value = consentDocument.data;
-	downloadSchoolDocument();
+	// like the default document, the pdf replaces this page in the (new) tab; the browser viewer offers the download
+	const fileUrl = await getDocumentFileUrl(consentDocument.id, `${fileName.value}.pdf`);
+	if (!isActive) return;
+
+	window.location.replace(fileUrl);
 };
 
 onMounted(loadDocument);

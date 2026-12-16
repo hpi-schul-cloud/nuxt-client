@@ -1,5 +1,4 @@
 import ConsentDocumentPage from "./ConsentDocument.page.vue";
-import { downloadFile } from "@/utils/fileHelper";
 import { createTestAppStoreWithSchool, createTestEnvStore } from "@@/tests/test-utils";
 import { createTestingI18n, createTestingVuetify } from "@@/tests/test-utils/setup";
 import { ConsentDocumentResponse, ConsentType, SchulcloudTheme } from "@api-server";
@@ -9,8 +8,6 @@ import { createTestingPinia } from "@pinia/testing";
 import { flushPromises } from "@vue/test-utils";
 import { setActivePinia } from "pinia";
 import { Mock } from "vitest";
-
-vi.mock("@/utils/fileHelper");
 
 vi.mock("@data-school", async (importOriginal) => {
 	const actual = await importOriginal<typeof import("@data-school")>();
@@ -22,13 +19,13 @@ describe("ConsentDocument page", () => {
 	const originalLocation = window.location;
 	let replaceMock: Mock;
 	let fetchLatestDocument: Mock;
+	let getDocumentFileUrl: Mock;
 
 	const buildDocument = (): ConsentDocumentResponse => ({
 		id: "versionId",
 		title: "title",
 		publishedAt: "2025-01-01T00:00:00.000Z",
 		isSchoolDocument: true,
-		data: "data:application/pdf;base64,AAAA",
 	});
 
 	beforeEach(() => {
@@ -36,8 +33,12 @@ describe("ConsentDocument page", () => {
 		replaceMock = vi.fn();
 		Object.defineProperty(window, "location", { value: { replace: replaceMock }, writable: true });
 		fetchLatestDocument = vi.fn();
+		getDocumentFileUrl = vi.fn((id: string, fileName: string) =>
+			Promise.resolve(`/api/v3/consent-documents/${id}/file?fileName=${fileName}`)
+		);
 		vi.mocked(useConsentDocument).mockReturnValue({
 			fetchLatestDocument,
+			getDocumentFileUrl,
 		} as unknown as ReturnType<typeof useConsentDocument>);
 	});
 
@@ -85,29 +86,30 @@ describe("ConsentDocument page", () => {
 		});
 	});
 
-	describe("when the school has its own document", () => {
-		it("should download the document", async () => {
-			const consentDocument = buildDocument();
-			fetchLatestDocument.mockResolvedValueOnce({ success: true, document: consentDocument });
+	describe("when there is a document of the school or the instance", () => {
+		it("should open the pdf of the document in this tab", async () => {
+			fetchLatestDocument.mockResolvedValueOnce({ success: true, document: buildDocument() });
 
-			const { wrapper } = await setup(ConsentType.PRIVACY);
+			await setup(ConsentType.PRIVACY);
 
-			expect(downloadFile).toHaveBeenCalledWith(
-				consentDocument.data,
+			expect(getDocumentFileUrl).toHaveBeenCalledWith(
+				"versionId",
 				"pages.administration.school.index.schoolPolicy.fileName.pdf"
 			);
-			expect(replaceMock).not.toHaveBeenCalled();
-			expect(wrapper.find("[data-testid='consent-document-downloaded']").exists()).toBe(true);
+			expect(replaceMock).toHaveBeenCalledWith(
+				"/api/v3/consent-documents/versionId/file?fileName=pages.administration.school.index.schoolPolicy.fileName.pdf"
+			);
 		});
 
-		it("should download the document again on button click", async () => {
-			const consentDocument = buildDocument();
-			fetchLatestDocument.mockResolvedValueOnce({ success: true, document: consentDocument });
+		it("should use the file name of the terms of use", async () => {
+			fetchLatestDocument.mockResolvedValueOnce({ success: true, document: buildDocument() });
 
-			const { wrapper } = await setup(ConsentType.PRIVACY);
-			await wrapper.find("[data-testid='consent-document-download']").trigger("click");
+			await setup(ConsentType.TERMS_OF_USE);
 
-			expect(downloadFile).toHaveBeenCalledTimes(2);
+			expect(getDocumentFileUrl).toHaveBeenCalledWith(
+				"versionId",
+				"pages.administration.school.index.termsOfUse.fileName.pdf"
+			);
 		});
 
 		it("should use the theme specific file name in thr", async () => {
@@ -115,7 +117,15 @@ describe("ConsentDocument page", () => {
 
 			await setup(ConsentType.PRIVACY, { theme: SchulcloudTheme.THR });
 
-			expect(downloadFile).toHaveBeenCalledWith(expect.any(String), "pages.consentDocument.fileName.privacyThr.pdf");
+			expect(getDocumentFileUrl).toHaveBeenCalledWith("versionId", "pages.consentDocument.fileName.privacyThr.pdf");
+		});
+
+		it("should show the loading state until the pdf replaces the page", async () => {
+			fetchLatestDocument.mockResolvedValueOnce({ success: true, document: buildDocument() });
+
+			const { wrapper } = await setup(ConsentType.PRIVACY);
+
+			expect(wrapper.find('[data-testid="consent-document-loading"]').exists()).toBe(true);
 		});
 	});
 
@@ -128,7 +138,7 @@ describe("ConsentDocument page", () => {
 			expect(replaceMock).toHaveBeenCalledWith(
 				`${DOCUMENT_BASE_DIR}brb/Willkommensordner/Datenschutz/Nutzungsordnung_Schueler-innen.pdf`
 			);
-			expect(downloadFile).not.toHaveBeenCalled();
+			expect(getDocumentFileUrl).not.toHaveBeenCalled();
 		});
 	});
 
@@ -140,7 +150,6 @@ describe("ConsentDocument page", () => {
 
 			expect(wrapper.find('[data-testid="consent-document-error"]').exists()).toBe(true);
 			expect(replaceMock).not.toHaveBeenCalled();
-			expect(downloadFile).not.toHaveBeenCalled();
 		});
 
 		it("should load the document again on retry", async () => {
@@ -159,7 +168,7 @@ describe("ConsentDocument page", () => {
 	});
 
 	describe("when the page is left before the lookup finishes", () => {
-		it("should neither redirect nor download", async () => {
+		it("should not redirect", async () => {
 			let resolveLookup: (value: unknown) => void = () => undefined;
 			fetchLatestDocument.mockReturnValueOnce(new Promise((resolve) => (resolveLookup = resolve)));
 
@@ -169,7 +178,6 @@ describe("ConsentDocument page", () => {
 			await flushPromises();
 
 			expect(replaceMock).not.toHaveBeenCalled();
-			expect(downloadFile).not.toHaveBeenCalled();
 		});
 	});
 

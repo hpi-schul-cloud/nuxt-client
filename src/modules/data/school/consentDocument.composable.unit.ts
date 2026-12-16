@@ -14,7 +14,6 @@ describe("consentDocument composable", () => {
 		title: "title",
 		publishedAt: "2025-01-01T00:00:00.000Z",
 		isSchoolDocument: true,
-		data: "data:application/pdf;base64,AAAA",
 	};
 
 	beforeEach(() => {
@@ -83,6 +82,17 @@ describe("consentDocument composable", () => {
 
 				expect(result).toEqual({ success: false, document: null });
 			});
+		});
+	});
+
+	describe("getDocumentFileUrl", () => {
+		it("should return the api url of the pdf with the encoded file name", async () => {
+			vi.restoreAllMocks();
+
+			const { getDocumentFileUrl } = useConsentDocument();
+			const url = await getDocumentFileUrl("versionId", "Datenschutzerklärung der Schule.pdf");
+
+			expect(url).toBe("/api/v3/consent-documents/versionId/file?fileName=Datenschutzerkl%C3%A4rung+der+Schule.pdf");
 		});
 	});
 });

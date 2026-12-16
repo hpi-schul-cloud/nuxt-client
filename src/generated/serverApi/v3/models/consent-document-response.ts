@@ -16,7 +16,7 @@
 
 export interface ConsentDocumentResponse {
     /**
-     * The id of the consent version.
+     * The id of the consent version, the file is at /consent-documents/{id}/file.
      */
     'id': string;
     'title': string;
@@ -25,9 +25,5 @@ export interface ConsentDocumentResponse {
      * True for a document of the school, false for the instance-wide document.
      */
     'isSchoolDocument': boolean;
-    /**
-     * The document as base64 data url.
-     */
-    'data': string;
 }
 
