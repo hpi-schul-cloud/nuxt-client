@@ -105,13 +105,42 @@ describe("useTasks", () => {
 
 			expect(finishedTasks.value).toHaveLength(1);
 		});
+
+		it("should refresh all previously loaded pages", async () => {
+			const firstPage = Array.from({ length: 10 }, (_, i) => taskResponseFactory.build({ id: `finished-${i}` }));
+			const secondPage = Array.from({ length: 10 }, (_, i) => taskResponseFactory.build({ id: `finished-${i + 10}` }));
+			const refreshedTasks = [...firstPage, ...secondPage];
+
+			taskApiMock.taskControllerFindAllFinished
+				.mockResolvedValueOnce(
+					mockApiResponse<TaskListResponse>({
+						data: { data: firstPage, total: 25, skip: 0, limit: 10 },
+					})
+				)
+				.mockResolvedValueOnce(
+					mockApiResponse<TaskListResponse>({
+						data: { data: secondPage, total: 25, skip: 10, limit: 10 },
+					})
+				)
+				.mockResolvedValueOnce(
+					mockApiResponse<TaskListResponse>({
+						data: { data: refreshedTasks, total: 25, skip: 0, limit: 20 },
+					})
+				);
+
+			const { loadMoreFinishedTasks, fetchFinishedTasks, finishedTasks } = useTasks({ fetchImmediate: false });
+			await loadMoreFinishedTasks();
+			await loadMoreFinishedTasks();
+			await fetchFinishedTasks();
+
+			expect(taskApiMock.taskControllerFindAllFinished).toHaveBeenNthCalledWith(3, 0, 20);
+			expect(finishedTasks.value).toEqual(refreshedTasks);
+		});
 	});
 
 	describe("loadMoreFinishedTasks", () => {
 		it("should append more finished tasks", async () => {
-			const fullPage = Array.from({ length: 10 }, (_, i) =>
-				taskResponseFactory.build({ id: `finished-${i}` })
-			);
+			const fullPage = Array.from({ length: 10 }, (_, i) => taskResponseFactory.build({ id: `finished-${i}` }));
 			setupFinishedApiResponse(fullPage, 20);
 
 			const { loadMoreFinishedTasks, finishedTasks, hasMoreFinishedTasks } = useTasks({
@@ -139,8 +168,9 @@ describe("useTasks", () => {
 		it("should stop pagination when API returns a short page", async () => {
 			setupFinishedApiResponse([tasks.fullyGraded], 100);
 
-			const { loadMoreFinishedTasks, finishedTasks, hasMoreFinishedTasks, canLoadMoreFinishedTasks } =
-				useTasks({ fetchImmediate: false });
+			const { loadMoreFinishedTasks, finishedTasks, hasMoreFinishedTasks, canLoadMoreFinishedTasks } = useTasks({
+				fetchImmediate: false,
+			});
 			await loadMoreFinishedTasks();
 
 			expect(finishedTasks.value).toHaveLength(1);
@@ -161,12 +191,13 @@ describe("useTasks", () => {
 		});
 
 		it("should not start a second request while one is in flight", async () => {
-			let resolveRequest!: (value: unknown) => void;
+			type FinishedTasksResponse = Awaited<ReturnType<TaskApiInterface["taskControllerFindAllFinished"]>>;
+			let resolveRequest!: (value: FinishedTasksResponse) => void;
 			taskApiMock.taskControllerFindAllFinished.mockImplementation(
 				() =>
-					new Promise((resolve) => {
+					new Promise<FinishedTasksResponse>((resolve) => {
 						resolveRequest = resolve;
-					}) as ReturnType<TaskApiInterface["taskControllerFindAllFinished"]>
+					})
 			);
 
 			const { loadMoreFinishedTasks } = useTasks({ fetchImmediate: false });
@@ -186,9 +217,7 @@ describe("useTasks", () => {
 
 	describe("hasMoreFinishedTasks", () => {
 		it("should be true when more tasks are available", async () => {
-			const fullPage = Array.from({ length: 10 }, (_, i) =>
-				taskResponseFactory.build({ id: `finished-${i}` })
-			);
+			const fullPage = Array.from({ length: 10 }, (_, i) => taskResponseFactory.build({ id: `finished-${i}` }));
 			setupFinishedApiResponse(fullPage, 20);
 
 			const { fetchFinishedTasks, hasMoreFinishedTasks } = useTasks({ fetchImmediate: false });

@@ -135,7 +135,7 @@ export const useTasks = (
 	};
 
 	const fetchFinishedTasks = async () => {
-		const limit = PAGE_SIZE * Math.max(finishedPage.value, 1);
+		const limit = PAGE_SIZE * (finishedPage.value + 1);
 
 		const { success, result } = await executeFinished(
 			() => tasksApi.taskControllerFindAllFinished(0, limit),
