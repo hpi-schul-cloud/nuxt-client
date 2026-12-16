@@ -1,7 +1,7 @@
 <template>
 	<DefaultWireframe max-width="full" :breadcrumbs="crumbs" :data-testid="testid">
 		<template #header>
-			<!-- Unterseiten: Suchfeld immer erreichbar, ohne zurück zur Startseite zu müssen -->
+			<!-- Unterseiten: Suchfeld immer erreichbar, mittig in eigener Zeile unter den Brotkrumen -->
 			<div v-if="withSearch" class="help-frame__search">
 				<HelpSearchBox :placeholder="t('pages.help.search.aria')" />
 			</div>
@@ -62,8 +62,8 @@ const crumbs = computed(() => props.breadcrumbs.map((b) => (b.to || b.href ? b :
 
 .help-frame__search {
 	width: 100%;
-	max-width: 420px;
-	margin: 0 0 12px auto;
+	max-width: 560px;
+	margin: 4px auto 16px;
 }
 
 @media (max-width: 600px) {
