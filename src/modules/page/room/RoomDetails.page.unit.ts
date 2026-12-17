@@ -646,9 +646,9 @@ describe("@pages/RoomsDetails.page.vue", () => {
 			const boards = roomBoardGridItemFactory.buildList(2);
 			roomDetailsStore.fetchBoardsOfRoom.mockResolvedValueOnce({ boards, error: undefined });
 
-			boardImportJobsStore.onJobEnded.mock.calls[0][0](
-				boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FINISHED })
-			);
+			boardImportJobsStore.onJobsEnded.mock.calls[0][0]([
+				boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FINISHED }),
+			]);
 			await flushPromises();
 
 			expect(roomDetailsStore.fetchBoardsOfRoom).toHaveBeenCalledWith(room.id);
@@ -662,9 +662,9 @@ describe("@pages/RoomsDetails.page.vue", () => {
 			const reload = Promise.withResolvers<{ boards: RoomBoardItem[]; error: undefined }>();
 			roomDetailsStore.fetchBoardsOfRoom.mockReturnValueOnce(reload.promise);
 
-			boardImportJobsStore.onJobEnded.mock.calls[0][0](
-				boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FINISHED })
-			);
+			boardImportJobsStore.onJobsEnded.mock.calls[0][0]([
+				boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FINISHED }),
+			]);
 			await wrapper.setProps({ room: roomFactory.build() });
 			reload.resolve({ boards: roomBoardGridItemFactory.buildList(2), error: undefined });
 			await flushPromises();
@@ -678,9 +678,9 @@ describe("@pages/RoomsDetails.page.vue", () => {
 			roomDetailsStore.fetchBoardsOfRoom.mockResolvedValueOnce({ boards: undefined, error: new Error("failed") });
 			vi.mocked(useNotificationStore().notify).mockReturnValueOnce(vi.fn());
 
-			boardImportJobsStore.onJobEnded.mock.calls[0][0](
-				boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FAILED })
-			);
+			boardImportJobsStore.onJobsEnded.mock.calls[0][0]([
+				boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FAILED }),
+			]);
 			await flushPromises();
 
 			expect(roomDetailsStore.roomBoards).toBe(boardsBefore);

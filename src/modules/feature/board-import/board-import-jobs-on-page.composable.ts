@@ -21,6 +21,7 @@ export const useBoardImportJobsOnPage = (options: {
 	targetType: BoardImportTargetType;
 	// Without an id, the page has no jobs.
 	targetId: MaybeRefOrGetter<string | undefined>;
+	// Called one time for all jobs that ended together.
 	onJobEnded: () => void;
 }) => {
 	const { t } = useI18n();
@@ -143,8 +144,8 @@ export const useBoardImportJobsOnPage = (options: {
 		}
 	};
 
-	boardImportJobsStore.onJobEnded((job) => {
-		notifyJobEnded(job);
+	boardImportJobsStore.onJobsEnded((jobs) => {
+		jobs.forEach(notifyJobEnded);
 		options.onJobEnded();
 	});
 
