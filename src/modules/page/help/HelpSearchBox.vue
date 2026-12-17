@@ -88,7 +88,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
 
-/** Sofortsuche mit Trefferliste unter dem Feld (Tastatur: ↑ ↓ Enter, Esc) */
+/** Instant search with a result list below the field (keyboard: ↑ ↓ Enter, Esc) */
 const props = withDefaults(
 	defineProps<{ size?: "large" | "normal"; placeholder?: string; autofocus?: boolean; maxResults?: number }>(),
 	{ size: "normal", placeholder: undefined, autofocus: false, maxResults: 7 }
@@ -107,7 +107,7 @@ const hits = computed(() =>
 );
 const isOpen = computed(() => isFocused.value && trimmed.value.length >= 2);
 
-// Vuetify setzt `role` auch auf den Feld-Container (axe: aria-required-attr). Die Combobox-Rolle gehört nur an das Eingabefeld.
+// Vuetify also sets `role` on the field container (axe: aria-required-attr). The combobox role belongs only on the input.
 const root = ref<HTMLElement>();
 const applyComboboxAttributes = () => {
 	const input = root.value?.querySelector("input");
@@ -124,7 +124,7 @@ const topicTitle = (id: string) => store.repo?.topic(id)?.title ?? "";
 const onFocus = () => {
 	isFocused.value = true;
 };
-// Suchtexte erst laden, wenn jemand tippt – nicht schon beim (Auto-)Fokus der Startseite
+// load the search texts only once someone types – not already on the (auto)focus of the start page
 watch(trimmed, (q) => {
 	if (q.length >= 2) void store.ensureSearch();
 });
@@ -133,7 +133,7 @@ const onBlur = () => {
 	blurTimer = setTimeout(() => (isFocused.value = false), 180);
 };
 
-// Messung: erst zählen, wenn die Eingabe kurz ruht (keine Zwischenstände)
+// Telemetry: only count once the input has paused briefly (no intermediate states)
 let trackTimer: ReturnType<typeof setTimeout> | undefined;
 watch([trimmed, () => store.isSearchReady], () => {
 	clearTimeout(trackTimer);

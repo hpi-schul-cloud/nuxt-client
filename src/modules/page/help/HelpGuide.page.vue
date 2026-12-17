@@ -107,8 +107,8 @@ import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
 
 /**
- * Geführter Problemlöser: zwei, drei Fragen führen zu einer Einheit, die direkt angezeigt wird, danach „Problem gelöst?“
- * und erst dann der Support. Die Antworten stehen in der Adresse (?a=0,1): Zurück und geteilte Links funktionieren.
+ * Guided problem solver: two or three questions lead to a unit that is shown directly, then „Problem gelöst?“
+ * and only then support. The answers are in the URL (?a=0,1): going back and shared links work.
  */
 const props = defineProps<{ guideId: string }>();
 const { t } = useI18n();
@@ -124,7 +124,7 @@ const answers = computed(() =>
 		.map(Number)
 );
 
-/** Weg durch den Baum aus den Antworten der Adresse */
+/** Path through the tree from the answers in the URL */
 const walk = computed(() => {
 	const g = guide.value;
 	const path: { node: string; label: string }[] = [];

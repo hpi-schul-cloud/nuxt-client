@@ -78,7 +78,7 @@ import { computed, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
 
-/** Alle Treffer zu einer Suche, filterbar nach Typ. Suchbegriff steht als ?q= in der Adresse. */
+/** All results for a search, filterable by type. The search term is in the URL as ?q=. */
 const { t } = useI18n();
 const store = useHelpCenterStore();
 const route = useRoute();

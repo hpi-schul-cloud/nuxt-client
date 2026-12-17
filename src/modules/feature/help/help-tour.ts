@@ -2,18 +2,18 @@ import { useHelpFlags } from "@data-help";
 import { computed } from "vue";
 
 /**
- * Platz für den Rundgang (Tour) – noch nicht ausgearbeitet.
+ * Placeholder for the tour – not worked out yet.
  *
- * Mitgedacht, aber bewusst ohne Inhalt: Der Rundgang wird gesondert beschrieben. Er soll an die „Ersten Schritte“
- * anknüpfen (Unterseite /help/first-steps) und ist hinter FEATURE_HELP_TOUR_ENABLED versteckt. Bis dahin zeigt
- * `HelpTourEntry` nichts an, auch wenn das Flag an ist.
+ * Considered, but deliberately without content: the tour will be specified separately. It is meant to build on
+ * „Erste Schritte“ (subpage /help/first-steps) and is hidden behind FEATURE_HELP_TOUR_ENABLED. Until then
+ * `HelpTourEntry` shows nothing, even if the flag is on.
  *
- * Geplanter Weg (siehe docs/adr/0004): Touren als Inhalt (content/help/touren/*.yml, Schritte mit Kontext-Schlüssel
- * aus kontexte.yml und kurzem Text), gestartet von den Ersten Schritten oder einem Hilfepunkt.
+ * Planned approach (see docs/adr/0004): tours as content (content/help/touren/*.yml, steps with a context key
+ * from kontexte.yml and a short text), started from the first steps or from a help point.
  */
 export type HelpTour = { id: string; title: string };
 
-/** bekannte Touren; leer, bis der Rundgang definiert ist */
+/** known tours; empty until the tour is defined */
 const TOURS: HelpTour[] = [];
 
 export const useHelpTour = () => {

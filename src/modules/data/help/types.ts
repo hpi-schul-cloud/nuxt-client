@@ -1,8 +1,8 @@
 /**
- * Vertrag zwischen Inhaltspaket (config/help-content, Vite-Plugin) und Oberfläche.
+ * Contract between the content package (config/help-content, Vite plugin) and the UI.
  *
- * Gestuft: Der Index einer Sprache (HelpIndex) enthält alles für Listen, Startseite und Kontexthilfe, aber keinen
- * Volltext und kein HTML. Suchtexte kommen mit der ersten Suche, das HTML einer Einheit erst beim Öffnen.
+ * Tiered: the index of a language (HelpIndex) contains everything for lists, home page and context help, but no
+ * full text and no HTML. Search texts come with the first search, the HTML of a unit only when it is opened.
  */
 export const HELP_UNIT_TYPES = ["einstieg", "erklaerung", "anleitung", "referenz", "problemloesung"] as const;
 export type HelpUnitType = (typeof HELP_UNIT_TYPES)[number];
@@ -18,36 +18,36 @@ export type HelpHeading = { level: number; text: string; id: string };
 export type HelpUnit = {
 	id: string;
 	title: string;
-	/** ein Satz: steht in Treffern, Listen und als „Was ist das?“ in der Kontexthilfe (`einheit#kurz`) */
+	/** one sentence: shown in hits, lists and as „Was ist das?“ in the context help (`einheit#kurz`) */
 	summary: string;
 	keywords: string[];
 	type: HelpUnitType;
 	topic: string;
 	audience: HelpAudience[];
-	/** `all` oder Instanzen */
+	/** `all` or instances */
 	tenants: string[];
-	/** Routennamen des Clients, auf deren Seiten die Einheit „passend zu dieser Seite“ ist */
+	/** client route names on whose pages the unit is „passend zu dieser Seite“ (matching this page) */
 	ui_contexts: string[];
 	related: string[];
 	order: number;
 	status: "entwurf" | "geprueft";
 	updated: string;
 	steps_time?: string;
-	/** Voraussetzungen als Inline-HTML */
+	/** prerequisites as inline HTML */
 	prerequisites?: string[];
-	/** Abschnitte (## / ###) mit stabilen Ankern */
+	/** sections (## / ###) with stable anchors */
 	headings: HelpHeading[];
-	/** markierte Kurztexte (`::: kurz name`) als HTML – für das kleine Fenster der Kontexthilfe */
+	/** marked short texts (`::: kurz name`) as HTML – for the small window of the context help */
 	shorts: Record<string, string>;
 	has_tenant_blocks: boolean;
 	words: number;
-	/** Sprache des Textes; weicht sie von der Oberflächensprache ab, ist es die deutsche Fassung */
+	/** language of the text; if it differs from the UI language, it is the German version */
 	lang: string;
-	/** Übersetzung ist älter als das deutsche Original */
+	/** translation is older than the German original */
 	stale?: boolean;
-	/** Bedingungen aus features.yml (Thema + Einheit) */
+	/** conditions from features.yml (topic + unit) */
 	requires?: string[];
-	/** Bedingungen je Abschnitt */
+	/** conditions per section */
 	section_requires?: Record<string, string[]>;
 };
 
@@ -56,14 +56,14 @@ export type HelpTopic = {
 	title: string;
 	description: string;
 	teaser?: string;
-	/** Name eines Icons aus @mdi/js */
+	/** name of an icon from @mdi/js */
 	icon: string;
 	requires?: string[];
 };
 
 export type HelpGuideOption = { label: string; next?: string; units?: string[]; hint?: string };
 export type HelpGuideNode = { question?: string; text?: string; options?: HelpGuideOption[] };
-/** Geführter Problemlöser: Entscheidungsbaum, dessen Blätter auf Einheiten zeigen */
+/** guided troubleshooter: decision tree whose leaves point to units */
 export type HelpGuide = {
 	id: string;
 	title: string;
@@ -82,12 +82,12 @@ export type HelpHome = {
 	topic_groups: HelpTopicGroup[];
 };
 
-/** Kontextpunkt aus kontexte.yml: Ziel `einheit`, `einheit#anker` oder `einheit#kurz` */
+/** context point from kontexte.yml: target `einheit`, `einheit#anker` or `einheit#kurz` */
 export type HelpContextEntry = { ref: string; form?: "fenster" | "seitenleiste" };
 
 export type HelpSearchTexts = { texts: Record<string, string>; tenantTexts: Record<string, Record<string, string>> };
 
-/** Index einer Sprache (virtual:help-content/<sprache>) */
+/** index of a language (virtual:help-content/<locale>) */
 export type HelpIndex = {
 	locale: string;
 	topics: HelpTopic[];
@@ -104,21 +104,21 @@ export type HelpSearchHit = {
 	unit: HelpUnit;
 	score: number;
 	terms: string[];
-	/** Abschnitt, dessen Überschrift einen Suchbegriff enthält → Treffer springt direkt dorthin */
+	/** section whose heading contains a search term → the hit jumps directly there */
 	section?: HelpHeading;
 };
 
-/** Wie die Kontexthilfe einen Inhalt zeigt */
+/** how the context help shows content */
 export type HelpContextForm = "fenster" | "seitenleiste";
 
-/** Aufgelöster Kontextpunkt */
+/** resolved context point */
 export type HelpContextTarget = {
 	key: string;
 	unit: HelpUnit;
-	/** Abschnitt oder Kurztext; undefined = ganze Einheit */
+	/** section or short text; undefined = whole unit */
 	anchor?: string;
-	/** "summary" = Kurztext aus dem Frontmatter, "short" = ::: kurz-Block, "section" = Abschnitt, "unit" = ganze Einheit */
+	/** "summary" = short text from the front matter, "short" = ::: kurz block, "section" = section, "unit" = whole unit */
 	kind: "summary" | "short" | "section" | "unit";
-	/** festgelegte Darstellung aus kontexte.yml */
+	/** fixed presentation from kontexte.yml */
 	form?: HelpContextForm;
 };

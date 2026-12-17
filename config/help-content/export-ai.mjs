@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /* eslint-disable no-console -- CLI script */
 /**
- * Exportiert die Hilfe als KI-taugliche Abschnitte (Embeddings/RAG, Support-Chatbot, MCP-Server).
- * Jeder Abschnitt trägt genug Metadaten, um zu zitieren und zurückzuverlinken.
+ * Exports the help as AI-ready sections (embeddings/RAG, support chatbot, MCP server).
+ * Each section carries enough metadata to cite and link back.
  *
- * Aufruf: npm run help:export-ai [-- --out dist/help-export --base-url https://example.org --locale de]
- * Schreibt help-chunks.jsonl (ein Abschnitt je Zeile), llms.txt (Übersicht) und llms-full.txt (Volltext).
+ * Usage: npm run help:export-ai [-- --out dist/help-export --base-url https://example.org --locale de]
+ * Writes help-chunks.jsonl (one section per line), llms.txt (overview) and llms-full.txt (full text).
  */
 import { DEFAULT_LOCALE, loadHelpContent, toText, UNIT_ROUTE_PREFIX, unitSource } from "./help-content.mjs";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -23,13 +23,13 @@ const content = loadHelpContent();
 const chunks = [];
 for (const u of content.units) {
 	const src = unitSource(content, locale, u.fm.id) ?? u;
-	// Abschnitte an ##/###-Überschriften; Text vor der ersten Überschrift gehört zur Einheit selbst
+	// Sections at ##/### headings; text before the first heading belongs to the unit itself
 	const parts = src.body.split(/^(?=#{2,3}\s)/m);
 	let hi = 0;
 	const headings = src.headings.filter((/** @type {any} */ h) => h.level <= 3);
 	for (const part of parts) {
 		const heading = /^#{2,3}\s/.test(part) ? headings[hi++] : null;
-		// ::: tenant-Blöcke bleiben drin, markiert mit ihren Instanzen
+		// ::: tenant blocks stay in, marked with their instances
 		const marked = part.replace(/^:::\s*tenant\s+(.+)$/gm, "[nur $1]").replace(/^:::\s*kurz\s+.+$/gm, "");
 		const text = toText(marked.replace(/^#{2,3}\s.*$/m, ""));
 		if (!text) continue;

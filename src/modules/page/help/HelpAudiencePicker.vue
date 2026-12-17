@@ -28,8 +28,8 @@ import { type HelpAudience, useHelpCenterStore } from "@data-help";
 import { useI18n } from "vue-i18n";
 
 /**
- * Rollenwahl – überall dasselbe Bedienelement mit sichtbarem Zustand. Wirkung: Suchreihenfolge, „Häufig gesucht“
- * und Themenlisten passen sich an. Vorbelegt mit der eigenen Rolle, ohne Anmeldung „Alle“.
+ * Role selection – the same control everywhere, with visible state. Effect: search order, „Häufig gesucht“
+ * and topic lists adapt. Preset to the user's own role, „Alle“ when not logged in.
  */
 defineProps<{ label?: string; center?: boolean }>();
 const { t } = useI18n();

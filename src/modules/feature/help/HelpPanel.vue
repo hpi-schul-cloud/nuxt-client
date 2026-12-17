@@ -1,7 +1,7 @@
 <template>
 	<!--
-		Seitenleiste neben der Seite: ohne Abdunklung und ohne Fokusfalle, damit die Seite bedienbar bleibt,
-		während die Hilfe offen ist. Esc und „Schließen“ schließen sie. Eine für die ganze App (store.panel).
+		Side panel next to the page: no scrim and no focus trap, so the page stays usable
+		while the help is open. Esc and „Schließen“ close it. One for the whole app (store.panel).
 	-->
 	<VDialog
 		v-model="isOpen"
@@ -145,8 +145,8 @@ import { useI18n } from "vue-i18n";
 import { useRoute } from "vue-router";
 
 /**
- * Seitenleiste der Kontexthilfe. Zeigt eine Einheit (vom Hilfepunkt) oder – ohne Einheit – die Hilfen
- * „passend zu dieser Seite“ (ui_contexts = Routenname) mit Suche. Links in der Einheit öffnen hier weiter.
+ * Side panel of the context help. Shows a unit (from the help point) or – without a unit – the help items
+ * „passend zu dieser Seite“ (ui_contexts = route name) with search. Links in the unit keep opening here.
  */
 const { t } = useI18n();
 const store = useHelpCenterStore();
@@ -265,7 +265,7 @@ const scrollToAnchor = async () => {
 </style>
 
 <style lang="scss">
-// der Dialoginhalt wird teleportiert, daher nicht scoped
+// the dialog content is teleported, hence not scoped
 .help-panel-overlay > .v-overlay__content {
 	position: fixed;
 	top: var(--topbar-height, 64px);

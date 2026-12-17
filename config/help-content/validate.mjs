@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /* eslint-disable no-console -- CLI script */
-// Prüft die Hilfeinhalte: Frontmatter, Links bis auf den Abschnitt, Bilder, Übersetzungen, Problemlöser,
-// Startseite, features.yml und kontexte.yml.
-// Aufruf: npm run help:validate [-- --strict] [-- --topic raeume]   (--strict: auch Warnungen brechen ab)
+// Validates the help content: frontmatter, links down to the section, images, translations, troubleshooters,
+// start page, features.yml and kontexte.yml.
+// Usage: npm run help:validate [-- --strict] [-- --topic raeume]   (--strict: warnings also abort)
 import { loadHelpContent, readKnownFeatureNames } from "./help-content.mjs";
 
 const strict = process.argv.includes("--strict");

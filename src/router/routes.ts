@@ -479,7 +479,7 @@ export const routes: Readonly<RouteRecordRaw>[] = [
 		component: async () => (await import("@page-help")).HelpCenterPage,
 		name: "help",
 		meta: { isPublic: true, fullWidth: true },
-		// frühere Such-Links (/help?q=…) zeigen jetzt auf die Suchseite
+		// earlier search links (/help?q=…) now point to the search page
 		beforeEnter: (to: RouteLocationNormalized) =>
 			typeof to.query.q === "string" ? { path: "/help/search", query: to.query } : true,
 	},
@@ -504,7 +504,7 @@ export const routes: Readonly<RouteRecordRaw>[] = [
 		meta: { isPublic: true, fullWidth: true },
 	},
 	{
-		// frühere Artikelliste des alten Clients
+		// earlier article list of the old client
 		path: "/help/articles",
 		redirect: "/help",
 	},
@@ -516,7 +516,7 @@ export const routes: Readonly<RouteRecordRaw>[] = [
 		meta: { isPublic: true, fullWidth: true },
 	},
 	{
-		// Kontakt-Assistent; die Seite ist öffentlich, Senden verlangt eine Anmeldung
+		// contact assistant; the page is public, sending requires login
 		path: "/help/contact",
 		component: async () => (await import("@page-help")).HelpContactPage,
 		name: "help-contact",

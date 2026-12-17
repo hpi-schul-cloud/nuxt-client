@@ -1,6 +1,6 @@
 import { createHelpSearch, type HelpIndex, HelpRepository, type HelpSearchTexts, type HelpUnit } from "@data-help";
 
-/** eine Einheit mit sinnvollen Vorgaben; nur Abweichungen angeben */
+/** a unit with sensible defaults; only specify deviations */
 export const helpUnitFactory = (overrides: Partial<HelpUnit> & Pick<HelpUnit, "id">): HelpUnit => ({
 	title: overrides.id,
 	summary: `Kurztext zu ${overrides.id}.`,
@@ -79,7 +79,7 @@ const searchTexts: HelpSearchTexts = {
 	tenantTexts: { "raumrollen-und-rechte": { brb: "Brandenburg Besonderheit" } },
 };
 
-/** Index einer Sprache wie aus virtual:help-content/<sprache> */
+/** Index of a language as from virtual:help-content/<sprache> */
 export const helpIndexFactory = (overrides: Partial<HelpIndex> = {}): HelpIndex => ({
 	locale: "de",
 	topics: [
@@ -131,7 +131,7 @@ export const helpIndexFactory = (overrides: Partial<HelpIndex> = {}): HelpIndex 
 	...overrides,
 });
 
-/** Suche über Einheiten wie im Store (ohne Laden); ohne Angabe die Einheiten des Test-Index */
+/** Search over units as in the store (without loading); defaults to the units of the test index */
 export const helpTestSearch = (list: HelpUnit[] = units) => {
 	const index = helpIndexFactory({ units: list });
 	const repo = new HelpRepository(index);

@@ -19,7 +19,7 @@ import { useEnvStore } from "@data-env";
 import { defineStore } from "pinia";
 import { computed, reactive, ref, shallowRef } from "vue";
 
-/** Rolle der angemeldeten Person → Zielgruppe der Hilfe. Schulleitung ist keine Plattformrolle und wird gewählt. */
+/** role of the logged-in person → audience of the help. School management is not a platform role and is chosen. */
 export const audienceForRoles = (roles: readonly string[]): HelpAudience => {
 	if (roles.includes("administrator") || roles.includes("superhero")) return "admins";
 	if (roles.includes("teacher")) return "lehrende";
@@ -28,12 +28,12 @@ export const audienceForRoles = (roles: readonly string[]): HelpAudience => {
 };
 
 export const useHelpCenterStore = defineStore("helpCenterStore", () => {
-	/** Index der aktuellen Sprache: Themen, Startseite, Problemlöser, Kontexte und Einheiten ohne Text */
+	/** index of the current language: topics, home page, troubleshooters, contexts and units without text */
 	const index = shallowRef<HelpIndex | null>(null);
 	const isLoading = ref(false);
 	const error = ref<unknown>(null);
 	const searchEngine = shallowRef<HelpSearch | null>(null);
-	/** Einheit → HTML, gefüllt beim Öffnen; ohne Prototyp, damit IDs wie „constructor“ einfach unbekannt sind */
+	/** unit → HTML, filled on opening; without prototype, so that IDs like "constructor" are simply unknown */
 	const unitHtml = reactive<Record<string, string>>(Object.create(null));
 	const unitErrors = reactive(new Set<string>());
 	let pending: Promise<void> | null = null;
@@ -44,7 +44,7 @@ export const useHelpCenterStore = defineStore("helpCenterStore", () => {
 
 	const locale = computed<string>(() => (useAppStore().locale as string | undefined) ?? "de");
 
-	/** lädt den Index der Sprache der Oberfläche; mehrfach aufrufbar */
+	/** loads the index for the UI language; can be called multiple times */
 	const ensureLoaded = async (): Promise<void> => {
 		const loc = locale.value;
 		if (index.value && loadedFor === loc) return;
@@ -54,8 +54,8 @@ export const useHelpCenterStore = defineStore("helpCenterStore", () => {
 			isLoading.value = true;
 			try {
 				const next = await loadHelpIndex(loc);
-				if (pendingFor !== loc) return; // Sprache hat inzwischen gewechselt
-				// andere Sprache: Geladenes der vorigen verwerfen
+				if (pendingFor !== loc) return; // language has changed in the meantime
+				// different language: discard what was loaded for the previous one
 				searchEngine.value = null;
 				pendingSearch = null;
 				Object.keys(unitHtml).forEach((id) => delete unitHtml[id]);
@@ -75,13 +75,13 @@ export const useHelpCenterStore = defineStore("helpCenterStore", () => {
 		return pending;
 	};
 
-	/** Instanz dieser Installation (SC_THEME); ohne bekannte Instanz ist alles sichtbar */
+	/** instance of this installation (SC_THEME); without a known instance everything is visible */
 	const tenant = computed<HelpTenant | undefined>(() => {
 		const theme = (useEnvStore().env.SC_THEME as string | undefined)?.toLowerCase();
 		return (HELP_TENANTS as readonly string[]).includes(theme ?? "") ? (theme as HelpTenant) : undefined;
 	});
 
-	/** Server-Flags und Schul-Funktionen entscheiden, welche Hilfe erscheint (features.yml) */
+	/** server flags and school features decide which help appears (features.yml) */
 	const isAvailable = (requires: readonly string[] | undefined): boolean => {
 		if (!requires?.length) return true;
 		const app = useAppStore();
@@ -93,7 +93,7 @@ export const useHelpCenterStore = defineStore("helpCenterStore", () => {
 		});
 	};
 
-	/** nur, was hier gilt: eigene Instanz, eingeschaltete Funktionen */
+	/** only what applies here: own instance, enabled features */
 	const repo = computed<HelpRepository | null>(() =>
 		index.value
 			? new HelpRepository(
@@ -109,10 +109,10 @@ export const useHelpCenterStore = defineStore("helpCenterStore", () => {
 			.filter(([, requires]) => !isAvailable(requires))
 			.map(([id]) => id);
 
-	// ---------- Zielgruppe
+	// ---------- Audience
 
 	const userAudience = computed<HelpAudience>(() => audienceForRoles(useAppStore().userRoles as string[]));
-	/** gewählte Zielgruppe; ohne Wahl die eigene Rolle (nicht angemeldet: „alle“) */
+	/** chosen audience; without a choice the user's own role (not logged in: „alle“) */
 	const chosenAudience = ref<HelpAudience | null>(null);
 	const audience = computed<HelpAudience>(() => chosenAudience.value ?? userAudience.value);
 	const setAudience = (next: HelpAudience) => {
@@ -121,9 +121,9 @@ export const useHelpCenterStore = defineStore("helpCenterStore", () => {
 		telemetry.track({ name: "help_audience_change", audience: next });
 	};
 
-	// ---------- Suche
+	// ---------- Search
 
-	/** lädt die Suchtexte und baut den Index – erst, wenn jemand sucht */
+	/** loads the search texts and builds the index – only when someone searches */
 	const ensureSearch = async (): Promise<void> => {
 		await ensureLoaded();
 		const current = index.value;
@@ -132,7 +132,7 @@ export const useHelpCenterStore = defineStore("helpCenterStore", () => {
 			.loadSearchTexts()
 			.then(({ texts, tenantTexts }) => {
 				if (index.value !== current || !repo.value) return;
-				// Text der eigenen Instanz anhängen (ohne bekannte Instanz: alle Blöcke)
+				// append the text of the own instance (without a known instance: all blocks)
 				const merged: Record<string, string> = {};
 				for (const [id, text] of Object.entries(texts)) {
 					const extra = tenantTexts[id];
@@ -154,9 +154,9 @@ export const useHelpCenterStore = defineStore("helpCenterStore", () => {
 			limit: opts.limit,
 		}) ?? [];
 
-	// ---------- Einheiten
+	// ---------- Units
 
-	/** lädt das HTML (und damit die Bilder) einer Einheit */
+	/** loads the HTML (and with it the images) of a unit */
 	const loadUnit = async (id: string): Promise<void> => {
 		await ensureLoaded();
 		const current = index.value;
@@ -169,11 +169,11 @@ export const useHelpCenterStore = defineStore("helpCenterStore", () => {
 				current
 					.loadUnitHtml(id)
 					.then((html) => {
-						// Blöcke anderer Instanzen und Abschnitte zu abgeschalteten Funktionen erreichen die Seite nie
+						// blocks of other instances and sections about disabled features never reach the page
 						unitHtml[id] = removeSections(filterTenantBlocks(html ?? "", tenant.value), hiddenSections(unit));
 					})
 					.catch(() => {
-						// z. B. Chunk nicht ladbar (offline, neue Version): die Seite bietet „Erneut versuchen“
+						// e.g. chunk cannot be loaded (offline, new version): the page offers „Erneut versuchen“
 						unitErrors.add(id);
 					})
 					.finally(() => pendingUnits.delete(id))
@@ -182,9 +182,9 @@ export const useHelpCenterStore = defineStore("helpCenterStore", () => {
 		return pendingUnits.get(id);
 	};
 
-	// ---------- Kontexthilfe
+	// ---------- Context help
 
-	/** Kontextpunkt aus kontexte.yml auflösen; undefined, wenn er hier nicht gilt (Instanz, Funktion, unbekannt) */
+	/** resolve a context point from kontexte.yml; undefined if it does not apply here (instance, feature, unknown) */
 	const resolveContext = (key: string): HelpContextTarget | undefined => {
 		const entry = index.value?.contexts[key];
 		if (!entry) return undefined;
@@ -203,8 +203,8 @@ export const useHelpCenterStore = defineStore("helpCenterStore", () => {
 	};
 
 	/**
-	 * Inhalt eines Kontextpunkts und wie er erscheint: kurze Texte im kleinen Fenster, alles mit Bildern,
-	 * Schritten oder Listen in der Seitenleiste.
+	 * content of a context point and how it appears: short texts in the small window, everything with images,
+	 * steps or lists in the side panel.
 	 */
 	const contextContent = async (target: HelpContextTarget): Promise<{ html: string; form: HelpContextForm }> => {
 		const decide = (html: string): HelpContextForm => target.form ?? (isShortText(html) ? "fenster" : "seitenleiste");
@@ -223,7 +223,7 @@ export const useHelpCenterStore = defineStore("helpCenterStore", () => {
 		return { html, form: decide(html) };
 	};
 
-	// ---------- Seitenleiste (eine für die ganze App)
+	// ---------- Side panel (one for the whole app)
 
 	type PanelState = { open: boolean; unitId?: string; anchor?: string; routeName?: string; pageLabel?: string };
 	const panel = reactive<PanelState>({ open: false });

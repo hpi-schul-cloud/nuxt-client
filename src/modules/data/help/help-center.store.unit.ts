@@ -143,7 +143,7 @@ describe("useHelpCenterStore", () => {
 			const section = await store.contextContent(store.resolveContext("room.rollen")!);
 			expect(section.form).toBe("fenster");
 			expect(section.html).toContain("<p>Nur eine Person.</p>");
-			// der eigene Instanzblock gehört zum Abschnitt, ohne Rahmen
+			// the own instance block belongs to the section, without frame
 			expect(section.html).toContain("<p>Brandenburg</p>");
 		});
 

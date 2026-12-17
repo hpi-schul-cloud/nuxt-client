@@ -12,6 +12,23 @@ vi.mock("@/modules/data/help/help-content.loader", () => ({
 	loadHelpIndex: vi.fn(async () => helpIndexFactory()),
 }));
 
+// The prototype branch switches context help on by default (PROTOTYPE_FLAGS); here only the server flag counts.
+vi.mock("@/modules/data/help/help-flags", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("@/modules/data/help/help-flags")>();
+	const { computed } = await import("vue");
+	const { useEnvStore } = await import("@data-env");
+	return {
+		...actual,
+		useHelpFlags: () => {
+			const env = computed(() => useEnvStore().env as unknown as Record<string, unknown>);
+			return {
+				isContextHelpEnabled: computed(() => actual.isHelpFlagOn("context", env.value, [])),
+				isTourEnabled: computed(() => actual.isHelpFlagOn("tour", env.value, [])),
+			};
+		},
+	};
+});
+
 describe("HelpContext", () => {
 	const setup = async (id: string, contextEnabled = true) => {
 		setActivePinia(createTestingPinia({ stubActions: false }));

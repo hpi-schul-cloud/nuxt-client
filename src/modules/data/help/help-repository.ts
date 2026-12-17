@@ -1,6 +1,6 @@
 import type { HelpAudience, HelpIndex, HelpTopic, HelpUnit, HelpUnitType } from "./types";
 
-/** Reihenfolge der Gruppen in einem Thema: erst verstehen, dann tun, dann nachschlagen und Probleme lösen */
+/** order of the groups in a topic: first understand, then do, then look up and solve problems */
 export const TYPE_ORDER: Record<HelpUnitType, number> = {
 	einstieg: 0,
 	erklaerung: 1,
@@ -9,17 +9,17 @@ export const TYPE_ORDER: Record<HelpUnitType, number> = {
 	problemloesung: 4,
 };
 
-/** Passt die Einheit zur gewählten Zielgruppe? („alle“ passt immer) */
+/** Does the unit fit the selected audience? („alle“ always fits) */
 export const fitsAudience = (unit: Pick<HelpUnit, "audience">, audience: HelpAudience | null | undefined): boolean =>
 	!audience || audience === "alle" || unit.audience.includes("alle") || unit.audience.includes(audience);
 
-/** Einheit in dieser Instanz vorhanden? Ohne bekannte Instanz (Entwicklung) ist alles sichtbar. */
+/** Is the unit available in this instance? Without a known instance (development) everything is visible. */
 export const isForTenant = (tenants: readonly string[], tenant: string | undefined): boolean =>
 	!tenant || tenants.includes("all") || tenants.includes(tenant);
 
 const byOrder = (a: HelpUnit, b: HelpUnit) => a.order - b.order || a.title.localeCompare(b.title, "de");
 
-/** Welches Thema gehört „zuerst“ zu einer Seite der App? (Sortierung von „Passend zu dieser Seite“) */
+/** Which topic belongs "first" to a page of the app? (sorting of „Passend zu dieser Seite“) */
 const PAGE_TOPIC: [RegExp, string][] = [
 	[/^(login|registration|account)$/, "anmelden-und-konto"],
 	[/^room|^rooms/, "raeume"],
@@ -40,8 +40,8 @@ const PANEL_TYPE_ORDER: Record<HelpUnitType, number> = {
 };
 
 /**
- * Lesender Zugriff auf den Index einer Sprache. Sichtbar ist, was `isVisible` erlaubt (Instanz und eingeschaltete
- * Funktionen, entschieden im Store). Reine Funktionen ohne Vue – die Seiten und die Kontexthilfe nutzen dieselben.
+ * Read access to the index of a language. Visible is what `isVisible` allows (instance and enabled features,
+ * decided in the store). Pure functions without Vue – the pages and the context help use the same ones.
  */
 export class HelpRepository {
 	private readonly byId: Map<string, HelpUnit>;
@@ -75,7 +75,7 @@ export class HelpRepository {
 			.sort(byOrder);
 	}
 
-	/** Einheiten eines Themas, gruppiert nach Typ (Verstehen, Schritt für Schritt, …) */
+	/** units of a topic, grouped by type (understanding, step by step, …) */
 	grouped(topic: string, audience: HelpAudience | null): { type: HelpUnitType; units: HelpUnit[] }[] {
 		const groups = new Map<HelpUnitType, HelpUnit[]>();
 		for (const u of this.list({ topic, audience })) groups.set(u.type, [...(groups.get(u.type) ?? []), u]);
@@ -84,14 +84,14 @@ export class HelpRepository {
 			.map(([type, units]) => ({ type, units }));
 	}
 
-	/** „Passend zu dieser Seite“: Einheiten, deren ui_contexts den Routennamen enthalten */
+	/** „Passend zu dieser Seite“ (matching this page): units whose ui_contexts contain the route name */
 	forPage(routeName: string, audience: HelpAudience | null = null): HelpUnit[] {
 		const home = PAGE_TOPIC.find(([re]) => re.test(routeName))?.[1];
 		const rank = (u: HelpUnit) =>
 			(fitsAudience(u, audience) ? 0 : 100) +
 			(u.topic === home ? 0 : 20) +
 			PANEL_TYPE_ORDER[u.type] * 3 +
-			Math.min(u.ui_contexts.length, 6); // spezifische Einheiten zuerst
+			Math.min(u.ui_contexts.length, 6); // specific units first
 		return this.units
 			.filter((u) => u.ui_contexts.includes(routeName))
 			.sort((a, b) => rank(a) - rank(b) || byOrder(a, b));

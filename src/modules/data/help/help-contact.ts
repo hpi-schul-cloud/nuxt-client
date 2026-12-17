@@ -2,18 +2,18 @@ import type { HelpAudience } from "./types";
 import { $axios } from "@/utils/api";
 
 /**
- * Kontaktformular des Hilfebereichs: Senden an den Helpdesk des Servers (POST /v3/helpdesk/problem | wish),
- * Erkennen von Browser und Betriebssystem für die Anzeige, Aufbereiten der geführten Beschreibung.
+ * Contact form of the help center: sending to the server's helpdesk (POST /v3/helpdesk/problem | wish),
+ * detecting browser and operating system for display, preparing the guided description.
  *
- * Der Server liest Browser und Betriebssystem selbst aus der Kopfzeile `user-agent`, aber nur mit `consent`.
- * Die Erkennung hier dient allein dazu, offen zu zeigen, was mitgeschickt wird.
+ * The server reads browser and operating system itself from the `user-agent` header, but only with `consent`.
+ * The detection here only serves to show openly what is sent along.
  */
 
 export type HelpContactType = "problem" | "wish";
 
 /**
- * Bereiche wie im alten Formular. Die Werte gehen unverändert an den Support (Feld „Problembereich“ im Ticket),
- * deshalb nicht umbenennen, ohne mit dem Support zu sprechen.
+ * Areas as in the old form. The values go unchanged to support (field „Problembereich“ in the ticket),
+ * so do not rename them without talking to support.
  */
 export const HELP_CONTACT_AREAS = [
 	"Aufgaben",
@@ -37,11 +37,11 @@ export const HELP_CONTACT_AREAS = [
 ] as const;
 export type HelpContactArea = (typeof HELP_CONTACT_AREAS)[number];
 
-/** Schlüssel der Oberflächentexte je Bereich (`pages.help.contact.area.<schlüssel>`) */
+/** key of the UI texts per area (`pages.help.contact.area.<key>`) */
 export const areaLabelKey = (area: HelpContactArea) =>
 	`pages.help.contact.area.${area.toLowerCase().replace(/\s+/g, "-")}`;
 
-/** Thema der zuletzt gelesenen Einheit → vorausgewählter Bereich */
+/** topic of the last read unit → preselected area */
 const TOPIC_AREAS: Record<string, HelpContactArea> = {
 	"anmelden-und-konto": "Authentifizierung",
 	raeume: "Raueme",
@@ -57,7 +57,7 @@ const TOPIC_AREAS: Record<string, HelpContactArea> = {
 export const areaForTopic = (topic: string | undefined): HelpContactArea | undefined =>
 	topic ? TOPIC_AREAS[topic] : undefined;
 
-/** Rolle für „Als … möchte ich …“, vorausgefüllt aus der eigenen Rolle (Begriffe laut Glossar) */
+/** role for „Als … möchte ich …“, prefilled from the user's own role (terms as per glossary) */
 const AUDIENCE_ROLE_KEYS: Partial<Record<HelpAudience, string>> = {
 	lehrende: "pages.help.contact.role.lehrende",
 	lernende: "pages.help.contact.role.lernende",
@@ -66,7 +66,7 @@ const AUDIENCE_ROLE_KEYS: Partial<Record<HelpAudience, string>> = {
 };
 export const roleKeyForAudience = (audience: HelpAudience): string | undefined => AUDIENCE_ROLE_KEYS[audience];
 
-// ---------- Anhänge (Grenzen wie im Server: HelpdeskFileValidationPipe)
+// ---------- Attachments (limits as in the server: HelpdeskFileValidationPipe)
 
 export const HELP_CONTACT_MAX_BYTES = 5000 * 1024;
 export const HELP_CONTACT_ACCEPT =
@@ -78,7 +78,7 @@ export const isAllowedAttachment = (file: Pick<File, "type">) => ALLOWED_TYPE.te
 export const totalBytes = (files: readonly Pick<File, "size">[]) => files.reduce((sum, f) => sum + f.size, 0);
 export const formatMegabytes = (bytes: number) => (bytes / (1024 * 1024)).toFixed(1).replace(".", ",");
 
-// ---------- Gerät erkennen (nur zur Anzeige)
+// ---------- Detect device (for display only)
 
 export type HelpDeviceInfo = {
 	browser?: string;
@@ -132,11 +132,11 @@ export const detectDevice = (ua: string): HelpDeviceInfo => {
 	return { browser, browserVersion, os: detectOs(ua), deviceType };
 };
 
-// ---------- Beschreibung aus den Leitfragen
+// ---------- Description from the guiding questions
 
 export type HelpProblemParts = { goal: string; happened: string; since: string };
 
-/** Fügt die Antworten auf die Leitfragen und den Kontext (zuletzt gelesene Hilfe) zu einer Problembeschreibung zusammen */
+/** Combines the answers to the guiding questions and the context (last read help) into a problem description */
 export const buildProblemDescription = (
 	parts: HelpProblemParts,
 	labels: { goal: string; happened: string; since: string; context: string },
@@ -152,7 +152,7 @@ export const buildProblemDescription = (
 		.map(([label, value]) => `${label}:\n${value.trim()}`)
 		.join("\n\n");
 
-// ---------- Senden
+// ---------- Sending
 
 type Common = {
 	subject: string;
@@ -172,7 +172,7 @@ export type HelpWishMessage = Common & {
 };
 export type HelpContactMessage = HelpProblemMessage | HelpWishMessage;
 
-/** Formulardaten wie beim alten Formular (multipart, damit Anhänge mitgehen) */
+/** form data as in the old form (multipart, so that attachments are included) */
 export const toHelpdeskFormData = (message: HelpContactMessage): FormData => {
 	const data = new FormData();
 	data.append("supportType", message.type);
@@ -180,7 +180,7 @@ export const toHelpdeskFormData = (message: HelpContactMessage): FormData => {
 	data.append("replyEmail", message.replyEmail.trim());
 	for (const area of message.problemArea) data.append("problemArea[]", area);
 	if (message.device?.trim()) data.append("device", message.device.trim());
-	// ohne Zustimmung fehlt das Feld ganz: der Server liest dann kein Gerät aus
+	// without consent the field is missing entirely: the server then reads no device
 	if (message.consent) data.append("consent", "true");
 	if (message.type === "problem") {
 		data.append("problemDescription", message.problemDescription);

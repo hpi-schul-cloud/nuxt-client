@@ -4,15 +4,15 @@ import type { HelpAudience, HelpHeading, HelpSearchHit, HelpUnit } from "./types
 import MiniSearch, { type SearchResult } from "minisearch";
 
 /**
- * Sofortsuche im Browser über alle sichtbaren Einheiten: Titel, Schlagworte, Kurztext, Überschriften, Volltext.
- * Tippfehler- und präfixtolerant, Umlaute egal, Alltagsbegriffe über Synonyme.
+ * Instant search in the browser across all visible units: title, keywords, short text, headings, full text.
+ * Tolerant of typos and prefixes, umlauts do not matter, everyday terms via synonyms.
  */
 export type SearchLocale = "de" | "en";
 
 /**
- * Umlaute vereinfachen und leicht „stemmen“: Raum/Räume, Passwort/Passwörter (de), room/rooms (en) finden
- * zusammen. Die Umlaut-Faltung gilt in jeder Sprache, damit deutsche Einheiten im englischen Index (Rückfall)
- * auch mit „ae/oe/ue“ gefunden werden.
+ * Simplify umlauts and apply light "stemming": Raum/Räume, Passwort/Passwörter (de), room/rooms (en) match
+ * each other. Umlaut folding applies in every language, so that German units in the English index (fallback)
+ * are also found with „ae/oe/ue“.
  */
 export const normalizeTerm = (term: string, locale: SearchLocale = "de"): string => {
 	let t = term
@@ -37,7 +37,7 @@ export const normalizeTerm = (term: string, locale: SearchLocale = "de"): string
 	return t;
 };
 
-/** Alltagsbegriffe → Begriffe der Plattform; werden zusätzlich gesucht */
+/** everyday terms → platform terms; searched for in addition */
 export const SYNONYMS: Record<SearchLocale, Record<string, string[]>> = {
 	de: {
 		anlegen: ["erstellen"],
@@ -106,13 +106,13 @@ export const SYNONYMS: Record<SearchLocale, Record<string, string[]>> = {
 	},
 };
 
-/** Wörter, die auf ein Problem hindeuten → Problemlösungen werden bevorzugt */
+/** words that indicate a problem → troubleshooting units are preferred */
 const PROBLEM_HINT: Record<SearchLocale, RegExp> = {
 	de: /nicht|fehler|geht|problem|kann/,
 	en: /\bnot\b|n't|cannot|can't|error|problem|issue|fail|wrong|stuck/,
 };
 
-/** Bester Abschnitt für einen Treffer: Überschrift mit den meisten gefundenen Begriffen */
+/** best section for a hit: heading with the most matched terms */
 export const bestSection = (unit: HelpUnit, terms: string[], locale: SearchLocale = "de"): HelpHeading | undefined => {
 	let best: HelpHeading | undefined;
 	let bestCount = 0;
@@ -132,7 +132,7 @@ export type HelpSearch = {
 };
 
 /**
- * @param texts Klartext je Einheit (Suchtext-Chunk der Sprache, schon um die Blöcke der eigenen Instanz ergänzt)
+ * @param texts plain text per unit (search text chunk of the language, already extended by the blocks of the own instance)
  */
 export const createHelpSearch = (repo: HelpRepository, texts: Record<string, string>, locale: string): HelpSearch => {
 	const loc: SearchLocale = locale === "en" ? "en" : "de";
@@ -161,7 +161,7 @@ export const createHelpSearch = (repo: HelpRepository, texts: Record<string, str
 		const words = q.toLowerCase().split(/\s+/).filter(Boolean);
 		const table = SYNONYMS[loc];
 		const synonymsOf = (w: string) => table[w] ?? table[normalizeTerm(w, loc)] ?? [];
-		// jedes Wort ODER seine Synonyme; alle Wörter UND-verknüpft
+		// each word OR its synonyms; all words combined with AND
 		const tree = {
 			combineWith: "AND" as const,
 			queries: words.map((w) =>
@@ -170,7 +170,7 @@ export const createHelpSearch = (repo: HelpRepository, texts: Record<string, str
 		};
 		let results: SearchResult[] = ms.search(tree as never);
 		if (results.length < 5) {
-			// zu wenig: alle Wörter und Synonyme ODER-verknüpft, mit halbem Gewicht
+			// too few: all words and synonyms combined with OR, at half weight
 			const or = ms.search([...words, ...words.flatMap(synonymsOf)].join(" "), { combineWith: "OR" });
 			const seen = new Set(results.map((r) => r.id));
 			results = [...results, ...or.filter((r) => !seen.has(r.id)).map((r) => ({ ...r, score: r.score * 0.5 }))];

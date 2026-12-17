@@ -3,8 +3,8 @@ import { watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
 /**
- * Gewählte Zielgruppe steht als `?audience=` in der Adresse: Zurück funktioniert, ein geteilter Link zeigt dasselbe.
- * Ohne Angabe gilt die eigene Rolle (nicht angemeldet: „alle“).
+ * The selected audience is in the URL as `?audience=`: going back works, a shared link shows the same.
+ * Without it, the user's own role applies (not logged in: „alle“).
  */
 export const useHelpAudienceQuery = () => {
 	const store = useHelpCenterStore();

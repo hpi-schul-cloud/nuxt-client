@@ -26,7 +26,7 @@
 			</aside>
 
 			<article class="help-unit-main">
-				<!-- was für eine Hilfe, für wen, wie lange: auf einen Blick entscheiden, ob es die richtige Seite ist -->
+				<!-- what kind of help, for whom, how long: decide at a glance whether this is the right page -->
 				<p class="help-meta-line" data-testid="help-unit-meta">
 					<span>{{ t(`pages.help.type.${unit.type}`) }}</span>
 					<span>{{ t("pages.help.unit.audience", { list: audienceList }) }}</span>
@@ -71,35 +71,21 @@
 
 				<HelpUnitContent :unit-id="unit.id" :lang="unit.lang" @rendered="onRendered" />
 
-				<VCard variant="flat" class="help-feedback pa-4 mt-8" data-testid="help-feedback">
-					<div v-if="!feedback" class="d-flex flex-wrap align-center ga-3">
-						<span class="font-weight-bold">{{ t("pages.help.unit.feedback.question") }}</span>
-						<VBtn variant="outlined" :prepend-icon="mdiThumbUpOutline" @click="giveFeedback(true)">
-							{{ t("pages.help.unit.feedback.yes") }}
-						</VBtn>
-						<VBtn variant="outlined" :prepend-icon="mdiThumbDownOutline" @click="giveFeedback(false)">
-							{{ t("pages.help.unit.feedback.no") }}
-						</VBtn>
-						<VSpacer />
-						<VBtn variant="text" size="small" :prepend-icon="copied ? mdiCheck : mdiLinkVariant" @click="copyLink">
-							{{ copied ? t("pages.help.unit.link.copied") : t("pages.help.unit.link.copy") }}
-						</VBtn>
-					</div>
-					<div v-else-if="feedback === 'yes'" class="d-flex align-center ga-2">
-						<VIcon :icon="mdiCheckCircleOutline" color="success" /> {{ t("pages.help.unit.feedback.thanks") }}
-					</div>
-					<div v-else>
-						<p class="mb-2">{{ t("pages.help.unit.feedback.sorry") }}</p>
-						<VBtn
-							color="primary"
-							:to="contactPath(unit.id)"
-							:prepend-icon="mdiEmailOutline"
-							@click="store.track({ name: 'help_contact_open', from_unit: unit.id })"
-						>
-							{{ t("pages.help.unit.contact") }}
-						</VBtn>
-					</div>
-				</VCard>
+				<div class="help-unit-actions mt-8" data-testid="help-unit-actions">
+					<VBtn
+						variant="outlined"
+						color="primary"
+						:to="contactPath(unit.id)"
+						:prepend-icon="mdiEmailOutline"
+						data-testid="help-unit-contact"
+						@click="store.track({ name: 'help_contact_open', from_unit: unit.id })"
+					>
+						{{ t("pages.help.unit.contact") }}
+					</VBtn>
+					<VBtn variant="text" :prepend-icon="copied ? mdiCheck : mdiLinkVariant" @click="copyLink">
+						{{ copied ? t("pages.help.unit.link.copied") : t("pages.help.unit.link.copy") }}
+					</VBtn>
+				</div>
 
 				<section v-if="further.length" class="mt-8" aria-labelledby="help-further" data-testid="help-further">
 					<h2 id="help-further" class="text-h6 font-weight-bold mb-2">{{ t("pages.help.unit.further") }}</h2>
@@ -112,39 +98,6 @@
 						</li>
 					</ul>
 				</section>
-
-				<!-- nur für Redaktion und Entwicklung: Status, Anker für Links und Kontexthilfe -->
-				<details class="help-editor mt-8 text-body-2" data-testid="help-editor">
-					<summary>{{ t("pages.help.editor.summary") }}</summary>
-					<dl>
-						<dt>ID</dt>
-						<dd>
-							<code>{{ unit.id }}</code>
-						</dd>
-						<dt>{{ t("pages.help.editor.status") }}</dt>
-						<dd>{{ t(`pages.help.editor.status.${unit.status}`) }}</dd>
-						<dt>{{ t("pages.help.editor.language") }}</dt>
-						<dd>{{ unit.lang.toUpperCase() }}</dd>
-						<dt>{{ t("pages.help.editor.contexts") }}</dt>
-						<dd>{{ contexts || "–" }}</dd>
-						<dt>{{ t("pages.help.editor.updated") }}</dt>
-						<dd>
-							{{
-								t("pages.help.editor.updated.value", {
-									date: unit.updated,
-									words: unit.words,
-									sections: unit.headings.length,
-								})
-							}}
-						</dd>
-						<template v-if="anchors.length">
-							<dt>{{ t("pages.help.editor.anchors") }}</dt>
-							<dd>
-								<code v-for="a in anchors" :key="a" class="mr-2">{{ unit.id }}#{{ a }}</code>
-							</dd>
-						</template>
-					</dl>
-				</details>
 			</article>
 
 			<aside
@@ -173,16 +126,7 @@ import HelpFrame from "./HelpFrame.vue";
 import HelpNotFound from "./HelpNotFound.vue";
 import { useHelpCenterStore } from "@data-help";
 import { contactPath, HELP_ROUTE, helpIcon, HelpUnitContent, topicPath, unitPath } from "@feature-help";
-import {
-	mdiCheck,
-	mdiCheckCircleOutline,
-	mdiEmailOutline,
-	mdiInformationOutline,
-	mdiLinkVariant,
-	mdiThumbDownOutline,
-	mdiThumbUpOutline,
-	mdiTranslate,
-} from "@icons/material";
+import { mdiCheck, mdiEmailOutline, mdiInformationOutline, mdiLinkVariant, mdiTranslate } from "@icons/material";
 import type { Breadcrumb } from "@ui-layout";
 import { computed, nextTick, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
@@ -203,19 +147,10 @@ const tenantList = computed(() =>
 		.map((x) => t(`pages.help.tenant.${x}`))
 		.join(", ")
 );
-const contexts = computed(() =>
-	(unit.value?.ui_contexts ?? [])
-		.map((c) => store.index?.ui_contexts[c]?.label)
-		.filter(Boolean)
-		.join(" · ")
-);
-const anchors = computed(() =>
-	unit.value ? [...unit.value.headings.map((h) => h.id), ...Object.keys(unit.value.shorts)] : []
-);
 
 /**
- * eine Liste: redaktionelle Querverweise zuerst, dann ähnliche Einheiten desselben Themas (gemeinsame Schlagworte,
- * passende Rolle) – höchstens 4. Ohne Suche, damit eine Einheit nicht die Suchtexte nachlädt.
+ * one list: editorial cross-references first, then similar units of the same topic (shared keywords,
+ * matching role) – at most 4. Without search, so that a unit does not load the search texts.
  */
 const further = computed(() => {
 	const u = unit.value;
@@ -240,12 +175,6 @@ const breadcrumbs = computed<Breadcrumb[]>(() => [
 	{ title: unit.value?.title ?? "", disabled: true },
 ]);
 
-const feedback = ref<"yes" | "no" | null>(null);
-const giveFeedback = (helpful: boolean) => {
-	feedback.value = helpful ? "yes" : "no";
-	if (unit.value) store.track({ name: "help_feedback", unit: unit.value.id, helpful });
-};
-
 const copied = ref(false);
 const copyLink = async () => {
 	try {
@@ -253,11 +182,11 @@ const copyLink = async () => {
 		copied.value = true;
 		setTimeout(() => (copied.value = false), 2000);
 	} catch {
-		// Zwischenablage nicht verfügbar
+		// clipboard not available
 	}
 };
 
-/** Abschnitt anspringen (#anker), sobald das HTML da ist */
+/** Jump to the section (#anchor) once the HTML is there */
 const scrollToAnchor = (smooth: boolean) => {
 	const id = decodeURIComponent(route.hash.replace(/^#/, ""));
 	if (!id) return;
@@ -281,7 +210,6 @@ watch(
 	unit,
 	(u, before) => {
 		if (!u || u.id === before?.id) return;
-		feedback.value = null;
 		isRendered.value = false;
 		store.track({ name: "help_unit_view", unit: u.id, topic: u.topic, surface: "page", lang: u.lang });
 	},
@@ -357,7 +285,7 @@ watch(
 .help-unit-nav__item--current {
 	border-left-color: rgb(var(--v-theme-primary));
 	background: rgb(var(--v-theme-primary-lighten));
-	// dunkler als die Primärfarbe: auf der hellen Fläche reicht deren Kontrast (4,3:1) nicht für WCAG 2.1 AA
+	// darker than the primary color: on the light surface its contrast (4.3:1) is not enough for WCAG 2.1 AA
 	color: color-mix(in srgb, rgb(var(--v-theme-primary)) 82%, black);
 	font-weight: 700;
 }
@@ -377,9 +305,14 @@ watch(
 	}
 }
 
-.help-feedback {
-	border: 1px solid rgba(var(--v-theme-on-surface), 0.1);
+.help-unit-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px;
 	max-width: var(--content-max-width);
+	padding-top: 24px;
+	border-top: 1px solid rgba(var(--v-theme-on-surface), 0.1);
 }
 
 .help-further {
@@ -401,22 +334,6 @@ watch(
 		color: rgb(var(--v-theme-primary));
 		text-decoration: underline;
 	}
-}
-
-.help-editor summary {
-	cursor: pointer;
-	color: rgba(var(--v-theme-on-surface), 0.7);
-}
-
-.help-editor dl {
-	display: grid;
-	grid-template-columns: max-content 1fr;
-	gap: 4px 16px;
-	margin-top: 8px;
-}
-
-.help-editor dt {
-	font-weight: 700;
 }
 
 .help-lang-badge {

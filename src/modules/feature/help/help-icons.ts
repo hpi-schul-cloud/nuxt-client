@@ -23,8 +23,8 @@ import {
 } from "@icons/material";
 
 /**
- * Icons aus den Inhalten (topics.yml, guides/*.yml) per Name. Bewusst eine feste Liste statt aller @mdi/js-Icons,
- * damit der Bundle klein bleibt. Ein neues Icon in den Inhalten → hier ergänzen (sonst erscheint das Fragezeichen).
+ * Icons from the content (topics.yml, guides/*.yml) by name. Deliberately a fixed list instead of all @mdi/js icons,
+ * to keep the bundle small. A new icon in the content → add it here (otherwise the question mark appears).
  */
 const ICONS: Record<string, string> = {
 	mdiAccountKeyOutline,

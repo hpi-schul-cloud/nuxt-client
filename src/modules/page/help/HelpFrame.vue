@@ -1,7 +1,7 @@
 <template>
 	<DefaultWireframe max-width="full" :breadcrumbs="crumbs" :data-testid="testid">
 		<template #header>
-			<!-- Unterseiten: Suchfeld immer erreichbar, mittig in eigener Zeile unter den Brotkrumen -->
+			<!-- Subpages: search field always reachable, centered in its own row below the breadcrumbs -->
 			<div v-if="withSearch" class="help-frame__search">
 				<HelpSearchBox :placeholder="t('pages.help.search.aria')" />
 			</div>
@@ -28,12 +28,12 @@ import { useTitle } from "@vueuse/core";
 import { computed, onMounted } from "vue";
 import { useI18n } from "vue-i18n";
 
-/** Rahmen aller Hilfeseiten: Wireframe der Plattform, Brotkrumen, Suchfeld auf Unterseiten, Laden und Fehler */
+/** Frame of all help pages: platform wireframe, breadcrumbs, search field on subpages, loading and errors */
 const props = withDefaults(
 	defineProps<{
 		breadcrumbs?: Breadcrumb[];
 		withSearch?: boolean;
-		/** Seitentitel im Browser-Tab (ohne „Hilfe“) */
+		/** Page title in the browser tab (without „Hilfe“) */
 		title?: string;
 		width?: "wide" | "text";
 		testid?: string;
@@ -47,7 +47,7 @@ const store = useHelpCenterStore();
 useTitle(computed(() => (props.title ? `${props.title} – ${t("pages.help.title")}` : t("pages.help.title"))));
 onMounted(() => void store.ensureLoaded());
 
-// Die aktuelle Seite wird nicht als „deaktiviert“ gezeichnet: Vuetify dimmt sie auf 60 % (Kontrast 2,4:1, WCAG 2.1 AA verlangt 4,5:1)
+// The current page is not drawn as "disabled": Vuetify dims it to 60% (contrast 2.4:1, WCAG 2.1 AA requires 4.5:1)
 const crumbs = computed(() => props.breadcrumbs.map((b) => (b.to || b.href ? b : { ...b, disabled: false })));
 </script>
 

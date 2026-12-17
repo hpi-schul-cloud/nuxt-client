@@ -84,6 +84,14 @@ describe("HelpContactPage", () => {
 		wrapper.unmount();
 	});
 
+	it("should show the unit right away and preselect a problem when coming from a unit", async () => {
+		const { wrapper } = await setup({ query: { from: "raum-erstellen" } });
+		expect(wrapper.find(byTestId("help-contact-context")).exists()).toBe(true);
+		const problem = wrapper.find(`${byTestId("help-contact-type-problem")} input`);
+		expect((problem.element as HTMLInputElement).checked).toBe(true);
+		wrapper.unmount();
+	});
+
 	it("should suggest matching help while typing the subject", async () => {
 		vi.useFakeTimers();
 		const { wrapper } = await setup({ query: { type: "problem" } });

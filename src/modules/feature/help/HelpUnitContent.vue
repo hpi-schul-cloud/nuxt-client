@@ -12,7 +12,7 @@
 				<VBtn variant="text" @click="store.loadUnit(unitId)">{{ t("pages.help.retry") }}</VBtn>
 			</template>
 		</VAlert>
-		<!-- HTML: zur Build-Zeit aus Markdown erzeugt (markdown-it, ohne Roh-HTML) und hier zusätzlich mit DOMPurify bereinigt -->
+		<!-- HTML: generated from Markdown at build time (markdown-it, no raw HTML) and additionally sanitized here with DOMPurify -->
 		<div
 			v-else
 			ref="root"
@@ -37,9 +37,9 @@ import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
 
 /**
- * Inhalt einer Einheit. Ergänzt Vergrößerung der Screenshots, die Kennzeichnung von Instanzblöcken und fängt
- * Links auf andere Einheiten ab: Eingebettet (`embedded`, Seitenleiste) meldet sie `navigate`, sonst navigiert
- * der Router.
+ * Content of a unit. Adds zooming of screenshots and labeling of instance blocks, and intercepts
+ * links to other units: when embedded (`embedded`, side panel) it emits `navigate`, otherwise the router
+ * navigates.
  */
 const props = defineProps<{ unitId: string; compact?: boolean; lang?: string; embedded?: boolean }>();
 const emit = defineEmits<{ navigate: [id: string, anchor: string | undefined]; rendered: [] }>();

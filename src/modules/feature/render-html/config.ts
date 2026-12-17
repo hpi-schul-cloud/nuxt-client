@@ -42,7 +42,7 @@ export default {
 		ALLOWED_TAGS: RICH_TEXT_TAGS.filter((t) => t !== "a"),
 		ALLOWED_ATTR: RICH_TEXT_ATTRS,
 	},
-	/** Hilfe-Einheiten (aus content/help/** erzeugt): Überschriften mit Ankern, Bilder, Hinweise, Instanz- und Kurztext-Blöcke */
+	/** Help units (generated from content/help/**): headings with anchors, images, notes, instance and short-text blocks */
 	helpContent: {
 		ALLOWED_TAGS: [
 			...RICH_TEXT_TAGS,

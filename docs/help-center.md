@@ -64,7 +64,7 @@ Der Store entscheidet einmal für alle Oberflächen (Seiten, Suche, Seitenleiste
 
 | Flag | Wirkung | Standard |
 | --- | --- | --- |
-| `FEATURE_HELP_CONTEXT_ENABLED` | Hilfepunkte, Seitenleiste, „Hilfe zu dieser Seite“ | aus |
+| `FEATURE_HELP_CONTEXT_ENABLED` | Hilfepunkte, Seitenleiste, „Hilfe zu dieser Seite“ | aus (im Prototyp-Branch fest an über `PROTOTYPE_FLAGS` in `help-flags.ts`; vor Übergabe an main auf `[]` setzen) |
 | `FEATURE_HELP_TOUR_ENABLED` | Platz für den Rundgang auf „Erste Schritte“ | aus |
 
 Quelle ist die Server-Konfiguration. Bis der Server die Flags liefert: `localStorage.setItem("svs.help.flags", "context,tour")` im Browser oder `VITE_HELP_FLAGS=context,tour` beim Bauen. Der Hilfebereich `/help` hat bewusst kein Flag (ADR 0004).

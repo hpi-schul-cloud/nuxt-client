@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* eslint-disable no-console -- CLI script */
-// Gerüst für eine Übersetzung: deutscher Text mit festen Ankern an jeder Überschrift und dem source_hash.
-// Aufruf: npm run help:scaffold -- <sprache> <einheit-id>  → Ausgabe nach content/help/i18n/<sprache>/units/<thema>/<id>.md kopieren
+// Scaffold for a translation: German text with fixed anchors on every heading and the source_hash.
+// Usage: npm run help:scaffold -- <sprache> <einheit-id>  → copy output to content/help/i18n/<sprache>/units/<thema>/<id>.md
 import { loadHelpContent } from "./help-content.mjs";
 
 const [locale, id] = process.argv.slice(2);

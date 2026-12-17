@@ -11,7 +11,7 @@
 				</p>
 			</header>
 
-			<!-- Platz für den Rundgang (FEATURE_HELP_TOUR_ENABLED), knüpft an die Ersten Schritte an -->
+			<!-- Placeholder for the tour (FEATURE_HELP_TOUR_ENABLED), builds on the first steps -->
 			<HelpTourEntry v-if="isFirstSteps" class="mb-6" />
 
 			<div class="help-toolbar">
@@ -80,7 +80,7 @@ import type { Breadcrumb } from "@ui-layout";
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
-/** Thema: Einheiten nach Typ gruppiert, eine Spalte, Filter im Thema. „Erste Schritte“ ist das Thema `einstieg`. */
+/** Topic: units grouped by type, one column, filter within the topic. „Erste Schritte“ is the topic `einstieg`. */
 const props = defineProps<{ topicId: string }>();
 const { t } = useI18n();
 const store = useHelpCenterStore();
@@ -99,7 +99,7 @@ watch(
 );
 
 const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
-/** Filtern ist schneller als Scrollen: große Themen haben 20+ Anleitungen */
+/** Filtering is faster than scrolling: large topics have 20+ guides */
 const groups = computed(() => {
 	const repo = store.repo;
 	if (!repo) return [];

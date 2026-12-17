@@ -68,8 +68,9 @@ Stand: 05.12.2026, dritte Fassung der Startseite.
 | Themen-Navigation links (nur Desktop) | Orientierung: Wo bin ich, was gibt es noch hierzu? |
 | **„Vorherige/Nächste“ entfernt** | Einheiten sind keine Kapitel; eine Reihenfolge, die es nicht gibt, verwirrt. |
 | „Weiterführend“: **eine** Liste statt zwei | Redaktionelle Querverweise zuerst, automatisch ähnliche Einheiten füllen auf (max. 4). |
-| „Hat Ihnen das geholfen?“ mit Weg zum Support bei „Nein“ | Rückmeldung für die Redaktion *und* sofortiger Ausweg für Nutzende. |
-| „Für die Redaktion“ eingeklappt | Nur für den Prototyp/Pitch: macht das Datenmodell sichtbar, stört Lesende nicht. |
+| **„Support kontaktieren“ und „Link kopieren“ am Ende jeder Einheit** | Ausweg ohne Umweg; der Bezug zur Einheit geht mit. |
+| ~~„Hat Ihnen das geholfen?“~~ (entfernt 12/2026) | Die Antworten gingen nirgends hin, solange die Plattform nicht trackt. Wieder aufnehmen, wenn es ein Ziel für die Ereignisse gibt. |
+| ~~„Für die Redaktion“ eingeklappt~~ (entfernt 12/2026) | War nur für den Pitch gedacht; auf Wunsch des Product Owners entfernt. ID, Status und Anker stehen weiter in der Markdown-Datei. |
 
 ## Kontaktseite
 
@@ -81,7 +82,7 @@ Ersetzt das Formular des alten Clients unter `/help/contact`. Der Abschnitt „I
 | **Passende Hilfen beim Schreiben** (bis zu drei Einheiten, aus der Hilfesuche) | Ersetzt die Confluence-Liste „Bekannte Fehler“ durch eigene Inhalte. Selbsthilfe kommt im Moment des Problems, ohne den Weg zum Support zu versperren. Öffnet in neuem Tab, der Entwurf bleibt. |
 | **Leitfragen statt eines leeren Feldes** (Ziel, was passiert ist, seit wann) | Der Support bekommt die Angaben, nach denen er sonst zurückfragt. Nur „Was ist passiert?“ ist Pflicht. Die Antworten gehen zusammengefasst in die bisherige Problembeschreibung. |
 | **Idee als „Als … möchte ich …, um …“** | Entspricht den Feldern des Servers. Die Rolle ist aus der Anmeldung vorausgefüllt (Begriffe laut Glossar). |
-| **Bezug auf die zuletzt gelesene Einheit** (`?from=<id>`) | Wer aus einer Einheit kommt, muss nichts erklären: Bereich vorausgewählt, Einheit in der Nachricht genannt, als entfernbarer Hinweis sichtbar. |
+| **Bezug auf die zuletzt gelesene Einheit** (`?from=<id>`) | Wer aus einer Einheit kommt, muss nichts erklären: „Etwas funktioniert nicht“ und Bereich vorausgewählt, Einheit in der Nachricht genannt. Der Hinweis steht über Schritt 1, damit er sofort sichtbar ist, und lässt sich entfernen. |
 | **Offen zeigen, was mitgeht** („Erkannt: Chrome 131 · Windows 10/11 · Computer“) | Der Server liest Browser und Betriebssystem nur mit Zustimmung aus. Die Anzeige macht sichtbar, worum es geht. Haken vorausgewählt wie bisher [bitte prüfen: Datenschutz]. |
 | **Bereiche als Auswahl-Chips, Werte wie im alten Formular** | Der Support erhält dieselben Werte im Ticket („Problembereich“). Angezeigt werden verständliche Namen (z. B. „Anmeldung“ statt „Authentifizierung“). |
 | **Seite öffentlich, Senden nur angemeldet** | Die Server-Schnittstelle verlangt eine Anmeldung. Ohne Anmeldung sind Selbsthilfe und Entwurf trotzdem möglich; der Entwurf bleibt in der Sitzung und ist nach dem Anmelden wieder da (Anhänge ausgenommen). |

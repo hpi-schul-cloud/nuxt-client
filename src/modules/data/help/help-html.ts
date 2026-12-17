@@ -1,16 +1,16 @@
 /**
- * Bearbeitung des HTML einer Einheit im Browser: fremde Instanzblöcke und Abschnitte zu abgeschalteten
- * Funktionen entfernen, Abschnitte und Kurztexte für die Kontexthilfe herauslösen, kurze Texte erkennen.
+ * Processing of a unit's HTML in the browser: remove blocks of other instances and sections about disabled
+ * features, extract sections and short texts for the context help, detect short texts.
  */
 
-/** Höchstlänge eines Textes für das kleine Fenster der Kontexthilfe (wie SHORT_TEXT_MAX im Parser) */
+/** maximum length of a text for the small window of the context help (like SHORT_TEXT_MAX in the parser) */
 export const SHORT_TEXT_MAX = 300;
 
 const parse = (html: string) => new DOMParser().parseFromString(`<body>${html}</body>`, "text/html");
 
 /**
- * Entfernt Blöcke anderer Instanzen (`::: tenant brb` → `<div class="help-tenant" data-tenants="brb">`).
- * Ohne bekannte Instanz (Entwicklung) bleiben alle Blöcke, gekennzeichnet über data-tenants.
+ * Removes blocks of other instances (`::: tenant brb` → `<div class="help-tenant" data-tenants="brb">`).
+ * Without a known instance (development) all blocks stay, marked via data-tenants.
  */
 export const filterTenantBlocks = (html: string, tenant: string | undefined): string => {
 	if (!tenant || !html.includes("data-tenants=")) return html;
@@ -28,7 +28,7 @@ const headingLevel = (el: Element): number | undefined => {
 	return match ? Number(match[1]) : undefined;
 };
 
-/** Entfernt Abschnitte: die Überschrift mit der ID und alles bis zur nächsten Überschrift gleicher oder höherer Ebene */
+/** Removes sections: the heading with the ID and everything up to the next heading of the same or higher level */
 export const removeSections = (html: string, sectionIds: readonly string[]): string => {
 	if (!sectionIds.length) return html;
 	const doc = parse(html);
@@ -50,8 +50,8 @@ export const removeSections = (html: string, sectionIds: readonly string[]): str
 };
 
 /**
- * Inhalt eines Abschnitts (ohne Überschrift) oder eines Kurztexts (`::: kurz`, ohne Rahmen).
- * "" für einen unbekannten Anker.
+ * Content of a section (without heading) or of a short text (`::: kurz`, without frame).
+ * "" for an unknown anchor.
  */
 export const extractPart = (html: string, anchor: string): string => {
 	const doc = parse(html);
@@ -72,8 +72,8 @@ export const extractPart = (html: string, anchor: string): string => {
 };
 
 /**
- * Ist ein Text kurz genug für das kleine Fenster? Höchstens SHORT_TEXT_MAX Zeichen, ohne Bild, Liste oder Tabelle.
- * Alles andere braucht Platz und erscheint in der Seitenleiste.
+ * Is a text short enough for the small window? At most SHORT_TEXT_MAX characters, no image, list or table.
+ * Everything else needs space and appears in the side panel.
  */
 export const isShortText = (html: string): boolean => {
 	if (/<(img|ol|ul|table|h[2-6])\b/i.test(html)) return false;

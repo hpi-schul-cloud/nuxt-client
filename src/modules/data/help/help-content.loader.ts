@@ -1,12 +1,12 @@
 import type { HelpIndex } from "./types";
 
 /**
- * Lädt den Index einer Sprache (erzeugt aus content/help/** durch das Vite-Plugin). Gibt es die Sprache nicht,
- * kommt der deutsche Index; Einheiten ohne Übersetzung sind dort ohnehin deutsch.
+ * Loads the index of a language (generated from content/help/** by the Vite plugin). If the language does not exist,
+ * the German index is used; units without a translation are German there anyway.
  *
- * Jede Sprache, ihre Suchtexte und jede Einheit sind eigene Chunks: Der Browser lädt nur, was gezeigt wird,
- * und nie eine andere Sprache mit. Sollen die Inhalte später aus einem eigenen Repository kommen, ändert sich
- * nur diese Datei (z. B. fetch("/help-content/<sprache>/index.json")).
+ * Each language, its search texts and each unit are separate chunks: the browser loads only what is shown,
+ * and never another language along with it. If the content is later to come from a separate repository, only
+ * this file changes (e.g. fetch("/help-content/<locale>/index.json")).
  */
 export const loadHelpIndex = async (locale: string): Promise<HelpIndex> => {
 	const { locales, defaultLocale } = await import("virtual:help-content");

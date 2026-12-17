@@ -16,18 +16,18 @@ const RESOLVED_PREFIX = `\0${PREFIX}`;
 type Content = ReturnType<typeof loadHelpContent>;
 
 /**
- * Code der virtuellen Module. Exportiert für Tests.
+ * Code of the virtual modules. Exported for tests.
  *
- *   virtual:help-content                  Sprachen, jede als Lazy-Import ihres Index
- *   virtual:help-content/<sprache>        Index: Themen, Startseite, Problemlöser, Kontexte und je Einheit Titel,
- *                                         Kurztext, Abschnitte, Kurztexte, Filterfelder – ohne Volltext und HTML.
- *                                         Fehlt eine Übersetzung, steht die deutsche Einheit drin (lang: "de").
- *   virtual:help-content/<sprache>/search Klartext je Einheit (für die Suche) plus Text der ::: tenant-Blöcke
- *   virtual:help-content/<sprache>/unit/<id>  HTML einer Einheit und ihre Bilder
+ *   virtual:help-content                  languages, each as a lazy import of its index
+ *   virtual:help-content/<sprache>        index: topics, start page, troubleshooters, contexts and per unit title,
+ *                                         summary, sections, short texts, filter fields – without full text and HTML.
+ *                                         If a translation is missing, the German unit is used (lang: "de").
+ *   virtual:help-content/<sprache>/search plain text per unit (for the search) plus text of the ::: tenant blocks
+ *   virtual:help-content/<sprache>/unit/<id>  HTML of a unit and its images
  *
- * Jedes Modul wird ein eigener Chunk: Der Browser lädt nur die Sprache der Nutzenden, die Suchtexte erst bei
- * der ersten Suche und eine Einheit (mit ihren Bildern) erst, wenn sie gezeigt wird. Andere Sprachen werden
- * nie mitgeladen; eine nicht übersetzte Einheit verweist auf den Chunk der deutschen Fassung.
+ * Each module becomes its own chunk: the browser loads only the user's language, the search texts only on
+ * the first search and a unit (with its images) only when it is shown. Other languages are
+ * never loaded; an untranslated unit points to the chunk of the German version.
  */
 export const createHelpContentModules = (contentDir: string = DEFAULT_CONTENT_DIR) => {
 	let cache: Content | null = null;
@@ -56,7 +56,7 @@ export const createHelpContentModules = (contentDir: string = DEFAULT_CONTENT_DI
 			`export default {`,
 			...Object.entries(data).map(([key, value]) => `  ${key}: ${JSON.stringify(value)},`),
 			`  loadSearchTexts: () => import(${JSON.stringify(`${PREFIX}/${locale}/search`)}),`,
-			// nur eigene Schlüssel: „/help/articles/constructor“ ist „nicht gefunden“, kein TypeError
+			// own keys only: "/help/articles/constructor" is "not found", not a TypeError
 			`  loadUnitHtml: (id) => Object.hasOwn(unitLoaders, id) ? unitLoaders[id]().then((m) => m.default) : Promise.resolve(undefined),`,
 			`};`,
 		].join("\n");
@@ -86,7 +86,7 @@ export const createHelpContentModules = (contentDir: string = DEFAULT_CONTENT_DI
 		].join("\n");
 	};
 
-	/** Code für eine aufgelöste ID, oder undefined, wenn es nicht unsere ist */
+	/** Code for a resolved ID, or undefined if it is not ours */
 	const load = (resolvedId: string): string | undefined => {
 		if (!resolvedId.startsWith(RESOLVED_PREFIX)) return undefined;
 		const path = resolvedId.slice(RESOLVED_PREFIX.length);
@@ -103,9 +103,9 @@ export const createHelpContentModules = (contentDir: string = DEFAULT_CONTENT_DI
 };
 
 /**
- * Macht content/help/** als gestuft geladene virtuelle Module verfügbar (siehe createHelpContentModules).
- * Im Dev-Server lösen Änderungen an den Inhalten ein Neuladen aus; Prüfmeldungen erscheinen im Terminal.
- * Im Build bricht ein Inhaltsfehler den Build ab.
+ * Makes content/help/** available as incrementally loaded virtual modules (see createHelpContentModules).
+ * In the dev server, content changes trigger a reload; validation messages appear in the terminal.
+ * In the build, a content error aborts the build.
  */
 export const HelpContent = (options: { contentDir?: string } = {}): Plugin => {
 	const contentDir = options.contentDir ?? DEFAULT_CONTENT_DIR;
@@ -135,7 +135,7 @@ export const HelpContent = (options: { contentDir?: string } = {}): Plugin => {
 					const { errors, warnings } = modules.get();
 					[...errors, ...warnings].forEach((msg: string) => server.config.logger.warn(`[help-content] ${msg}`));
 				} catch (error) {
-					// Dateien können zwischen Auflisten und Lesen verschwinden (git checkout); der nächste Wechsel meldet erneut
+					// Files can disappear between listing and reading (git checkout); the next change reports again
 					modules.clear();
 					server.config.logger.warn(`[help-content] Inhalte nicht lesbar: ${String(error)}`);
 				}

@@ -7,9 +7,9 @@
 		testid="help-contact-page"
 	>
 		<!--
-			Kontakt-Assistent. Begründung: docs/help/DESIGN_DECISIONS.md („Kontaktseite“).
-			1. Art wählen (Problem oder Idee) → 2. beschreiben, dabei passende Hilfen → 3. Rückfrage-Adresse, Gerät, senden.
-			Senden braucht eine Anmeldung (Server: JwtAuthentication). Der Entwurf bleibt in der Sitzung erhalten.
+			Contact assistant. Rationale: docs/help/DESIGN_DECISIONS.md („Kontaktseite“).
+			1. Choose type (problem or idea) → 2. describe, with matching help shown → 3. reply address, device, send.
+			Sending requires login (server: JwtAuthentication). The draft is kept for the session.
 		-->
 		<section v-if="sentTo !== null" class="help-contact-done" aria-live="polite" data-testid="help-contact-sent">
 			<VIcon :icon="mdiCheckCircleOutline" color="success" size="48" class="mb-3" />
@@ -48,8 +48,22 @@
 				</template>
 			</VAlert>
 
+			<!-- Reference right at the top, so it is visible that the unit is sent along -->
+			<div v-if="contextUnit" class="help-contact-context mb-6" data-testid="help-contact-context">
+				<VIcon :icon="mdiLinkVariant" size="18" />
+				<span>{{ t("pages.help.contact.context.label", { title: contextUnit.title }) }}</span>
+				<VBtn
+					:icon="mdiClose"
+					size="x-small"
+					variant="text"
+					:aria-label="t('pages.help.contact.context.remove')"
+					data-testid="help-contact-context-remove"
+					@click="draft.from = ''"
+				/>
+			</div>
+
 			<VForm ref="form" validate-on="submit lazy" @submit.prevent="submit">
-				<!-- 1. Art -->
+				<!-- 1. Type -->
 				<fieldset class="help-contact-step">
 					<legend class="help-contact-step__title">
 						<span class="help-contact-step__no" aria-hidden="true">1</span>
@@ -80,25 +94,12 @@
 				</fieldset>
 
 				<template v-if="draft.type">
-					<!-- 2. Beschreiben -->
+					<!-- 2. Describe -->
 					<section class="help-contact-step" aria-labelledby="help-contact-step-2">
 						<h2 id="help-contact-step-2" class="help-contact-step__title">
 							<span class="help-contact-step__no" aria-hidden="true">2</span>
 							{{ t("pages.help.contact.step.describe") }}
 						</h2>
-
-						<div v-if="contextUnit" class="help-contact-context mb-4" data-testid="help-contact-context">
-							<VIcon :icon="mdiLinkVariant" size="18" />
-							<span>{{ t("pages.help.contact.context.label", { title: contextUnit.title }) }}</span>
-							<VBtn
-								:icon="mdiClose"
-								size="x-small"
-								variant="text"
-								:aria-label="t('pages.help.contact.context.remove')"
-								data-testid="help-contact-context-remove"
-								@click="draft.from = ''"
-							/>
-						</div>
 
 						<VTextField
 							v-model="draft.subject"
@@ -268,7 +269,7 @@
 						/>
 					</section>
 
-					<!-- 3. Absenden -->
+					<!-- 3. Send -->
 					<section class="help-contact-step" aria-labelledby="help-contact-step-3">
 						<h2 id="help-contact-step-3" class="help-contact-step__title">
 							<span class="help-contact-step__no" aria-hidden="true">3</span>
@@ -405,7 +406,7 @@ const route = useRoute();
 const isLoggedIn = computed(() => app.isLoggedIn);
 const loginUrl = computed(() => getLoginUrlWithRedirect(route.fullPath));
 
-// ---------- Entwurf (bleibt beim Anmelden und beim Öffnen einer Hilfe erhalten; Anhänge nicht)
+// ---------- Draft (kept when logging in and when opening a help item; attachments are not)
 
 type Draft = {
 	type: HelpContactType | "";
@@ -443,13 +444,17 @@ const draft = useSessionStorage<Draft>("svs.help.contact.draft", emptyDraft(), {
 const files = ref<File[]>([]);
 const isWish = computed(() => draft.value.type === "wish");
 
-/** Vorbelegung aus Adresse (?type=, ?from=), Anmeldung und eigener Rolle; Eingaben des Entwurfs gehen vor */
+/** Prefill from the URL (?type=, ?from=), login and own role; entries from the draft take precedence */
 const prefill = () => {
 	const d = draft.value;
 	const type = route.query.type;
 	if (!d.type && (type === "problem" || type === "wish")) d.type = type;
 	const from = route.query.from;
-	if (typeof from === "string" && from) d.from = from;
+	if (typeof from === "string" && from) {
+		d.from = from;
+		// coming from a help unit, it is almost always about a problem
+		if (!d.type) d.type = "problem";
+	}
 	if (!d.email && app.user?.email) d.email = app.user.email;
 	const roleKey = roleKeyForAudience(store.userAudience);
 	if (!d.role && roleKey && app.isLoggedIn) d.role = t(roleKey);
@@ -466,7 +471,7 @@ watch(
 	{ immediate: true }
 );
 
-// ---------- Auswahl
+// ---------- Selection
 
 const typeOptions = computed(() => [
 	{
@@ -492,7 +497,7 @@ const areaTouched = ref(false);
 const triedSubmit = ref(false);
 const areaError = computed(() => (areaTouched.value || triedSubmit.value) && draft.value.areas.length === 0);
 
-// ---------- Passende Hilfen beim Schreiben
+// ---------- Matching help while writing
 
 const suggestions = ref<HelpSearchHit[]>([]);
 watchDebounced(
@@ -511,7 +516,7 @@ watchDebounced(
 const trackSuggestion = (unit: string) =>
 	store.track({ name: "help_contact_suggestion_click", unit, type: isWish.value ? "wish" : "problem" });
 
-// ---------- Gerät
+// ---------- Device
 
 const detectedText = computed(() => {
 	const ua = globalThis.navigator?.userAgent ?? "";
@@ -526,7 +531,7 @@ const detectedText = computed(() => {
 		.join(" · ");
 });
 
-// ---------- Prüfen
+// ---------- Validation
 
 const required = (v: string) => (v ?? "").trim() !== "" || t("pages.help.contact.required");
 const validEmail = (v: string) =>
@@ -539,7 +544,7 @@ const filesRule = (list: File[] | File | null | undefined) => {
 	return true;
 };
 
-// ---------- Senden
+// ---------- Sending
 
 const form = ref<InstanceType<typeof VForm> | null>(null);
 const sending = ref(false);

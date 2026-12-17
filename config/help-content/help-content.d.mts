@@ -1,4 +1,4 @@
-/* Typen für help-content.mjs (Vite-Plugin und Tests sind TypeScript) */
+/* Types for help-content.mjs (the Vite plugin and tests are TypeScript) */
 export const DEFAULT_CONTENT_DIR: string;
 export const DEFAULT_LOCALE: string;
 export const UNIT_ROUTE_PREFIX: string;
@@ -22,7 +22,7 @@ export function renderUnit(
 	shortTexts: Record<string, string>;
 	duplicateAnchors: string[];
 };
-// eslint-disable-next-line @typescript-eslint/no-explicit-any -- Ergebnis des Parsers, intern
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- parser result, internal
 export type HelpContentData = any;
 export function loadHelpContent(opts?: {
 	contentDir?: string;

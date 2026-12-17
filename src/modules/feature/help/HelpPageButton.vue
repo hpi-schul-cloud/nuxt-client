@@ -18,8 +18,8 @@ import { useI18n } from "vue-i18n";
 import { useRoute } from "vue-router";
 
 /**
- * „Hilfe zu dieser Seite“ in der Kopfzeile: öffnet die Seitenleiste mit allen Hilfen, deren ui_contexts den
- * Routennamen der aktuellen Seite enthalten. Nur mit eingeschalteter Kontexthilfe und nur, wenn es solche Hilfen gibt.
+ * „Hilfe zu dieser Seite“ in the header: opens the side panel with all help items whose ui_contexts contain the
+ * route name of the current page. Only with context help enabled and only if such help items exist.
  */
 const { t } = useI18n();
 const store = useHelpCenterStore();

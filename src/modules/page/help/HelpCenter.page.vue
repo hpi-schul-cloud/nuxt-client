@@ -1,10 +1,10 @@
 <template>
 	<HelpFrame :with-search="false" testid="help-center-page">
 		<!--
-			Startseite. Begründung jedes Elements: docs/help-center.md („Startseite“).
-			1. Suche (Hauptaktion) + Rollenwahl (Personalisierung) + „Häufig gesucht“ (Abkürzungen)
-			2. Band „Etwas klappt nicht?“: Problemlöser, danach Kontakt (dringender als Stöbern → vor den Themen)
-			3. Themen in drei Gruppen nach Absicht, mit Stichworten (Orientierung beim Stöbern)
+			Start page. Rationale for every element: docs/help-center.md („Startseite“).
+			1. Search (main action) + role selection (personalization) + „Häufig gesucht“ (shortcuts)
+			2. Strip „Etwas klappt nicht?“: problem solver, then contact (more urgent than browsing → before the topics)
+			3. Topics in three groups by intent, with keywords (orientation while browsing)
 		-->
 		<section class="help-hero" aria-labelledby="help-hero-title">
 			<h1 id="help-hero-title" class="help-hero__title" data-testid="help-center-title">
@@ -113,11 +113,11 @@ const store = useHelpCenterStore();
 const { mdAndUp } = useDisplay();
 useHelpAudienceQuery();
 
-// auf dem Handy würde der Autofokus die Tastatur öffnen und die halbe Seite verdecken
+// on mobile, autofocus would open the keyboard and cover half the page
 const canAutofocus = computed(() => mdAndUp.value);
 const isDu = computed(() => store.audience === "lernende");
 
-/** Vier Abkürzungen (passen in eine Zeile); mit gewählter Rolle steht deren Einstieg vorne */
+/** Four shortcuts (fit in one row); with a selected role, its entry point comes first */
 const quickLinks = computed(() => {
 	const repo = store.repo;
 	if (!repo) return [];
@@ -131,7 +131,7 @@ const quickLinks = computed(() => {
 		.map((u) => ({ id: u.id, label: u.title.split(":")[0] }));
 });
 
-/** Gruppen, die zur gewählten Rolle passen, bleiben voll sichtbar; die anderen treten zurück (nicht versteckt) */
+/** Groups matching the selected role stay fully visible; the others recede (not hidden) */
 const groupFits = (groupId: string) => {
 	const a = store.audience;
 	if (a === "alle" || groupId === "konto") return true;
@@ -154,7 +154,7 @@ const hasFirstSteps = computed(() => !!store.repo?.topic("einstieg"));
 </script>
 
 <style lang="scss" scoped>
-// Linkfarbe auf der hellen Primärfläche: Kontrast mind. 4,5:1 (WCAG 2.1 AA), die Primärfarbe selbst erreicht nur 4,3:1
+// Link color on the light primary surface: contrast min. 4.5:1 (WCAG 2.1 AA); the primary color only reaches 4.3:1
 $help-link-on-tint: color-mix(in srgb, rgb(var(--v-theme-primary)) 82%, black);
 
 .help-hero {
@@ -378,7 +378,7 @@ $help-link-on-tint: color-mix(in srgb, rgb(var(--v-theme-primary)) 82%, black);
 		padding: 16px;
 	}
 
-	// Chips als eine wischbare Zeile statt drei umbrechender Zeilen
+	// chips as one swipeable row instead of three wrapping rows
 	.help-quick {
 		flex-wrap: nowrap;
 		justify-content: flex-start;

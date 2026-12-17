@@ -25,7 +25,7 @@
 			{{ text ?? t("feature.help.context.more") }}
 		</VBtn>
 
-		<!-- kleines Fenster: ein, zwei Sätze direkt an der Stelle, ohne die Seite zu verlassen -->
+		<!-- small window: one or two sentences right at the spot, without leaving the page -->
 		<VDialog v-model="isDialogOpen" max-width="440" data-testid="help-context-dialog">
 			<VCard>
 				<VCardTitle class="d-flex align-center ga-2 text-wrap">
@@ -63,20 +63,20 @@ import { computed, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 /**
- * Hilfepunkt an einer beliebigen Stelle der Oberfläche: <HelpContext id="rooms.was-ist" label="Räume" />.
+ * Help point anywhere in the UI: <HelpContext id="rooms.was-ist" label="Räume" />.
  *
- * Was erscheint, steht in content/help/kontexte.yml (Redaktion/PO ändern es ohne Code). Kurze Texte öffnen ein kleines
- * Fenster, Inhalte mit Schritten, Listen oder Bildern die Seitenleiste. Ohne eingeschaltete Kontexthilfe
- * (FEATURE_HELP_CONTEXT_ENABLED) oder wenn das Ziel hier nicht gilt, wird nichts angezeigt.
+ * What appears is defined in content/help/kontexte.yml (editors/PO change it without code). Short texts open a small
+ * window, content with steps, lists or images opens the side panel. Without context help enabled
+ * (FEATURE_HELP_CONTEXT_ENABLED), or if the target does not apply here, nothing is shown.
  */
 const props = withDefaults(
 	defineProps<{
-		/** Schlüssel aus kontexte.yml */
+		/** Key from kontexte.yml */
 		id: string;
-		/** wozu die Hilfe gehört (für Screenreader: „Hilfe: Räume“) */
+		/** what the help belongs to (for screen readers: „Hilfe: Räume“) */
 		label?: string;
 		variant?: "icon" | "text";
-		/** Text der Schaltfläche bei variant="text" */
+		/** Button text for variant="text" */
 		text?: string;
 	}>(),
 	{ variant: "icon", label: undefined, text: undefined }

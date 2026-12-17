@@ -1,4 +1,4 @@
-// Gerenderter Hilfe-Inhalt (Hilfebereich, Seitenleiste, kleines Fenster). Nicht scoped: das HTML kommt aus v-dompurify-html.
+// Rendered help content (help center, side panel, small window). Not scoped: the HTML comes from v-dompurify-html.
 .help-prose {
 	font-size: 1.0625rem;
 	line-height: 1.6;
@@ -46,7 +46,7 @@
 		padding-left: 1.3em;
 	}
 
-	// nummerierte Schritte als Schrittfolge
+	// numbered steps as a step sequence
 	ol {
 		list-style: none;
 		counter-reset: step;
@@ -88,7 +88,7 @@
 		}
 	}
 
-	// Screenshots stützen den Schritt: begrenzt, Details per Klick (Vergrößerung)
+	// screenshots support the step: size-limited, details on click (zoom)
 	img {
 		display: block;
 		max-width: min(100%, 560px);
@@ -181,12 +181,12 @@
 		}
 	}
 
-	// Kurztext-Markierung (::: kurz) ist im Fließtext unsichtbar
+	// short-text marker (::: kurz) is invisible in the running text
 	.help-short {
 		display: contents;
 	}
 
-	// Instanzblöcke erscheinen nur ohne bekannte Instanz (Entwicklung) – dann mit Kennzeichnung
+	// instance blocks only appear without a known instance (development) – then with a label
 	.help-tenant {
 		border: 1px dashed rgb(var(--v-theme-primary));
 		border-radius: 8px;

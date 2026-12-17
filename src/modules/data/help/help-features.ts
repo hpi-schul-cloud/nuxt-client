@@ -1,20 +1,20 @@
 /**
- * Hilfe zu abschaltbaren Funktionen erscheint nur, wo die Funktion an ist (content/help/features.yml).
+ * Help for features that can be switched off only appears where the feature is on (content/help/features.yml).
  */
 export type HelpFeatureState = {
-	/** Server-Konfiguration (useEnvStore().env): FEATURE_…-Flags */
+	/** server configuration (useEnvStore().env): FEATURE_… flags */
 	flags: Record<string, unknown>;
-	/** Schul-Funktionen der eigenen Schule; undefined = unbekannt (nicht angemeldet) */
+	/** school features of the user's own school; undefined = unknown (not logged in) */
 	schoolFeatures?: ReadonlySet<string>;
-	/** Admins können Schul-Funktionen einschalten und sehen deren Hilfe deshalb immer */
+	/** admins can switch on school features and therefore always see their help */
 	canEnableSchoolFeatures: boolean;
 };
 
 /**
- * true, wenn alle Bedingungen erfüllt sind:
- *   FEATURE_X               Flag ist an
- *   !FEATURE_X              Flag ist nicht an
- *   school:videoconference  Schul-Funktion ist an (unbekannte Schule oder Admin: sichtbar)
+ * true if all conditions are met:
+ *   FEATURE_X               flag is on
+ *   !FEATURE_X              flag is not on
+ *   school:videoconference  school feature is on (unknown school or admin: visible)
  */
 export const isHelpAvailable = (requires: readonly string[] | undefined, state: HelpFeatureState): boolean =>
 	(requires ?? []).every((requirement) => {

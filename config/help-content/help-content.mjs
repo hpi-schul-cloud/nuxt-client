@@ -1,10 +1,10 @@
 // @ts-check
 /**
- * Hilfebereich: liest content/help/** (Einheiten, Themen, Startseite, Problemlöser, Kontexte, Übersetzungen),
- * prüft alles und rendert Markdown zu HTML. Genutzt vom Vite-Plugin (config/vite/help-content-plugin.ts),
- * von `npm run help:validate` und vom KI-Export.
+ * Help center: reads content/help/** (units, topics, start page, troubleshooters, contexts, translations),
+ * validates everything and renders Markdown to HTML. Used by the Vite plugin (config/vite/help-content-plugin.ts),
+ * by `npm run help:validate` and by the AI export.
  *
- * Format der Inhalte: content/help/README.md. Architektur: docs/help-center.md.
+ * Content format: content/help/README.md. Architecture: docs/help-center.md.
  */
 import { readImageSize } from "./image-size.mjs";
 import MarkdownIt from "markdown-it";
@@ -21,9 +21,9 @@ export const UNIT_ROUTE_PREFIX = "/help/articles/";
 
 export const UNIT_TYPES = /** @type {const} */ (["einstieg", "erklaerung", "anleitung", "referenz", "problemloesung"]);
 export const AUDIENCES = /** @type {const} */ (["alle", "lehrende", "lernende", "schulleitung", "admins"]);
-/** Instanzen (SC_THEME); `all` = jede Instanz */
+/** Instances (SC_THEME); `all` = every instance */
 export const TENANTS = /** @type {const} */ (["brb", "n21", "thr"]);
-/** Kurze Texte (Kontexthilfe im kleinen Fenster): höchstens so viele Zeichen, keine Bilder, Listen, Tabellen */
+/** Short texts (context help in the small window): at most this many characters, no images, lists, tables */
 export const SHORT_TEXT_MAX = 300;
 
 const toPosix = (/** @type {string} */ p) => p.split(sep).join("/");
@@ -85,9 +85,9 @@ const CALLOUT_LABELS = {
 };
 
 /**
- * Block `::: <name> <werte>` … `:::` als <div>. Zwei Arten:
- *   ::: tenant brb thr   Text nur für diese Instanzen (das Frontend entfernt fremde Blöcke)
- *   ::: kurz was-ist     kurzer, für sich verständlicher Text; per `einheit#was-ist` in der App einblendbar
+ * Block `::: <name> <values>` … `:::` as <div>. Two kinds:
+ *   ::: tenant brb thr   text only for these instances (the frontend removes blocks of other instances)
+ *   ::: kurz was-ist     short, self-contained text; can be shown in the app via `einheit#was-ist`
  * @param {MarkdownIt} md
  */
 const blockContainer = (md) => {
@@ -123,7 +123,7 @@ const blockContainer = (md) => {
 	});
 };
 
-/** Überschriften mit stabilen Ankern: „## Rollen {#rollen}“ (fester Anker) oder aus dem Text */
+/** Headings with stable anchors: "## Rollen {#rollen}" (fixed anchor) or derived from the text */
 const headingIds = (/** @type {MarkdownIt} */ md) => {
 	md.core.ruler.push("help_heading_ids", (state) => {
 		const used = new Set();
@@ -151,7 +151,7 @@ const headingIds = (/** @type {MarkdownIt} */ md) => {
 	});
 };
 
-/** GitHub-Hinweise: „> [!TIP] …“ */
+/** GitHub alerts: "> [!TIP] …" */
 const callouts = (/** @type {MarkdownIt} */ md) => {
 	md.core.ruler.after("block", "help_callouts", (state) => {
 		const toks = state.tokens;
@@ -188,7 +188,7 @@ export const createMarkdown = () => {
 };
 const md = createMarkdown();
 
-/** Klartext aus Markdown (Suche, KI-Export, Länge kurzer Texte) */
+/** Plain text from Markdown (search, AI export, length of short texts) */
 export const toText = (/** @type {string} */ markdown) =>
 	md
 		.render(
@@ -203,7 +203,7 @@ export const toText = (/** @type {string} */ markdown) =>
 		.replace(/\s+/g, " ")
 		.trim();
 
-/** Text für alle Instanzen und der Text der `::: tenant`-Blöcke je Instanz (für eine Suche je Instanz) */
+/** Text for all instances plus the text of the `::: tenant` blocks per instance (for a per-instance search) */
 export const splitTenantText = (/** @type {string} */ body) => {
 	/** @type {Record<string, string>} */
 	const tenantTexts = {};
@@ -215,14 +215,14 @@ export const splitTenantText = (/** @type {string} */ body) => {
 	return { text: toText(shared), tenantTexts };
 };
 
-/** Fingerabdruck des deutschen Originals; Übersetzungen merken ihn sich (`source_hash`) */
+/** Fingerprint of the German original; translations store it (`source_hash`) */
 export const sourceHash = (/** @type {{title: string, summary: string}} */ fm, /** @type {string} */ body) =>
 	createHash("sha1")
 		.update(JSON.stringify([fm.title, fm.summary, body]))
 		.digest("hex")
 		.slice(0, 8);
 
-/** Frontmatter und Text einer Markdown-Datei */
+/** Frontmatter and body of a Markdown file */
 export const splitFrontmatter = (/** @type {string} */ raw) => {
 	const m = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
 	if (!m) return { data: {}, body: raw.trim() };
@@ -233,8 +233,8 @@ const ASSET_LINK = /\]\((?:\.\.\/)+assets\/(img|docs)\/([^)\s]+)\)/g;
 const UNIT_LINK = /\]\(unit:([a-z0-9-]+)(?:#([a-z0-9-]+))?\)/g;
 
 /**
- * Markdown einer Einheit → HTML. Bilder und Dokumente werden zu Platzhaltern `@help-asset:img/x.webp`,
- * die das Vite-Plugin durch gebündelte URLs ersetzt; `unit:`-Links werden zu Routen.
+ * Markdown of a unit → HTML. Images and documents become placeholders `@help-asset:img/x.webp`,
+ * which the Vite plugin replaces with bundled URLs; `unit:` links become routes.
  * @param {string} body
  * @param {{ locale: string, contentDir: string }} opts
  */
@@ -259,7 +259,7 @@ export const renderUnit = (body, { locale, contentDir }) => {
 		})
 		.replace(/<a href="(https?:[^"]+)"/g, '<a href="$1" target="_blank" rel="noopener"');
 
-	// Kurztexte (`::: kurz name`): als eigenes, kleines HTML für die Kontexthilfe
+	// Short texts (`::: kurz name`): as separate, small HTML for the context help
 	const lines = src.split("\n");
 	/** @type {Record<string, string>} */
 	const shorts = {};
@@ -280,7 +280,7 @@ export const renderUnit = (body, { locale, contentDir }) => {
 	};
 };
 
-// ---------- Einlesen ----------
+// ---------- Loading ----------
 
 /** @param {string} dir @returns {string[]} */
 const listMarkdown = (dir) =>
@@ -304,7 +304,7 @@ const FORBIDDEN = /** @type {[RegExp, string][]} */ ([
 ]);
 
 /**
- * Liest und prüft alle Inhalte.
+ * Reads and validates all content.
  * @param {{ contentDir?: string, knownFlags?: Set<string>, knownSchoolFeatures?: Set<string> }} [opts]
  */
 export const loadHelpContent = ({ contentDir = DEFAULT_CONTENT_DIR, knownFlags, knownSchoolFeatures } = {}) => {
@@ -322,7 +322,7 @@ export const loadHelpContent = ({ contentDir = DEFAULT_CONTENT_DIR, knownFlags, 
 	/** @type {Record<string, {label: string, pseudo?: boolean}>} */
 	const uiContexts = readYaml(join(contentDir, "ui-contexts.yml")) ?? {};
 
-	// --- deutsche Einheiten
+	// --- German units
 	const units = [];
 	const byId = new Map();
 	const usedAssets = new Set();
@@ -410,7 +410,7 @@ export const loadHelpContent = ({ contentDir = DEFAULT_CONTENT_DIR, knownFlags, 
 		for (const r of u.fm.related) if (!byId.has(r)) warn(u.where, `related: unbekannte Einheit ${r}`);
 	}
 
-	// --- Problemlöser und Startseite
+	// --- Troubleshooters and start page
 	const guides = [];
 	const guideDir = join(contentDir, "guides");
 	if (existsSync(guideDir))
@@ -435,7 +435,7 @@ export const loadHelpContent = ({ contentDir = DEFAULT_CONTENT_DIR, knownFlags, 
 	for (const g of home.topic_groups ?? [])
 		for (const t of g.topics) if (!topicIds.includes(t)) err("home.yml", `topic_groups: unbekanntes Thema ${t}`);
 
-	// --- Funktionsabhängige Hilfe (features.yml)
+	// --- Feature-dependent help (features.yml)
 	const features = readYaml(join(contentDir, "features.yml")) ?? {};
 	const rules = { topics: features.topics ?? {}, units: features.units ?? {}, sections: features.sections ?? {} };
 	for (const [kind, map] of Object.entries(rules))
@@ -460,7 +460,7 @@ export const loadHelpContent = ({ contentDir = DEFAULT_CONTENT_DIR, knownFlags, 
 			}
 		}
 
-	// --- Kontexthilfe (kontexte.yml): Schlüssel aus dem Code → Ziel in der Hilfe
+	// --- Context help (kontexte.yml): key from the code → target in the help
 	/** @type {Record<string, {ref: string, form?: string}>} */
 	const contexts = {};
 	for (const [key, value] of Object.entries(readYaml(join(contentDir, "kontexte.yml")) ?? {})) {
@@ -476,7 +476,7 @@ export const loadHelpContent = ({ contentDir = DEFAULT_CONTENT_DIR, knownFlags, 
 		contexts[key] = { ref: entry.ref, ...(entry.form ? { form: entry.form } : {}) };
 	}
 
-	// --- Übersetzungen
+	// --- Translations
 	/** @type {Record<string, any>} */
 	const translations = {};
 	const i18nDir = join(contentDir, "i18n");
@@ -560,7 +560,7 @@ export const loadHelpContent = ({ contentDir = DEFAULT_CONTENT_DIR, knownFlags, 
 			}
 	}
 
-	// --- ungenutzte Dateien blähen Repository und Build auf
+	// --- unused files bloat the repository and the build
 	for (const kind of ["img", "docs"]) {
 		const dir = join(contentDir, "assets", kind);
 		if (existsSync(dir))
@@ -585,7 +585,7 @@ export const loadHelpContent = ({ contentDir = DEFAULT_CONTENT_DIR, knownFlags, 
 	};
 };
 
-/** Flags (env-config.store.ts) und Schul-Funktionen (generierte API), um features.yml zu prüfen */
+/** Flags (env-config.store.ts) and school features (generated API), to validate features.yml */
 export const readKnownFeatureNames = (repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..")) => {
 	const read = (/** @type {string} */ p) =>
 		existsSync(join(repoRoot, p)) ? readFileSync(join(repoRoot, p), "utf8") : "";
@@ -599,9 +599,9 @@ export const readKnownFeatureNames = (repoRoot = resolve(dirname(fileURLToPath(i
 };
 
 /**
- * Bedingungen je Einheit und Abschnitt aus features.yml: Thema + Einheit gelten für die Einheit,
- * Abschnittsregeln für den Abschnitt und seine Unterabschnitte.
- * @param {any} content Ergebnis von loadHelpContent
+ * Conditions per unit and section from features.yml: topic + unit rules apply to the unit,
+ * section rules to the section and its subsections.
+ * @param {any} content result of loadHelpContent
  * @param {any} unit
  */
 export const requirementsOf = (content, unit) => {
@@ -623,9 +623,9 @@ export const requirementsOf = (content, unit) => {
 };
 
 /**
- * Index einer Sprache: alles, was Listen, Startseite und Kontexthilfe brauchen – ohne Volltext und HTML.
- * Fehlt eine Übersetzung, steht die deutsche Fassung drin (`lang: "de"`).
- * @param {any} content Ergebnis von loadHelpContent
+ * Index of a language: everything lists, start page and context help need – without full text and HTML.
+ * If a translation is missing, the German version is used (`lang: "de"`).
+ * @param {any} content result of loadHelpContent
  * @param {string} locale
  */
 export const buildIndex = (content, locale) => {
@@ -717,7 +717,7 @@ export const buildIndex = (content, locale) => {
 };
 
 /**
- * Suchtexte einer Sprache: Klartext je Einheit für alle Instanzen plus der Text der `::: tenant`-Blöcke je Instanz.
+ * Search texts of a language: plain text per unit for all instances plus the `::: tenant` block text per instance.
  * @param {any} content @param {string} locale
  */
 export const buildSearchTexts = (content, locale) => {
@@ -734,6 +734,6 @@ export const buildSearchTexts = (content, locale) => {
 	return { texts, tenantTexts };
 };
 
-/** HTML und Bilder einer Einheit in einer Sprache (oder undefined, wenn es sie dort nicht gibt) */
+/** HTML and images of a unit in a language (or undefined if it does not exist there) */
 export const unitSource = (/** @type {any} */ content, /** @type {string} */ locale, /** @type {string} */ id) =>
 	locale === DEFAULT_LOCALE ? content.byId.get(id) : content.translations[locale]?.units.get(id);

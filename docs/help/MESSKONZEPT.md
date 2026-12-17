@@ -17,7 +17,7 @@ Entwurf, Stand 08.12.2026. Übernommen aus dem eigenständigen Prototyp (Repo sv
 |---|---|---|
 | Sucherfolg | Anteil Suchen mit Klick auf einen Treffer (`help_search` → `help_search_result_click`) | steigt |
 | Suchen ohne Treffer | Anzahl und Begriffe (`help_search_no_result`), wöchentlicher Redaktions-Backlog | sinkt |
-| „Hat geholfen“-Quote | Ja-Anteil je Einheit (`help_feedback`); Einheiten unter einer Schwelle werden überarbeitet | steigt |
+| „Hat geholfen“-Quote | Ja-Anteil je Einheit; Einheiten unter einer Schwelle werden überarbeitet. **Abfrage im Prototyp entfernt** (12/2026), bis die Ereignisse ein Ziel haben. | steigt |
 | Support-Anfragen zu Themen mit Hilfe (Kontrollfaktor) | Helpdesk-Tickets je Thema vor/nach Livegang; Kontaktaufrufe aus Einheiten (`help_contact_open`) | sinkt |
 
 **Ausgangswerte:** unbekannt. Die Plattform trackt heute nicht. Ausgangswerte entstehen in den ersten Wochen nach Einführung der Ereignisse. Ob der Helpdesk Tickets nach Thema erfasst: [bitte prüfen].
@@ -30,7 +30,6 @@ Entwurf, Stand 08.12.2026. Übernommen aus dem eigenständigen Prototyp (Repo sv
 | `help_search_no_result` | `query` (klein geschrieben) | Suche ohne Treffer |
 | `help_search_result_click` | `unit`, `rank` | Treffer gewählt |
 | `help_unit_view` | `unit`, `topic`, `surface` (`page`/`panel`), `lang` | Einheit geöffnet |
-| `help_feedback` | `unit`, `helpful` | „Hat Ihnen das geholfen?“ |
 | `help_context_open` | `context`, `units_offered` | In-App-Hilfe an einer Stelle geöffnet |
 | `help_contact_open` | `from_unit` | Weg zum Support aus einer Einheit |
 
