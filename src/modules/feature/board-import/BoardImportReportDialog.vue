@@ -105,21 +105,13 @@
 							<div class="d-flex align-start justify-space-between ga-2">
 								<div class="text-break">
 									<div class="font-weight-bold" data-testid="board-import-report-row-card">
-										{{ row.cardTitle || withoutTitle }}
+										{{ row.card }}
 									</div>
 									<div class="text-body-2 opacity-80" data-testid="board-import-report-row-section">
-										{{ t("feature-board-import.report.table.section") }}: {{ row.sectionTitle || withoutTitle }}
+										{{ t("feature-board-import.report.table.section") }}: {{ row.section }}
 									</div>
 								</div>
-								<VChip
-									class="flex-shrink-0"
-									size="small"
-									variant="tonal"
-									:color="resultColors[row.result]"
-									:prepend-icon="resultIcons[row.result]"
-								>
-									<span class="report-chip-text">{{ t(`feature-board-import.report.result.${row.result}`) }}</span>
-								</VChip>
+								<BoardImportReportResultChip class="flex-shrink-0" :result="row.result" />
 							</div>
 							<div
 								v-for="(message, noteIndex) in row.messages"
@@ -152,19 +144,10 @@
 											data-testid="board-import-report-row"
 											:data-result="row.result"
 										>
-											<td class="text-break">{{ row.sectionTitle || withoutTitle }}</td>
-											<td class="text-break">{{ row.cardTitle || withoutTitle }}</td>
+											<td class="text-break">{{ row.section }}</td>
+											<td class="text-break">{{ row.card }}</td>
 											<td>
-												<VChip
-													size="small"
-													variant="tonal"
-													:color="resultColors[row.result]"
-													:prepend-icon="resultIcons[row.result]"
-												>
-													<span class="report-chip-text">{{
-														t(`feature-board-import.report.result.${row.result}`)
-													}}</span>
-												</VChip>
+												<BoardImportReportResultChip :result="row.result" />
 											</td>
 											<td>
 												<div v-for="(message, noteIndex) in row.messages" :key="noteIndex">{{ message }}</div>
@@ -210,12 +193,14 @@
 
 <script setup lang="ts">
 import { useBoardImportMessages } from "./board-import-messages.composable";
-import { BoardImportReportResult, getBoardImportNoteResult, getBoardImportReport } from "./board-import-report";
+import { BOARD_IMPORT_RESULT_ICONS, BoardImportReportResult, getBoardImportReport } from "./board-import-report";
+import { useBoardImportShownJob } from "./board-import-shown-job.composable";
+import BoardImportReportResultChip from "./BoardImportReportResultChip.vue";
 import { formatUtc } from "@/utils/date-time.utils";
 import { useUid } from "@/utils/uid";
-import { BoardImportJobResponse, BoardImportNoteType } from "@api-board-import";
-import { useBoardImportJobsStore } from "@data-board-import";
-import { mdiCheck, mdiMinus, mdiOpenInNew, mdiPencilOutline } from "@icons/material";
+import { BoardImportNoteType } from "@api-board-import";
+import { isBoardImportNoteForMissingContent, useBoardImportJobsStore } from "@data-board-import";
+import { mdiCheck, mdiOpenInNew } from "@icons/material";
 import { InfoAlert, SuccessAlert, WarningAlert } from "@ui-alert";
 import { SvsDialog, SvsDialogBtnCancel, SvsDialogBtnConfirm } from "@ui-dialog";
 import { storeToRefs } from "pinia";
@@ -239,18 +224,10 @@ const { reportJob: job } = storeToRefs(boardImportJobsStore);
 const tableTitleId = `board-import-report-${uid.value}-table-title`;
 const filter = ref<Filter>("all");
 
-// The dialog keeps the content of the last job while it closes.
-const shownJob = ref<BoardImportJobResponse>();
-watch(
-	job,
-	(newJob) => {
-		if (newJob) {
-			shownJob.value = newJob;
-			filter.value = "all";
-		}
-	},
-	{ immediate: true }
-);
+const shownJob = useBoardImportShownJob(job);
+watch(job, (newJob) => {
+	if (newJob) filter.value = "all";
+});
 
 const report = computed(() => (shownJob.value ? getBoardImportReport(shownJob.value) : undefined));
 const withoutTitle = computed(() => t("feature-board-import.dialog.notes.withoutTitle"));
@@ -271,28 +248,23 @@ const summary = computed(() => {
 	return { name: "adjusted", alert: InfoAlert };
 });
 
-const resultIcons: Record<BoardImportReportResult, string> = {
-	[BoardImportReportResult.ADJUSTED]: mdiPencilOutline,
-	[BoardImportReportResult.MISSING]: mdiMinus,
-};
-
-const resultColors: Record<BoardImportReportResult, string> = {
-	[BoardImportReportResult.ADJUSTED]: "info",
-	[BoardImportReportResult.MISSING]: "warning",
-};
-
 const counts = computed(() => {
 	const { complete = 0, adjusted = 0, missing = 0 } = report.value?.counts ?? {};
 
 	return [
 		{ name: "complete", value: complete, icon: mdiCheck },
-		{ name: BoardImportReportResult.ADJUSTED, value: adjusted, icon: resultIcons.adjusted },
-		{ name: BoardImportReportResult.MISSING, value: missing, icon: resultIcons.missing },
+		{ name: BoardImportReportResult.ADJUSTED, value: adjusted, icon: BOARD_IMPORT_RESULT_ICONS.adjusted },
+		{ name: BoardImportReportResult.MISSING, value: missing, icon: BOARD_IMPORT_RESULT_ICONS.missing },
 	];
 });
 
 const rows = computed(() =>
-	(report.value?.rows ?? []).map((row) => ({ ...row, messages: row.notes.map(getNoteMessage) }))
+	(report.value?.rows ?? []).map((row) => ({
+		...row,
+		card: row.cardTitle || withoutTitle.value,
+		section: row.sectionTitle || withoutTitle.value,
+		messages: row.notes.map(getNoteMessage),
+	}))
 );
 const filteredRows = computed(() => rows.value.filter((row) => filter.value === "all" || row.result === filter.value));
 
@@ -308,11 +280,8 @@ const filterOptions = computed(() => {
 });
 
 const checkItems = computed(() => {
-	const cardNotes = (report.value?.rows ?? []).flatMap((row) =>
-		row.notes.map((note) => ({ card: row.cardTitle || withoutTitle.value, note }))
-	);
-	const isMissing = (item: (typeof cardNotes)[number]): boolean =>
-		getBoardImportNoteResult(item.note) === BoardImportReportResult.MISSING;
+	const cardNotes = rows.value.flatMap((row) => row.notes.map((note) => ({ card: row.card, note })));
+	const isMissing = (item: (typeof cardNotes)[number]): boolean => isBoardImportNoteForMissingContent(item.note);
 	const sortedNotes = [...cardNotes.filter(isMissing), ...cardNotes.filter((item) => !isMissing(item))];
 
 	const hiddenContentItems = (report.value?.generalNotes ?? [])
@@ -390,10 +359,5 @@ const onOpenBoard = (): void => {
 	padding-top: 10px !important;
 	padding-bottom: 10px !important;
 	vertical-align: top;
-}
-
-/* The tonal chip takes its text color from the status color, which has too little contrast for text. */
-.report-chip-text {
-	color: rgba(var(--v-theme-on-surface));
 }
 </style>

@@ -1,4 +1,4 @@
-import { getBackendErrorType } from "./board-import-backend-error";
+import { getBackendErrorMessages, getBackendErrorType } from "./board-import-backend-error";
 import { useBoardImportJobsStore } from "./board-import-jobs.store";
 import { $axios } from "@/utils/api";
 import {
@@ -7,37 +7,9 @@ import {
 	BoardImportTargetType,
 	CreateBoardImportJobBodyParams,
 } from "@api-board-import";
-import { isObject, tryOnScopeDispose } from "@vueuse/core";
-import { isAxiosError } from "axios";
+import { logger } from "@util-logger";
+import { tryOnScopeDispose } from "@vueuse/core";
 import { computed, ref } from "vue";
-
-const isStringArray = (value: unknown): value is string[] =>
-	Array.isArray(value) && value.every((item) => typeof item === "string");
-
-const getBackendErrorMessages = (error: unknown): string[] => {
-	const payload: unknown = isAxiosError(error) ? error.response?.data : undefined;
-	if (!isObject(payload)) return [];
-
-	const { title, message, validationErrors } = payload as Record<string, unknown>;
-	const messages: string[] = [];
-
-	if (typeof message === "string" && message) {
-		messages.push(typeof title === "string" && title ? `${title}: ${message}` : message);
-	}
-
-	if (Array.isArray(validationErrors)) {
-		for (const detail of validationErrors) {
-			if (isObject(detail) && "field" in detail && "errors" in detail) {
-				const { field, errors } = detail;
-				if (isStringArray(field) && isStringArray(errors)) {
-					messages.push(`${field.join(".")}: ${errors.join(", ")}`);
-				}
-			}
-		}
-	}
-
-	return messages;
-};
 
 export const useBoardImportJob = () => {
 	const boardImportApi = BoardImportApiFactory(undefined, "/v3", $axios);
@@ -78,6 +50,7 @@ export const useBoardImportJob = () => {
 
 			startedJob.value = response.data;
 		} catch (error) {
+			logger.error(error);
 			if (isOutdated(requestGeneration)) return;
 
 			hasStartError.value = true;

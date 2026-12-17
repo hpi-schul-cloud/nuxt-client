@@ -70,6 +70,7 @@ import { buildPageTitle } from "@/utils/pageTitle";
 import { BoardImportTargetType } from "@api-board-import";
 import { RoomBoardItemResponse } from "@api-server";
 import { notifySuccess, useAppStoreRefs, useNotificationStore } from "@data-app";
+import { useBoardImportJobsStore } from "@data-board-import";
 import { useRoomAllowedOperations, useRoomBreadcrumbs, useRoomDetailsStore, useRoomStore } from "@data-room";
 import {
 	BoardImportDialog,
@@ -119,7 +120,9 @@ const boardImportDialogIsOpen = ref(false);
 const { isBoardImportAvailable } = useBoardImportSources();
 const canImportBoard = computed(() => isBoardImportAvailable.value && allowedOperations.value.editContent);
 
-const { tileJobs: importTileJobs, tileBoardIds: importTileBoardIds } = useBoardImportJobsOnPage({
+const { tileJobs: importTileJobs, tileBoardIds: importTileBoardIds } = storeToRefs(useBoardImportJobsStore());
+
+useBoardImportJobsOnPage({
 	targetType: BoardImportTargetType.ROOM,
 	targetId: () => (canImportBoard.value ? room.value.id : undefined),
 	// Only the boards: fetchRoom shows the error page for an error, but the user did not start this reload.

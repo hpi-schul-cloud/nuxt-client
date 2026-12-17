@@ -384,7 +384,7 @@ describe("useBoardImportJobsStore", () => {
 		});
 	});
 
-	describe("openJobs, tileJobs and tileBoardIds", () => {
+	describe("tileJobs and tileBoardIds", () => {
 		it("should have a tile for the jobs that are waiting, running or failed, and hide their boards", async () => {
 			const waitingJob = boardImportJobResponseFactory.build({ status: BoardImportJobStatus.WAITING });
 			const runningJob = boardImportJobResponseFactory.build({
@@ -403,7 +403,6 @@ describe("useBoardImportJobsStore", () => {
 
 			const { store } = await setupWatchedTarget([waitingJob, runningJob, finishedJob, failedJob]);
 
-			expect(store.openJobs).toEqual([waitingJob, runningJob]);
 			expect(store.tileJobs).toEqual([waitingJob, runningJob, failedJob]);
 			expect(store.tileBoardIds).toEqual(["running-board-id", "failed-board-id"]);
 		});
