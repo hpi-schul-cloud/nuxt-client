@@ -9,8 +9,7 @@ export default {
 	"pages.recovery.newCredential": "Nueva contraseña",
 	"pages.recovery.confirmCredential": "Confirmar nueva contraseña",
 	"pages.recovery.submitNewCredential": "Guardar nueva contraseña",
-	"pages.recovery.invalidLink":
-		"Este enlace no es válido, ha caducado o ya se ha utilizado. Solicita un enlace nuevo.",
+	"pages.recovery.invalidLink": "Este enlace no es válido, ha caducado o ya se ha utilizado. Solicita un enlace nuevo.",
 	"pages.recovery.requestAnother": "Solicitar un enlace nuevo",
 	"pages.recovery.backToLogin": "Volver al inicio de sesión",
 	"pages.recovery.credentialsDoNotMatch": "Las contraseñas no coinciden.",

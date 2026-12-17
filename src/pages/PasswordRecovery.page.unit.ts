@@ -3,6 +3,7 @@ import { createTestingI18n, createTestingVuetify } from "@@/tests/test-utils/set
 import { $axios } from "@/utils/api";
 import { flushPromises, mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { createRouterMock, injectRouterMock } from "vue-router-mock";
 
 vi.mock("@/utils/api", () => ({
 	$axios: {
@@ -26,6 +27,7 @@ const mountPage = (token?: string) =>
 describe("PasswordRecoveryPage", () => {
 	beforeEach(() => {
 		vi.resetAllMocks();
+		injectRouterMock(createRouterMock());
 	});
 
 	it("requests recovery and shows a generic confirmation", async () => {

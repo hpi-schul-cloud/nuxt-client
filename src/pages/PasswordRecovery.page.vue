@@ -84,8 +84,7 @@ const tokenValid = ref(false);
 const tokenCheckFailed = ref(false);
 const passwordPattern = /^(?=.*[A-Z])(?=.*\d)(?=.*[a-z])(?=.*[-_!<>§$%&/()=?\\;:,.#+*~'])\S.{6,253}\S$/;
 
-const validatePassword = (value: string) =>
-	passwordPattern.test(value) || t("pages.recovery.credentialRequirements");
+const validatePassword = (value: string) => passwordPattern.test(value) || t("pages.recovery.credentialRequirements");
 
 const requestRecovery = async () => {
 	loading.value = true;

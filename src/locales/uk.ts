@@ -8,8 +8,7 @@ export default {
 	"pages.recovery.newCredential": "Новий пароль",
 	"pages.recovery.confirmCredential": "Підтвердити новий пароль",
 	"pages.recovery.submitNewCredential": "Зберегти новий пароль",
-	"pages.recovery.invalidLink":
-		"Це посилання недійсне, прострочене або вже використане. Запросіть нове посилання.",
+	"pages.recovery.invalidLink": "Це посилання недійсне, прострочене або вже використане. Запросіть нове посилання.",
 	"pages.recovery.requestAnother": "Запросити нове посилання",
 	"pages.recovery.backToLogin": "Повернутися до входу",
 	"pages.recovery.credentialsDoNotMatch": "Паролі не збігаються.",
