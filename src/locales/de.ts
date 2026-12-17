@@ -1,10 +1,18 @@
 export default {
 	"pages.recovery.title": "Passwort-Wiederherstellung",
 	"pages.recovery.requestIntro":
-		"Gib deinen Benutzernamen ein, um einen Link zum Zurücksetzen des Passworts anzufordern.",
+		"Gib deine E-Mail-Adresse oder deinen Benutzernamen ein, um einen Link zum Zurücksetzen des Passworts anzufordern.",
 	"pages.recovery.requestConfirmation":
-		"Wenn ein Konto eine Wiederherstellungs-E-Mail erhalten kann, erhältst du in Kürze eine Nachricht.",
-	"pages.recovery.username": "Benutzername",
+		"Falls zu deinem Konto eine E-Mail-Adresse hinterlegt ist, erhältst du in Kürze eine Nachricht. Falls keine E-Mail ankommt, prüfe bitte die folgenden Hinweise:",
+	"pages.recovery.troubleshootingTitle": "Du hast keine E-Mail erhalten?",
+	"pages.recovery.correctLogin": "Hast du die richtige E-Mail-Adresse oder den richtigen Benutzernamen eingegeben?",
+	"pages.recovery.completeRegistration":
+		"Hast du die Registrierung abgeschlossen? Die Passwort-Wiederherstellung funktioniert erst nach der vollständigen Registrierung. Den Registrierungslink erhältst du von einer Lehrkraft oder dem Admin deiner Schule. Bitte wende dich an diese Personen, falls du noch keinen Link bekommen hast.",
+	"pages.recovery.externalCredentials":
+		"Werden deine Anmeldedaten außerhalb der Cloud verwaltet, wende dich bitte an das Drittsystem (z. B. IServ oder Schulportal) oder an deine Schule.",
+	"pages.recovery.changedEmail":
+		"Hast du deine E-Mail-Adresse in der Cloud geändert oder ändern lassen? Verwende zum Anmelden weiterhin deine vorherige E-Mail-Adresse.",
+	"pages.recovery.username": "E-Mail-Adresse oder Benutzername",
 	"pages.recovery.requestSubmit": "Link anfordern",
 	"pages.recovery.newCredential": "Neues Passwort",
 	"pages.recovery.confirmCredential": "Neues Passwort bestätigen",
@@ -15,7 +23,7 @@ export default {
 	"pages.recovery.backToLogin": "Zurück zur Anmeldung",
 	"pages.recovery.credentialsDoNotMatch": "Die Passwörter stimmen nicht überein.",
 	"pages.recovery.credentialRequirements":
-		"Verwende mindestens 8 Zeichen mit Groß- und Kleinbuchstaben, einer Zahl und einem Sonderzeichen.",
+		"Mindestens 8 Zeichen mit Groß- und Kleinbuchstaben, einer Zahl und einem Sonderzeichen. Erlaubte Sonderzeichen: ! § $ % & / ( ) = ? \\ ; : , . # + * ~ -",
 	"pages.recovery.genericError": "Es ist ein Fehler aufgetreten. Bitte versuche es erneut.",
 	"common.action.publish": "Veröffentlichen",
 	"common.actions.add": "Hinzufügen",

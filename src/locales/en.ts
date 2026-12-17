@@ -1,9 +1,17 @@
 export default {
 	"pages.recovery.title": "Password recovery",
-	"pages.recovery.requestIntro": "Enter your username to request a password reset link.",
+	"pages.recovery.requestIntro": "Enter your email address or username to request a password reset link.",
 	"pages.recovery.requestConfirmation":
-		"If an account can receive a recovery email, you will receive instructions shortly.",
-	"pages.recovery.username": "Username",
+		"If an email address is associated with your account, you will receive a message shortly. If it does not arrive, check the following:",
+	"pages.recovery.troubleshootingTitle": "Did not receive an email?",
+	"pages.recovery.correctLogin": "Did you enter the correct email address or username?",
+	"pages.recovery.completeRegistration":
+		"Have you completed registration? Password recovery only works after registration is complete. A teacher or school administrator can provide your registration link. Contact them if you have not received one.",
+	"pages.recovery.externalCredentials":
+		"If your sign-in details are managed outside the Cloud, contact that system (for example, IServ or Schulportal) or your school.",
+	"pages.recovery.changedEmail":
+		"Have you changed your email address in the Cloud, or had it changed for you? Continue using your previous email address to sign in.",
+	"pages.recovery.username": "Email address or username",
 	"pages.recovery.requestSubmit": "Request reset link",
 	"pages.recovery.newCredential": "New password",
 	"pages.recovery.confirmCredential": "Confirm new password",
@@ -14,7 +22,7 @@ export default {
 	"pages.recovery.backToLogin": "Back to login",
 	"pages.recovery.credentialsDoNotMatch": "The passwords do not match.",
 	"pages.recovery.credentialRequirements":
-		"Use at least 8 characters, including an uppercase letter, a lowercase letter, a number, and a special character.",
+		"At least 8 characters with upper and lower case, including at least one number and one special character. Allowed special characters: ! § $ % & / ( ) = ? \\ ; : , . # + * ~ -",
 	"pages.recovery.genericError": "Something went wrong. Please try again.",
 	"common.action.publish": "Publish",
 	"common.actions.add": "Add",
