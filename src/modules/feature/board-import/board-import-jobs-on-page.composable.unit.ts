@@ -53,7 +53,8 @@ describe("useBoardImportJobsOnPage", () => {
 				},
 			}
 		);
-		const endJob = (job: BoardImportJobResponse) => boardImportJobsStore.onJobEnded.mock.calls[0][0](job);
+		const endJobs = (jobs: BoardImportJobResponse[]) => boardImportJobsStore.onJobsEnded.mock.calls[0][0](jobs);
+		const endJob = (job: BoardImportJobResponse) => endJobs([job]);
 
 		return {
 			router,
@@ -65,6 +66,7 @@ describe("useBoardImportJobsOnPage", () => {
 			tileBoardIds,
 			wrapper,
 			endJob,
+			endJobs,
 		};
 	};
 
@@ -299,6 +301,18 @@ describe("useBoardImportJobsOnPage", () => {
 				notes: [{ type: BoardImportNoteType.ELEMENT_LEFT_OUT }],
 			});
 		const failedJob = () => boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FAILED });
+
+		it("should tell the page once when the jobs end together", () => {
+			const { endJobs, notificationStore, onJobEnded } = setup();
+			notificationStore.notify.mockReturnValue(vi.fn());
+
+			endJobs([finishedJob(), failedJob()]);
+
+			expect(onJobEnded).toHaveBeenCalledTimes(1);
+			expect(notificationStore.notify).toHaveBeenLastCalledWith(
+				expect.objectContaining({ text: "1 finished, 1 failed.", status: "error" })
+			);
+		});
 
 		it("should replace the open notification with one summary", () => {
 			const { removeNotifications, notifications, lastNotification } = setupEndedJobs(finishedJob(), finishedJob());
