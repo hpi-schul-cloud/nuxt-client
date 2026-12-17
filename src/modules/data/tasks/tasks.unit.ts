@@ -206,7 +206,7 @@ describe("useTasks", () => {
 
 			expect(taskApiMock.taskControllerFindAllFinished).toHaveBeenCalledTimes(1);
 
-			resolveRequest!(
+			resolveRequest(
 				mockApiResponse<TaskListResponse>({
 					data: { data: [tasks.fullyGraded], total: 1, skip: 0, limit: 10 },
 				})
