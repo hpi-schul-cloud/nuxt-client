@@ -18,6 +18,13 @@ import { RouteLocationNormalized, RouteRecordRaw } from "vue-router";
 
 export const routes: Readonly<RouteRecordRaw>[] = [
 	{
+		path: "/pwrecovery/:token?",
+		component: () => import("@/pages/PasswordRecovery.page.vue"),
+		name: "password-recovery",
+		props: (route: RouteLocationNormalized) => ({ token: String(route.params.token ?? "") || undefined }),
+		meta: { isPublic: true },
+	},
+	{
 		path: "/administration/ldap/activate",
 		component: () => import("@/pages/administration/LDAPActivate.page.vue"),
 		name: "administration-ldap-activate",

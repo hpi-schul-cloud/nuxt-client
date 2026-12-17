@@ -1,4 +1,29 @@
 export default {
+	"pages.recovery.title": "Password recovery",
+	"pages.recovery.requestIntro": "Enter your email address or username to request a password reset link.",
+	"pages.recovery.requestConfirmation":
+		"If an email address is associated with your account, you will receive a message shortly. If it does not arrive, check the following:",
+	"pages.recovery.troubleshootingTitle": "Did not receive an email?",
+	"pages.recovery.correctLogin": "Did you enter the correct email address or username?",
+	"pages.recovery.completeRegistration":
+		"Have you completed registration? Password recovery only works after registration is complete. A teacher or school administrator can provide your registration link. Contact them if you have not received one.",
+	"pages.recovery.externalCredentials":
+		"If your sign-in details are managed outside the Cloud, contact that system (for example, IServ or Schulportal) or your school.",
+	"pages.recovery.changedEmail":
+		"Have you changed your email address in the Cloud, or had it changed for you? Continue using your previous email address to sign in.",
+	"pages.recovery.username": "Email address or username",
+	"pages.recovery.requestSubmit": "Request reset link",
+	"pages.recovery.newCredential": "New password",
+	"pages.recovery.confirmCredential": "Confirm new password",
+	"pages.recovery.submitNewCredential": "Set new password",
+	"pages.recovery.invalidLink":
+		"This recovery link is invalid, expired, or has already been used. Request a new link to continue.",
+	"pages.recovery.requestAnother": "Request a new link",
+	"pages.recovery.backToLogin": "Back to login",
+	"pages.recovery.credentialsDoNotMatch": "The passwords do not match.",
+	"pages.recovery.credentialRequirements":
+		"At least 8 characters with upper and lower case, including at least one number and one special character. Allowed special characters: ! § $ % & / ( ) = ? \\ ; : , . # + * ~ -",
+	"pages.recovery.genericError": "Something went wrong. Please try again.",
 	"common.action.publish": "Publish",
 	"common.actions.add": "Add",
 	"common.actions.back": "Back",
@@ -1189,8 +1214,8 @@ export default {
 	"pages.account.password.headline": "Change password",
 	"pages.account.password.currentPassword": "Current password",
 	"pages.account.password.currentPasswordHint": "Required to save changes",
-	"pages.account.password.newPassword": "New password",
-	"pages.account.password.confirmPassword": "Repeat new password",
+	"pages.account.password.newCredential": "New password",
+	"pages.account.password.confirmCredential": "Repeat new password",
 	"pages.account.password.instructions.rules":
 		"At least 8 characters with upper and lower case, including at least one number and one special character.",
 	"pages.account.password.instructions.specialCharacters":
