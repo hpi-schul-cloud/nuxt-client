@@ -258,6 +258,36 @@ describe("LinkContentElement", () => {
 			expect(linkElement.attributes("aria-label")).toEqual(`${element.content.url}, common.ariaLabel.newTab`);
 		});
 
+		describe("when the url has an internationalized hostname", () => {
+			const content = linkElementContentFactory.build({ url: "https://www.xn--schwierige-schler-g3b.net/sevo/" });
+
+			it("should have an aria-label with the readable hostname", () => {
+				const { wrapper } = setupWrapper({ content, isEditMode: false });
+
+				const linkElement = wrapper.findComponent('[data-testid="board-link-element"]');
+
+				expect(linkElement.attributes("aria-label")).toEqual(
+					"https://www.schwierige-schüler.net/sevo/, common.ariaLabel.newTab"
+				);
+			});
+
+			it("should keep the stored url as link target", () => {
+				const { wrapper } = setupWrapper({ content, isEditMode: false });
+
+				const linkElement = wrapper.findComponent('[data-testid="board-link-element"]');
+
+				expect(linkElement.attributes("href")).toEqual("https://www.xn--schwierige-schler-g3b.net/sevo/");
+			});
+
+			it("should render LinkContentElementCreate with the readable url for editing", () => {
+				const { wrapper } = setupWrapper({ content, isEditMode: true });
+
+				const linkCreate = wrapper.findComponent(LinkContentElementCreate);
+
+				expect(linkCreate.props().existingUrl).toEqual("https://www.schwierige-schüler.net/sevo/");
+			});
+		});
+
 		describe("when element is in edit mode", () => {
 			it("should render LinkContentElementCreate with the existing url for editing", () => {
 				const linkElementContent = linkElementContentFactory.build();

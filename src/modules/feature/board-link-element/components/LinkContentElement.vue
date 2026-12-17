@@ -39,7 +39,7 @@
 		</LinkContentElementDisplay>
 		<LinkContentElementCreate
 			v-if="isEditMode"
-			:existing-url="sanitizedUrl"
+			:existing-url="displayUrl"
 			:autofocus="autofocus"
 			@create:url="onCreateUrl"
 		>
@@ -54,6 +54,7 @@
 
 <script setup lang="ts">
 import { useMetaTagExtractorApi } from "../composables/MetaTagExtractorApi.composable";
+import { safeDecodePunycodeUrl } from "../util/punycode.util";
 import { ensureProtocolIncluded, isBoardCardLink } from "../util/url.util";
 import LinkContentElementCreate from "./LinkContentElementCreate.vue";
 import LinkContentElementDisplay from "./LinkContentElementDisplay.vue";
@@ -114,6 +115,8 @@ const sanitizedUrl = computed(() =>
 	computedElement.value.content.url ? sanitizeUrl(computedElement.value.content.url) : ""
 );
 
+const displayUrl = computed(() => safeDecodePunycodeUrl(sanitizedUrl.value));
+
 const target = computed<string>(() => {
 	if (!sanitizedUrl.value) {
 		return "_blank";
@@ -172,7 +175,7 @@ const onCreateUrl = async (originalUrl: string) => {
 const ariaLabel = computed(() => {
 	const contentUrl = computedElement.value.content.url;
 
-	return contentUrl ? `${contentUrl}, ${t("common.ariaLabel.newTab")}` : undefined;
+	return contentUrl ? `${safeDecodePunycodeUrl(contentUrl)}, ${t("common.ariaLabel.newTab")}` : undefined;
 });
 
 const onKeydownArrow = (event: KeyboardEvent) => {
