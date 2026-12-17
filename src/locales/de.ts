@@ -1,32 +1,22 @@
 export default {
-	"pages.passwordRecovery.title":
-		"Passwort-Wiederherstellung",
+	"pages.passwordRecovery.title": "Passwort-Wiederherstellung",
 	"pages.passwordRecovery.requestIntro":
 		"Gib deinen Benutzernamen ein, um einen Link zum Zurücksetzen des Passworts anzufordern.",
 	"pages.passwordRecovery.requestConfirmation":
 		"Wenn ein Konto eine Wiederherstellungs-E-Mail erhalten kann, erhältst du in Kürze eine Nachricht.",
-	"pages.passwordRecovery.username":
-		"Benutzername",
-	"pages.passwordRecovery.requestSubmit":
-		"Link anfordern",
-	"pages.passwordRecovery.newPassword":
-		"Neues Passwort",
-	"pages.passwordRecovery.confirmPassword":
-		"Neues Passwort bestätigen",
-	"pages.passwordRecovery.submitNewPassword":
-		"Neues Passwort speichern",
+	"pages.passwordRecovery.username": "Benutzername",
+	"pages.passwordRecovery.requestSubmit": "Link anfordern",
+	"pages.passwordRecovery.newPassword": "Neues Passwort",
+	"pages.passwordRecovery.confirmPassword": "Neues Passwort bestätigen",
+	"pages.passwordRecovery.submitNewPassword": "Neues Passwort speichern",
 	"pages.passwordRecovery.invalidLink":
 		"Dieser Wiederherstellungslink ist ungültig, abgelaufen oder wurde bereits verwendet. Fordere einen neuen Link an.",
-	"pages.passwordRecovery.requestAnother":
-		"Neuen Link anfordern",
-	"pages.passwordRecovery.backToLogin":
-		"Zurück zur Anmeldung",
-	"pages.passwordRecovery.passwordsDoNotMatch":
-		"Die Passwörter stimmen nicht überein.",
+	"pages.passwordRecovery.requestAnother": "Neuen Link anfordern",
+	"pages.passwordRecovery.backToLogin": "Zurück zur Anmeldung",
+	"pages.passwordRecovery.passwordsDoNotMatch": "Die Passwörter stimmen nicht überein.",
 	"pages.passwordRecovery.passwordRequirements":
 		"Verwende mindestens 8 Zeichen mit Groß- und Kleinbuchstaben, einer Zahl und einem Sonderzeichen.",
-	"pages.passwordRecovery.genericError":
-		"Es ist ein Fehler aufgetreten. Bitte versuche es erneut.",
+	"pages.passwordRecovery.genericError": "Es ist ein Fehler aufgetreten. Bitte versuche es erneut.",
 	"common.action.publish": "Veröffentlichen",
 	"common.actions.add": "Hinzufügen",
 	"common.actions.back": "Zurück",

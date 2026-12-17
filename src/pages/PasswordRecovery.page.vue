@@ -64,10 +64,10 @@
 </template>
 
 <script setup lang="ts">
+import { isAxiosError } from "axios";
+import { $axios } from "@/utils/api";
 import { ErrorAlert } from "@ui-alert";
 import { DefaultWireframe } from "@ui-layout";
-import { $axios } from "@/utils/api";
-import { isAxiosError } from "axios";
 import { onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -82,7 +82,7 @@ const complete = ref(false);
 const tokenChecked = ref(false);
 const tokenValid = ref(false);
 const tokenCheckFailed = ref(false);
-const passwordPattern = /^(?=.*[A-Z])(?=.*\d)(?=.*[a-z])(?=.*[-_!<>§$%&\/()=?\\;:,.#+*~'])\S.{6,253}\S$/;
+const passwordPattern = /^(?=.*[A-Z])(?=.*\d)(?=.*[a-z])(?=.*[-_!<>§$%&[/]()=?\\;:,.#+*~'])\S.{6,253}\S$/;
 
 const validatePassword = (value: string) =>
 	passwordPattern.test(value) || t("pages.passwordRecovery.passwordRequirements");
