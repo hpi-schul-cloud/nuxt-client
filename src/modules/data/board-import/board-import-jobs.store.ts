@@ -7,6 +7,7 @@ import {
 	BoardImportJobStatus,
 	BoardImportTargetType,
 } from "@api-board-import";
+import { logger } from "@util-logger";
 import { createEventHook, useTimeoutFn } from "@vueuse/core";
 import { isAxiosError } from "axios";
 import { defineStore } from "pinia";
@@ -152,6 +153,7 @@ export const useBoardImportJobsStore = defineStore("boardImportJobsStore", () =>
 			setJobs(fetchedJobs);
 			isPolling = openJobs.value.length > 0;
 		} catch (error) {
+			logger.error(error);
 			if (requestGeneration !== generation) return;
 
 			hasFetchError.value = true;
@@ -236,7 +238,6 @@ export const useBoardImportJobsStore = defineStore("boardImportJobsStore", () =>
 
 	return {
 		jobs,
-		openJobs,
 		tileJobs,
 		tileBoardIds,
 		hasFetchError,

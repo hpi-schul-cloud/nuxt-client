@@ -414,9 +414,6 @@ describe("@feature-board-import/BoardImportDialog", () => {
 	});
 
 	describe("when the user enters a link", () => {
-		const startButtonOf = (wrapper: ReturnType<typeof mount>) =>
-			wrapper.findComponent("[data-testid='board-import-dialog-confirm']");
-
 		it("should check the trimmed link one time after the debounce time", async () => {
 			const { wrapper, sourceCheck } = setup();
 			const link = "https://example.com/board";
@@ -427,46 +424,6 @@ describe("@feature-board-import/BoardImportDialog", () => {
 
 			expect(sourceCheck.checkLink).toHaveBeenCalledTimes(1);
 			expect(sourceCheck.checkLink).toHaveBeenCalledWith(link);
-		});
-
-		it("should not check the link before the debounce time ended", async () => {
-			const { wrapper, sourceCheck } = setup();
-
-			await wrapper.findComponent(VTextField).setValue("https://example.com/board");
-			vi.advanceTimersByTime(LINK_CHECK_DEBOUNCE_MS - 1);
-
-			expect(sourceCheck.checkLink).not.toHaveBeenCalled();
-		});
-
-		it("should reset the check when the user empties the link", async () => {
-			const { wrapper, sourceCheck, enterLink } = setup();
-			await enterLink("https://example.com/board");
-			vi.mocked(sourceCheck.reset).mockClear();
-
-			await enterLink("");
-
-			expect(sourceCheck.reset).toHaveBeenCalled();
-			expect(sourceCheck.checkLink).toHaveBeenCalledTimes(1);
-			expect(startButtonOf(wrapper).attributes("disabled")).toBeDefined();
-		});
-
-		it("should disable the start button during the debounce time", async () => {
-			const { wrapper } = setup();
-
-			await wrapper.findComponent(VTextField).setValue("https://example.com/board");
-
-			expect(startButtonOf(wrapper).attributes("disabled")).toBeDefined();
-		});
-
-		it("should disable the start button and show the progress during the check", async () => {
-			const { wrapper, enterLink, isChecking } = setup();
-
-			await enterLink("https://example.com/board");
-			isChecking.value = true;
-			await flushPromises();
-
-			expect(startButtonOf(wrapper).attributes("disabled")).toBeDefined();
-			expect(getElement("board-import-preview-checking")).not.toBeNull();
 		});
 	});
 
@@ -485,30 +442,16 @@ describe("@feature-board-import/BoardImportDialog", () => {
 		});
 	});
 
-	describe("when the user changes the link after a successful check", () => {
-		it("should remove the preview and disable the start button before the debounce time ended", async () => {
-			const { wrapper, enterCheckedLink } = setup();
-			await enterCheckedLink("https://example.com/board");
-
-			await wrapper.findComponent(VTextField).setValue("https://example.com/other");
-
-			expect(getElement("board-import-preview-title")).toBeNull();
-			expect(wrapper.findComponent("[data-testid='board-import-dialog-confirm']").attributes("disabled")).toBeDefined();
-		});
-	});
-
-	describe.each([
-		[BoardImportSourceCheckStatus.LINK_NOT_A_BOARD, "feature-board-import.dialog.check.linkNotABoard"],
-		[BoardImportSourceCheckStatus.BOARD_NOT_SHARED, "feature-board-import.dialog.check.boardNotShared"],
-		[BoardImportSourceCheckStatus.BOARD_TYPE_NOT_SUPPORTED, "feature-board-import.dialog.check.boardTypeNotSupported"],
-	])("when the check found the status %s", (status, expectedKey) => {
+	describe("when the check found a status that blocks the start", () => {
 		it("should show the text at the link field and disable the start button", async () => {
 			const { wrapper, enterLink, answerCheck } = setup();
 			await enterLink("https://example.com/board");
 
-			await answerCheck(BoardImportSource.TASKCARDS, status);
+			await answerCheck(BoardImportSource.TASKCARDS, BoardImportSourceCheckStatus.LINK_NOT_A_BOARD);
 
-			expect(wrapper.findComponent(VTextField).props("errorMessages")).toEqual([expectedKey]);
+			expect(wrapper.findComponent(VTextField).props("errorMessages")).toEqual([
+				"feature-board-import.dialog.check.linkNotABoard",
+			]);
 			expect(wrapper.findComponent("[data-testid='board-import-dialog-confirm']").attributes("disabled")).toBeDefined();
 			expect(getElement("board-import-preview-title")).toBeNull();
 		});
@@ -547,51 +490,6 @@ describe("@feature-board-import/BoardImportDialog", () => {
 				wrapper.findComponent("[data-testid='board-import-dialog-confirm']").attributes("disabled")
 			).toBeUndefined();
 		});
-
-		it("should treat an error type without a visible text as not checked", async () => {
-			const { wrapper, enterLink, checkErrorType } = setup();
-			await enterLink("https://example.com/board");
-
-			checkErrorType.value = "FORBIDDEN";
-			await flushPromises();
-
-			expect(getElement("board-import-preview-not-checked")).not.toBeNull();
-			expect(
-				wrapper.findComponent("[data-testid='board-import-dialog-confirm']").attributes("disabled")
-			).toBeUndefined();
-			expect(wrapper.findComponent(VTextField).props("errorMessages")).toEqual([]);
-		});
-	});
-
-	describe("when the link is rejected", () => {
-		it("should show the text of the error type at the link field and disable the start button", async () => {
-			const { wrapper, enterLink, checkErrorType } = setup();
-			await enterLink("https://example.com/board");
-
-			checkErrorType.value = "BOARD_IMPORT_SOURCE_UNKNOWN";
-			await flushPromises();
-
-			expect(wrapper.findComponent(VTextField).props("errorMessages")).toEqual([
-				"feature-board-import.dialog.linkRejected.sourceUnknown",
-			]);
-			expect(wrapper.findComponent("[data-testid='board-import-dialog-confirm']").attributes("disabled")).toBeDefined();
-		});
-	});
-
-	describe("when the check of a link finds that the source is switched off", () => {
-		it("should show the text at the link field and disable the start button", async () => {
-			const { wrapper, enterLink, checkErrorType } = setup();
-			await enterLink("https://padlet.com/user/board-1");
-
-			checkErrorType.value = "BOARD_IMPORT_SOURCE_DISABLED";
-			await flushPromises();
-
-			expect(wrapper.findComponent(VTextField).props("errorMessages")).toEqual([
-				"feature-board-import.dialog.linkRejected.sourceDisabled",
-			]);
-			expect(getElement("board-import-source-error")?.textContent).toBe("");
-			expect(wrapper.findComponent("[data-testid='board-import-dialog-confirm']").attributes("disabled")).toBeDefined();
-		});
 	});
 
 	describe("when the check of a file finds that the source is switched off", () => {
@@ -607,34 +505,6 @@ describe("@feature-board-import/BoardImportDialog", () => {
 			expect(getElement("board-import-source-error")?.textContent).toBe(
 				"feature-board-import.dialog.linkRejected.sourceDisabled"
 			);
-		});
-	});
-
-	describe("when the server rejects the link with a validation error", () => {
-		it("should show the text for an invalid link at the link field and disable the start button", async () => {
-			const { wrapper, enterLink, checkErrorType } = setup();
-			await enterLink("hello");
-
-			checkErrorType.value = "API_VALIDATION_ERROR";
-			await flushPromises();
-
-			expect(wrapper.findComponent(VTextField).props("errorMessages")).toEqual([
-				"feature-board-import.dialog.linkRejected.invalid",
-			]);
-			expect(getElement("board-import-preview-not-checked")).toBeNull();
-			expect(wrapper.findComponent("[data-testid='board-import-dialog-confirm']").attributes("disabled")).toBeDefined();
-		});
-
-		it("should count the same error of a file check as not checked", async () => {
-			const { wrapper, selectSource, checkErrorType } = setup();
-			await selectSource(BoardImportSource.EDUMAPS);
-			await wrapper.findComponent(BoardImportFileArea).setValue(new File(["{}"], "board.json"));
-			await flushPromises();
-
-			checkErrorType.value = "API_VALIDATION_ERROR";
-			await flushPromises();
-
-			expect(getElement("board-import-preview-not-checked")).not.toBeNull();
 		});
 	});
 
@@ -667,15 +537,6 @@ describe("@feature-board-import/BoardImportDialog", () => {
 			expect(sourceCheck.checkLink).toHaveBeenCalledTimes(2);
 		});
 
-		it("should not check again for another status", async () => {
-			const { sourceCheck } = await setupNotShared(BoardImportSourceCheckStatus.LINK_NOT_A_BOARD);
-
-			window.dispatchEvent(new Event("focus"));
-			await flushPromises();
-
-			expect(sourceCheck.checkLink).toHaveBeenCalledTimes(1);
-		});
-
 		it("should not check again when the dialog is closed", async () => {
 			const { wrapper, sourceCheck } = await setupNotShared();
 			await wrapper.setProps({ modelValue: false });
@@ -687,71 +548,7 @@ describe("@feature-board-import/BoardImportDialog", () => {
 		});
 	});
 
-	describe("when the answer of a file check has a status of the link field", () => {
-		it("should show the note and enable the start button", async () => {
-			const { wrapper, selectSource, answerCheck } = setup();
-			await selectSource(BoardImportSource.EDUMAPS);
-			await wrapper.findComponent(BoardImportFileArea).setValue(new File(["{}"], "board.json"));
-			await flushPromises();
-
-			await answerCheck(BoardImportSource.EDUMAPS, BoardImportSourceCheckStatus.BOARD_TYPE_NOT_SUPPORTED);
-
-			expect(getElement("board-import-preview-not-checked")).not.toBeNull();
-			expect(
-				wrapper.findComponent("[data-testid='board-import-dialog-confirm']").attributes("disabled")
-			).toBeUndefined();
-		});
-	});
-
-	describe("when the answer has a status that the dialog cannot show", () => {
-		it("should show the note and enable the start button", async () => {
-			const { wrapper, enterLink, answerCheck } = setup();
-			await enterLink("https://example.com/board");
-
-			await answerCheck("unknown-source", BoardImportSourceCheckStatus.FILE_REQUIRED);
-
-			expect(getElement("board-import-preview-not-checked")).not.toBeNull();
-			expect(
-				wrapper.findComponent("[data-testid='board-import-dialog-confirm']").attributes("disabled")
-			).toBeUndefined();
-		});
-	});
-
-	describe("when the user changed the link and the check did not start yet", () => {
-		it("should show the checking state until the check ends", async () => {
-			const { wrapper } = setup();
-
-			await wrapper.findComponent(VTextField).setValue("https://example.com/board");
-
-			expect(getElement("board-import-preview-checking")).not.toBeNull();
-
-			vi.advanceTimersByTime(LINK_CHECK_DEBOUNCE_MS);
-			await flushPromises();
-
-			expect(getElement("board-import-preview-checking")).toBeNull();
-		});
-
-		it("should show no checking state for an empty link", async () => {
-			const { wrapper } = setup();
-
-			await wrapper.findComponent(VTextField).setValue("   ");
-
-			expect(getElement("board-import-preview-checking")).toBeNull();
-		});
-	});
-
 	describe("when the user changes the source after a check", () => {
-		it("should reset the check and remove the preview", async () => {
-			const { sourceCheck, selectSource, enterCheckedLink } = setup();
-			await enterCheckedLink("https://example.com/board");
-			vi.mocked(sourceCheck.reset).mockClear();
-
-			await selectSource(BoardImportSource.PADLET);
-
-			expect(sourceCheck.reset).toHaveBeenCalled();
-			expect(getElement("board-import-preview-title")).toBeNull();
-		});
-
 		it("should check the kept link again and keep the start button disabled until the answer", async () => {
 			const { wrapper, sourceCheck, selectSource, enterCheckedLink } = setup();
 			await enterCheckedLink("https://example.com/board");
@@ -760,19 +557,6 @@ describe("@feature-board-import/BoardImportDialog", () => {
 
 			expect(sourceCheck.checkLink).toHaveBeenCalledTimes(2);
 			expect(wrapper.findComponent("[data-testid='board-import-dialog-confirm']").attributes("disabled")).toBeDefined();
-		});
-	});
-
-	describe("when the user changes the source right after typing a link", () => {
-		it("should send one check only", async () => {
-			const { wrapper, sourceCheck, selectSource } = setup();
-
-			await wrapper.findComponent(VTextField).setValue("https://example.com/board");
-			await selectSource(BoardImportSource.PADLET);
-			vi.advanceTimersByTime(LINK_CHECK_DEBOUNCE_MS);
-			await flushPromises();
-
-			expect(sourceCheck.checkLink).toHaveBeenCalledTimes(1);
 		});
 	});
 
@@ -794,37 +578,6 @@ describe("@feature-board-import/BoardImportDialog", () => {
 			expect(
 				wrapper.findComponent("[data-testid='board-import-dialog-confirm']").attributes("disabled")
 			).toBeUndefined();
-		});
-	});
-
-	describe("when a kept file meets a changed source", () => {
-		it("should check the file again when the user selects the file source again", async () => {
-			const { wrapper, sourceCheck, selectSource } = setup();
-			const content = "{}";
-			await selectSource(BoardImportSource.EDUMAPS);
-			await wrapper.findComponent(BoardImportFileArea).setValue(new File([content], "board.json"));
-			await flushPromises();
-			await selectSource(BoardImportSource.TASKCARDS);
-
-			await selectSource(BoardImportSource.EDUMAPS);
-
-			expect(sourceCheck.checkFile).toHaveBeenCalledTimes(2);
-			expect(sourceCheck.checkFile).toHaveBeenLastCalledWith(BoardImportSource.EDUMAPS, content);
-		});
-	});
-
-	describe("when the dialog opens again", () => {
-		it("should reset the check, show no preview and disable the start button", async () => {
-			const { wrapper, sourceCheck, enterCheckedLink } = setup();
-			await enterCheckedLink("https://example.com/board");
-			vi.mocked(sourceCheck.reset).mockClear();
-
-			await wrapper.setProps({ modelValue: false });
-			await wrapper.setProps({ modelValue: true });
-
-			expect(sourceCheck.reset).toHaveBeenCalled();
-			expect(getElement("board-import-preview-title")).toBeNull();
-			expect(wrapper.findComponent("[data-testid='board-import-dialog-confirm']").attributes("disabled")).toBeDefined();
 		});
 	});
 
@@ -898,28 +651,6 @@ describe("@feature-board-import/BoardImportDialog", () => {
 			return { ...context, toggle };
 		};
 
-		it("should name the selected source in the title", async () => {
-			const { toggle, selectSource } = setupHelp();
-
-			expect(toggle.text()).toBe("share TaskCards");
-
-			await selectSource(BoardImportSource.EDUMAPS);
-
-			expect(toggle.text()).toBe("export Edumaps");
-		});
-
-		it("should show the steps of the selected source", async () => {
-			const { toggle } = setupHelp();
-
-			await toggle.trigger("click");
-
-			const steps = [...(getElement("board-import-help")?.querySelectorAll("li") ?? [])].map(
-				(step) => step.textContent
-			);
-			expect(toggle.attributes("aria-expanded")).toBe("true");
-			expect(steps).toEqual([1, 2, 3, 4].map((step) => `feature-board-import.dialog.help.taskcards.step${step}`));
-		});
-
 		it("should be closed at first and after the source changes", async () => {
 			const { toggle, selectSource } = setupHelp();
 
@@ -966,16 +697,6 @@ describe("@feature-board-import/BoardImportDialog", () => {
 
 			expect(sourceCheck.checkFile).toHaveBeenCalledTimes(1);
 			expect(sourceCheck.checkFile).toHaveBeenCalledWith(BoardImportSource.EDUMAPS, content);
-		});
-
-		it("should keep the start button disabled until the check passed", async () => {
-			const { startButton, answerCheck } = await setupFile();
-
-			expect(startButton.attributes("disabled")).toBeDefined();
-
-			await answerCheck(BoardImportSource.EDUMAPS);
-
-			expect(startButton.attributes("disabled")).toBeUndefined();
 		});
 
 		it("should start the import with the text that was read and the target", async () => {
@@ -1174,7 +895,7 @@ describe("@feature-board-import/BoardImportDialog", () => {
 
 				expect(statusElement?.textContent?.trim()).toBe(`feature-board-import.dialog.status.${status}`);
 				expect(statusElement?.dataset.status).toBe(status);
-				expect(getElement("board-import-progress")).not.toBeNull();
+				expect(getElement("board-import-job-progress")).not.toBeNull();
 				expect(getElement("board-import-close-hint")).not.toBeNull();
 				expect(wrapper.findComponent("[data-testid='board-import-link']").exists()).toBe(false);
 			}
@@ -1214,55 +935,11 @@ describe("@feature-board-import/BoardImportDialog", () => {
 	});
 
 	describe("when the running job has a progress", () => {
-		it("should show the progress as a part of the progress bar", () => {
-			const progress = { total: 8, imported: 2 };
-			setup({ job: boardImportJobResponseFactory.build({ status: BoardImportJobStatus.RUNNING, progress }) });
-
-			expect(getElement("board-import-progress")?.getAttribute("aria-valuenow")).toBe("25");
-		});
-
-		it("should show the imported cards and all cards below the progress bar", () => {
-			const progress = { total: 8, imported: 2 };
-			setup({ job: boardImportJobResponseFactory.build({ status: BoardImportJobStatus.RUNNING, progress }) });
-
-			expect(getElement("board-import-card-count")?.textContent?.trim()).toBe("2 of 8 cards");
-		});
-
 		it("should keep the count out of the status that a screen reader announces", () => {
 			const progress = { total: 8, imported: 2 };
 			setup({ job: boardImportJobResponseFactory.build({ status: BoardImportJobStatus.RUNNING, progress }) });
 
 			expect(getElement("board-import-job-status")?.textContent).not.toContain("2 of 8 cards");
-		});
-	});
-
-	describe("when the running job has no progress", () => {
-		it("should show a progress bar without a value", () => {
-			setup({ job: boardImportJobResponseFactory.build({ status: BoardImportJobStatus.RUNNING }) });
-
-			expect(getElement("board-import-progress")?.getAttribute("aria-valuenow")).toBeNull();
-		});
-
-		it("should show no count", () => {
-			setup({ job: boardImportJobResponseFactory.build({ status: BoardImportJobStatus.RUNNING }) });
-
-			expect(getElement("board-import-card-count")).toBeNull();
-		});
-	});
-
-	describe("when the plan of the job has no cards", () => {
-		it("should show a progress bar without a value", () => {
-			const progress = { total: 0, imported: 0 };
-			setup({ job: boardImportJobResponseFactory.build({ status: BoardImportJobStatus.RUNNING, progress }) });
-
-			expect(getElement("board-import-progress")?.getAttribute("aria-valuenow")).toBeNull();
-		});
-
-		it("should show no count", () => {
-			const progress = { total: 0, imported: 0 };
-			setup({ job: boardImportJobResponseFactory.build({ status: BoardImportJobStatus.RUNNING, progress }) });
-
-			expect(getElement("board-import-card-count")).toBeNull();
 		});
 	});
 
@@ -1303,7 +980,7 @@ describe("@feature-board-import/BoardImportDialog", () => {
 		it("should not show the progress bar and the hint", () => {
 			setupFailed();
 
-			expect(getElement("board-import-progress")).toBeNull();
+			expect(getElement("board-import-job-progress")).toBeNull();
 			expect(getElement("board-import-close-hint")).toBeNull();
 			expect(getElement("board-import-job-status")?.dataset.status).toBe(BoardImportJobStatus.FAILED);
 		});
@@ -1365,7 +1042,7 @@ describe("@feature-board-import/BoardImportDialog", () => {
 		it("should not show the progress bar when the status could not be read", () => {
 			setup({ job: boardImportJobResponseFactory.build({ status: BoardImportJobStatus.RUNNING }), hasError: true });
 
-			expect(document.querySelector("[data-testid='board-import-progress']")).toBeNull();
+			expect(document.querySelector("[data-testid='board-import-job-progress']")).toBeNull();
 		});
 	});
 

@@ -1,15 +1,16 @@
 import { useBoardImportMessages } from "./board-import-messages.composable";
 import { BoardImportJobResponse, BoardImportJobStatus, BoardImportTargetType } from "@api-board-import";
 import { AlertPayload, useNotificationStore } from "@data-app";
-import { hasBoardImportJobMissingCardContent, useBoardImportJobsStore } from "@data-board-import";
-import { storeToRefs } from "pinia";
+import {
+	hasBoardImportJobMissingCardContent,
+	hasBoardImportJobNotes,
+	useBoardImportJobsStore,
+} from "@data-board-import";
 import { MaybeRefOrGetter, onScopeDispose, toValue, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
 
 const NOTIFICATION_DURATION_MS = 10000;
-
-const hasDeviations = (job: BoardImportJobResponse): boolean => job.notes.length > 0;
 
 interface OpenNotification {
 	jobs: BoardImportJobResponse[];
@@ -23,12 +24,11 @@ export const useBoardImportJobsOnPage = (options: {
 	targetId: MaybeRefOrGetter<string | undefined>;
 	// Called one time for all jobs that ended together.
 	onJobEnded: () => void;
-}) => {
+}): void => {
 	const { t } = useI18n();
 	const router = useRouter();
 	const { getJobTitle } = useBoardImportMessages();
 	const boardImportJobsStore = useBoardImportJobsStore();
-	const { tileJobs, tileBoardIds } = storeToRefs(boardImportJobsStore);
 
 	const getNotificationAction = (job: BoardImportJobResponse): { text: string; handler: () => void } | undefined => {
 		const { boardId } = job;
@@ -38,7 +38,7 @@ export const useBoardImportJobsOnPage = (options: {
 				handler: () => boardImportJobsStore.showFailureDetails(job),
 			};
 		}
-		if (hasDeviations(job)) {
+		if (hasBoardImportJobNotes(job)) {
 			return {
 				text: t("feature-board-import.report.show"),
 				handler: () => boardImportJobsStore.showReport(job),
@@ -94,7 +94,7 @@ export const useBoardImportJobsOnPage = (options: {
 		}
 		const action = getNotificationAction(job);
 		// The action of such a notification opens a dialog of this page.
-		const hasDialogAction = !isFinished || hasDeviations(job);
+		const hasDialogAction = !isFinished || hasBoardImportJobNotes(job);
 
 		showNotification(
 			{
@@ -166,6 +166,4 @@ export const useBoardImportJobsOnPage = (options: {
 		releaseNotification();
 		boardImportJobsStore.unwatchTarget();
 	});
-
-	return { tileJobs, tileBoardIds };
 };

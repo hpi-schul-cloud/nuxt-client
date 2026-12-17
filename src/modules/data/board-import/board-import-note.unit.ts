@@ -1,4 +1,9 @@
-import { hasBoardImportJobMissingCardContent, isBoardImportNoteForMissingCardContent } from "./board-import-note";
+import {
+	hasBoardImportJobMissingCardContent,
+	hasBoardImportJobNotes,
+	isBoardImportNoteForMissingCardContent,
+	isBoardImportNoteForMissingContent,
+} from "./board-import-note";
 import { boardImportJobResponseFactory } from "@@/tests/test-utils";
 import { BoardImportNoteType } from "@api-board-import";
 
@@ -25,6 +30,43 @@ describe("board-import-note", () => {
 			BoardImportNoteType.CARD_REFERENCE_SIMPLIFIED,
 		])("should give false for %s", (type) => {
 			expect(isBoardImportNoteForMissingCardContent({ type })).toBe(false);
+		});
+	});
+
+	describe("isBoardImportNoteForMissingContent", () => {
+		it.each([
+			BoardImportNoteType.ELEMENT_LEFT_OUT,
+			BoardImportNoteType.CARD_LABEL_LEFT_OUT,
+			BoardImportNoteType.TEXT_MEDIA_LEFT_OUT,
+			BoardImportNoteType.BOARD_DESCRIPTION_LEFT_OUT,
+			BoardImportNoteType.SECTION_DESCRIPTION_LEFT_OUT,
+			BoardImportNoteType.CONNECTIONS_LEFT_OUT,
+		])("should give true for %s", (type) => {
+			expect(isBoardImportNoteForMissingContent({ type })).toBe(true);
+		});
+
+		it.each([
+			BoardImportNoteType.ELEMENT_SIMPLIFIED,
+			BoardImportNoteType.FILE_REPLACED_BY_LINK,
+			BoardImportNoteType.ACCESS_RESTRICTION_LEFT_OUT,
+			BoardImportNoteType.TEXT_FORMATTING_LOST,
+			BoardImportNoteType.HIDDEN_CONTENT_VISIBLE,
+		])("should give false for %s", (type) => {
+			expect(isBoardImportNoteForMissingContent({ type })).toBe(false);
+		});
+	});
+
+	describe("hasBoardImportJobNotes", () => {
+		it("should give true for a job with a note", () => {
+			const job = boardImportJobResponseFactory.build({ notes: [{ type: BoardImportNoteType.TEXT_FORMATTING_LOST }] });
+
+			expect(hasBoardImportJobNotes(job)).toBe(true);
+		});
+
+		it("should give false for a job without notes", () => {
+			const job = boardImportJobResponseFactory.build({ notes: [] });
+
+			expect(hasBoardImportJobNotes(job)).toBe(false);
 		});
 	});
 
