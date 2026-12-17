@@ -1,21 +1,21 @@
 export default {
-	"pages.passwordRecovery.title": "Password recovery",
-	"pages.passwordRecovery.requestIntro": "Enter your username to request a password reset link.",
-	"pages.passwordRecovery.requestConfirmation":
+	"pages.recovery.title": "Password recovery",
+	"pages.recovery.requestIntro": "Enter your username to request a password reset link.",
+	"pages.recovery.requestConfirmation":
 		"If an account can receive a recovery email, you will receive instructions shortly.",
-	"pages.passwordRecovery.username": "Username",
-	"pages.passwordRecovery.requestSubmit": "Request reset link",
-	"pages.passwordRecovery.newPassword": "New password",
-	"pages.passwordRecovery.confirmPassword": "Confirm new password",
-	"pages.passwordRecovery.submitNewPassword": "Set new password",
-	"pages.passwordRecovery.invalidLink":
+	"pages.recovery.username": "Username",
+	"pages.recovery.requestSubmit": "Request reset link",
+	"pages.recovery.newCredential": "New password",
+	"pages.recovery.confirmCredential": "Confirm new password",
+	"pages.recovery.submitNewCredential": "Set new password",
+	"pages.recovery.invalidLink":
 		"This recovery link is invalid, expired, or has already been used. Request a new link to continue.",
-	"pages.passwordRecovery.requestAnother": "Request a new link",
-	"pages.passwordRecovery.backToLogin": "Back to login",
-	"pages.passwordRecovery.passwordsDoNotMatch": "The passwords do not match.",
-	"pages.passwordRecovery.passwordRequirements":
+	"pages.recovery.requestAnother": "Request a new link",
+	"pages.recovery.backToLogin": "Back to login",
+	"pages.recovery.credentialsDoNotMatch": "The passwords do not match.",
+	"pages.recovery.credentialRequirements":
 		"Use at least 8 characters, including an uppercase letter, a lowercase letter, a number, and a special character.",
-	"pages.passwordRecovery.genericError": "Something went wrong. Please try again.",
+	"pages.recovery.genericError": "Something went wrong. Please try again.",
 	"common.action.publish": "Publish",
 	"common.actions.add": "Add",
 	"common.actions.back": "Back",
@@ -1206,8 +1206,8 @@ export default {
 	"pages.account.password.headline": "Change password",
 	"pages.account.password.currentPassword": "Current password",
 	"pages.account.password.currentPasswordHint": "Required to save changes",
-	"pages.account.password.newPassword": "New password",
-	"pages.account.password.confirmPassword": "Repeat new password",
+	"pages.account.password.newCredential": "New password",
+	"pages.account.password.confirmCredential": "Repeat new password",
 	"pages.account.password.instructions.rules":
 		"At least 8 characters with upper and lower case, including at least one number and one special character.",
 	"pages.account.password.instructions.specialCharacters":

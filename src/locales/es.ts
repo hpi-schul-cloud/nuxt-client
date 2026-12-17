@@ -1,22 +1,22 @@
 export default {
-	"pages.passwordRecovery.title": "Recuperación de contraseña",
-	"pages.passwordRecovery.requestIntro":
+	"pages.recovery.title": "Recuperación de contraseña",
+	"pages.recovery.requestIntro":
 		"Introduce tu nombre de usuario para solicitar un enlace para restablecer la contraseña.",
-	"pages.passwordRecovery.requestConfirmation":
+	"pages.recovery.requestConfirmation":
 		"Si una cuenta puede recibir un correo de recuperación, recibirás instrucciones en breve.",
-	"pages.passwordRecovery.username": "Nombre de usuario",
-	"pages.passwordRecovery.requestSubmit": "Solicitar enlace",
-	"pages.passwordRecovery.newPassword": "Nueva contraseña",
-	"pages.passwordRecovery.confirmPassword": "Confirmar nueva contraseña",
-	"pages.passwordRecovery.submitNewPassword": "Guardar nueva contraseña",
-	"pages.passwordRecovery.invalidLink":
+	"pages.recovery.username": "Nombre de usuario",
+	"pages.recovery.requestSubmit": "Solicitar enlace",
+	"pages.recovery.newCredential": "Nueva contraseña",
+	"pages.recovery.confirmCredential": "Confirmar nueva contraseña",
+	"pages.recovery.submitNewCredential": "Guardar nueva contraseña",
+	"pages.recovery.invalidLink":
 		"Este enlace no es válido, ha caducado o ya se ha utilizado. Solicita un enlace nuevo.",
-	"pages.passwordRecovery.requestAnother": "Solicitar un enlace nuevo",
-	"pages.passwordRecovery.backToLogin": "Volver al inicio de sesión",
-	"pages.passwordRecovery.passwordsDoNotMatch": "Las contraseñas no coinciden.",
-	"pages.passwordRecovery.passwordRequirements":
+	"pages.recovery.requestAnother": "Solicitar un enlace nuevo",
+	"pages.recovery.backToLogin": "Volver al inicio de sesión",
+	"pages.recovery.credentialsDoNotMatch": "Las contraseñas no coinciden.",
+	"pages.recovery.credentialRequirements":
 		"Usa al menos 8 caracteres con mayúsculas, minúsculas, un número y un carácter especial.",
-	"pages.passwordRecovery.genericError": "Se produjo un error. Inténtalo de nuevo.",
+	"pages.recovery.genericError": "Se produjo un error. Inténtalo de nuevo.",
 	"common.action.publish": "Publicar",
 	"common.actions.add": "Añadir",
 	"common.actions.back": "Atrás",
@@ -1238,8 +1238,8 @@ export default {
 	"pages.account.password.headline": "Cambiar contraseña",
 	"pages.account.password.currentPassword": "Contraseña actual",
 	"pages.account.password.currentPasswordHint": "Necesaria para guardar los cambios",
-	"pages.account.password.newPassword": "Nueva contraseña",
-	"pages.account.password.confirmPassword": "Repetir nueva contraseña",
+	"pages.account.password.newCredential": "Nueva contraseña",
+	"pages.account.password.confirmCredential": "Repetir nueva contraseña",
 	"pages.account.password.instructions.rules":
 		"Al menos 8 caracteres con mayúsculas y minúsculas, incluyendo al menos un número y un carácter especial.",
 	"pages.account.password.instructions.specialCharacters":

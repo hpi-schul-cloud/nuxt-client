@@ -1,21 +1,21 @@
 export default {
-	"pages.passwordRecovery.title": "Відновлення пароля",
-	"pages.passwordRecovery.requestIntro": "Введіть ім’я користувача, щоб отримати посилання для скидання пароля.",
-	"pages.passwordRecovery.requestConfirmation":
+	"pages.recovery.title": "Відновлення пароля",
+	"pages.recovery.requestIntro": "Введіть ім’я користувача, щоб отримати посилання для скидання пароля.",
+	"pages.recovery.requestConfirmation":
 		"Якщо обліковий запис може отримати лист для відновлення, незабаром ви отримаєте інструкції.",
-	"pages.passwordRecovery.username": "Ім’я користувача",
-	"pages.passwordRecovery.requestSubmit": "Запросити посилання",
-	"pages.passwordRecovery.newPassword": "Новий пароль",
-	"pages.passwordRecovery.confirmPassword": "Підтвердити новий пароль",
-	"pages.passwordRecovery.submitNewPassword": "Зберегти новий пароль",
-	"pages.passwordRecovery.invalidLink":
+	"pages.recovery.username": "Ім’я користувача",
+	"pages.recovery.requestSubmit": "Запросити посилання",
+	"pages.recovery.newCredential": "Новий пароль",
+	"pages.recovery.confirmCredential": "Підтвердити новий пароль",
+	"pages.recovery.submitNewCredential": "Зберегти новий пароль",
+	"pages.recovery.invalidLink":
 		"Це посилання недійсне, прострочене або вже використане. Запросіть нове посилання.",
-	"pages.passwordRecovery.requestAnother": "Запросити нове посилання",
-	"pages.passwordRecovery.backToLogin": "Повернутися до входу",
-	"pages.passwordRecovery.passwordsDoNotMatch": "Паролі не збігаються.",
-	"pages.passwordRecovery.passwordRequirements":
+	"pages.recovery.requestAnother": "Запросити нове посилання",
+	"pages.recovery.backToLogin": "Повернутися до входу",
+	"pages.recovery.credentialsDoNotMatch": "Паролі не збігаються.",
+	"pages.recovery.credentialRequirements":
 		"Використайте щонайменше 8 символів: великі й малі літери, цифру та спеціальний символ.",
-	"pages.passwordRecovery.genericError": "Сталася помилка. Спробуйте ще раз.",
+	"pages.recovery.genericError": "Сталася помилка. Спробуйте ще раз.",
 	"common.action.publish": "Опублікувати",
 	"common.actions.add": "Додати",
 	"common.actions.back": "Назад",
@@ -1221,8 +1221,8 @@ export default {
 	"pages.account.password.headline": "Змінити пароль",
 	"pages.account.password.currentPassword": "Поточний пароль",
 	"pages.account.password.currentPasswordHint": "Потрібен для збереження змін",
-	"pages.account.password.newPassword": "Новий пароль",
-	"pages.account.password.confirmPassword": "Повторіть новий пароль",
+	"pages.account.password.newCredential": "Новий пароль",
+	"pages.account.password.confirmCredential": "Повторіть новий пароль",
 	"pages.account.password.instructions.rules":
 		"Принаймні 8 символів у верхньому та нижньому регістрі, у тому числі принаймні одну цифру та один спеціальний символ.",
 	"pages.account.password.instructions.specialCharacters":

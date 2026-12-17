@@ -1,0 +1,107 @@
+import PasswordRecoveryPage from "./PasswordRecovery.page.vue";
+import { createTestingI18n, createTestingVuetify } from "@@/tests/test-utils/setup";
+import { $axios } from "@/utils/api";
+import { flushPromises, mount } from "@vue/test-utils";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("@/utils/api", () => ({
+	$axios: {
+		get: vi.fn(),
+		post: vi.fn(),
+	},
+}));
+
+const mountPage = (token?: string) =>
+	mount(PasswordRecoveryPage, {
+		props: { token },
+		global: {
+			plugins: [createTestingVuetify(), createTestingI18n()],
+			stubs: {
+				DefaultWireframe: { template: "<div><slot /></div>" },
+				ErrorAlert: { template: "<div><slot /></div>" },
+			},
+		},
+	});
+
+describe("PasswordRecoveryPage", () => {
+	beforeEach(() => {
+		vi.resetAllMocks();
+	});
+
+	it("requests recovery and shows a generic confirmation", async () => {
+		vi.mocked($axios.post).mockResolvedValue({ data: {} } as never);
+		const wrapper = mountPage();
+
+		await wrapper.get('[data-testid="username"] input').setValue("user@example.org");
+		await wrapper.get("form").trigger("submit");
+		await flushPromises();
+
+		expect($axios.post).toHaveBeenCalledWith("/v3/password-recovery", { username: "user@example.org" });
+		expect(wrapper.text()).toContain("pages.recovery.requestConfirmation");
+	});
+
+	it("shows a generic message when requesting recovery fails", async () => {
+		vi.mocked($axios.post).mockRejectedValue(new Error("unavailable"));
+		const wrapper = mountPage();
+
+		await wrapper.get("form").trigger("submit");
+		await flushPromises();
+
+		expect(wrapper.text()).toContain("pages.recovery.genericError");
+	});
+
+	it("shows an invalid-link message for an expired token", async () => {
+		vi.mocked($axios.get).mockResolvedValue({ data: { valid: false } } as never);
+		const wrapper = mountPage("expired-token");
+		await flushPromises();
+
+		expect($axios.get).toHaveBeenCalledWith("/v3/password-recovery/expired-token");
+		expect(wrapper.text()).toContain("pages.recovery.invalidLink");
+	});
+
+	it("shows a generic message when token validation fails", async () => {
+		vi.mocked($axios.get).mockRejectedValue(new Error("unavailable"));
+		const wrapper = mountPage("token");
+		await flushPromises();
+
+		expect(wrapper.text()).toContain("pages.recovery.genericError");
+	});
+
+	it("shows password validation and mismatch errors without submitting", async () => {
+		vi.mocked($axios.get).mockResolvedValue({ data: { valid: true } } as never);
+		const wrapper = mountPage("valid-token");
+		await flushPromises();
+
+		await wrapper.get('[data-testid="password"] input').setValue("weak");
+		await wrapper.get('[data-testid="password-confirmation"] input').setValue("different");
+		await wrapper.get("form").trigger("submit");
+		await flushPromises();
+		expect(wrapper.text()).toContain("pages.recovery.credentialRequirements");
+		expect($axios.post).not.toHaveBeenCalled();
+
+		await wrapper.get('[data-testid="password"] input').setValue("StrongPass1!");
+		await wrapper.get('[data-testid="password-confirmation"] input').setValue("DifferentPass1!");
+		await wrapper.get("form").trigger("submit");
+		await flushPromises();
+		expect(wrapper.text()).toContain("pages.recovery.credentialsDoNotMatch");
+		expect($axios.post).not.toHaveBeenCalled();
+	});
+
+	it("shows a generic invalid-link message when reset rejects a valid token", async () => {
+		vi.mocked($axios.get).mockResolvedValue({ data: { valid: true } } as never);
+		vi.mocked($axios.post).mockRejectedValue({ isAxiosError: true, response: { status: 400 } });
+		const wrapper = mountPage("used-token");
+		await flushPromises();
+
+		await wrapper.get('[data-testid="password"] input').setValue("StrongPass1!");
+		await wrapper.get('[data-testid="password-confirmation"] input').setValue("StrongPass1!");
+		await wrapper.get("form").trigger("submit");
+		await flushPromises();
+
+		expect($axios.post).toHaveBeenCalledWith("/v3/password-recovery/reset", {
+			token: "used-token",
+			password: "StrongPass1!",
+		});
+		expect(wrapper.text()).toContain("pages.recovery.invalidLink");
+	});
+});

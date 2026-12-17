@@ -1,22 +1,22 @@
 export default {
-	"pages.passwordRecovery.title": "Passwort-Wiederherstellung",
-	"pages.passwordRecovery.requestIntro":
+	"pages.recovery.title": "Passwort-Wiederherstellung",
+	"pages.recovery.requestIntro":
 		"Gib deinen Benutzernamen ein, um einen Link zum Zurücksetzen des Passworts anzufordern.",
-	"pages.passwordRecovery.requestConfirmation":
+	"pages.recovery.requestConfirmation":
 		"Wenn ein Konto eine Wiederherstellungs-E-Mail erhalten kann, erhältst du in Kürze eine Nachricht.",
-	"pages.passwordRecovery.username": "Benutzername",
-	"pages.passwordRecovery.requestSubmit": "Link anfordern",
-	"pages.passwordRecovery.newPassword": "Neues Passwort",
-	"pages.passwordRecovery.confirmPassword": "Neues Passwort bestätigen",
-	"pages.passwordRecovery.submitNewPassword": "Neues Passwort speichern",
-	"pages.passwordRecovery.invalidLink":
+	"pages.recovery.username": "Benutzername",
+	"pages.recovery.requestSubmit": "Link anfordern",
+	"pages.recovery.newCredential": "Neues Passwort",
+	"pages.recovery.confirmCredential": "Neues Passwort bestätigen",
+	"pages.recovery.submitNewCredential": "Neues Passwort speichern",
+	"pages.recovery.invalidLink":
 		"Dieser Wiederherstellungslink ist ungültig, abgelaufen oder wurde bereits verwendet. Fordere einen neuen Link an.",
-	"pages.passwordRecovery.requestAnother": "Neuen Link anfordern",
-	"pages.passwordRecovery.backToLogin": "Zurück zur Anmeldung",
-	"pages.passwordRecovery.passwordsDoNotMatch": "Die Passwörter stimmen nicht überein.",
-	"pages.passwordRecovery.passwordRequirements":
+	"pages.recovery.requestAnother": "Neuen Link anfordern",
+	"pages.recovery.backToLogin": "Zurück zur Anmeldung",
+	"pages.recovery.credentialsDoNotMatch": "Die Passwörter stimmen nicht überein.",
+	"pages.recovery.credentialRequirements":
 		"Verwende mindestens 8 Zeichen mit Groß- und Kleinbuchstaben, einer Zahl und einem Sonderzeichen.",
-	"pages.passwordRecovery.genericError": "Es ist ein Fehler aufgetreten. Bitte versuche es erneut.",
+	"pages.recovery.genericError": "Es ist ein Fehler aufgetreten. Bitte versuche es erneut.",
 	"common.action.publish": "Veröffentlichen",
 	"common.actions.add": "Hinzufügen",
 	"common.actions.back": "Zurück",
@@ -1242,8 +1242,8 @@ export default {
 	"pages.account.password.headline": "Passwort ändern",
 	"pages.account.password.currentPassword": "Aktuelles Passwort",
 	"pages.account.password.currentPasswordHint": "Zum Speichern von Änderungen benötigt",
-	"pages.account.password.newPassword": "Neues Passwort",
-	"pages.account.password.confirmPassword": "Neues Passwort wiederholen",
+	"pages.account.password.newCredential": "Neues Passwort",
+	"pages.account.password.confirmCredential": "Neues Passwort wiederholen",
 	"pages.account.password.instructions.rules":
 		"Mindestens 8 Zeichen mit Groß- und Kleinbuchstaben, darunter mindestens eine Zahl und ein Sonderzeichen.",
 	"pages.account.password.instructions.specialCharacters":
