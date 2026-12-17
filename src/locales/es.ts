@@ -5,7 +5,8 @@ export default {
 	"pages.recovery.requestConfirmation":
 		"Si hay una dirección de correo electrónico asociada a tu cuenta, recibirás un mensaje en breve. Si no llega, comprueba lo siguiente:",
 	"pages.recovery.troubleshootingTitle": "¿No has recibido ningún correo?",
-	"pages.recovery.correctLogin": "¿Has introducido la dirección de correo electrónico o el nombre de usuario correctos?",
+	"pages.recovery.correctLogin":
+		"¿Has introducido la dirección de correo electrónico o el nombre de usuario correctos?",
 	"pages.recovery.completeRegistration":
 		"¿Has completado el registro? La recuperación de contraseña solo funciona cuando el registro se ha completado. Un profesor o administrador de tu escuela puede proporcionarte el enlace de registro. Ponte en contacto con ellos si no lo has recibido.",
 	"pages.recovery.externalCredentials":

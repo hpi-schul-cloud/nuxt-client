@@ -81,10 +81,10 @@
 </template>
 
 <script setup lang="ts">
-import { isAxiosError } from "axios";
 import { $axios } from "@/utils/api";
 import { ErrorAlert } from "@ui-alert";
 import { DefaultWireframe } from "@ui-layout";
+import { isAxiosError } from "axios";
 import { onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
 
