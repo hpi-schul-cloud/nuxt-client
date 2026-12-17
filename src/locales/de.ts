@@ -12,6 +12,7 @@ export default {
 	"common.actions.delete": "Löschen",
 	"common.actions.moveToTrash": "In Papierkorb verschieben",
 	"common.actions.restore": "Wiederherstellen",
+	"common.actions.retry": "Erneut versuchen",
 	"common.actions.undo": "Rückgängig machen",
 	"common.actions.discard": "Verwerfen",
 	"common.actions.download": "Herunterladen",

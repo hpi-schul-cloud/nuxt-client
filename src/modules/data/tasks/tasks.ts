@@ -173,8 +173,6 @@ export const useTasks = (
 			finishedTasks.value = isUninitialized ? page : [...finishedTasks.value, ...page];
 			finishedPage.value = nextPage;
 			finishedTotal.value = page.length < PAGE_SIZE ? finishedTasks.value.length : result.data.total;
-		} else {
-			finishedTotal.value = finishedTasks.value.length;
 		}
 	};
 

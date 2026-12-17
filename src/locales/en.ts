@@ -13,6 +13,7 @@ export default {
 	"common.actions.delete": "Delete",
 	"common.actions.moveToTrash": "Move to trash",
 	"common.actions.restore": "Restore",
+	"common.actions.retry": "Retry",
 	"common.actions.undo": "Undo",
 	"common.actions.discard": "Discard",
 	"common.actions.download": "Download",

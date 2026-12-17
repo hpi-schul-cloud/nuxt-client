@@ -66,7 +66,7 @@ describe("TasksOverviewPane", () => {
 					},
 					TasksOverviewList: {
 						template: "<div><slot :task='{}' /></div>",
-						props: ["tasks", "isLoadingMoreItems", "hasPagination"],
+						props: ["tasks", "isLoadingMoreItems", "hasPagination", "hasLoadMoreError"],
 					},
 				},
 			},
@@ -85,6 +85,12 @@ describe("TasksOverviewPane", () => {
 			const list = wrapper.findComponent(TasksOverviewList);
 			expect(list.exists()).toBe(true);
 			expect(list.props("tasks")).toEqual(tasks);
+		});
+
+		it("should pass the load-more error to TasksOverviewList", () => {
+			const wrapper = mountComponent(RoleName.TEACHER, { hasLoadMoreError: true });
+
+			expect(wrapper.findComponent(TasksOverviewList).props("hasLoadMoreError")).toBe(true);
 		});
 
 		it("should render TasksOverviewListItemTeacher for teacher role", () => {

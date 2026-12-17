@@ -22,11 +22,13 @@ describe("TasksOverviewTeacher", () => {
 	let useTasksOfOverviewMock: Mocked<ReturnType<typeof useTasksOfOverview>>;
 	let useCopyFlowMock: Mocked<ReturnType<typeof useCopyFlow>>;
 	let useShareFlowMock: Mocked<ReturnType<typeof useShareFlow>>;
+	let finishedTasksError = ref<Error | undefined>();
 
 	beforeEach(() => {
 		setActivePinia(createTestingPinia());
 		createTestAppStoreWithRole(RoleName.TEACHER);
 		createTestEnvStore({ FEATURE_TASK_SHARE: true });
+		finishedTasksError = ref(undefined);
 
 		useTasksOfOverviewMock = mockComposable(useTasksOfOverview, {
 			drafts: computed(() => []),
@@ -34,6 +36,7 @@ describe("TasksOverviewTeacher", () => {
 			finishedTasks: ref([]),
 			finishedTasksLoadingState: computed(() => "idle"),
 			canLoadMoreFinishedTasks: computed(() => true),
+			errorFinished: finishedTasksError,
 		});
 		vi.mocked(useTasksOfOverview).mockReturnValue(useTasksOfOverviewMock);
 
@@ -157,6 +160,16 @@ describe("TasksOverviewTeacher", () => {
 			finishedPane?.vm.$emit("load-more-tasks");
 
 			expect(useTasksOfOverviewMock.loadMoreFinishedTasks).toHaveBeenCalled();
+		});
+
+		it("should pass a finished-task error to the finished pane", () => {
+			finishedTasksError.value = new Error("Service Unavailable");
+
+			const wrapper = mountComponent();
+			const panes = wrapper.findAllComponents(TasksOverviewPane);
+			const finishedPane = panes.find((p) => p.props("value") === "finished");
+
+			expect(finishedPane?.props("hasLoadMoreError")).toBe(true);
 		});
 	});
 });

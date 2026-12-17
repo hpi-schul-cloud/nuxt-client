@@ -7,6 +7,9 @@
 		</TransitionGroup>
 
 		<div v-if="hasPagination" v-intersect="loadMore" aria-hidden="true" />
+		<VBtn v-if="hasPagination && hasLoadMoreError" class="my-4" variant="text" @click="emit('load-more-tasks')">
+			{{ t("common.actions.retry") }}
+		</VBtn>
 		<div v-if="showSpinner" class="d-flex justify-center my-10">
 			<VProgressCircular indeterminate />
 		</div>
@@ -21,7 +24,7 @@
 <script setup lang="ts">
 import { TaskResponse } from "@api-server";
 import { EmptyState, TasksEmptyStateSvg } from "@ui-empty-state";
-import { computed } from "vue";
+import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 const props = withDefaults(
@@ -29,16 +32,29 @@ const props = withDefaults(
 		tasks: TaskResponse[];
 		hasPagination?: boolean;
 		isLoadingMoreItems?: boolean;
+		hasLoadMoreError?: boolean;
 	}>(),
-	{ hasPagination: false, isLoadingMoreItems: false }
+	{ hasPagination: false, isLoadingMoreItems: false, hasLoadMoreError: false }
 );
 const { t } = useI18n();
 const emit = defineEmits<{ "load-more-tasks": [] }>();
 
 const showSpinner = computed(() => props.hasPagination && props.isLoadingMoreItems);
+const sentinelIsIntersecting = ref(false);
 const loadMore = (isIntersecting: boolean) => {
-	if (isIntersecting && !props.isLoadingMoreItems) emit("load-more-tasks");
+	sentinelIsIntersecting.value = isIntersecting;
+	if (isIntersecting && !props.isLoadingMoreItems && !props.hasLoadMoreError) emit("load-more-tasks");
 };
+
+watch(
+	() => [props.isLoadingMoreItems, props.hasPagination, props.hasLoadMoreError] as const,
+	([isLoading, hasPagination, hasError], [wasLoading]) => {
+		if (wasLoading && !isLoading && hasPagination && !hasError && sentinelIsIntersecting.value) {
+			emit("load-more-tasks");
+		}
+	},
+	{ flush: "post" }
+);
 </script>
 <style lang="scss" scoped>
 .tasks-list-item:not(:last-child) {
