@@ -1,18 +1,32 @@
 export default {
-	"pages.passwordRecovery.title": "Recuperación de contraseña",
-	"pages.passwordRecovery.requestIntro": "Introduce tu nombre de usuario para solicitar un enlace para restablecer la contraseña.",
-	"pages.passwordRecovery.requestConfirmation": "Si una cuenta puede recibir un correo de recuperación, recibirás instrucciones en breve.",
-	"pages.passwordRecovery.username": "Nombre de usuario",
-	"pages.passwordRecovery.requestSubmit": "Solicitar enlace",
-	"pages.passwordRecovery.newPassword": "Nueva contraseña",
-	"pages.passwordRecovery.confirmPassword": "Confirmar nueva contraseña",
-	"pages.passwordRecovery.submitNewPassword": "Guardar nueva contraseña",
-	"pages.passwordRecovery.invalidLink": "Este enlace no es válido, ha caducado o ya se ha utilizado. Solicita un enlace nuevo.",
-	"pages.passwordRecovery.requestAnother": "Solicitar un enlace nuevo",
-	"pages.passwordRecovery.backToLogin": "Volver al inicio de sesión",
-	"pages.passwordRecovery.passwordsDoNotMatch": "Las contraseñas no coinciden.",
-	"pages.passwordRecovery.passwordRequirements": "Usa al menos 8 caracteres con mayúsculas, minúsculas, un número y un carácter especial.",
-	"pages.passwordRecovery.genericError": "Se produjo un error. Inténtalo de nuevo.",
+	"pages.passwordRecovery.title":
+		"Recuperación de contraseña",
+	"pages.passwordRecovery.requestIntro":
+		"Introduce tu nombre de usuario para solicitar un enlace para restablecer la contraseña.",
+	"pages.passwordRecovery.requestConfirmation":
+		"Si una cuenta puede recibir un correo de recuperación, recibirás instrucciones en breve.",
+	"pages.passwordRecovery.username":
+		"Nombre de usuario",
+	"pages.passwordRecovery.requestSubmit":
+		"Solicitar enlace",
+	"pages.passwordRecovery.newPassword":
+		"Nueva contraseña",
+	"pages.passwordRecovery.confirmPassword":
+		"Confirmar nueva contraseña",
+	"pages.passwordRecovery.submitNewPassword":
+		"Guardar nueva contraseña",
+	"pages.passwordRecovery.invalidLink":
+		"Este enlace no es válido, ha caducado o ya se ha utilizado. Solicita un enlace nuevo.",
+	"pages.passwordRecovery.requestAnother":
+		"Solicitar un enlace nuevo",
+	"pages.passwordRecovery.backToLogin":
+		"Volver al inicio de sesión",
+	"pages.passwordRecovery.passwordsDoNotMatch":
+		"Las contraseñas no coinciden.",
+	"pages.passwordRecovery.passwordRequirements":
+		"Usa al menos 8 caracteres con mayúsculas, minúsculas, un número y un carácter especial.",
+	"pages.passwordRecovery.genericError":
+		"Se produjo un error. Inténtalo de nuevo.",
 	"common.action.publish": "Publicar",
 	"common.actions.add": "Añadir",
 	"common.actions.back": "Atrás",
