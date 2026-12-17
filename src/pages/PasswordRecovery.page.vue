@@ -16,7 +16,7 @@
 				</template>
 				<template v-else-if="token && tokenChecked && tokenCheckFailed">
 					<ErrorAlert class="mb-4">{{ t("pages.recovery.genericError") }}</ErrorAlert>
-					<VBtn color="primary" variant="flat" to="/password-recovery">
+					<VBtn color="primary" variant="flat" to="/pwrecovery">
 						{{ t("pages.recovery.requestAnother") }}
 					</VBtn>
 				</template>
@@ -24,7 +24,7 @@
 					<VAlert class="mb-6" type="warning" variant="tonal">
 						{{ t("pages.recovery.invalidLink") }}
 					</VAlert>
-					<VBtn color="primary" variant="flat" to="/password-recovery">
+					<VBtn color="primary" variant="flat" to="/pwrecovery">
 						{{ t("pages.recovery.requestAnother") }}
 					</VBtn>
 				</template>
