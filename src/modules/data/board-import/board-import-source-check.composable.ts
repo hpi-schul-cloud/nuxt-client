@@ -1,4 +1,4 @@
-import { getBackendErrorType } from "./board-import-backend-error";
+import { BoardImportErrorType, getBackendErrorType } from "./board-import-backend-error";
 import { $axios } from "@/utils/api";
 import {
 	BoardImportApiFactory,
@@ -11,8 +11,6 @@ import { ref } from "vue";
 
 // The check must not leave the dialog in the checking state for ever.
 const CHECK_TIMEOUT_MS = 30000;
-
-const CHECK_LIMIT_REACHED_ERROR_TYPE = "BOARD_IMPORT_SOURCE_CHECK_LIMIT_REACHED";
 
 export const useBoardImportSourceCheck = () => {
 	const boardImportApi = BoardImportApiFactory(undefined, "/v3", $axios);
@@ -57,7 +55,7 @@ export const useBoardImportSourceCheck = () => {
 			if (signal.aborted) return;
 
 			const type = getBackendErrorType(error);
-			isNotChecked.value = type === undefined || type === CHECK_LIMIT_REACHED_ERROR_TYPE;
+			isNotChecked.value = type === undefined || type === BoardImportErrorType.SOURCE_CHECK_LIMIT_REACHED;
 			errorType.value = isNotChecked.value ? undefined : type;
 		} finally {
 			if (!signal.aborted) {

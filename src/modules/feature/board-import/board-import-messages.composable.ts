@@ -8,12 +8,11 @@ import {
 	BoardImportNoteType,
 	BoardImportSourceCheckStatus,
 } from "@api-board-import";
+import { BoardImportErrorType } from "@data-board-import";
 import { useI18n } from "vue-i18n";
 
 // Must match the limit of the Edumaps source in the server.
 export const MAX_FILE_SIZE_BYTES = 2 * 1024 * 1024;
-
-const FILE_TOO_LARGE_ERROR_TYPE = "BOARD_IMPORT_FILE_TOO_LARGE";
 
 // Only the statuses that block the start have a text. All of them are about the link.
 const checkStatusKeys: Partial<Record<BoardImportSourceCheckStatus, string>> = {
@@ -22,28 +21,34 @@ const checkStatusKeys: Partial<Record<BoardImportSourceCheckStatus, string>> = {
 	[BoardImportSourceCheckStatus.BOARD_TYPE_NOT_SUPPORTED]: "feature-board-import.dialog.check.boardTypeNotSupported",
 };
 
-const errorTypeKeys: Record<string, string> = {
-	BOARD_IMPORT_EDUMAPS_FILE_NOT_JSON: "feature-board-import.dialog.fileRejected.notJson",
-	BOARD_IMPORT_EDUMAPS_FORMAT_VERSION_NOT_SUPPORTED:
-		"feature-board-import.dialog.fileRejected.formatVersionNotSupported",
-	BOARD_IMPORT_EDUMAPS_MAP_TITLE_MISSING: "feature-board-import.dialog.fileRejected.mapTitleMissing",
-	BOARD_IMPORT_LINK_INVALID: "feature-board-import.dialog.linkRejected.invalid",
-	BOARD_IMPORT_SOURCE_UNKNOWN: "feature-board-import.dialog.linkRejected.sourceUnknown",
-	BOARD_IMPORT_SOURCE_DISABLED: "feature-board-import.dialog.linkRejected.sourceDisabled",
-	BOARD_IMPORT_JOB_LIMIT_REACHED: "feature-board-import.dialog.jobLimitReached",
-};
-
 export type BoardImportErrorField = "source" | "link" | "file";
 
-// An error type without a field here is not about one input of the form.
-const errorTypeFields: Record<string, BoardImportErrorField> = {
-	[FILE_TOO_LARGE_ERROR_TYPE]: "file",
-	BOARD_IMPORT_EDUMAPS_FILE_NOT_JSON: "file",
-	BOARD_IMPORT_EDUMAPS_FORMAT_VERSION_NOT_SUPPORTED: "file",
-	BOARD_IMPORT_EDUMAPS_MAP_TITLE_MISSING: "file",
-	BOARD_IMPORT_LINK_INVALID: "link",
-	BOARD_IMPORT_SOURCE_UNKNOWN: "link",
-	BOARD_IMPORT_SOURCE_DISABLED: "source",
+// An error type without a field is not about one input of the form. The text for a file that is too large has a
+// parameter, so it has no key here.
+const errorTypes: Record<string, { key?: string; field?: BoardImportErrorField }> = {
+	[BoardImportErrorType.FILE_TOO_LARGE]: { field: "file" },
+	[BoardImportErrorType.EDUMAPS_FILE_NOT_JSON]: {
+		key: "feature-board-import.dialog.fileRejected.notJson",
+		field: "file",
+	},
+	[BoardImportErrorType.EDUMAPS_FORMAT_VERSION_NOT_SUPPORTED]: {
+		key: "feature-board-import.dialog.fileRejected.formatVersionNotSupported",
+		field: "file",
+	},
+	[BoardImportErrorType.EDUMAPS_MAP_TITLE_MISSING]: {
+		key: "feature-board-import.dialog.fileRejected.mapTitleMissing",
+		field: "file",
+	},
+	[BoardImportErrorType.LINK_INVALID]: { key: "feature-board-import.dialog.linkRejected.invalid", field: "link" },
+	[BoardImportErrorType.SOURCE_UNKNOWN]: {
+		key: "feature-board-import.dialog.linkRejected.sourceUnknown",
+		field: "link",
+	},
+	[BoardImportErrorType.SOURCE_DISABLED]: {
+		key: "feature-board-import.dialog.linkRejected.sourceDisabled",
+		field: "source",
+	},
+	[BoardImportErrorType.JOB_LIMIT_REACHED]: { key: "feature-board-import.dialog.jobLimitReached" },
 };
 
 // Other reasons are internal and get the general text with the reason code.
@@ -127,14 +132,14 @@ export const useBoardImportMessages = () => {
 		t("feature-board-import.dialog.fileTooLarge", { maxSize: formatBytes(MAX_FILE_SIZE_BYTES) });
 
 	const getErrorMessage = (errorType?: string): string | undefined => {
-		if (errorType === FILE_TOO_LARGE_ERROR_TYPE) return getFileTooLargeMessage();
-		const key = errorType ? errorTypeKeys[errorType] : undefined;
+		if (errorType === BoardImportErrorType.FILE_TOO_LARGE) return getFileTooLargeMessage();
+		const key = errorType ? errorTypes[errorType]?.key : undefined;
 
 		return key ? t(key) : undefined;
 	};
 
 	const getErrorField = (errorType?: string): BoardImportErrorField | undefined =>
-		errorType ? errorTypeFields[errorType] : undefined;
+		errorType ? errorTypes[errorType]?.field : undefined;
 
 	const getCheckStatusError = (
 		status: BoardImportSourceCheckStatus,
