@@ -19,9 +19,21 @@ export const BoardImportNoteType = {
     BOARD_TITLE_SHORTENED: 'board-title-shortened',
     BOARD_TITLE_REPLACED: 'board-title-replaced',
     BOARD_DESCRIPTION_LEFT_OUT: 'board-description-left-out',
+    SECTION_DESCRIPTION_LEFT_OUT: 'section-description-left-out',
+    CARD_LABEL_LEFT_OUT: 'card-label-left-out',
+    ACCESS_RESTRICTION_LEFT_OUT: 'access-restriction-left-out',
     ELEMENT_LEFT_OUT: 'element-left-out',
     ELEMENT_SIMPLIFIED: 'element-simplified',
+    FILE_REPLACED_BY_LINK: 'file-replaced-by-link',
     TEXT_FORMATTING_LOST: 'text-formatting-lost',
+    HIDDEN_CONTENT_VISIBLE: 'hidden-content-visible',
+    CARD_REFERENCE_SIMPLIFIED: 'card-reference-simplified',
+    QR_CODE_SIMPLIFIED: 'qr-code-simplified',
+    TEXT_MEDIA_LEFT_OUT: 'text-media-left-out',
+    MAP_VIEW_LEFT_OUT: 'map-view-left-out',
+    FREE_ARRANGEMENT_LEFT_OUT: 'free-arrangement-left-out',
+    CONNECTIONS_LEFT_OUT: 'connections-left-out',
+    SOURCE_LAYOUT_NOT_KNOWN: 'source-layout-not-known',
 } as const;
 
 export type BoardImportNoteType = typeof BoardImportNoteType[keyof typeof BoardImportNoteType];

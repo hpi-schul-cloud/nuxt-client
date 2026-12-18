@@ -34,6 +34,13 @@
 			<h2 class="text-h4 board-title mt-1 mb-1" :data-testid="`board-title-${boardCardIndex}`">
 				{{ boardTitle }}
 			</h2>
+			<!-- The card opens the board on a click and has its own keys, so the events of the chip stay here. -->
+			<span v-if="isImportIncomplete" @click.stop @keydown.stop>
+				<BoardImportIncompleteChip
+					:data-testid="`board-card-import-incomplete-${boardCardIndex}`"
+					@click="onImportIncompleteClick"
+				/>
+			</span>
 		</VCardText>
 		<VCardActions v-if="isDraft && userRole === Roles.TEACHER" data-testid="board-card-actions">
 			<VBtn
@@ -52,11 +59,13 @@
 </template>
 
 <script setup lang="ts">
+import BoardImportIncompleteChip from "./BoardImportIncompleteChip.vue";
 import RoomDotMenu from "./RoomDotMenu.vue";
 import { BoardLayout, ImportUserResponseRoleNames as Roles } from "@api-server";
 import { useEnvConfig } from "@data-env";
 import {
 	mdiContentCopy,
+	mdiFileDocumentOutline,
 	mdiPencilOutline,
 	mdiShareVariantOutline,
 	mdiTrashCanOutline,
@@ -79,6 +88,8 @@ const props = defineProps({
 	},
 	userRole: { type: String as PropType<Roles>, required: true },
 	boardCardIndex: { type: Number, required: true },
+	hasImportReport: { type: Boolean, default: false },
+	isImportIncomplete: { type: Boolean, default: false },
 });
 
 const emit = defineEmits([
@@ -89,6 +100,7 @@ const emit = defineEmits([
 	"share-board",
 	"update-visibility",
 	"delete-board",
+	"show-import-report",
 ]);
 
 const router = useRouter();
@@ -127,6 +139,12 @@ const onUnpublish = () => {
 const openBoard = async () => {
 	if (!props.dragInProgress) {
 		await router.push(`/boards/${props.columnBoardItem.columnBoardId}`);
+	}
+};
+
+const onImportIncompleteClick = (): void => {
+	if (!props.dragInProgress) {
+		emit("show-import-report");
 	}
 };
 
@@ -177,6 +195,15 @@ const actionsMenuItems = computed(() => {
 		name: t("common.actions.duplicate"),
 		dataTestId: `board-card-menu-action-copy-${toRef(props, "boardCardIndex").value}`,
 	});
+
+	if (props.hasImportReport) {
+		actions.push({
+			icon: mdiFileDocumentOutline,
+			action: () => emit("show-import-report"),
+			name: t("feature-board-import.report.show"),
+			dataTestId: `board-card-menu-action-import-report-${toRef(props, "boardCardIndex").value}`,
+		});
+	}
 
 	if (useEnvConfig().value.FEATURE_COLUMN_BOARD_SHARE) {
 		actions.push({

@@ -64,7 +64,15 @@ const mockCourseData = {
 };
 
 describe("RoomBoardCard", () => {
-	const setup = (props: { boardData: BoardData; userRole: ImportUserResponseRoleNames }, options?: object) => {
+	const setup = (
+		props: {
+			boardData: BoardData;
+			userRole: ImportUserResponseRoleNames;
+			hasImportReport?: boolean;
+			isImportIncomplete?: boolean;
+		},
+		options?: object
+	) => {
 		const { router } = injectRouterMock(createRouterMock());
 		// Note: router has to be mocked before mounting the component
 
@@ -81,6 +89,8 @@ describe("RoomBoardCard", () => {
 				courseData: mockCourseData,
 				userRole: props.userRole,
 				boardCardIndex: 0,
+				hasImportReport: props.hasImportReport,
+				isImportIncomplete: props.isImportIncomplete,
 			},
 			...options,
 		});
@@ -216,6 +226,73 @@ describe("RoomBoardCard", () => {
 
 					const menuItem = await getMenuItem(wrapper, "board-card-menu-action-remove-0");
 					expect(menuItem?.exists()).toBe(true);
+				});
+
+				describe("when the board has no import report", () => {
+					it("should not include the 'import report' item", async () => {
+						const { wrapper } = setupTeacherMenu();
+
+						const menuItem = await getMenuItem(wrapper, "board-card-menu-action-import-report-0");
+
+						expect(menuItem).toBeUndefined();
+					});
+				});
+
+				describe("when the board has an import report", () => {
+					it("should emit 'show-import-report' event when the item is clicked", async () => {
+						const { wrapper } = setup({ boardData: mockDraftBoardData, userRole, hasImportReport: true });
+
+						const menuItem = await getMenuItem(wrapper, "board-card-menu-action-import-report-0");
+						await menuItem?.trigger("click");
+
+						expect(wrapper.emitted("show-import-report")).toHaveLength(1);
+					});
+				});
+
+				describe("when the import of the board is incomplete", () => {
+					it("should show the chip", () => {
+						const { wrapper } = setup({ boardData: mockDraftBoardData, userRole, isImportIncomplete: true });
+
+						const chip = wrapper.find("[data-testid='board-card-import-incomplete-0']");
+
+						expect(chip.text()).toBe("feature-board-import.job.incomplete");
+					});
+
+					it("should emit 'show-import-report' and not open the board when the chip is clicked", async () => {
+						const { wrapper, router } = setup({ boardData: mockDraftBoardData, userRole, isImportIncomplete: true });
+
+						await wrapper.find("[data-testid='board-card-import-incomplete-0']").trigger("click");
+
+						expect(wrapper.emitted("show-import-report")).toHaveLength(1);
+						expect(router.push).not.toHaveBeenCalled();
+					});
+
+					it("should not emit 'show-import-report' when the chip is clicked at the end of a drag", async () => {
+						const { wrapper } = setup({ boardData: mockDraftBoardData, userRole, isImportIncomplete: true });
+						await wrapper.setProps({ dragInProgress: true });
+
+						await wrapper.find("[data-testid='board-card-import-incomplete-0']").trigger("click");
+
+						expect(wrapper.emitted("show-import-report")).toBeUndefined();
+					});
+
+					it("should not start the drag mode when the user presses space on the chip", async () => {
+						const { wrapper } = setup({ boardData: mockDraftBoardData, userRole, isImportIncomplete: true });
+
+						await wrapper.find("[data-testid='board-card-import-incomplete-0']").trigger("keydown.space");
+
+						expect(wrapper.emitted("on-drag")).toBeUndefined();
+					});
+				});
+
+				describe("when the import of the board is not incomplete", () => {
+					it("should not show the chip", () => {
+						const { wrapper } = setup({ boardData: mockDraftBoardData, userRole });
+
+						const chip = wrapper.find("[data-testid='board-card-import-incomplete-0']");
+
+						expect(chip.exists()).toBe(false);
+					});
 				});
 
 				describe("when 'copy' item is clicked", () => {

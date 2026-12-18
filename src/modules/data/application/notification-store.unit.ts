@@ -51,6 +51,39 @@ describe("useNotificationStore", () => {
 		expect(store.notifierItems[0].text).toBe("Second");
 	});
 
+	describe("when the notification has a callback for its removal", () => {
+		it("should call it when the notification is removed", () => {
+			const store = useNotificationStore();
+			const onRemoved = vi.fn();
+			const remove = store.notify({ text: "Test", status: "info", autoClose: false, onRemoved });
+
+			remove();
+
+			expect(onRemoved).toHaveBeenCalledTimes(1);
+		});
+
+		it("should call it when the notification closes after its duration", () => {
+			const store = useNotificationStore();
+			const onRemoved = vi.fn();
+			store.notify({ text: "Test", status: "info", duration: 3000, onRemoved });
+
+			vi.advanceTimersByTime(3000);
+
+			expect(onRemoved).toHaveBeenCalledTimes(1);
+		});
+
+		it("should call it when all notifications are removed", () => {
+			const store = useNotificationStore();
+			const onRemoved = vi.fn();
+			store.notify({ text: "Test", status: "info", autoClose: false, onRemoved });
+
+			store.clearAll();
+
+			expect(onRemoved).toHaveBeenCalledTimes(1);
+			expect(store.notifierItems).toHaveLength(0);
+		});
+	});
+
 	describe("when the notification was already removed before its timeout", () => {
 		it("should not remove another notification", () => {
 			const store = useNotificationStore();

@@ -36,7 +36,7 @@ describe("ClassForm.vue", () => {
 		},
 	};
 
-	const setup = (props = defaultProps) => {
+	const setup = (props: typeof defaultProps & { isSuccessor?: boolean } = defaultProps) => {
 		const wrapper = mount(ClassForm, {
 			props,
 			global: {
@@ -95,6 +95,22 @@ describe("ClassForm.vue", () => {
 
 		expect(wrapper.find('[data-testid="confirmClassCreate"]').exists()).toBe(true);
 		expect(wrapper.find('[data-testid="confirm-class-edit"]').exists()).toBe(false);
+	});
+
+	describe("when used to move a class to the next school year", () => {
+		it("disables the school year selector", () => {
+			const { wrapper } = setup({ ...defaultProps, isSuccessor: true });
+
+			const yearSelect = wrapper.findComponent<typeof VSelect>('[data-testid="input_class_school_year"]');
+			expect(yearSelect.props("disabled")).toBe(true);
+		});
+
+		it("shows the move label on the add button and keeps its e2e test id", () => {
+			const { wrapper } = setup({ ...defaultProps, isSuccessor: true });
+
+			const button = wrapper.find('[data-testid="confirmClassCreate"]');
+			expect(button.text()).toContain("pages.administration.classes.form.moveToSchoolYear");
+		});
 	});
 
 	it("does not submit a custom name that only contains whitespace", async () => {
