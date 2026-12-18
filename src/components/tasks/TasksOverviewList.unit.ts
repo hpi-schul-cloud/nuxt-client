@@ -5,7 +5,36 @@ import { TaskResponse } from "@api-server";
 import { createTestingPinia } from "@pinia/testing";
 import { mount } from "@vue/test-utils";
 import { setActivePinia } from "pinia";
-import { VProgressCircular } from "vuetify/components";
+import { VBtn, VProgressCircular } from "vuetify/components";
+
+const triggerIntersection = vi.hoisted(() => {
+	type IntersectionCallback = (entries: { isIntersecting: boolean }[]) => void;
+	let callback: IntersectionCallback | undefined;
+
+	class MockIntersectionObserver {
+		constructor(observerCallback: IntersectionCallback) {
+			callback = observerCallback;
+		}
+
+		observe() {
+			return undefined;
+		}
+
+		unobserve() {
+			return undefined;
+		}
+
+		disconnect() {
+			return undefined;
+		}
+	}
+
+	Object.defineProperty(window, "IntersectionObserver", { configurable: true, value: MockIntersectionObserver });
+
+	return (isIntersecting: boolean) => {
+		callback?.([{ isIntersecting }]);
+	};
+});
 
 describe("TasksOverviewList", () => {
 	beforeEach(() => {
@@ -17,9 +46,10 @@ describe("TasksOverviewList", () => {
 			tasks?: TaskResponse[];
 			hasPagination?: boolean;
 			isLoadingMoreItems?: boolean;
+			hasLoadMoreError?: boolean;
 		} = {}
 	) => {
-		const { tasks = [], hasPagination = false, isLoadingMoreItems = false } = props;
+		const { tasks = [], hasPagination = false, isLoadingMoreItems = false, hasLoadMoreError = false } = props;
 
 		return mount(TasksOverviewList, {
 			global: {
@@ -29,6 +59,7 @@ describe("TasksOverviewList", () => {
 				tasks,
 				hasPagination,
 				isLoadingMoreItems,
+				hasLoadMoreError,
 			},
 		});
 	};
@@ -70,6 +101,37 @@ describe("TasksOverviewList", () => {
 	});
 
 	describe("pagination", () => {
+		it("should load more tasks only when intersecting and not already loading", async () => {
+			const wrapper = setup({
+				tasks: [taskResponseFactory.build()],
+				hasPagination: true,
+				isLoadingMoreItems: true,
+			});
+
+			triggerIntersection(false);
+			triggerIntersection(true);
+			expect(wrapper.emitted("load-more-tasks")).toBeUndefined();
+
+			await wrapper.setProps({ isLoadingMoreItems: false });
+			expect(wrapper.emitted("load-more-tasks")).toHaveLength(1);
+
+			await wrapper.setProps({ isLoadingMoreItems: true });
+			triggerIntersection(false);
+			triggerIntersection(true);
+			await wrapper.setProps({ isLoadingMoreItems: false, hasLoadMoreError: true });
+			expect(wrapper.emitted("load-more-tasks")).toHaveLength(1);
+
+			const retryButton = wrapper.findComponent(VBtn);
+			expect(retryButton.exists()).toBe(true);
+			await retryButton.trigger("click");
+			expect(wrapper.emitted("load-more-tasks")).toHaveLength(2);
+
+			await wrapper.setProps({ hasLoadMoreError: false });
+			triggerIntersection(false);
+			triggerIntersection(true);
+			expect(wrapper.emitted("load-more-tasks")).toHaveLength(3);
+		});
+
 		it("should show spinner when loading more items", () => {
 			const tasks = [taskResponseFactory.build()];
 			const wrapper = setup({ tasks, hasPagination: true, isLoadingMoreItems: true });
