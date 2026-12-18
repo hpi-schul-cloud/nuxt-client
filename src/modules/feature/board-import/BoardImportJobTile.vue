@@ -30,7 +30,7 @@
 				:aria-label="t('feature-board-import.job.menuLabel', { title })"
 				data-testid="board-import-job-tile-menu"
 			>
-				<KebabMenuAction :icon="mdiEyeOffOutline" data-test-id="board-import-job-tile-hide" @click="onHide">
+				<KebabMenuAction :icon="mdiEyeOffOutline" data-testid="board-import-job-tile-hide" @click="onHide">
 					{{ t("feature-board-import.job.hide") }}
 				</KebabMenuAction>
 			</KebabMenu>
@@ -59,27 +59,13 @@
 				</VBtn>
 			</VCardActions>
 		</template>
-		<div v-else class="px-4 pb-4">
-			<VProgressLinear
-				class="mt-1"
-				:model-value="progressPercent"
-				:indeterminate="progressPercent === undefined"
-				:aria-label="t('feature-board-import.job.progressLabel', { title })"
-				color="primary"
-				height="6"
-				rounded
-				data-testid="board-import-job-tile-progress"
-			/>
-			<div class="board-import-job-tile-count text-body-2" data-testid="board-import-job-tile-count">
-				{{ cardCount }}
-			</div>
-		</div>
+		<BoardImportJobProgress v-else class="px-4 pt-1 pb-4" :job="job" is-count-height-reserved />
 	</VCard>
 </template>
 
 <script setup lang="ts">
 import { useBoardImportMessages } from "./board-import-messages.composable";
-import { getBoardImportProgressPercent } from "./board-import-progress";
+import BoardImportJobProgress from "./BoardImportJobProgress.vue";
 import { BoardImportJobResponse, BoardImportJobStatus } from "@api-board-import";
 import { notifyError } from "@data-app";
 import { useBoardImportJobsStore } from "@data-board-import";
@@ -97,13 +83,11 @@ const props = withDefaults(
 );
 
 const { t } = useI18n();
-const { getJobTitle, getCardCount } = useBoardImportMessages();
+const { getJobTitle } = useBoardImportMessages();
 const boardImportJobsStore = useBoardImportJobsStore();
 
 const isFailed = computed(() => props.job.status === BoardImportJobStatus.FAILED);
 const title = computed(() => getJobTitle(props.job));
-const progressPercent = computed(() => getBoardImportProgressPercent(props.job));
-const cardCount = computed(() => getCardCount(props.job));
 
 const onHide = async (): Promise<void> => {
 	try {
@@ -118,12 +102,6 @@ const onHide = async (): Promise<void> => {
 .board-import-job-tile-title {
 	line-height: 1.5;
 	white-space: normal;
-}
-
-/* The height stays reserved while the tile has no count, so the tile does not change its size. */
-.board-import-job-tile-count {
-	margin-top: 6px;
-	min-height: 20px;
 }
 
 .board-import-job-tile-failed {

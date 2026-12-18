@@ -28,12 +28,13 @@
 </template>
 
 <script setup lang="ts">
+import { BoardImportSourceCheckBoardResponse } from "@api-board-import";
 import { InfoAlert, SuccessAlert } from "@ui-alert";
 import { useI18n } from "vue-i18n";
 
 defineProps<{
 	isChecking: boolean;
-	board?: { title: string; sectionCount: number; cardCount: number };
+	board?: BoardImportSourceCheckBoardResponse;
 	isNotChecked: boolean;
 }>();
 

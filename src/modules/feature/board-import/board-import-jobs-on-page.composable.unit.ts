@@ -30,30 +30,27 @@ describe("useBoardImportJobsOnPage", () => {
 		const targetId = ref(initialTargetId);
 		const onJobEnded = vi.fn();
 
-		const { tileJobs, tileBoardIds, wrapper } = mountComposable(
-			() => useBoardImportJobsOnPage({ targetType, targetId, onJobEnded }),
-			{
-				global: {
-					plugins: [
-						createTestingI18n({
-							messages: {
-								en: {
-									"feature-board-import.notification.finished": "finished {title}",
-									"feature-board-import.notification.finishedWithMissingContent":
-										"finished with missing content {title}",
-									"feature-board-import.notification.failed": "failed {title}",
-									"feature-board-import.notification.summary.finished": "1 finished | {n} finished",
-									"feature-board-import.notification.summary.failed": "1 failed | {n} failed",
-									"feature-board-import.notification.summary.missingContent":
-										"1 with missing content. | {n} with missing content.",
-								},
+		const { wrapper } = mountComposable(() => useBoardImportJobsOnPage({ targetType, targetId, onJobEnded }), {
+			global: {
+				plugins: [
+					createTestingI18n({
+						messages: {
+							en: {
+								"feature-board-import.notification.finished": "finished {title}",
+								"feature-board-import.notification.finishedWithMissingContent": "finished with missing content {title}",
+								"feature-board-import.notification.failed": "failed {title}",
+								"feature-board-import.notification.summary.finished": "1 finished | {n} finished",
+								"feature-board-import.notification.summary.failed": "1 failed | {n} failed",
+								"feature-board-import.notification.summary.missingContent":
+									"1 with missing content. | {n} with missing content.",
 							},
-						}),
-					],
-				},
-			}
-		);
-		const endJob = (job: BoardImportJobResponse) => boardImportJobsStore.onJobEnded.mock.calls[0][0](job);
+						},
+					}),
+				],
+			},
+		});
+		const endJobs = (jobs: BoardImportJobResponse[]) => boardImportJobsStore.onJobsEnded.mock.calls[0][0](jobs);
+		const endJob = (job: BoardImportJobResponse) => endJobs([job]);
 
 		return {
 			router,
@@ -61,10 +58,9 @@ describe("useBoardImportJobsOnPage", () => {
 			notificationStore,
 			targetId,
 			onJobEnded,
-			tileJobs,
-			tileBoardIds,
 			wrapper,
 			endJob,
+			endJobs,
 		};
 	};
 
@@ -82,16 +78,6 @@ describe("useBoardImportJobsOnPage", () => {
 			await Promise.resolve();
 
 			expect(boardImportJobsStore.watchTarget).toHaveBeenLastCalledWith(targetType, "other-course-id");
-		});
-
-		it("should give the jobs that have a tile and their boards", () => {
-			const { boardImportJobsStore, tileJobs, tileBoardIds } = setup();
-			const job = boardImportJobResponseFactory.build({ status: BoardImportJobStatus.RUNNING, boardId: "board-id" });
-
-			boardImportJobsStore.jobs = [job];
-
-			expect(tileJobs.value).toEqual([job]);
-			expect(tileBoardIds.value).toEqual(["board-id"]);
 		});
 
 		it("should stop to watch the jobs when the page is closed", () => {
@@ -299,6 +285,18 @@ describe("useBoardImportJobsOnPage", () => {
 				notes: [{ type: BoardImportNoteType.ELEMENT_LEFT_OUT }],
 			});
 		const failedJob = () => boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FAILED });
+
+		it("should tell the page once when the jobs end together", () => {
+			const { endJobs, notificationStore, onJobEnded } = setup();
+			notificationStore.notify.mockReturnValue(vi.fn());
+
+			endJobs([finishedJob(), failedJob()]);
+
+			expect(onJobEnded).toHaveBeenCalledTimes(1);
+			expect(notificationStore.notify).toHaveBeenLastCalledWith(
+				expect.objectContaining({ text: "1 finished, 1 failed.", status: "error" })
+			);
+		});
 
 		it("should replace the open notification with one summary", () => {
 			const { removeNotifications, notifications, lastNotification } = setupEndedJobs(finishedJob(), finishedJob());
