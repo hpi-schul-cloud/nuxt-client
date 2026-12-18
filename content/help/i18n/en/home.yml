@@ -1,0 +1,11 @@
+# English texts for the topic groups on the start page (ids as in content/home.yml)
+topic_groups:
+  konto:
+    title: Account & help
+    description: For everyone – from the first login to solving a problem.
+  unterricht:
+    title: Teaching & collaboration
+    description: For teachers and students.
+  verwaltung:
+    title: Managing the school
+    description: For admins and school leadership.

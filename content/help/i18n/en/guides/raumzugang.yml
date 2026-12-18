@@ -1,0 +1,11 @@
+id: raumzugang
+title: No access to a room?
+summary: Invitation link, blocked or vanished room – this is how to continue.
+nodes:
+  start:
+    question: What happened?
+    options:
+      - label: An invitation link does not work
+      - label: The room is shown as blocked
+      - label: A room has disappeared from my overview
+      - label: I cannot edit anything in the room

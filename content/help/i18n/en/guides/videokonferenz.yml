@@ -1,0 +1,12 @@
+id: videokonferenz
+title: Problems in the video conference?
+summary: Sound, screen, connection or start – find the right solution.
+nodes:
+  start:
+    question: What is not working?
+    options:
+      - label: The video conference does not start or I cannot get in
+      - label: Sound or microphone
+      - label: Sharing the screen
+      - label: The picture stutters or the connection drops
+      - label: An external person cannot get in

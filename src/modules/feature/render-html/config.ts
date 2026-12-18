@@ -42,4 +42,16 @@ export default {
 		ALLOWED_TAGS: RICH_TEXT_TAGS.filter((t) => t !== "a"),
 		ALLOWED_ATTR: RICH_TEXT_ATTRS,
 	},
+	/** Help units (generated from content/help/**): headings with anchors, images, notes, instance and short-text blocks */
+	helpContent: {
+		ALLOWED_TAGS: [
+			...RICH_TEXT_TAGS,
+			...["h2", "h3", "h6", "div", "img", "pre", "details", "summary", "dl", "dt", "dd"],
+		],
+		ALLOWED_ATTR: [
+			...RICH_TEXT_ATTRS.filter((a) => a !== "style"),
+			...["id", "src", "alt", "title", "width", "height", "loading", "decoding", "role", "aria-label", "start"],
+			...["data-label", "data-tenants", "data-zoomable"],
+		],
+	},
 };

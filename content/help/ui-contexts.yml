@@ -1,0 +1,44 @@
+# Kontrolliertes Vokabular für `ui_contexts` im Frontmatter.
+# Schlüssel = Routenname im nuxt-client (src/router/routes.ts), damit die App später
+# per `route.name` die passende Hilfe findet. Einträge mit `pseudo: true` haben (noch)
+# keine Vue-Route (Legacy-Client, externe Dienste) und werden über eine feste ID angesprochen.
+login: { label: Anmeldeseite, pseudo: true }
+registration: { label: Registrierung, pseudo: true }
+account: { label: Mein Konto (Einstellungen) }
+dashboard: { label: Übersicht }
+rooms: { label: Raumübersicht }
+rooms-new: { label: Raum erstellen }
+room-details: { label: Raum (Detailansicht) }
+room-edit: { label: Raum bearbeiten }
+room-members: { label: Mitglieder eines Raums }
+rooms-archive: { label: Archivierte Räume }
+rooms-invitation-link-id: { label: Einladungslink zu einem Raum }
+boards-id: { label: Bereich (Board) }
+boards-card-detail: { label: Karte in einem Bereich }
+collabora: { label: Office-Dokument (Collabora) }
+folder-id: { label: Ordner in einem Bereich }
+tasks: { label: Aufgabenübersicht }
+course-room-overview: { label: Kurs (Altansicht) }
+course-room-list: { label: Kursliste (Altansicht) }
+media-shelf: { label: Medienregal }
+fwu-media: { label: FWU-Medien }
+news-list: { label: Neuigkeiten }
+news-new: { label: Neuigkeit erstellen }
+calendar: { label: Termine, pseudo: true }
+files: { label: Dateien (Altbereich), pseudo: true }
+video-conference: { label: Videokonferenz (BigBlueButton), pseudo: true }
+administration-students: { label: Verwaltung – Lernende }
+administration-students-new: { label: Verwaltung – Lernende hinzufügen }
+administration-students-consent: { label: Verwaltung – Einverständniserklärungen }
+administration-teachers: { label: Verwaltung – Lernbegleitende }
+administration-teachers-new: { label: Verwaltung – Lernbegleitende hinzufügen }
+administration-groups-classes: { label: Verwaltung – Klassen }
+administration-classes-create: { label: Verwaltung – Klasse anlegen }
+administration-classes-manage: { label: Verwaltung – Klasse verwalten }
+administration-school-settings: { label: Verwaltung – Schuleinstellungen }
+administration-tool-config-overview: { label: Verwaltung – Externe Tools }
+administration-ldap-config: { label: Verwaltung – LDAP-Konfiguration }
+administration-migration: { label: Verwaltung – Migration }
+administration-rooms-manage: { label: Verwaltung – Räume }
+user-login-migration-consent: { label: Umstieg des Anmeldesystems }
+help-contact: { label: Kontakt / Support, pseudo: true }

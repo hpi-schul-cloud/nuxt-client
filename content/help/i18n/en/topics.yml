@@ -1,0 +1,53 @@
+# English texts for the topic areas (ids as in content/topics.yml)
+einstieg:
+  title: Getting started
+  description: The quick start – the essentials at a glance, depending on your role.
+  teaser: The start for each role
+anmelden-und-konto:
+  title: Login & account
+  description: Logging in, registration, password, language and the security of your own account.
+  teaser: Login, registration, password, language
+raeume:
+  title: Rooms
+  description: Create rooms, manage members and work together.
+  teaser: Create, members, invitations, permissions
+bereiche-und-inhalte:
+  title: Boards & content
+  description: Design boards, cards, texts, files, whiteboards and office documents.
+  teaser: Cards, texts, files, whiteboard, office
+aufgaben:
+  title: Tasks
+  description: Set, hand in, grade and keep track of tasks.
+  teaser: Set, hand in, grade
+videokonferenzen:
+  title: Video conferences
+  description: Start, moderate and present in conferences, and solve problems.
+  teaser: Start, moderate, present
+dateien-und-medien:
+  title: Files & media
+  description: Store, share and back up files, and use media from the media shelf.
+  teaser: Files, Nextcloud, media shelf
+neuigkeiten-und-termine:
+  title: News & calendar
+  description: Publish news, plan calendar entries and distribute information.
+  teaser: News, calendar, RSS feeds
+schulverwaltung:
+  title: School management
+  description: For admins – users, classes, roles, school settings and connected systems.
+  teaser: Users, classes, roles, settings
+schuljahreswechsel:
+  title: School year change
+  description: Prepare the new school year – step by step and without data loss.
+  teaser: Move up classes, clean up data
+umstieg-und-migration:
+  title: Switching & migration
+  description: Take content with you, export it and switch login systems.
+  teaser: Export, import, login systems
+probleme-und-support:
+  title: Solving problems & contact
+  description: Known errors, quick solutions and the way to support.
+  teaser: Known errors, browser, support
+datenschutz-und-plattform:
+  title: Data protection & platform
+  description: Data protection, background on the platform, events and offers.
+  teaser: Data protection, events, providers

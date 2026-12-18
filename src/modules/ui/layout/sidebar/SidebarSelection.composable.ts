@@ -58,6 +58,11 @@ export const useSidebarSelection = (
 			);
 		}
 
+		// Help: the contact page lives below /help, but only "Contact support" should be highlighted there
+		if (route.name === "help-contact") {
+			return item.to === "/help/contact";
+		}
+
 		return route.path.startsWith(item.to as string) || route.path.startsWith(item.href as string);
 	};
 

@@ -38,3 +38,6 @@ __snapshots__
 
 # IntelliJ
 .idea/
+
+# help center: KI-Export
+dist/help-export/

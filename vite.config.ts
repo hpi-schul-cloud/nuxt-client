@@ -1,4 +1,5 @@
 import { DevServerProxy } from "./config/vite/dev-server-proxy-plugin";
+import { HelpContent } from "./config/vite/help-content-plugin";
 import { CspNoncePlaceholder } from "./config/vite/nonce-placeholder-plugin";
 import { generateAliases } from "./config/vite/theme-aliases";
 import { ThemeResolver } from "./config/vite/theme-resolver-plugin";
@@ -14,6 +15,7 @@ export default defineConfig(async (): Promise<UserConfig> => {
 
 	return {
 		plugins: [
+			HelpContent(),
 			Vue({
 				template: {
 					transformAssetUrls,

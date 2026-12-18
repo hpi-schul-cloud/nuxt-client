@@ -439,4 +439,31 @@ describe("@ui/layout/sidebar/SidebarSelection.composable", () => {
 			});
 		});
 	});
+
+	describe("help items", () => {
+		const helpItem: SidebarSingleItem = { title: "help", testId: "help-item", to: "/help" };
+		const contactItem: SidebarSingleItem = { title: "contact", testId: "contact-item", to: "/help/contact" };
+
+		describe("when help-contact route is matched", () => {
+			const setupContactRoute = () => setup({ path: "/help/contact", name: "help-contact" });
+
+			it("should activate only the contact item", async () => {
+				await setupContactRoute();
+
+				expect(mountSidebarSelection(contactItem).isActive.value).toBe(true);
+				expect(mountSidebarSelection(helpItem).isActive.value).toBe(false);
+			});
+		});
+
+		describe("when a help article route is matched", () => {
+			const setupArticleRoute = () => setup({ path: "/help/articles/raum-erstellen", name: "help-unit" });
+
+			it("should activate only the help item", async () => {
+				await setupArticleRoute();
+
+				expect(mountSidebarSelection(helpItem).isActive.value).toBe(true);
+				expect(mountSidebarSelection(contactItem).isActive.value).toBe(false);
+			});
+		});
+	});
 });

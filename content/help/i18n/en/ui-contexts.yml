@@ -1,0 +1,41 @@
+# English names of the places in the platform (ids as in content/ui-contexts.yml)
+login: Login page
+registration: Registration
+account: My account (settings)
+dashboard: Dashboard
+rooms: Room overview
+rooms-new: Create room
+room-details: Room (detail view)
+room-edit: Edit room
+room-members: Members of a room
+rooms-archive: Archived rooms
+rooms-invitation-link-id: Invitation link to a room
+boards-id: Board
+boards-card-detail: Card on a board
+collabora: Office document (Collabora)
+folder-id: Folder on a board
+tasks: Task overview
+course-room-overview: Course (legacy view)
+course-room-list: Course list (legacy view)
+media-shelf: Media shelf
+fwu-media: FWU media
+news-list: News
+news-new: Create news item
+calendar: Calendar
+files: Files (legacy area)
+video-conference: Video conference (BigBlueButton)
+administration-students: Management – students
+administration-students-new: Management – add students
+administration-students-consent: Management – consent forms
+administration-teachers: Management – teachers
+administration-teachers-new: Management – add teachers
+administration-groups-classes: Management – classes
+administration-classes-create: Management – create class
+administration-classes-manage: Management – manage class
+administration-school-settings: Management – school settings
+administration-tool-config-overview: Management – external tools
+administration-ldap-config: Management – LDAP configuration
+administration-migration: Management – migration
+administration-rooms-manage: Management – rooms
+user-login-migration-consent: Switch of the login system
+help-contact: Contact / support

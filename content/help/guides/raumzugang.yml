@@ -1,0 +1,17 @@
+id: raumzugang
+title: Kein Zugriff auf einen Raum?
+summary: Einladungslink, gesperrter oder verschwundener Raum – so geht es weiter.
+icon: mdiDoorOpen
+start: start
+nodes:
+  start:
+    question: Was ist passiert?
+    options:
+      - label: Ein Einladungslink funktioniert nicht
+        units: [einladungslink-funktioniert-nicht, einladungslink-erstellen]
+      - label: Der Raum wird als gesperrt angezeigt
+        units: [raum-ist-gesperrt, raumberechtigung-aendern]
+      - label: Ein Raum ist aus meiner Übersicht verschwunden
+        units: [archivierten-raum-wiederherstellen, raum-archivieren]
+      - label: Ich kann im Raum nichts bearbeiten
+        units: [raumrollen-und-rechte, raumberechtigung-aendern]

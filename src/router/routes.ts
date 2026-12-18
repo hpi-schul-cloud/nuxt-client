@@ -475,6 +475,61 @@ export const routes: Readonly<RouteRecordRaw>[] = [
 		}),
 	},
 	{
+		path: "/help",
+		component: async () => (await import("@page-help")).HelpCenterPage,
+		name: "help",
+		meta: { isPublic: true, fullWidth: true },
+		// earlier search links (/help?q=…) now point to the search page
+		beforeEnter: (to: RouteLocationNormalized) =>
+			typeof to.query.q === "string" ? { path: "/help/search", query: to.query } : true,
+	},
+	{
+		path: "/help/search",
+		component: async () => (await import("@page-help")).HelpSearchPage,
+		name: "help-search",
+		meta: { isPublic: true, fullWidth: true },
+	},
+	{
+		path: "/help/first-steps",
+		component: async () => (await import("@page-help")).HelpTopicPage,
+		name: "help-first-steps",
+		props: () => ({ topicId: "einstieg" }),
+		meta: { isPublic: true, fullWidth: true },
+	},
+	{
+		path: "/help/topics/:topicId",
+		component: async () => (await import("@page-help")).HelpTopicPage,
+		name: "help-topic",
+		props: (to: RouteLocationNormalized) => ({ topicId: to.params.topicId }),
+		meta: { isPublic: true, fullWidth: true },
+	},
+	{
+		// earlier article list of the old client
+		path: "/help/articles",
+		redirect: "/help",
+	},
+	{
+		path: "/help/articles/:unitId",
+		component: async () => (await import("@page-help")).HelpUnitPage,
+		name: "help-article",
+		props: (to: RouteLocationNormalized) => ({ unitId: to.params.unitId }),
+		meta: { isPublic: true, fullWidth: true },
+	},
+	{
+		// contact assistant; the page is public, sending requires login
+		path: "/help/contact",
+		component: async () => (await import("@page-help")).HelpContactPage,
+		name: "help-contact",
+		meta: { isPublic: true, fullWidth: true },
+	},
+	{
+		path: "/help/guides/:guideId",
+		component: async () => (await import("@page-help")).HelpGuidePage,
+		name: "help-guide",
+		props: (to: RouteLocationNormalized) => ({ guideId: to.params.guideId }),
+		meta: { isPublic: true, fullWidth: true },
+	},
+	{
 		path: "/",
 		component: () => import("@/pages/Home.page.vue"),
 		name: "home",

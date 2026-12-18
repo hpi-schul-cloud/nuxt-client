@@ -43,6 +43,7 @@ export * from "./filerecordResponse.factory";
 export * from "./groupFactory";
 export * from "./groupResponseFactory";
 export * from "./h5pElementResponseFactory";
+export * from "./help-content.factory";
 export * from "./ltiDeepLinkResponseFactory";
 export * from "./maintenanceStatusFactory";
 export * from "./media-board";

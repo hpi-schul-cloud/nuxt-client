@@ -1,0 +1,47 @@
+# Hilfe zu Funktionen, die abgeschaltet sein können, wird nur gezeigt, wo die Funktion an ist.
+# Gilt für alle Sprachen (IDs und Anker sind in jeder Sprache gleich).
+#
+# Bedingungen (alle müssen erfüllt sein):
+#   FEATURE_…          Feature-Flag der Server-Konfiguration ist an
+#   !FEATURE_…         Feature-Flag ist aus
+#   school:<funktion>  Schul-Funktion ist an (videoconference, …). Admins sehen die Hilfe trotzdem, weil sie
+#                      die Funktion einschalten können; ohne Anmeldung ist sie unbekannt und die Hilfe bleibt sichtbar.
+#
+# topics: ganzes Thema · units: eine Einheit · sections: ein Abschnitt (einheit#anker) samt Unterabschnitten.
+# Flag-Namen stehen in src/modules/data/env/env-config.store.ts; `npm run help:validate` prüft Namen und IDs.
+# Bei Unsicherheit keinen Eintrag anlegen: dann bleibt die Hilfe sichtbar.
+
+topics:
+  videokonferenzen: [FEATURE_VIDEOCONFERENCE_ENABLED, school:videoconference]
+
+units:
+  element-whiteboard: [FEATURE_TLDRAW_ENABLED]
+  whiteboard-bedienen: [FEATURE_TLDRAW_ENABLED]
+  whiteboard-bild-einfuegen: [FEATURE_TLDRAW_ENABLED]
+  whiteboard-freigeben: [FEATURE_TLDRAW_ENABLED]
+  whiteboard-importieren: [FEATURE_TLDRAW_ENABLED]
+  whiteboard-menues-und-werkzeuge: [FEATURE_TLDRAW_ENABLED]
+  whiteboard-objekte-anpassen: [FEATURE_TLDRAW_ENABLED]
+  whiteboard-objekte-gruppieren-und-anordnen: [FEATURE_TLDRAW_ENABLED]
+  whiteboard-speichern-und-exportieren: [FEATURE_TLDRAW_ENABLED]
+  notizen-ins-whiteboard-uebernehmen: [FEATURE_TLDRAW_ENABLED]
+  raum-kopieren: [FEATURE_ROOM_COPY_ENABLED]
+  raum-kopie-teilen: [FEATURE_ROOM_SHARE]
+  aufgabe-kopieren: [FEATURE_COPY_SERVICE_ENABLED]
+  aufgabe-teilen: [FEATURE_TASK_SHARE]
+  thema-kopieren: [FEATURE_COPY_SERVICE_ENABLED]
+  thema-teilen: [FEATURE_LESSON_SHARE]
+  thema-importieren: [FEATURE_LESSON_SHARE]
+  element-h5p: [FEATURE_COLUMN_BOARD_H5P_ENABLED]
+  office-dokument-in-karte-erstellen: [FEATURE_COLUMN_BOARD_COLLABORA_ENABLED]
+  office-dokument-im-ordner-erstellen: [FEATURE_COLUMN_BOARD_COLLABORA_ENABLED]
+  office-dokument-gemeinsam-bearbeiten: [FEATURE_COLUMN_BOARD_COLLABORA_ENABLED]
+  office-dokument-formate: [FEATURE_COLUMN_BOARD_COLLABORA_ENABLED]
+  einverstaendnis-einholen-ueberblick: [FEATURE_CONSENT_NECESSARY]
+  einverstaendnis-klassenweise-einholen: [FEATURE_CONSENT_NECESSARY]
+  klasse-einverstaendnis-einholen: [FEATURE_CONSENT_NECESSARY]
+  einverstaendnis-analog-erfassen: [FEATURE_CONSENT_NECESSARY]
+  einverstaendnis-qr-code-drucken: [FEATURE_CONSENT_NECESSARY]
+  einverstaendnis-registrierungslink-per-email: [FEATURE_CONSENT_NECESSARY]
+
+sections: {}
