@@ -41,6 +41,7 @@ const { specificFiles } = useFilePaths();
 const { fetchLatestDocument, getDocumentFileUrl } = useConsentDocument();
 const envConfig = useEnvConfig();
 
+// FIXME: the page should not check the theme; the state-specific texts belong in configuration (SVSDEV-747)
 const isThr = computed(() => envConfig.value.SC_THEME === SchulcloudTheme.THR);
 
 const title = computed(() => {
