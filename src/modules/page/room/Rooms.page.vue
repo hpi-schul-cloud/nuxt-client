@@ -3,7 +3,6 @@
 		<template #header>
 			<div class="d-flex align-center">
 				<h1>{{ t("pages.rooms.title") }}</h1>
-				<HelpContext id="rooms.was-ist" :label="t('pages.rooms.title')" class="ml-1" />
 				<KebabMenu
 					v-if="isRoomArchiveFeatureEnabled"
 					class="mx-2"
@@ -39,7 +38,6 @@ import { Permission } from "@api-server";
 import { useAppStore } from "@data-app";
 import { useEnvConfig } from "@data-env";
 import { useRoomStore } from "@data-room";
-import { HelpContext } from "@feature-help";
 import { useImportFlow } from "@feature-import";
 import { RoomGrid, RoomsWelcomeInfo } from "@feature-room";
 import { mdiArchiveOutline, mdiPlus } from "@icons/material";

@@ -82,7 +82,10 @@ export type HelpHome = {
 	topic_groups: HelpTopicGroup[];
 };
 
-/** context point from kontexte.yml: target `einheit`, `einheit#anker` or `einheit#kurz` */
+/**
+ * context point from kontexte.yml: target `einheit`, `einheit#anker` or `einheit#kurz`.
+ * Content data only: the client does not show context help at the moment (see docs/help-center.md).
+ */
 export type HelpContextEntry = { ref: string; form?: "fenster" | "seitenleiste" };
 
 export type HelpSearchTexts = { texts: Record<string, string>; tenantTexts: Record<string, Record<string, string>> };
@@ -106,19 +109,4 @@ export type HelpSearchHit = {
 	terms: string[];
 	/** section whose heading contains a search term → the hit jumps directly there */
 	section?: HelpHeading;
-};
-
-/** how the context help shows content */
-export type HelpContextForm = "fenster" | "seitenleiste";
-
-/** resolved context point */
-export type HelpContextTarget = {
-	key: string;
-	unit: HelpUnit;
-	/** section or short text; undefined = whole unit */
-	anchor?: string;
-	/** "summary" = short text from the front matter, "short" = ::: kurz block, "section" = section, "unit" = whole unit */
-	kind: "summary" | "short" | "section" | "unit";
-	/** fixed presentation from kontexte.yml */
-	form?: HelpContextForm;
 };

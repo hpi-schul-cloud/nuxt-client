@@ -93,7 +93,7 @@ export const defaultConfigEnvs: ConfigResponse = {
  * Flags the client already evaluates but the generated ConfigResponse does not know yet (the server adds them
  * later). Read via `useEnvStore().env` as untyped values, see src/modules/data/help/help-flags.ts.
  */
-export const UPCOMING_CONFIG_KEYS = ["FEATURE_HELP_CONTEXT_ENABLED", "FEATURE_HELP_TOUR_ENABLED"] as const;
+export const UPCOMING_CONFIG_KEYS = ["FEATURE_HELP_TOUR_ENABLED"] as const;
 
 const supportedConfigKeys = new Set<string>([...Object.keys(defaultConfigEnvs), ...UPCOMING_CONFIG_KEYS]);
 

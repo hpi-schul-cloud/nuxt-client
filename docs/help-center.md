@@ -11,8 +11,8 @@ Ein öffentlicher Hilfebereich unter `/help`, der für sich schlüssig ist **und
 ```
 content/help/                      config/help-content + config/vite             src/modules
   units/<thema>/<id>.md    ──┐       help-content.mjs (lesen, prüfen, rendern)      data/help     Store, Suche, Repository, Flags
-  topics.yml, home.yml       ├────▶  help-content-plugin.ts (virtuelle Module) ──▶   feature/help  HelpContext, HelpPanel, HelpPageButton,
-  guides/*.yml               │       validate.mjs · export-ai.mjs · scaffold.mjs                   HelpUnitContent, Rundgang-Platz
+  topics.yml, home.yml       ├────▶  help-content-plugin.ts (virtuelle Module) ──▶   feature/help  HelpUnitContent, HelpImageLightbox,
+  guides/*.yml               │       validate.mjs · export-ai.mjs · scaffold.mjs                   Rundgang-Platz
   kontexte.yml               │                                                      page/help     /help, Thema, Einheit, Suche, Problemlöser
   features.yml, ui-contexts  │
   i18n/en/**                 │
@@ -23,21 +23,21 @@ content/help/                      config/help-content + config/vite            
 | --- | --- |
 | `content/help/units/**` | 347 Einheiten (Markdown + Frontmatter), Status `entwurf` |
 | `content/help/topics.yml`, `home.yml`, `guides/` | 13 Themen, Startseite (Gruppen, „Häufig gesucht“ je Rolle), Problemlöser |
-| `content/help/kontexte.yml` | Kontexthilfe: Schlüssel aus dem Code → Einheit, Abschnitt oder Kurztext |
-| `content/help/ui-contexts.yml` | Routennamen für „Hilfe zu dieser Seite“ |
+| `content/help/kontexte.yml` | vorbereitet für die Kontexthilfe (im Client nicht angebunden): Schlüssel → Einheit, Abschnitt oder Kurztext |
+| `content/help/ui-contexts.yml` | Routennamen für „Hilfe zu dieser Seite“ (im Client nicht angebunden) |
 | `content/help/features.yml` | Hilfe zu abschaltbaren Funktionen (Flags, Schul-Funktionen) |
 | `content/help/i18n/<sprache>/` | Übersetzungen (nur Texte) |
 | `config/help-content/help-content.mjs` | Parser und Prüfung (zod, markdown-it), Index/Suchtext je Sprache |
 | `config/vite/help-content-plugin.ts` | virtuelle Module, ein Chunk je Sprache, Suchtext und Einheit |
 | `src/modules/data/help/` | `useHelpCenterStore`, `HelpRepository`, Suche (MiniSearch), HTML-Hilfen, Flags, Telemetrie |
-| `src/modules/feature/help/` | `HelpContext` (Hilfepunkt), `HelpPanel` (Seitenleiste), `HelpPageButton`, `HelpUnitContent`, `HelpTourEntry` |
+| `src/modules/feature/help/` | `HelpUnitContent`, `HelpImageLightbox`, `HelpTourEntry` |
 | `src/modules/page/help/` | Seiten des Hilfebereichs |
 
 ## Laden: nur, was gebraucht wird
 
 | Modul | Inhalt | Wann geladen |
 | --- | --- | --- |
-| `virtual:help-content` | Liste der Sprachen | mit der ersten Hilfeseite oder einem Hilfepunkt |
+| `virtual:help-content` | Liste der Sprachen | mit der ersten Hilfeseite |
 | `virtual:help-content/<sprache>` | Index: Themen, Startseite, Problemlöser, Kontexte; je Einheit Titel, Kurztext, Abschnitte, Kurztexte, Filterfelder | einmal je Sprache der Oberfläche |
 | `virtual:help-content/<sprache>/search` | Klartext je Einheit plus Text der Instanzblöcke | beim ersten Tippen in eine Suche |
 | `virtual:help-content/<sprache>/unit/<id>` | HTML einer Einheit, Bilder als gebündelte Dateien | beim Öffnen der Einheit |
@@ -46,28 +46,27 @@ Eine Einheit ohne Übersetzung zeigt im englischen Index auf den deutschen Einhe
 
 ## Was wo sichtbar ist
 
-Der Store entscheidet einmal für alle Oberflächen (Seiten, Suche, Seitenleiste, Hilfepunkte):
+Der Store entscheidet einmal für alle Oberflächen (Seiten, Suche):
 
 - **Instanz** (`SC_THEME`: brb, n21, thr): Einheiten mit `tenants` anderer Instanzen fehlen, `::: tenant`-Blöcke anderer Instanzen werden entfernt. Ohne bekannte Instanz (Entwicklung) ist alles sichtbar und gekennzeichnet.
 - **Funktionen** (`features.yml`): Themen, Einheiten und Abschnitte zu abgeschalteten Funktionen fehlen.
 - **Zielgruppe**: ordnet und filtert, versteckt aber nie endgültig („N weitere für andere Rollen einblenden“).
 
-## Kontexthilfe (hinter `FEATURE_HELP_CONTEXT_ENABLED`)
+## Kontexthilfe (in diesem Branch nicht enthalten)
 
-- **Hilfepunkt** `<HelpContext id="rooms.was-ist" label="Räume" />` an beliebiger Stelle. Das Ziel steht in `kontexte.yml`. Kurze Texte (bis 300 Zeichen, ohne Bild, Liste, Tabelle) öffnen ein **kleines Fenster** mit „Mehr in der Hilfe“, alles andere die **Seitenleiste**. `form:` in `kontexte.yml` legt die Darstellung fest; der Schwellenwert steht in `SHORT_TEXT_MAX` und ist vorläufig.
-- **Seitenleiste** (`HelpPanel`): eine für die ganze App, ohne Abdunklung, die Seite bleibt bedienbar. Zeigt eine Einheit (Links öffnen darin weiter) oder ohne Einheit die Hilfen „passend zu dieser Seite“ mit Suche.
-- **Hilfe zu dieser Seite** (`HelpPageButton` in der Kopfzeile): nur, wenn es zur Route Einheiten mit passendem `ui_contexts` gibt.
-- Beispielhaft angebunden: Räume-Übersicht (Fenster „Was ist ein Raum?“), Mitgliederseite eines Raums (Seitenleiste „Raumberechtigungen“), Tab „Einladungslinks“ (Seitenleiste). Weitere Schlüssel in `kontexte.yml` sind vorbereitet (Bereiche, Videokonferenz, Medienregal).
-- Ist das Flag aus, rendern Hilfepunkte und Kopfzeilen-Knopf nichts und laden nichts.
+Hilfepunkte in der Oberfläche (`HelpContext`), die Seitenleiste (`HelpPanel`) und „Hilfe zu dieser Seite“ (`HelpPageButton`) wurden im Dezember 2026 auf Wunsch des Product Owners wieder aus dem Code genommen: Es ist offen, wann und von wem das Feature weiterverfolgt wird, und der Review wird kleiner. Wiederherstellen: lokaler Zweig `svsdev-676-hilfebereich-mit-kontexthilfe` bzw. Commit `dee1d3223` (letzter Stand mit Kontexthilfe).
+
+**Was geblieben ist (Inhalt, keine Anzeige):** `kontexte.yml`, `ui-contexts.yml`, `ui_contexts` im Frontmatter der Einheiten und die Kurztexte (`::: kurz`). Der Build prüft sie weiter (`npm run help:validate`), damit die Redaktion nichts doppelt pflegen muss, falls die Kontexthilfe zurückkommt. Im Client liest sie niemand.
+
+**Was entfernt wurde:** die drei Komponenten samt Tests, die Nutzung in Räume-Übersicht, Mitgliederseite und Tab „Einladungslinks“, der Einbau im Layout, `store.resolveContext/contextContent/panel`, `HelpRepository.forPage`, `extractPart/isShortText`, das Flag `FEATURE_HELP_CONTEXT_ENABLED` und die Texte `feature.help.*`.
 
 ## Flags
 
 | Flag | Wirkung | Standard |
 | --- | --- | --- |
-| `FEATURE_HELP_CONTEXT_ENABLED` | Hilfepunkte, Seitenleiste, „Hilfe zu dieser Seite“ | aus (im Prototyp-Branch fest an über `PROTOTYPE_FLAGS` in `help-flags.ts`; vor Übergabe an main auf `[]` setzen) |
 | `FEATURE_HELP_TOUR_ENABLED` | Platz für den Rundgang auf „Erste Schritte“ | aus |
 
-Quelle ist die Server-Konfiguration. Bis der Server die Flags liefert: `localStorage.setItem("svs.help.flags", "context,tour")` im Browser oder `VITE_HELP_FLAGS=context,tour` beim Bauen. Der Hilfebereich `/help` hat bewusst kein Flag (ADR 0004).
+Quelle ist die Server-Konfiguration. Bis der Server das Flag liefert: `localStorage.setItem("svs.help.flags", "tour")` im Browser oder `VITE_HELP_FLAGS=tour` beim Bauen. Der Hilfebereich `/help` hat bewusst kein Flag (ADR 0004).
 
 ## Rundgang (hinter `FEATURE_HELP_TOUR_ENABLED`)
 

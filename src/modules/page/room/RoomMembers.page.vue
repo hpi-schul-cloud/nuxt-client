@@ -11,7 +11,6 @@
 					<h1 data-testid="room-title">
 						{{ membersInfoText }}
 					</h1>
-					<HelpContext id="room.members.rollen" :label="membersInfoText" class="ml-1" />
 					<VChip v-if="room?.isArchived" size="small" class="ml-2" data-testid="archived-room-chip">
 						{{ t("pages.rooms.archived.chip") }}
 					</VChip>
@@ -83,7 +82,6 @@ import {
 	useRoomInvitationLinkStore,
 	useRoomMembersStore,
 } from "@data-room";
-import { HelpContext } from "@feature-help";
 import {
 	AddExternalPersonDialog,
 	AddMembersDialog,

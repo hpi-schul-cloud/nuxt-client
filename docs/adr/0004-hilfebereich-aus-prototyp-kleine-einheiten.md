@@ -32,6 +32,7 @@ Auf dem Branch `claude/schulcloud-help-migration-irxj4s` lag ein Hilfebereich mi
 
 ## Konsequenzen
 
+- **Nachtrag 12/2026:** Der Client-Teil der Kontexthilfe (Hilfepunkte, Seitenleiste, „Hilfe zu dieser Seite“, Flag `FEATURE_HELP_CONTEXT_ENABLED`) wurde aus dem Prototyp-Branch entfernt, siehe docs/help-center.md. Die Inhalte (`kontexte.yml`, Kurztexte) bleiben. Der Server muss deshalb nur noch `FEATURE_HELP_TOUR_ENABLED` ausliefern.
 - Der Server muss `FEATURE_HELP_CONTEXT_ENABLED` und `FEATURE_HELP_TOUR_ENABLED` in `/config/public` ausliefern, danach die generierte API aktualisieren und die Schlüssel aus `UPCOMING_CONFIG_KEYS` in `defaultConfigEnvs` übernehmen.
 - Alle Inhalte haben Status `entwurf`; offene fachliche Fragen in `docs/help/OPEN_QUESTIONS.md`.
 - `npm run help:validate` prüft Inhalte, Links bis auf den Abschnitt, Übersetzungen, `features.yml` und `kontexte.yml`; der Build bricht bei Inhaltsfehlern ab. Kontextschlüssel aus dem Code prüft `config/help-content/help-content.unit.ts`.

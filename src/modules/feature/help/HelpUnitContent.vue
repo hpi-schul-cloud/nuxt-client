@@ -18,7 +18,6 @@
 			ref="root"
 			v-dompurify-html:helpContent="html"
 			class="help-prose"
-			:class="{ 'help-prose--compact': compact }"
 			:lang="lang"
 			data-testid="help-unit-content"
 			@click="onClick"
@@ -38,11 +37,10 @@ import { useRouter } from "vue-router";
 
 /**
  * Content of a unit. Adds zooming of screenshots and labeling of instance blocks, and intercepts
- * links to other units: when embedded (`embedded`, side panel) it emits `navigate`, otherwise the router
- * navigates.
+ * links to other units via the router.
  */
-const props = defineProps<{ unitId: string; compact?: boolean; lang?: string; embedded?: boolean }>();
-const emit = defineEmits<{ navigate: [id: string, anchor: string | undefined]; rendered: [] }>();
+const props = defineProps<{ unitId: string; lang?: string }>();
+const emit = defineEmits<{ rendered: [] }>();
 
 const { t } = useI18n();
 const store = useHelpCenterStore();
@@ -85,9 +83,7 @@ const onClick = (e: MouseEvent) => {
 	const href = a?.getAttribute("href") ?? "";
 	if (!a || !href.startsWith(UNIT_ROUTE_PREFIX) || e.ctrlKey || e.metaKey) return;
 	e.preventDefault();
-	const [id, anchor] = href.slice(UNIT_ROUTE_PREFIX.length).split("#");
-	if (props.embedded) emit("navigate", id, anchor);
-	else void router.push(href);
+	void router.push(href);
 };
 
 watch(

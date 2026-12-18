@@ -72,6 +72,12 @@ Stand: 05.12.2026, dritte Fassung der Startseite.
 | ~~„Hat Ihnen das geholfen?“~~ (entfernt 12/2026) | Die Antworten gingen nirgends hin, solange die Plattform nicht trackt. Wieder aufnehmen, wenn es ein Ziel für die Ereignisse gibt. |
 | ~~„Für die Redaktion“ eingeklappt~~ (entfernt 12/2026) | War nur für den Pitch gedacht; auf Wunsch des Product Owners entfernt. ID, Status und Anker stehen weiter in der Markdown-Datei. |
 
+## Kontexthilfe (entfernt)
+
+| Entscheidung | Grund |
+|---|---|
+| **Hilfepunkte, Seitenleiste und „Hilfe zu dieser Seite“ aus dem Branch genommen** (12/2026) | Offen, wann und von wem das Feature weiterverfolgt wird. Der Branch bleibt kleiner und berührt keine fremden Seiten (Räume, Layout). Der Inhalt (`kontexte.yml`, Kurztexte) bleibt erhalten; der Code ist im lokalen Zweig `svsdev-676-hilfebereich-mit-kontexthilfe` bzw. Commit `dee1d3223` gesichert. |
+
 ## Kontaktseite
 
 Ersetzt das Formular des alten Clients unter `/help/contact`. Der Abschnitt „Ist das Problem bereits bekannt?“ mit der eingebetteten Confluence-Liste entfällt. Gesendet wird an dieselbe Server-Schnittstelle wie bisher (`POST /v3/helpdesk/problem` bzw. `/wish`, mit Anhängen).

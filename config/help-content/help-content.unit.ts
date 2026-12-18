@@ -8,9 +8,9 @@ import {
 	splitTenantText,
 	toText,
 } from "./help-content.mjs";
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 
 const unit = (fm: Record<string, unknown>, body: string) =>
 	`---\n${Object.entries({
@@ -37,23 +37,6 @@ describe("help content pipeline", () => {
 		it("should have more than 300 units in German and English as a translation", () => {
 			expect(content.units.length).toBeGreaterThan(300);
 			expect(content.locales).toEqual(["de", "en"]);
-		});
-
-		it("should define every context key used in the code", () => {
-			const files: string[] = [];
-			const walk = (dir: string) => {
-				for (const name of readdirSync(dir)) {
-					const path = join(dir, name);
-					if (statSync(path).isDirectory()) walk(path);
-					else if (name.endsWith(".vue")) files.push(path);
-				}
-			};
-			walk(resolve(__dirname, "../../src"));
-			const used = files.flatMap((f) =>
-				[...readFileSync(f, "utf8").matchAll(/<HelpContext[^>]*\sid="([^"]+)"/g)].map((m) => m[1])
-			);
-			expect(used.length).toBeGreaterThan(0);
-			for (const key of used) expect(Object.keys(content.contexts)).toContain(key);
 		});
 	});
 

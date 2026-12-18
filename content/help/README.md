@@ -167,6 +167,8 @@ Die Einheiten erscheinen auch direkt in der Plattform. Für ein kleines Fenster 
 
 ## 10. Kontexthilfe: Hilfe an einer Stelle der Oberfläche
 
+> Stand 12/2026: Die Kontexthilfe (Hilfepunkte, Seitenleiste) ist in diesem Branch **nicht im Client angebunden**; die Dateien `kontexte.yml` und `ui-contexts.yml` und die Kurztexte bleiben als Inhalt erhalten (docs/help-center.md). Die Beschreibung unten gilt, sobald die Kontexthilfe wieder eingebaut wird.
+
 Die Entwicklung setzt einmal einen Hilfepunkt in den Code: `<HelpContext id="rooms.was-ist" label="Räume" />`. **Was dort erscheint, steht in `content/help/kontexte.yml`** und wird von Redaktion, Product Owner oder Projektmanagement gepflegt, ohne Code:
 
 ```yaml

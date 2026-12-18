@@ -25,7 +25,7 @@ export type { HelpFeatureState } from "./help-features";
 export { isHelpAvailable } from "./help-features";
 export type { HelpFlag } from "./help-flags";
 export { HELP_FLAGS, isHelpFlagOn, LOCAL_FLAGS_KEY, useHelpFlags } from "./help-flags";
-export { extractPart, filterTenantBlocks, isShortText, removeSections, SHORT_TEXT_MAX } from "./help-html";
+export { filterTenantBlocks, removeSections } from "./help-html";
 export { fitsAudience, HelpRepository, isForTenant, TYPE_ORDER } from "./help-repository";
 export type { HelpSearch } from "./help-search";
 export { createHelpSearch, normalizeTerm } from "./help-search";
@@ -34,8 +34,6 @@ export { resetHelpTelemetry, setHelpTelemetrySink, useHelpTelemetry } from "./he
 export type {
 	HelpAudience,
 	HelpContextEntry,
-	HelpContextForm,
-	HelpContextTarget,
 	HelpGuide,
 	HelpGuideNode,
 	HelpGuideOption,

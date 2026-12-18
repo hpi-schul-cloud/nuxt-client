@@ -30,7 +30,6 @@ Entwurf, Stand 08.12.2026. Übernommen aus dem eigenständigen Prototyp (Repo sv
 | `help_search_no_result` | `query` (klein geschrieben) | Suche ohne Treffer |
 | `help_search_result_click` | `unit`, `rank` | Treffer gewählt |
 | `help_unit_view` | `unit`, `topic`, `surface` (`page`/`panel`), `lang` | Einheit geöffnet |
-| `help_context_open` | `context`, `units_offered` | In-App-Hilfe an einer Stelle geöffnet |
 | `help_contact_open` | `from_unit` | Weg zum Support aus einer Einheit |
 
 Alle Ereignisse tragen `tenant`, `audience` und `locale` (Sprache der Oberfläche) als Kategorie. `help_unit_view` trägt zusätzlich `lang`, die Sprache des angezeigten Textes. Aus `lang` ≠ `locale` ergibt sich die **Rückfallquote** (Anteil der Aufrufe, die wegen fehlender Übersetzung deutsch bleiben) – sie zeigt, welche Übersetzungen als Nächstes fehlen.

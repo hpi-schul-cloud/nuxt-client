@@ -27,7 +27,7 @@
 - `lang`-Attribute an 17 Stellen.
 - Alt-Text je Bild verpflichtend, im Validator geprüft; Lightbox mit beschrifteten Schaltflächen und Alt-Text als Bildunterschrift; vergrößerbare Bilder mit `role="button"` und Tastenbedienung.
 - `aria-label` an Symbol-Schaltflächen.
-- Seitenleiste (`HelpPanel`): nicht modal, Esc schließt, Fokus wird beim Öffnen gesetzt, sichtbare Fokusmarkierung (`:focus-visible`).
+- Seitenleiste (`HelpPanel`): im Branch nicht mehr enthalten (Kontexthilfe entfernt, 12/2026). Bei Wiedereinbau erneut prüfen: nicht modal, Esc schließt, Fokus beim Öffnen, sichtbare Fokusmarkierung.
 - Problemlöser: Ergebnis in einer `aria-live="polite"`-Region.
 - `prefers-reduced-motion` wird beachtet.
 
@@ -37,7 +37,7 @@
 | --- | --- | --- |
 | Kontrast der abgeblendeten Themenspalte auf der Startseite und der festen Farben der Hinweis-Kästen (`#0b7a63`, `#a34d00`) nicht gemessen | 5 | offen |
 | Keine Live-Ansage der Trefferzahl in der Suche | 7 | offen |
-| Rückgabe des Fokus beim Schließen von Seitenleiste und Kontext-Fenster nicht gefunden | 8 | offen |
+| Rückgabe des Fokus beim Schließen von Seitenleiste und Kontext-Fenster nicht gefunden (Kontexthilfe entfernt, erst bei Wiedereinbau relevant) | 8 | entfällt vorerst |
 | Kein „Zum Inhalt springen“-Link in der Hilfe gefunden | 2 | offen |
 | Einheiten-Navigation und Inhaltsverzeichnis sind auf kleinen Bildschirmen ausgeblendet (`d-none d-lg-block`, `d-none d-xl-block`); Ersatz dort nicht getestet | 9 | offen |
 | Kein Zoom-Test (200 %, 400 %) | 9 | offen |

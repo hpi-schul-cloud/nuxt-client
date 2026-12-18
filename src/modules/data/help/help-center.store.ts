@@ -1,14 +1,12 @@
 import { loadHelpIndex } from "./help-content.loader";
 import { isHelpAvailable } from "./help-features";
-import { extractPart, filterTenantBlocks, isShortText, removeSections } from "./help-html";
+import { filterTenantBlocks, removeSections } from "./help-html";
 import { HelpRepository, isForTenant } from "./help-repository";
 import { createHelpSearch, type HelpSearch } from "./help-search";
 import { useHelpTelemetry } from "./help-telemetry";
 import {
 	HELP_TENANTS,
 	type HelpAudience,
-	type HelpContextForm,
-	type HelpContextTarget,
 	type HelpIndex,
 	type HelpSearchHit,
 	type HelpTenant,
@@ -28,7 +26,7 @@ export const audienceForRoles = (roles: readonly string[]): HelpAudience => {
 };
 
 export const useHelpCenterStore = defineStore("helpCenterStore", () => {
-	/** index of the current language: topics, home page, troubleshooters, contexts and units without text */
+	/** index of the current language: topics, home page, troubleshooters and units without text */
 	const index = shallowRef<HelpIndex | null>(null);
 	const isLoading = ref(false);
 	const error = ref<unknown>(null);
@@ -182,65 +180,6 @@ export const useHelpCenterStore = defineStore("helpCenterStore", () => {
 		return pendingUnits.get(id);
 	};
 
-	// ---------- Context help
-
-	/** resolve a context point from kontexte.yml; undefined if it does not apply here (instance, feature, unknown) */
-	const resolveContext = (key: string): HelpContextTarget | undefined => {
-		const entry = index.value?.contexts[key];
-		if (!entry) return undefined;
-		const [unitId, anchor] = entry.ref.split("#");
-		const unit = repo.value?.unit(unitId);
-		if (!unit) return undefined;
-		if (anchor && hiddenSections(unit).includes(anchor)) return undefined;
-		const kind: HelpContextTarget["kind"] = !anchor
-			? "unit"
-			: anchor === "kurz"
-				? "summary"
-				: unit.shorts[anchor] !== undefined
-					? "short"
-					: "section";
-		return { key, unit, anchor, kind, form: entry.form };
-	};
-
-	/**
-	 * content of a context point and how it appears: short texts in the small window, everything with images,
-	 * steps or lists in the side panel.
-	 */
-	const contextContent = async (target: HelpContextTarget): Promise<{ html: string; form: HelpContextForm }> => {
-		const decide = (html: string): HelpContextForm => target.form ?? (isShortText(html) ? "fenster" : "seitenleiste");
-		if (target.kind === "summary") {
-			const html = `<p>${escapeHtml(target.unit.summary)}</p>`;
-			return { html, form: target.form ?? "fenster" };
-		}
-		if (target.kind === "short") {
-			const html = filterTenantBlocks(target.unit.shorts[target.anchor as string] ?? "", tenant.value);
-			return { html, form: decide(html) };
-		}
-		await loadUnit(target.unit.id);
-		const full = unitHtml[target.unit.id] ?? "";
-		if (target.kind === "unit") return { html: full, form: target.form ?? "seitenleiste" };
-		const html = extractPart(full, target.anchor as string);
-		return { html, form: decide(html) };
-	};
-
-	// ---------- Side panel (one for the whole app)
-
-	type PanelState = { open: boolean; unitId?: string; anchor?: string; routeName?: string; pageLabel?: string };
-	const panel = reactive<PanelState>({ open: false });
-	const openPanel = (state: Omit<PanelState, "open">) => {
-		Object.assign(panel, {
-			unitId: undefined,
-			anchor: undefined,
-			routeName: undefined,
-			pageLabel: undefined,
-			...state,
-			open: true,
-		});
-	};
-	const closePanel = () => {
-		panel.open = false;
-	};
-
 	const telemetry = useHelpTelemetry(() => ({ tenant: tenant.value, audience: audience.value, locale: locale.value }));
 
 	return {
@@ -260,14 +199,6 @@ export const useHelpCenterStore = defineStore("helpCenterStore", () => {
 		unitHtml,
 		unitErrors,
 		loadUnit,
-		resolveContext,
-		contextContent,
-		panel,
-		openPanel,
-		closePanel,
 		track: telemetry.track,
 	};
 });
-
-const escapeHtml = (text: string) =>
-	text.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c] as string);

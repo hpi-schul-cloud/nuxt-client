@@ -1,6 +1,6 @@
 import { isHelpAvailable } from "./help-features";
 import { isHelpFlagOn } from "./help-flags";
-import { extractPart, filterTenantBlocks, isShortText, removeSections } from "./help-html";
+import { filterTenantBlocks, removeSections } from "./help-html";
 import { fitsAudience, HelpRepository, isForTenant } from "./help-repository";
 import { createHelpSearch, normalizeTerm } from "./help-search";
 import { helpIndexFactory, helpUnitFactory } from "@@/tests/test-utils";
@@ -17,10 +17,6 @@ describe("help core", () => {
 			expect(fitsAudience(helpUnitFactory({ id: "x", audience: ["alle"] }), "admins")).toBe(true);
 			expect(fitsAudience(helpUnitFactory({ id: "x", audience: ["lehrende"] }), "lernende")).toBe(false);
 			expect(repo.list({ topic: "raeume", audience: "lernende" }).map((u) => u.id)).toEqual(["was-ist-ein-raum"]);
-		});
-
-		it("should list the help for a page, explanations first", () => {
-			expect(repo.forPage("rooms").map((u) => u.id)).toEqual(["was-ist-ein-raum", "raum-erstellen"]);
 		});
 
 		it("should leave out what is not visible", () => {
@@ -66,19 +62,6 @@ describe("help core", () => {
 			expect(out).not.toContain("Unter");
 			expect(out).toContain("Zwei");
 		});
-
-		it("should extract a section or a short text", () => {
-			expect(extractPart(html, "eins")).toBe('<p>B</p><h3 id="unter">Unter</h3><p>C</p>');
-			expect(extractPart(html, "kurz-x")).toBe("<p>Kurz</p>");
-			expect(extractPart(html, "fehlt")).toBe("");
-		});
-
-		it("should recognise short texts", () => {
-			expect(isShortText("<p>Ein Satz.</p>")).toBe(true);
-			expect(isShortText("<ol><li>Schritt</li></ol>")).toBe(false);
-			expect(isShortText('<p><img src="a.webp" alt="x"></p>')).toBe(false);
-			expect(isShortText(`<p>${"x".repeat(301)}</p>`)).toBe(false);
-		});
 	});
 
 	describe("features and flags", () => {
@@ -96,10 +79,10 @@ describe("help core", () => {
 			expect(isHelpAvailable(["school:other"], { ...state, canEnableSchoolFeatures: true })).toBe(true);
 		});
 
-		it("should switch the context help and the tour on via server flag or local switch", () => {
-			expect(isHelpFlagOn("context", {}, [])).toBe(false);
-			expect(isHelpFlagOn("context", { FEATURE_HELP_CONTEXT_ENABLED: true }, [])).toBe(true);
-			expect(isHelpFlagOn("tour", {}, ["context", "tour"])).toBe(true);
+		it("should switch the tour on via server flag or local switch", () => {
+			expect(isHelpFlagOn("tour", {}, [])).toBe(false);
+			expect(isHelpFlagOn("tour", { FEATURE_HELP_TOUR_ENABLED: true }, [])).toBe(true);
+			expect(isHelpFlagOn("tour", {}, ["tour"])).toBe(true);
 		});
 	});
 });

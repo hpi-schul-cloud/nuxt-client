@@ -1,4 +1,4 @@
-# Kontexthilfe: Hilfe an einer bestimmten Stelle der Oberfläche.
+# Kontexthilfe: Hilfe an einer bestimmten Stelle der Oberfläche (im Client zurzeit nicht angebunden, siehe docs/help-center.md).
 #
 # Die Entwicklung setzt einmal einen Hilfepunkt in den Code:  <HelpContext id="rooms.was-ist" />
 # Was dort erscheint, steht hier – Redaktion, Product Owner und Projektmanagement ändern es ohne Code.

@@ -7,7 +7,7 @@ import { readonly, ref } from "vue";
  * searches without results (so the editorial team finds gaps). The platform does not track today; the events
  * stay in the session until a target is connected via `setHelpTelemetrySink`.
  */
-export type HelpSurface = "page" | "panel" | "dialog";
+export type HelpSurface = "page";
 
 export type HelpTelemetryEvent =
 	| { name: "help_search"; query_length: number; results: number; surface: HelpSurface }
@@ -19,7 +19,6 @@ export type HelpTelemetryEvent =
 	| { name: "help_contact_sent"; type: "problem" | "wish"; success: boolean; attachments: number }
 	| { name: "help_guide_answer"; guide: string; node: string; option: number }
 	| { name: "help_guide_solved"; guide: string; solved: boolean }
-	| { name: "help_context_open"; context: string; form: "fenster" | "seitenleiste" | "seite" }
 	| { name: "help_audience_change"; audience: string };
 
 export type HelpTelemetryRecord = HelpTelemetryEvent & {
