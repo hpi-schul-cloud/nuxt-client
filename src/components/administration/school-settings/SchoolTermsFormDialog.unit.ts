@@ -36,7 +36,7 @@ describe("SchoolTermsFormDialog", () => {
 		const fileInput = wrapper.findComponent(VFileInput);
 
 		await fileInput.setValue(file);
-		await fileInput.trigger("blur");
+		await flushPromises();
 	};
 
 	const triggerConfirm = async (wrapper: VueWrapper) => {
@@ -64,6 +64,18 @@ describe("SchoolTermsFormDialog", () => {
 	});
 
 	describe("file input validation", () => {
+		it("should not show an error when the input loses focus before a file was selected", async () => {
+			const { wrapper } = setup();
+			const fileInput = wrapper.findComponent(VFileInput);
+
+			await fileInput.find("input").trigger("focus");
+			await fileInput.find("input").trigger("blur");
+			await flushPromises();
+
+			expect(fileInput.text()).not.toContain("common.validation.file");
+			expect(fileInput.classes()).not.toContain("v-input--error");
+		});
+
 		it("should show error message when no file is uploaded", async () => {
 			const { wrapper } = setup();
 			const fileInput = wrapper.findComponent(VFileInput);
@@ -81,7 +93,7 @@ describe("SchoolTermsFormDialog", () => {
 			const fileInput = wrapper.findComponent(VFileInput);
 
 			await fileInput.setValue(file);
-			await fileInput.trigger("blur");
+			await flushPromises();
 
 			expect(fileInput.text()).toContain("pages.administration.school.index.termsOfUse.validation.notPdf");
 		});
@@ -92,7 +104,7 @@ describe("SchoolTermsFormDialog", () => {
 			const fileInput = wrapper.findComponent(VFileInput);
 
 			await fileInput.setValue(fileWithInvalidSize);
-			await fileInput.trigger("blur");
+			await flushPromises();
 
 			expect(fileInput.text()).toContain("pages.administration.school.index.termsOfUse.validation.fileTooBig");
 		});
