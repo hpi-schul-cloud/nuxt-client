@@ -1,9 +1,16 @@
-import { BoardImportJobResponse, BoardImportNoteResponse, BoardImportNoteType } from "@api-board-import";
+import { BoardImportJobResponse, BoardImportNoteResponse } from "@api-board-import";
+import { isBoardImportNoteForMissingContent } from "@data-board-import";
+import { mdiMinus, mdiPencilOutline } from "@icons/material";
 
 export enum BoardImportReportResult {
 	ADJUSTED = "adjusted",
 	MISSING = "missing",
 }
+
+export const BOARD_IMPORT_RESULT_ICONS: Record<BoardImportReportResult, string> = {
+	[BoardImportReportResult.ADJUSTED]: mdiPencilOutline,
+	[BoardImportReportResult.MISSING]: mdiMinus,
+};
 
 export interface BoardImportReportRow {
 	sectionTitle?: string;
@@ -20,18 +27,8 @@ export interface BoardImportReport {
 	hasMissingContent: boolean;
 }
 
-// The board has no content for these notes. For each other note, the board has the content in another form.
-const MISSING_NOTE_TYPES = new Set<BoardImportNoteType>([
-	BoardImportNoteType.ELEMENT_LEFT_OUT,
-	BoardImportNoteType.CARD_LABEL_LEFT_OUT,
-	BoardImportNoteType.TEXT_MEDIA_LEFT_OUT,
-	BoardImportNoteType.BOARD_DESCRIPTION_LEFT_OUT,
-	BoardImportNoteType.SECTION_DESCRIPTION_LEFT_OUT,
-	BoardImportNoteType.CONNECTIONS_LEFT_OUT,
-]);
-
 export const getBoardImportNoteResult = (note: BoardImportNoteResponse): BoardImportReportResult =>
-	MISSING_NOTE_TYPES.has(note.type) ? BoardImportReportResult.MISSING : BoardImportReportResult.ADJUSTED;
+	isBoardImportNoteForMissingContent(note) ? BoardImportReportResult.MISSING : BoardImportReportResult.ADJUSTED;
 
 export const getBoardImportReport = (job: BoardImportJobResponse): BoardImportReport => {
 	// A note names its card only with the titles, so cards with the same titles in one section are one row.
@@ -64,9 +61,7 @@ export const getBoardImportReport = (job: BoardImportJobResponse): BoardImportRe
 	const adjusted = rows.length - missing;
 	const total = job.progress?.total ?? rows.length;
 	const complete = Math.max(total - rows.length, 0);
-	const hasMissingContent = job.notes.some(
-		(note) => getBoardImportNoteResult(note) === BoardImportReportResult.MISSING
-	);
+	const hasMissingContent = job.notes.some(isBoardImportNoteForMissingContent);
 
 	return { rows, generalNotes, counts: { complete, adjusted, missing }, hasMissingContent };
 };

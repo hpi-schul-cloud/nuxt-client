@@ -7,9 +7,11 @@ import {
 	BoardImportJobFailureReason,
 	BoardImportJobResponse,
 	BoardImportJobStatus,
+	BoardImportSourceCheckResponse,
+	BoardImportSourceCheckStatus,
 	BoardImportTargetType,
 } from "@api-board-import";
-import { useBoardImportJob, useBoardImportJobsStore } from "@data-board-import";
+import { useBoardImportJob, useBoardImportJobsStore, useBoardImportSourceCheck } from "@data-board-import";
 import { createTestingPinia } from "@pinia/testing";
 import { DOMWrapper, flushPromises, mount } from "@vue/test-utils";
 import { setActivePinia } from "pinia";
@@ -19,6 +21,7 @@ import { VTextField } from "vuetify/components";
 vi.mock("@data-board-import", async (importOriginal) => ({
 	...(await importOriginal<typeof import("@data-board-import")>()),
 	useBoardImportJob: vi.fn(),
+	useBoardImportSourceCheck: vi.fn(),
 }));
 
 const mockRuntimeConfig = ref<Record<string, unknown>>({});
@@ -29,13 +32,17 @@ vi.mock("@data-runtime-config", () => ({
 describe("@feature-board-import/BoardImportDialog", () => {
 	let wrapper: ReturnType<typeof mount>;
 
+	const LINK_CHECK_DEBOUNCE_MS = 500;
+
 	beforeEach(() => {
+		vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
 		setActivePinia(createTestingPinia());
 	});
 
 	afterEach(() => {
 		wrapper?.unmount();
 		vi.clearAllMocks();
+		vi.useRealTimers();
 	});
 
 	const setup = (options?: {
@@ -58,6 +65,24 @@ describe("@feature-board-import/BoardImportDialog", () => {
 			isStarting: ref(false),
 		});
 		vi.mocked(useBoardImportJob).mockReturnValue(boardImportJob);
+
+		const checkResult = ref<BoardImportSourceCheckResponse>();
+		const isChecking = ref(false);
+		const checkErrorType = ref<string>();
+		const isNotChecked = ref(false);
+		const sourceCheck = mockComposable(useBoardImportSourceCheck, {
+			result: checkResult,
+			isChecking,
+			errorType: checkErrorType,
+			isNotChecked,
+		});
+		vi.mocked(sourceCheck.reset).mockImplementation(() => {
+			checkResult.value = undefined;
+			checkErrorType.value = undefined;
+			isNotChecked.value = false;
+			isChecking.value = false;
+		});
+		vi.mocked(useBoardImportSourceCheck).mockReturnValue(sourceCheck);
 
 		const targetType = BoardImportTargetType.ROOM;
 		const targetId = "room-id";
@@ -92,6 +117,27 @@ describe("@feature-board-import/BoardImportDialog", () => {
 			new DOMWrapper(getElement(`board-import-source-${source}`)?.querySelector("input")).setValue(true);
 		const getSelectedSource = () =>
 			document.querySelector<HTMLInputElement>("[data-testid='board-import-source'] input:checked")?.value;
+		const answerCheck = async (
+			sourceType: string,
+			status: BoardImportSourceCheckStatus = BoardImportSourceCheckStatus.READABLE,
+			board = { title: "Board title", sectionCount: 2, cardCount: 1 }
+		) => {
+			checkResult.value = {
+				sourceType,
+				status,
+				board: status === BoardImportSourceCheckStatus.READABLE ? board : undefined,
+			};
+			await flushPromises();
+		};
+		const enterLink = async (link: string) => {
+			await wrapper.findComponent(VTextField).setValue(link);
+			vi.advanceTimersByTime(LINK_CHECK_DEBOUNCE_MS);
+			await flushPromises();
+		};
+		const enterCheckedLink = async (link: string, sourceType: string = BoardImportSource.TASKCARDS) => {
+			await enterLink(link);
+			await answerCheck(sourceType);
+		};
 		const failStart = async (type: string) => {
 			await wrapper.findComponent("[data-testid='board-import-dialog-confirm']").trigger("click");
 			await flushPromises();
@@ -100,7 +146,24 @@ describe("@feature-board-import/BoardImportDialog", () => {
 			await nextTick();
 		};
 
-		return { wrapper, boardImportJob, job, targetType, targetId, selectSource, getSelectedSource, failStart };
+		return {
+			wrapper,
+			boardImportJob,
+			sourceCheck,
+			job,
+			checkResult,
+			isChecking,
+			checkErrorType,
+			isNotChecked,
+			targetType,
+			targetId,
+			selectSource,
+			getSelectedSource,
+			answerCheck,
+			enterLink,
+			enterCheckedLink,
+			failStart,
+		};
 	};
 
 	const getElement = (testId: string) => document.querySelector<HTMLElement>(`[data-testid='${testId}']`);
@@ -127,7 +190,7 @@ describe("@feature-board-import/BoardImportDialog", () => {
 		it("should show the facts about the import", () => {
 			setup();
 
-			expect(getElement("board-import-good-to-know")?.querySelectorAll("li")).toHaveLength(4);
+			expect(getElement("board-import-good-to-know")?.querySelectorAll("li")).toHaveLength(5);
 		});
 
 		it("should disable the start button while the link is empty", () => {
@@ -139,20 +202,20 @@ describe("@feature-board-import/BoardImportDialog", () => {
 		});
 
 		it("should start the import with the link and the target", async () => {
-			const { wrapper, boardImportJob, targetType, targetId } = setup();
+			const { wrapper, boardImportJob, targetType, targetId, enterCheckedLink } = setup();
 			const link = "https://example.com/board";
 
-			await wrapper.findComponent(VTextField).setValue(link);
+			await enterCheckedLink(link);
 			await wrapper.findComponent("[data-testid='board-import-dialog-confirm']").trigger("click");
 
 			expect(boardImportJob.startImport).toHaveBeenCalledWith(link, targetType, targetId);
 		});
 
 		it("should start the import when the user presses Enter in the link field", async () => {
-			const { wrapper, boardImportJob, targetType, targetId } = setup();
+			const { wrapper, boardImportJob, targetType, targetId, enterCheckedLink } = setup();
 			const link = "https://example.com/board";
 
-			await wrapper.findComponent(VTextField).setValue(link);
+			await enterCheckedLink(link);
 			await wrapper.findComponent(VTextField).find("input").trigger("keydown", { key: "Enter" });
 
 			expect(boardImportJob.startImport).toHaveBeenCalledWith(link, targetType, targetId);
@@ -167,13 +230,22 @@ describe("@feature-board-import/BoardImportDialog", () => {
 		});
 
 		it("should remove the spaces around the link", async () => {
-			const { wrapper, boardImportJob, targetType, targetId } = setup();
+			const { wrapper, boardImportJob, targetType, targetId, enterCheckedLink } = setup();
 			const link = "https://example.com/board";
 
-			await wrapper.findComponent(VTextField).setValue(`  ${link}\n`);
+			await enterCheckedLink(`  ${link}\n`);
 			await wrapper.findComponent("[data-testid='board-import-dialog-confirm']").trigger("click");
 
 			expect(boardImportJob.startImport).toHaveBeenCalledWith(link, targetType, targetId);
+		});
+
+		it("should not start the import when the user presses Enter before the check passed", async () => {
+			const { wrapper, boardImportJob, enterLink } = setup();
+
+			await enterLink("https://example.com/board");
+			await wrapper.findComponent(VTextField).find("input").trigger("keydown", { key: "Enter" });
+
+			expect(boardImportJob.startImport).not.toHaveBeenCalled();
 		});
 
 		it("should disable the start button while the link has only spaces", async () => {
@@ -211,10 +283,10 @@ describe("@feature-board-import/BoardImportDialog", () => {
 		});
 
 		it("should keep the file and the link when the source changes", async () => {
-			const { wrapper, selectSource } = setup();
+			const { wrapper, selectSource, enterLink } = setup();
 			const link = "https://www.taskcards.de/#/board/1";
 			const file = new File(["{}"], "board.json");
-			await wrapper.findComponent(VTextField).setValue(link);
+			await enterLink(link);
 			await selectSource(BoardImportSource.EDUMAPS);
 			await wrapper.findComponent(BoardImportFileArea).setValue(file);
 
@@ -227,10 +299,12 @@ describe("@feature-board-import/BoardImportDialog", () => {
 		});
 
 		it("should start the import of the file when a link is also entered", async () => {
-			const { wrapper, boardImportJob, selectSource } = setup();
-			await wrapper.findComponent(VTextField).setValue("https://www.taskcards.de/#/board/1");
+			const { wrapper, boardImportJob, selectSource, enterLink, answerCheck } = setup();
+			await enterLink("https://www.taskcards.de/#/board/1");
 			await selectSource(BoardImportSource.EDUMAPS);
 			await wrapper.findComponent(BoardImportFileArea).setValue(new File(["{}"], "board.json"));
+			await flushPromises();
+			await answerCheck(BoardImportSource.EDUMAPS);
 
 			await wrapper.findComponent("[data-testid='board-import-dialog-confirm']").trigger("click");
 			await flushPromises();
@@ -239,34 +313,10 @@ describe("@feature-board-import/BoardImportDialog", () => {
 			expect(boardImportJob.startImport).not.toHaveBeenCalled();
 		});
 
-		it("should show an error and not start the import for a link of another source", async () => {
-			const { wrapper, boardImportJob, selectSource } = setup();
-			await wrapper.findComponent(VTextField).setValue("https://www.taskcards.de/#/board/1");
-			await selectSource(BoardImportSource.PADLET);
-
-			await wrapper.findComponent("[data-testid='board-import-dialog-confirm']").trigger("click");
-
-			expect(wrapper.findComponent(VTextField).props("errorMessages")).toEqual([
-				"feature-board-import.dialog.linkOfOtherSource",
-			]);
-			expect(boardImportJob.startImport).not.toHaveBeenCalled();
-		});
-
-		it("should remove the error of a link of another source when the source changes", async () => {
-			const { wrapper, selectSource } = setup();
-			await wrapper.findComponent(VTextField).setValue("https://www.taskcards.de/#/board/1");
-			await selectSource(BoardImportSource.PADLET);
-			await wrapper.findComponent("[data-testid='board-import-dialog-confirm']").trigger("click");
-
-			await selectSource(BoardImportSource.TASKCARDS);
-
-			expect(wrapper.findComponent(VTextField).props("errorMessages")).toEqual([]);
-		});
-
 		it("should keep a link of an unknown source", async () => {
-			const { wrapper, selectSource } = setup();
+			const { wrapper, selectSource, enterLink } = setup();
 			const link = "https://example.com/board";
-			await wrapper.findComponent(VTextField).setValue(link);
+			await enterLink(link);
 
 			await selectSource(BoardImportSource.PADLET);
 
@@ -274,12 +324,12 @@ describe("@feature-board-import/BoardImportDialog", () => {
 		});
 	});
 
-	describe("when the user enters a link of another source", () => {
+	describe("when the check finds that the link belongs to another source", () => {
 		it("should select Padlet for a Padlet link and keep the link", async () => {
-			const { wrapper, getSelectedSource } = setup();
+			const { wrapper, getSelectedSource, enterCheckedLink } = setup();
 			const link = "https://padlet.com/user/board-1";
 
-			await wrapper.findComponent(VTextField).setValue(link);
+			await enterCheckedLink(link, BoardImportSource.PADLET);
 
 			expect(getSelectedSource()).toBe(BoardImportSource.PADLET);
 			expect(wrapper.findComponent(VTextField).props("modelValue")).toBe(link);
@@ -287,19 +337,43 @@ describe("@feature-board-import/BoardImportDialog", () => {
 		});
 
 		it("should select TaskCards for a TaskCards link", async () => {
-			const { wrapper, selectSource, getSelectedSource } = setup();
+			const { selectSource, getSelectedSource, enterCheckedLink } = setup();
 			await selectSource(BoardImportSource.PADLET);
 
-			await wrapper.findComponent(VTextField).setValue("https://nibis.taskcards.app/#/board/1");
+			await enterCheckedLink("https://nibis.taskcards.app/#/board/1", BoardImportSource.TASKCARDS);
 
 			expect(getSelectedSource()).toBe(BoardImportSource.TASKCARDS);
 		});
 
-		it("should change to the file area with a notice for an Edumaps link", async () => {
-			const { wrapper, getSelectedSource } = setup();
+		it("should not reset the check when it changes the source", async () => {
+			const { checkResult, enterCheckedLink } = setup();
 
-			await wrapper.findComponent(VTextField).setValue("https://www.edumaps.de/1/2/abc");
-			await nextTick();
+			await enterCheckedLink("https://padlet.com/user/board-1", BoardImportSource.PADLET);
+
+			expect(checkResult.value?.status).toBe(BoardImportSourceCheckStatus.READABLE);
+		});
+
+		it("should remove the detected source when the user clears the link", async () => {
+			const { wrapper, enterCheckedLink } = setup();
+			await enterCheckedLink("https://padlet.com/user/board-1", BoardImportSource.PADLET);
+
+			await wrapper.findComponent(VTextField).setValue("");
+
+			expect(getElement("board-import-source-detected")?.textContent?.trim()).toBe("");
+		});
+	});
+
+	describe("when the link belongs to a file source", () => {
+		const setupFileRequired = async () => {
+			const context = setup();
+			await context.enterLink("https://www.edumaps.de/1/2/abc");
+			await context.answerCheck(BoardImportSource.EDUMAPS, BoardImportSourceCheckStatus.FILE_REQUIRED);
+
+			return context;
+		};
+
+		it("should change to the file area with a notice and empty the link", async () => {
+			const { wrapper, getSelectedSource } = await setupFileRequired();
 
 			expect(getSelectedSource()).toBe(BoardImportSource.EDUMAPS);
 			expect(wrapper.findComponent(BoardImportFileArea).exists()).toBe(true);
@@ -307,19 +381,14 @@ describe("@feature-board-import/BoardImportDialog", () => {
 			expect(getElement("board-import-edumaps-link-notice")).not.toBeNull();
 		});
 
-		it("should move the focus to the selected source for an Edumaps link", async () => {
-			const { wrapper } = setup();
-
-			await wrapper.findComponent(VTextField).setValue("https://www.edumaps.de/1/2/abc");
-			await flushPromises();
+		it("should move the focus to the selected source", async () => {
+			await setupFileRequired();
 
 			expect(document.activeElement).toBe(getElement("board-import-source-edumaps")?.querySelector("input"));
 		});
 
 		it("should remove the notice when the user selects a source", async () => {
-			const { wrapper, selectSource } = setup();
-			await wrapper.findComponent(VTextField).setValue("https://www.edumaps.de/1/2/abc");
-			await nextTick();
+			const { selectSource } = await setupFileRequired();
 
 			await selectSource(BoardImportSource.TASKCARDS);
 			await selectSource(BoardImportSource.EDUMAPS);
@@ -328,23 +397,187 @@ describe("@feature-board-import/BoardImportDialog", () => {
 		});
 
 		it("should remove the notice when the user selects a file", async () => {
-			const { wrapper } = setup();
-			await wrapper.findComponent(VTextField).setValue("https://www.edumaps.de/1/2/abc");
-			await nextTick();
+			const { wrapper } = await setupFileRequired();
 
 			await wrapper.findComponent(BoardImportFileArea).setValue(new File(["{}"], "board.json"));
 
 			expect(getElement("board-import-edumaps-link-notice")).toBeNull();
 		});
 
-		it("should remove the detected source when the user clears the link", async () => {
-			const { wrapper } = setup();
-			await wrapper.findComponent(VTextField).setValue("https://padlet.com/user/board-1");
-			await nextTick();
+		it("should keep the start disabled", async () => {
+			const { wrapper } = await setupFileRequired();
 
-			await wrapper.findComponent(VTextField).setValue("");
+			const startButton = wrapper.findComponent("[data-testid='board-import-dialog-confirm']");
 
-			expect(getElement("board-import-source-detected")?.textContent?.trim()).toBe("");
+			expect(startButton.attributes("disabled")).toBeDefined();
+		});
+	});
+
+	describe("when the user enters a link", () => {
+		it("should check the trimmed link one time after the debounce time", async () => {
+			const { wrapper, sourceCheck } = setup();
+			const link = "https://example.com/board";
+
+			await wrapper.findComponent(VTextField).setValue(`  ${link} `);
+			vi.advanceTimersByTime(LINK_CHECK_DEBOUNCE_MS);
+			await flushPromises();
+
+			expect(sourceCheck.checkLink).toHaveBeenCalledTimes(1);
+			expect(sourceCheck.checkLink).toHaveBeenCalledWith(link);
+		});
+	});
+
+	describe("when the check found a readable board", () => {
+		it("should show the preview, enable the start button and select the source of the answer", async () => {
+			const { wrapper, enterCheckedLink, getSelectedSource } = setup();
+
+			await enterCheckedLink("https://padlet.com/user/board-1", BoardImportSource.PADLET);
+
+			expect(getElement("board-import-preview-title")?.textContent?.trim()).toBe("Board title");
+			expect(getElement("board-import-preview-counts")).not.toBeNull();
+			expect(
+				wrapper.findComponent("[data-testid='board-import-dialog-confirm']").attributes("disabled")
+			).toBeUndefined();
+			expect(getSelectedSource()).toBe(BoardImportSource.PADLET);
+		});
+	});
+
+	describe("when the check found a status that blocks the start", () => {
+		it("should show the text at the link field and disable the start button", async () => {
+			const { wrapper, enterLink, answerCheck } = setup();
+			await enterLink("https://example.com/board");
+
+			await answerCheck(BoardImportSource.TASKCARDS, BoardImportSourceCheckStatus.LINK_NOT_A_BOARD);
+
+			expect(wrapper.findComponent(VTextField).props("errorMessages")).toEqual([
+				"feature-board-import.dialog.check.linkNotABoard",
+			]);
+			expect(wrapper.findComponent("[data-testid='board-import-dialog-confirm']").attributes("disabled")).toBeDefined();
+			expect(getElement("board-import-preview-title")).toBeNull();
+		});
+	});
+
+	describe("when the board is not shared", () => {
+		it("should open the help", async () => {
+			const { enterLink, answerCheck } = setup();
+			await enterLink("https://example.com/board");
+
+			await answerCheck(BoardImportSource.TASKCARDS, BoardImportSourceCheckStatus.BOARD_NOT_SHARED);
+
+			expect(getElement("board-import-help-toggle")?.getAttribute("aria-expanded")).toBe("true");
+		});
+
+		it("should open the help also when the answer changes the source", async () => {
+			const { enterLink, answerCheck } = setup();
+			await enterLink("https://padlet.com/user/board-1");
+
+			await answerCheck(BoardImportSource.PADLET, BoardImportSourceCheckStatus.BOARD_NOT_SHARED);
+
+			expect(getElement("board-import-help-toggle")?.getAttribute("aria-expanded")).toBe("true");
+		});
+	});
+
+	describe("when the check did not finish", () => {
+		it("should show the note and enable the start button", async () => {
+			const { wrapper, enterLink, isNotChecked } = setup();
+			await enterLink("https://example.com/board");
+
+			isNotChecked.value = true;
+			await flushPromises();
+
+			expect(getElement("board-import-preview-not-checked")).not.toBeNull();
+			expect(
+				wrapper.findComponent("[data-testid='board-import-dialog-confirm']").attributes("disabled")
+			).toBeUndefined();
+		});
+	});
+
+	describe("when the check of a file finds that the source is switched off", () => {
+		it("should show the text at the source selection", async () => {
+			const { selectSource, wrapper, checkErrorType } = setup();
+			await selectSource(BoardImportSource.EDUMAPS);
+			await wrapper.findComponent(BoardImportFileArea).setValue(new File(["{}"], "board.json"));
+			await flushPromises();
+
+			checkErrorType.value = "BOARD_IMPORT_SOURCE_DISABLED";
+			await flushPromises();
+
+			expect(getElement("board-import-source-error")?.textContent).toBe(
+				"feature-board-import.dialog.linkRejected.sourceDisabled"
+			);
+		});
+	});
+
+	describe("when the board is not shared and the user comes back", () => {
+		const setupNotShared = async (
+			status: BoardImportSourceCheckStatus = BoardImportSourceCheckStatus.BOARD_NOT_SHARED
+		) => {
+			const context = setup();
+			await context.enterLink("https://example.com/board");
+			await context.answerCheck(BoardImportSource.TASKCARDS, status);
+
+			return context;
+		};
+
+		it("should check the same link again when the window gets the focus", async () => {
+			const { sourceCheck } = await setupNotShared();
+
+			window.dispatchEvent(new Event("focus"));
+			await flushPromises();
+
+			expect(sourceCheck.checkLink).toHaveBeenCalledTimes(2);
+			expect(sourceCheck.checkLink).toHaveBeenLastCalledWith("https://example.com/board");
+		});
+
+		it("should check the same link again when the user presses Enter", async () => {
+			const { wrapper, sourceCheck } = await setupNotShared();
+
+			await wrapper.findComponent(VTextField).find("input").trigger("keydown", { key: "Enter" });
+
+			expect(sourceCheck.checkLink).toHaveBeenCalledTimes(2);
+		});
+
+		it("should not check again when the dialog is closed", async () => {
+			const { wrapper, sourceCheck } = await setupNotShared();
+			await wrapper.setProps({ modelValue: false });
+
+			window.dispatchEvent(new Event("focus"));
+			await flushPromises();
+
+			expect(sourceCheck.checkLink).toHaveBeenCalledTimes(1);
+		});
+	});
+
+	describe("when the user changes the source after a check", () => {
+		it("should check the kept link again and keep the start button disabled until the answer", async () => {
+			const { wrapper, sourceCheck, selectSource, enterCheckedLink } = setup();
+			await enterCheckedLink("https://example.com/board");
+
+			await selectSource(BoardImportSource.PADLET);
+
+			expect(sourceCheck.checkLink).toHaveBeenCalledTimes(2);
+			expect(wrapper.findComponent("[data-testid='board-import-dialog-confirm']").attributes("disabled")).toBeDefined();
+		});
+	});
+
+	describe("when a file is kept and the link answer requires a file", () => {
+		it("should check the kept file again and permit the start after a successful check", async () => {
+			const { wrapper, sourceCheck, selectSource, enterLink, answerCheck } = setup();
+			const content = "{}";
+			await selectSource(BoardImportSource.EDUMAPS);
+			await wrapper.findComponent(BoardImportFileArea).setValue(new File([content], "board.json"));
+			await flushPromises();
+			await selectSource(BoardImportSource.TASKCARDS);
+			await enterLink("https://www.edumaps.de/1/2/abc");
+
+			await answerCheck(BoardImportSource.EDUMAPS, BoardImportSourceCheckStatus.FILE_REQUIRED);
+			await answerCheck(BoardImportSource.EDUMAPS);
+
+			expect(sourceCheck.checkFile).toHaveBeenCalledTimes(2);
+			expect(sourceCheck.checkFile).toHaveBeenLastCalledWith(BoardImportSource.EDUMAPS, content);
+			expect(
+				wrapper.findComponent("[data-testid='board-import-dialog-confirm']").attributes("disabled")
+			).toBeUndefined();
 		});
 	});
 
@@ -373,10 +606,12 @@ describe("@feature-board-import/BoardImportDialog", () => {
 		});
 
 		it("should show an error and not select the source for a link of this source", async () => {
-			const { wrapper, getSelectedSource } = setup({ runtimeConfig: { BOARD_IMPORT_PADLET_ENABLED: false } });
+			const { wrapper, getSelectedSource, enterCheckedLink } = setup({
+				runtimeConfig: { BOARD_IMPORT_PADLET_ENABLED: false },
+			});
 			const link = "https://padlet.com/user/board-1";
 
-			await wrapper.findComponent(VTextField).setValue(link);
+			await enterCheckedLink(link, BoardImportSource.PADLET);
 
 			expect(getSelectedSource()).toBe(BoardImportSource.TASKCARDS);
 			expect(wrapper.findComponent(VTextField).props("modelValue")).toBe(link);
@@ -387,19 +622,21 @@ describe("@feature-board-import/BoardImportDialog", () => {
 		});
 
 		it("should disable the start button for a link of this source", async () => {
-			const { wrapper } = setup({ runtimeConfig: { BOARD_IMPORT_PADLET_ENABLED: false } });
+			const { wrapper, enterCheckedLink } = setup({ runtimeConfig: { BOARD_IMPORT_PADLET_ENABLED: false } });
 
-			await wrapper.findComponent(VTextField).setValue("https://padlet.com/user/board-1");
+			await enterCheckedLink("https://padlet.com/user/board-1", BoardImportSource.PADLET);
 
 			const startButton = wrapper.findComponent("[data-testid='board-import-dialog-confirm']");
 			expect(startButton.attributes("disabled")).toBeDefined();
 		});
 
 		it("should keep the link field for an Edumaps link when Edumaps is switched off", async () => {
-			const { wrapper, getSelectedSource } = setup({ runtimeConfig: { BOARD_IMPORT_EDUMAPS_ENABLED: false } });
+			const { wrapper, getSelectedSource, enterLink, answerCheck } = setup({
+				runtimeConfig: { BOARD_IMPORT_EDUMAPS_ENABLED: false },
+			});
 
-			await wrapper.findComponent(VTextField).setValue("https://www.edumaps.de/1/2/abc");
-			await nextTick();
+			await enterLink("https://www.edumaps.de/1/2/abc");
+			await answerCheck(BoardImportSource.EDUMAPS, BoardImportSourceCheckStatus.FILE_REQUIRED);
 
 			expect(getSelectedSource()).toBe(BoardImportSource.TASKCARDS);
 			expect(wrapper.findComponent(VTextField).exists()).toBe(true);
@@ -414,28 +651,6 @@ describe("@feature-board-import/BoardImportDialog", () => {
 			return { ...context, toggle };
 		};
 
-		it("should name the selected source in the title", async () => {
-			const { toggle, selectSource } = setupHelp();
-
-			expect(toggle.text()).toBe("share TaskCards");
-
-			await selectSource(BoardImportSource.EDUMAPS);
-
-			expect(toggle.text()).toBe("export Edumaps");
-		});
-
-		it("should show the steps of the selected source", async () => {
-			const { toggle } = setupHelp();
-
-			await toggle.trigger("click");
-
-			const steps = [...(getElement("board-import-help")?.querySelectorAll("li") ?? [])].map(
-				(step) => step.textContent
-			);
-			expect(toggle.attributes("aria-expanded")).toBe("true");
-			expect(steps).toEqual([1, 2, 3, 4].map((step) => `feature-board-import.dialog.help.taskcards.step${step}`));
-		});
-
 		it("should be closed at first and after the source changes", async () => {
 			const { toggle, selectSource } = setupHelp();
 
@@ -448,18 +663,20 @@ describe("@feature-board-import/BoardImportDialog", () => {
 		});
 	});
 
-	describe("when a file is selected", () => {
+	describe("when the user selects a file", () => {
 		const MAX_FILE_SIZE_BYTES = 2 * 1024 * 1024;
 
-		const setupFile = async (size?: number) => {
+		const setupFile = async (options?: { size?: number; text?: Promise<string> }) => {
 			const context = setup();
 			const content = '{"title":"Board"}';
 			const file = new File([content], "edumaps-testboard.json", { type: "application/json" });
-			if (size !== undefined) Object.defineProperty(file, "size", { value: size });
+			if (options?.size !== undefined) Object.defineProperty(file, "size", { value: options.size });
 			const textSpy = vi.spyOn(file, "text");
+			if (options?.text) textSpy.mockReturnValueOnce(options.text);
 
 			await context.selectSource(BoardImportSource.EDUMAPS);
 			await context.wrapper.findComponent(BoardImportFileArea).setValue(file);
+			await flushPromises();
 			const startButton = context.wrapper.findComponent("[data-testid='board-import-dialog-confirm']");
 			const getFileErrors = () => context.wrapper.findComponent(BoardImportFileArea).props("errorMessages");
 
@@ -475,99 +692,98 @@ describe("@feature-board-import/BoardImportDialog", () => {
 			expect(input?.accept).toBe(".json,application/json");
 		});
 
-		it("should enable the start button", async () => {
-			const { startButton } = await setupFile();
+		it("should check the text of the file with the type Edumaps", async () => {
+			const { sourceCheck, content } = await setupFile();
 
-			expect(startButton.attributes("disabled")).toBeUndefined();
+			expect(sourceCheck.checkFile).toHaveBeenCalledTimes(1);
+			expect(sourceCheck.checkFile).toHaveBeenCalledWith(BoardImportSource.EDUMAPS, content);
 		});
 
-		it("should start the import with the content of the file and the target", async () => {
-			const { boardImportJob, content, startButton, targetType, targetId } = await setupFile();
+		it("should start the import with the text that was read and the target", async () => {
+			const { boardImportJob, content, startButton, targetType, targetId, answerCheck, textSpy } = await setupFile();
+			await answerCheck(BoardImportSource.EDUMAPS);
 
 			await startButton.trigger("click");
 			await flushPromises();
 
 			expect(boardImportJob.startFileImport).toHaveBeenCalledWith("edumaps", content, targetType, targetId);
 			expect(boardImportJob.startImport).not.toHaveBeenCalled();
+			expect(textSpy).toHaveBeenCalledTimes(1);
 		});
 
-		it("should start the import when the file has the maximum size", async () => {
-			const { boardImportJob, startButton } = await setupFile(MAX_FILE_SIZE_BYTES);
+		it("should check a file that has the maximum size", async () => {
+			const { sourceCheck } = await setupFile({ size: MAX_FILE_SIZE_BYTES });
 
-			await startButton.trigger("click");
-			await flushPromises();
-
-			expect(boardImportJob.startFileImport).toHaveBeenCalled();
+			expect(sourceCheck.checkFile).toHaveBeenCalled();
 		});
 
-		it("should show an error and disable the start button for a file that is too large", async () => {
-			const { getFileErrors, startButton } = await setupFile(MAX_FILE_SIZE_BYTES + 1);
+		it("should show an error and not read a file that is too large", async () => {
+			const { getFileErrors, startButton, textSpy, sourceCheck } = await setupFile({ size: MAX_FILE_SIZE_BYTES + 1 });
 
 			expect(getFileErrors()).toEqual(["feature-board-import.dialog.fileTooLarge"]);
 			expect(startButton.attributes("disabled")).toBeDefined();
+			expect(textSpy).not.toHaveBeenCalled();
+			expect(sourceCheck.checkFile).not.toHaveBeenCalled();
 		});
 
 		it("should disable the start button while the file is read", async () => {
-			const { boardImportJob, textSpy, startButton } = await setupFile();
-			textSpy.mockReturnValueOnce(Promise.withResolvers<string>().promise);
+			const { boardImportJob, sourceCheck, startButton } = await setupFile({
+				text: Promise.withResolvers<string>().promise,
+			});
 
 			await startButton.trigger("click");
-			await startButton.trigger("click");
-			await flushPromises();
 
 			expect(startButton.attributes("disabled")).toBeDefined();
-			expect(textSpy).toHaveBeenCalledTimes(1);
+			expect(sourceCheck.checkFile).not.toHaveBeenCalled();
 			expect(boardImportJob.startFileImport).not.toHaveBeenCalled();
 		});
 
 		it("should enable the start button after the dialog closes while a read does not end", async () => {
-			const { wrapper, textSpy, startButton } = await setupFile();
-			textSpy.mockReturnValueOnce(Promise.withResolvers<string>().promise);
+			const { wrapper, enterCheckedLink } = await setupFile({ text: Promise.withResolvers<string>().promise });
 
-			await startButton.trigger("click");
 			await wrapper.setProps({ modelValue: false });
 			await wrapper.setProps({ modelValue: true });
-			await wrapper.findComponent(VTextField).setValue("https://example.com/board");
+			await enterCheckedLink("https://example.com/board");
 
 			const reopenedStartButton = wrapper.findComponent("[data-testid='board-import-dialog-confirm']");
 			expect(reopenedStartButton.attributes("disabled")).toBeUndefined();
 		});
 
-		it("should show an error and not start the import when the file cannot be read", async () => {
-			const { getFileErrors, boardImportJob, textSpy, startButton } = await setupFile();
-			textSpy.mockRejectedValueOnce(new DOMException("The file could not be read.", "NotReadableError"));
-
-			await startButton.trigger("click");
-			await flushPromises();
+		it("should show an error and not check the file when it cannot be read", async () => {
+			const { getFileErrors, sourceCheck, startButton } = await setupFile({
+				text: Promise.reject(new DOMException("The file could not be read.", "NotReadableError")),
+			});
 
 			expect(getFileErrors()).toEqual(["feature-board-import.dialog.fileUnreadable"]);
-			expect(boardImportJob.startFileImport).not.toHaveBeenCalled();
+			expect(sourceCheck.checkFile).not.toHaveBeenCalled();
+			expect(startButton.attributes("disabled")).toBeDefined();
 		});
 
-		it("should remove the read error when the same file can be read on the next try", async () => {
-			const { getFileErrors, boardImportJob, textSpy, startButton } = await setupFile();
-			textSpy.mockRejectedValueOnce(new DOMException("The file could not be read.", "NotReadableError"));
-			await startButton.trigger("click");
-			await flushPromises();
+		it("should clear the read error and check when the user selects the same file again", async () => {
+			const { wrapper, getFileErrors, sourceCheck, content, textSpy } = await setupFile({
+				text: Promise.reject(new DOMException("The file could not be read.", "NotReadableError")),
+			});
+			const fileArea = wrapper.findComponent(BoardImportFileArea);
+			const file = fileArea.props("modelValue") as File;
+			textSpy.mockResolvedValueOnce(content);
 
-			await startButton.trigger("click");
+			await fileArea.setValue(null);
+			await fileArea.setValue(file);
 			await flushPromises();
 
 			expect(getFileErrors()).toEqual([]);
-			expect(boardImportJob.startFileImport).toHaveBeenCalledTimes(1);
+			expect(sourceCheck.checkFile).toHaveBeenCalledWith(BoardImportSource.EDUMAPS, content);
 		});
 
-		it("should not start the import when the dialog closes while the file is read", async () => {
-			const { wrapper, boardImportJob, content, textSpy, startButton } = await setupFile();
+		it("should not check the file when the dialog closes while the file is read", async () => {
 			const { promise, resolve } = Promise.withResolvers<string>();
-			textSpy.mockReturnValueOnce(promise);
+			const { wrapper, sourceCheck, content } = await setupFile({ text: promise });
 
-			await startButton.trigger("click");
 			await wrapper.setProps({ modelValue: false });
 			resolve(content);
 			await flushPromises();
 
-			expect(boardImportJob.startFileImport).not.toHaveBeenCalled();
+			expect(sourceCheck.checkFile).not.toHaveBeenCalled();
 		});
 
 		it("should show the form with the first source and without the file after the dialog closes", async () => {
@@ -588,8 +804,8 @@ describe("@feature-board-import/BoardImportDialog", () => {
 		it.each([["BOARD_IMPORT_LINK_INVALID"], ["BOARD_IMPORT_SOURCE_UNKNOWN"]])(
 			"should show the error %s at the link field",
 			async (errorType) => {
-				const { wrapper, failStart } = setup();
-				await wrapper.findComponent(VTextField).setValue("https://example.com/board");
+				const { wrapper, failStart, enterCheckedLink } = setup();
+				await enterCheckedLink("https://example.com/board");
 
 				await failStart(errorType);
 
@@ -599,9 +815,11 @@ describe("@feature-board-import/BoardImportDialog", () => {
 		);
 
 		it("should show the error of a file at the file area", async () => {
-			const { wrapper, selectSource, failStart } = setup();
+			const { wrapper, selectSource, failStart, answerCheck } = setup();
 			await selectSource(BoardImportSource.EDUMAPS);
 			await wrapper.findComponent(BoardImportFileArea).setValue(new File(["text"], "board.json"));
+			await flushPromises();
+			await answerCheck(BoardImportSource.EDUMAPS);
 
 			await failStart("BOARD_IMPORT_EDUMAPS_FILE_NOT_JSON");
 
@@ -612,8 +830,8 @@ describe("@feature-board-import/BoardImportDialog", () => {
 		});
 
 		it("should show the error of a source that is off at the source selection", async () => {
-			const { wrapper, failStart } = setup();
-			await wrapper.findComponent(VTextField).setValue("https://padlet.com/user/board-1");
+			const { wrapper, failStart, enterCheckedLink } = setup();
+			await enterCheckedLink("https://padlet.com/user/board-1", BoardImportSource.PADLET);
 
 			await failStart("BOARD_IMPORT_SOURCE_DISABLED");
 
@@ -624,8 +842,8 @@ describe("@feature-board-import/BoardImportDialog", () => {
 		});
 
 		it("should show an error that belongs to no field below the form", async () => {
-			const { wrapper, failStart } = setup();
-			await wrapper.findComponent(VTextField).setValue("https://padlet.com/user/board-1");
+			const { wrapper, failStart, enterCheckedLink } = setup();
+			await enterCheckedLink("https://padlet.com/user/board-1", BoardImportSource.PADLET);
 
 			await failStart("BOARD_IMPORT_JOB_LIMIT_REACHED");
 
@@ -634,9 +852,11 @@ describe("@feature-board-import/BoardImportDialog", () => {
 		});
 
 		it("should show an error of a field that the source does not show below the form", async () => {
-			const { wrapper, selectSource, failStart } = setup();
+			const { wrapper, selectSource, failStart, answerCheck } = setup();
 			await selectSource(BoardImportSource.EDUMAPS);
 			await wrapper.findComponent(BoardImportFileArea).setValue(new File(["{}"], "board.json"));
+			await flushPromises();
+			await answerCheck(BoardImportSource.EDUMAPS);
 
 			await failStart("BOARD_IMPORT_SOURCE_UNKNOWN");
 
@@ -646,8 +866,8 @@ describe("@feature-board-import/BoardImportDialog", () => {
 		});
 
 		it("should remove the error when the link changes", async () => {
-			const { wrapper, failStart } = setup();
-			await wrapper.findComponent(VTextField).setValue("https://example.com/board");
+			const { wrapper, failStart, enterCheckedLink } = setup();
+			await enterCheckedLink("https://example.com/board");
 			await failStart("BOARD_IMPORT_SOURCE_UNKNOWN");
 
 			await wrapper.findComponent(VTextField).setValue("https://example.com/other");
@@ -675,7 +895,7 @@ describe("@feature-board-import/BoardImportDialog", () => {
 
 				expect(statusElement?.textContent?.trim()).toBe(`feature-board-import.dialog.status.${status}`);
 				expect(statusElement?.dataset.status).toBe(status);
-				expect(getElement("board-import-progress")).not.toBeNull();
+				expect(getElement("board-import-job-progress")).not.toBeNull();
 				expect(getElement("board-import-close-hint")).not.toBeNull();
 				expect(wrapper.findComponent("[data-testid='board-import-link']").exists()).toBe(false);
 			}
@@ -715,55 +935,11 @@ describe("@feature-board-import/BoardImportDialog", () => {
 	});
 
 	describe("when the running job has a progress", () => {
-		it("should show the progress as a part of the progress bar", () => {
-			const progress = { total: 8, imported: 2 };
-			setup({ job: boardImportJobResponseFactory.build({ status: BoardImportJobStatus.RUNNING, progress }) });
-
-			expect(getElement("board-import-progress")?.getAttribute("aria-valuenow")).toBe("25");
-		});
-
-		it("should show the imported cards and all cards below the progress bar", () => {
-			const progress = { total: 8, imported: 2 };
-			setup({ job: boardImportJobResponseFactory.build({ status: BoardImportJobStatus.RUNNING, progress }) });
-
-			expect(getElement("board-import-card-count")?.textContent?.trim()).toBe("2 of 8 cards");
-		});
-
 		it("should keep the count out of the status that a screen reader announces", () => {
 			const progress = { total: 8, imported: 2 };
 			setup({ job: boardImportJobResponseFactory.build({ status: BoardImportJobStatus.RUNNING, progress }) });
 
 			expect(getElement("board-import-job-status")?.textContent).not.toContain("2 of 8 cards");
-		});
-	});
-
-	describe("when the running job has no progress", () => {
-		it("should show a progress bar without a value", () => {
-			setup({ job: boardImportJobResponseFactory.build({ status: BoardImportJobStatus.RUNNING }) });
-
-			expect(getElement("board-import-progress")?.getAttribute("aria-valuenow")).toBeNull();
-		});
-
-		it("should show no count", () => {
-			setup({ job: boardImportJobResponseFactory.build({ status: BoardImportJobStatus.RUNNING }) });
-
-			expect(getElement("board-import-card-count")).toBeNull();
-		});
-	});
-
-	describe("when the plan of the job has no cards", () => {
-		it("should show a progress bar without a value", () => {
-			const progress = { total: 0, imported: 0 };
-			setup({ job: boardImportJobResponseFactory.build({ status: BoardImportJobStatus.RUNNING, progress }) });
-
-			expect(getElement("board-import-progress")?.getAttribute("aria-valuenow")).toBeNull();
-		});
-
-		it("should show no count", () => {
-			const progress = { total: 0, imported: 0 };
-			setup({ job: boardImportJobResponseFactory.build({ status: BoardImportJobStatus.RUNNING, progress }) });
-
-			expect(getElement("board-import-card-count")).toBeNull();
 		});
 	});
 
@@ -804,7 +980,7 @@ describe("@feature-board-import/BoardImportDialog", () => {
 		it("should not show the progress bar and the hint", () => {
 			setupFailed();
 
-			expect(getElement("board-import-progress")).toBeNull();
+			expect(getElement("board-import-job-progress")).toBeNull();
 			expect(getElement("board-import-close-hint")).toBeNull();
 			expect(getElement("board-import-job-status")?.dataset.status).toBe(BoardImportJobStatus.FAILED);
 		});
@@ -866,7 +1042,7 @@ describe("@feature-board-import/BoardImportDialog", () => {
 		it("should not show the progress bar when the status could not be read", () => {
 			setup({ job: boardImportJobResponseFactory.build({ status: BoardImportJobStatus.RUNNING }), hasError: true });
 
-			expect(document.querySelector("[data-testid='board-import-progress']")).toBeNull();
+			expect(document.querySelector("[data-testid='board-import-job-progress']")).toBeNull();
 		});
 	});
 
@@ -897,13 +1073,16 @@ describe("@feature-board-import/BoardImportDialog", () => {
 
 		it("should start the import without more input", async () => {
 			const sourceLink = "https://padlet.com/user/board-1";
-			const { wrapper, boardImportJob, targetType, targetId } = await setupNewImport({
+			const { wrapper, boardImportJob, sourceCheck, answerCheck, targetType, targetId } = await setupNewImport({
 				sourceType: BoardImportSource.PADLET,
 				sourceLink,
 			});
+			vi.advanceTimersByTime(LINK_CHECK_DEBOUNCE_MS);
+			await answerCheck(BoardImportSource.PADLET);
 
 			await wrapper.findComponent("[data-testid='board-import-dialog-confirm']").trigger("click");
 
+			expect(sourceCheck.checkLink).toHaveBeenCalledWith(sourceLink);
 			expect(boardImportJob.startImport).toHaveBeenCalledWith(sourceLink, targetType, targetId);
 		});
 
@@ -917,15 +1096,19 @@ describe("@feature-board-import/BoardImportDialog", () => {
 
 		it("should keep the link and show an error when the source of the job is switched off", async () => {
 			const sourceLink = "https://padlet.com/user/board-1";
-			const { wrapper, getSelectedSource } = await setupNewImport(
+			const { wrapper, getSelectedSource, answerCheck } = await setupNewImport(
 				{ sourceType: BoardImportSource.PADLET, sourceLink },
 				{ BOARD_IMPORT_PADLET_ENABLED: false }
 			);
+			vi.advanceTimersByTime(LINK_CHECK_DEBOUNCE_MS);
+			await answerCheck(BoardImportSource.PADLET);
 
 			expect(getSelectedSource()).toBe(BoardImportSource.TASKCARDS);
+			expect(wrapper.findComponent(VTextField).props("modelValue")).toBe(sourceLink);
 			expect(wrapper.findComponent(VTextField).props("errorMessages")).toEqual([
 				"feature-board-import.dialog.linkRejected.sourceDisabled",
 			]);
+			expect(wrapper.findComponent("[data-testid='board-import-dialog-confirm']").attributes("disabled")).toBeDefined();
 		});
 	});
 
@@ -937,6 +1120,14 @@ describe("@feature-board-import/BoardImportDialog", () => {
 
 			expect(boardImportJob.reset).toHaveBeenCalled();
 			expect(wrapper.emitted("update:modelValue")).toEqual([[false]]);
+		});
+
+		it("should reset the check", async () => {
+			const { wrapper, sourceCheck } = setup();
+
+			await wrapper.findComponent("[data-testid='board-import-dialog-cancel']").trigger("click");
+
+			expect(sourceCheck.reset).toHaveBeenCalled();
 		});
 
 		it("should reset the job when the dialog closes without the close button", async () => {

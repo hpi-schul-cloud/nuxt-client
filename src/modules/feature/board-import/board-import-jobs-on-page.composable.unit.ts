@@ -30,24 +30,27 @@ describe("useBoardImportJobsOnPage", () => {
 		const targetId = ref(initialTargetId);
 		const onJobEnded = vi.fn();
 
-		const { tileJobs, tileBoardIds, wrapper } = mountComposable(
-			() => useBoardImportJobsOnPage({ targetType, targetId, onJobEnded }),
-			{
-				global: {
-					plugins: [
-						createTestingI18n({
-							messages: {
-								en: {
-									"feature-board-import.notification.finished": "finished {title}",
-									"feature-board-import.notification.failed": "failed {title}",
-								},
+		const { wrapper } = mountComposable(() => useBoardImportJobsOnPage({ targetType, targetId, onJobEnded }), {
+			global: {
+				plugins: [
+					createTestingI18n({
+						messages: {
+							en: {
+								"feature-board-import.notification.finished": "finished {title}",
+								"feature-board-import.notification.finishedWithMissingContent": "finished with missing content {title}",
+								"feature-board-import.notification.failed": "failed {title}",
+								"feature-board-import.notification.summary.finished": "1 finished | {n} finished",
+								"feature-board-import.notification.summary.failed": "1 failed | {n} failed",
+								"feature-board-import.notification.summary.missingContent":
+									"1 with missing content. | {n} with missing content.",
 							},
-						}),
-					],
-				},
-			}
-		);
-		const endJob = (job: BoardImportJobResponse) => boardImportJobsStore.onJobEnded.mock.calls[0][0](job);
+						},
+					}),
+				],
+			},
+		});
+		const endJobs = (jobs: BoardImportJobResponse[]) => boardImportJobsStore.onJobsEnded.mock.calls[0][0](jobs);
+		const endJob = (job: BoardImportJobResponse) => endJobs([job]);
 
 		return {
 			router,
@@ -55,10 +58,9 @@ describe("useBoardImportJobsOnPage", () => {
 			notificationStore,
 			targetId,
 			onJobEnded,
-			tileJobs,
-			tileBoardIds,
 			wrapper,
 			endJob,
+			endJobs,
 		};
 	};
 
@@ -76,16 +78,6 @@ describe("useBoardImportJobsOnPage", () => {
 			await Promise.resolve();
 
 			expect(boardImportJobsStore.watchTarget).toHaveBeenLastCalledWith(targetType, "other-course-id");
-		});
-
-		it("should give the jobs that have a tile and their boards", () => {
-			const { boardImportJobsStore, tileJobs, tileBoardIds } = setup();
-			const job = boardImportJobResponseFactory.build({ status: BoardImportJobStatus.RUNNING, boardId: "board-id" });
-
-			boardImportJobsStore.jobs = [job];
-
-			expect(tileJobs.value).toEqual([job]);
-			expect(tileBoardIds.value).toEqual(["board-id"]);
 		});
 
 		it("should stop to watch the jobs when the page is closed", () => {
@@ -139,20 +131,50 @@ describe("useBoardImportJobsOnPage", () => {
 			expect(router.push).toHaveBeenCalledWith("/boards/board-id");
 		});
 
+		it("should keep the notification open until the user closes it", () => {
+			const { notification } = setupFinishedJob("board-id");
+
+			expect(notification.autoClose).toBe(false);
+		});
+
 		it("should offer no action for a job without board", () => {
 			const { notification } = setupFinishedJob();
 
 			expect(notification.action).toBeUndefined();
 		});
 
-		it("should offer to show the result for a job with notes", () => {
+		it("should close the notification of a job without board after some time", () => {
+			const { notification } = setupFinishedJob();
+
+			expect(notification.autoClose).toBe(true);
+		});
+
+		it("should tell the user that content is missing for a job with a note for missing content of a card", () => {
+			const { notification } = setupFinishedJob("board-id", [
+				{ type: BoardImportNoteType.TEXT_FORMATTING_LOST },
+				{ type: BoardImportNoteType.ELEMENT_LEFT_OUT },
+			]);
+
+			expect(notification).toMatchObject({ text: "finished with missing content Board title", status: "success" });
+		});
+
+		it("should not tell the user that content is missing for a job with other notes only", () => {
+			const { notification } = setupFinishedJob("board-id", [
+				{ type: BoardImportNoteType.TEXT_FORMATTING_LOST },
+				{ type: BoardImportNoteType.BOARD_DESCRIPTION_LEFT_OUT },
+			]);
+
+			expect(notification).toMatchObject({ text: "finished Board title" });
+		});
+
+		it("should offer to show the report for a job with notes", () => {
 			const { notification, job, boardImportJobsStore, router } = setupFinishedJob("board-id", [
 				{ type: BoardImportNoteType.TEXT_FORMATTING_LOST },
 			]);
 
 			notification.action?.handler();
 
-			expect(notification.action?.text).toBe("feature-board-import.report.showResult");
+			expect(notification.action?.text).toBe("feature-board-import.report.show");
 			expect(boardImportJobsStore.showReport).toHaveBeenCalledWith(job);
 			expect(router.push).not.toHaveBeenCalled();
 		});
@@ -194,6 +216,14 @@ describe("useBoardImportJobsOnPage", () => {
 			expect(router.push).not.toHaveBeenCalled();
 		});
 
+		it("should keep the notification open until the user closes it", () => {
+			const { endJob, notificationStore } = setup();
+
+			endJob(boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FAILED }));
+
+			expect(notificationStore.notify.mock.calls[0][0].autoClose).toBe(false);
+		});
+
 		it("should remove the notification when the target changes", async () => {
 			const { endJob, notificationStore, targetId } = setup();
 			const removeNotification = vi.fn();
@@ -228,6 +258,125 @@ describe("useBoardImportJobsOnPage", () => {
 			wrapper.unmount();
 
 			expect(removeNotification).not.toHaveBeenCalled();
+		});
+	});
+
+	describe("when a job ends while a notification of the import is open", () => {
+		const setupEndedJobs = (...jobs: BoardImportJobResponse[]) => {
+			const result = setup();
+			const removeNotifications = jobs.map(() => {
+				const removeNotification = vi.fn();
+				result.notificationStore.notify.mockReturnValueOnce(removeNotification);
+
+				return removeNotification;
+			});
+			jobs.forEach((job) => result.endJob(job));
+			const notifications = result.notificationStore.notify.mock.calls.map(([notification]) => notification);
+			const lastNotification = notifications[notifications.length - 1];
+
+			return { ...result, removeNotifications, notifications, lastNotification };
+		};
+		const finishedJob = () =>
+			boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FINISHED, boardId: "board-id" });
+		const jobWithMissingContent = () =>
+			boardImportJobResponseFactory.build({
+				status: BoardImportJobStatus.FINISHED,
+				boardId: "board-id",
+				notes: [{ type: BoardImportNoteType.ELEMENT_LEFT_OUT }],
+			});
+		const failedJob = () => boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FAILED });
+
+		it("should tell the page once when the jobs end together", () => {
+			const { endJobs, notificationStore, onJobEnded } = setup();
+			notificationStore.notify.mockReturnValue(vi.fn());
+
+			endJobs([finishedJob(), failedJob()]);
+
+			expect(onJobEnded).toHaveBeenCalledTimes(1);
+			expect(notificationStore.notify).toHaveBeenLastCalledWith(
+				expect.objectContaining({ text: "1 finished, 1 failed.", status: "error" })
+			);
+		});
+
+		it("should replace the open notification with one summary", () => {
+			const { removeNotifications, notifications, lastNotification } = setupEndedJobs(finishedJob(), finishedJob());
+
+			expect(notifications).toHaveLength(2);
+			expect(removeNotifications[0]).toHaveBeenCalledTimes(1);
+			expect(lastNotification).toMatchObject({ text: "2 finished.", status: "success" });
+		});
+
+		it("should keep the summary open until the user closes it, without an action", () => {
+			const { lastNotification } = setupEndedJobs(finishedJob(), finishedJob());
+
+			expect(lastNotification.autoClose).toBe(false);
+			expect(lastNotification.action).toBeUndefined();
+		});
+
+		it("should name the failed jobs in the summary", () => {
+			const { lastNotification } = setupEndedJobs(finishedJob(), failedJob());
+
+			expect(lastNotification).toMatchObject({ text: "1 finished, 1 failed.", status: "error" });
+		});
+
+		it("should give a summary of failed jobs only", () => {
+			const { lastNotification } = setupEndedJobs(failedJob(), failedJob());
+
+			expect(lastNotification).toMatchObject({ text: "2 failed.", status: "error" });
+		});
+
+		it("should tell the user in how many boards content is missing", () => {
+			const { lastNotification } = setupEndedJobs(jobWithMissingContent(), finishedJob(), failedJob());
+
+			expect(lastNotification).toMatchObject({
+				text: "2 finished, 1 failed. 1 with missing content.",
+				status: "error",
+			});
+		});
+
+		it("should replace a summary with a summary of all jobs", () => {
+			const { removeNotifications, lastNotification } = setupEndedJobs(finishedJob(), finishedJob(), finishedJob());
+
+			expect(removeNotifications[1]).toHaveBeenCalledTimes(1);
+			expect(lastNotification).toMatchObject({ text: "3 finished." });
+		});
+
+		it("should remove the summary when the page is closed", () => {
+			const { removeNotifications, wrapper } = setupEndedJobs(finishedJob(), finishedJob());
+
+			wrapper.unmount();
+
+			expect(removeNotifications[1]).toHaveBeenCalledTimes(1);
+		});
+	});
+
+	describe("when a job ends after the target changed and the notification of the old target is still open", () => {
+		it("should keep the old notification and show a notification for this job only", async () => {
+			const { endJob, notificationStore, targetId } = setup();
+			const removeNotification = vi.fn();
+			notificationStore.notify.mockReturnValueOnce(removeNotification);
+			const job = boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FINISHED, title: "Board title" });
+
+			endJob(boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FINISHED, boardId: "board-id" }));
+			targetId.value = "other-course-id";
+			await nextTick();
+			endJob(job);
+
+			expect(removeNotification).not.toHaveBeenCalled();
+			expect(notificationStore.notify.mock.calls[1][0]).toMatchObject({ text: "finished Board title" });
+		});
+	});
+
+	describe("when a job ends after the user closed the notification of the import", () => {
+		it("should show a notification for this job only", () => {
+			const { endJob, notificationStore } = setup();
+			const job = boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FINISHED, title: "Board title" });
+
+			endJob(boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FAILED }));
+			notificationStore.notify.mock.calls[0][0].onRemoved?.();
+			endJob(job);
+
+			expect(notificationStore.notify.mock.calls[1][0]).toMatchObject({ text: "finished Board title" });
 		});
 	});
 });

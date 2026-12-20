@@ -914,6 +914,15 @@ export default {
 	"feature-autoLogout.warning.remainingTime": "менше однієї хвилини | одна хвилина | {remainingTime} хвилини (хвилин)",
 	"feature-autoLogout.warning":
 		"Увага! Ви автоматично вийдете з системи через {0}. Тепер продовжте час сеансу до двох годин.",
+	"feature-board-import.dialog.check.boardNotShared":
+		"Дошка недоступна за цим посиланням. Перевірте налаштування доступу в {source}.",
+	"feature-board-import.dialog.check.boardTypeNotSupported": "Цей тип дошки неможливо імпортувати.",
+	"feature-board-import.dialog.check.cards": "Карток: {count}",
+	"feature-board-import.dialog.check.checking": "Перевірка …",
+	"feature-board-import.dialog.check.linkNotABoard": "Це посилання не веде до дошки в {source}.",
+	"feature-board-import.dialog.check.notChecked":
+		"Наразі не вдалося перевірити дошку. Ви все одно можете розпочати імпорт.",
+	"feature-board-import.dialog.check.sections": "Розділів: {count}",
 	"feature-board-import.dialog.closeHint":
 		"Ви можете закрити це вікно. Імпорт триває у фоновому режимі. Перебіг видно на плитці на цій сторінці.",
 	"feature-board-import.dialog.edumapsLinkNotice":
@@ -926,6 +935,7 @@ export default {
 	"feature-board-import.dialog.failure.sourceBoardTypeNotSupported":
 		"Імпорт не вдався: Цей тип дошки не підтримується.",
 	"feature-board-import.dialog.failure.sourceFileNotReadable": "Імпорт не вдався: Не вдалося завантажити файл дошки.",
+	"feature-board-import.dialog.failure.sourceLinkNotABoard": "Імпорт не вдався: Посилання не веде до дошки.",
 	"feature-board-import.dialog.failure.sourceNotReadable": "Імпорт не вдався: Не вдалося прочитати дошку.",
 	"feature-board-import.dialog.failure.sourceTooLarge": "Імпорт не вдався: Дошка занадто велика.",
 	"feature-board-import.dialog.failure.unknown": "Імпорт не вдався.",
@@ -941,34 +951,35 @@ export default {
 	"feature-board-import.dialog.fileTooLarge": "Файл занадто великий. Максимальний розмір — {maxSize}.",
 	"feature-board-import.dialog.fileUnreadable": "Не вдалося прочитати файл.",
 	"feature-board-import.dialog.goodToKnow.background":
-		"Імпорт продовжується у фоновому режимі, навіть якщо ви закриєте вікно. Дошку буде видно після перезавантаження сторінки.",
+		"Імпорт продовжується у фоновому режимі, навіть якщо ви закриєте вікно. Після цього дошка з’явиться без перезавантаження сторінки.",
+	"feature-board-import.dialog.goodToKnow.draft": "Дошка створюється як чернетка.",
 	"feature-board-import.dialog.goodToKnow.duration":
 		"Імпорт зазвичай триває до 3 хвилин, а за високого навантаження — до 15 хвилин.",
 	"feature-board-import.dialog.goodToKnow.limits":
-		"Не все можна перенести, наприклад коментарі. Після імпорту примітки до імпорту в цьому вікні показують, чого бракує.",
+		"Не все можна перенести, наприклад коментарі. Чого бракує, показує звіт про імпорт.",
 	"feature-board-import.dialog.goodToKnow.original": "Ваш оригінал залишається без змін.",
 	"feature-board-import.dialog.goodToKnow.title": "Корисно знати",
-	"feature-board-import.dialog.help.edumaps.step1": "Відкрийте свою дошку в Edumaps і перейдіть у режим редагування.",
-	"feature-board-import.dialog.help.edumaps.step2": "Відкрийте меню дошки й виберіть «Exportieren» (експорт).",
-	"feature-board-import.dialog.help.edumaps.step3": "Експортуйте дошку як файл JSON і збережіть файл.",
+	"feature-board-import.dialog.help.edumaps.step1": "Відкрийте свою карту в Edumaps у режимі редагування.",
+	"feature-board-import.dialog.help.edumaps.step2":
+		"Відкрийте меню з трьома крапками вгорі праворуч і виберіть «Експорт».",
+	"feature-board-import.dialog.help.edumaps.step3": "Виберіть файл Edumaps (json) і збережіть файл.",
 	"feature-board-import.dialog.help.edumaps.step4": "Перетягніть файл сюди або виберіть його кнопкою «Вибрати файл».",
-	"feature-board-import.dialog.help.exportTitle": "Як експортувати дошку в {source}",
-	"feature-board-import.dialog.help.padlet.step1": "Відкрийте свій падлет.",
-	"feature-board-import.dialog.help.padlet.step2": "Виберіть «Поділитися».",
-	"feature-board-import.dialog.help.padlet.step3":
-		"Налаштуйте видимість так, щоб кожен, хто має посилання, міг бачити падлет. Не встановлюйте пароль.",
+	"feature-board-import.dialog.help.exportTitle": "Як експортувати дошку з {source}",
+	"feature-board-import.dialog.help.padlet.step1": "Відкрийте свій падлет і виберіть «Поділитися» вгорі.",
+	"feature-board-import.dialog.help.padlet.step2": "Надайте відвідувачам щонайменше право читача.",
+	"feature-board-import.dialog.help.padlet.step3": "Вимкніть пароль і обов’язковий вхід для відвідувачів.",
 	"feature-board-import.dialog.help.padlet.step4": "Скопіюйте посилання та вставте його сюди.",
 	"feature-board-import.dialog.help.shareTitle": "Як надати доступ до дошки в {source}",
-	"feature-board-import.dialog.help.taskcards.step1": "Відкрийте свою дошку в TaskCards.",
-	"feature-board-import.dialog.help.taskcards.step2": "Виберіть «Teilen» (поділитися).",
+	"feature-board-import.dialog.help.taskcards.step1":
+		"Відкрийте свою дошку в TaskCards і виберіть дозволи (значок із ключем) вгорі праворуч.",
+	"feature-board-import.dialog.help.taskcards.step2": "Створіть новий дозвіл кнопкою «+» і дайте йому назву.",
 	"feature-board-import.dialog.help.taskcards.step3":
-		"Дозвольте доступ для читання через посилання. Не встановлюйте пароль.",
-	"feature-board-import.dialog.help.taskcards.step4": "Скопіюйте посилання та вставте його сюди.",
+		"Залиште пароль порожнім, виберіть у правах «Читання» і збережіть.",
+	"feature-board-import.dialog.help.taskcards.step4":
+		"Скопіюйте посилання дозволу значком «Поділитися» та вставте його сюди.",
 	"feature-board-import.dialog.jobLimitReached":
 		"Уже виконується забагато ваших імпортів. Зачекайте, доки один імпорт завершиться.",
 	"feature-board-import.dialog.link": "Посилання для спільного доступу",
-	"feature-board-import.dialog.linkOfOtherSource":
-		"Це посилання належить до {source}. Виберіть {source} як джерело або вставте інше посилання.",
 	"feature-board-import.dialog.linkRejected.invalid":
 		"Посилання недійсне. Використайте https-посилання для спільного доступу до дошки.",
 	"feature-board-import.dialog.linkRejected.sourceDisabled": "Імпорт із цього джерела зараз вимкнено.",
@@ -983,7 +994,7 @@ export default {
 	"feature-board-import.dialog.notes.cardReferenceSimplified":
 		"Посилання на іншу картку імпортовано як текст без посилання.",
 	"feature-board-import.dialog.notes.connectionsLeftOut": "Стрілки та підписи між картками не імпортовано.",
-	"feature-board-import.dialog.notes.element.h5p": "Інтерактивний вміст (H5P)",
+	"feature-board-import.dialog.notes.element.h5p": "Інтерактивний елемент навчання (H5P)",
 	"feature-board-import.dialog.notes.element.location": "Місце",
 	"feature-board-import.dialog.notes.element.other": "Вміст ({kind})",
 	"feature-board-import.dialog.notes.elementLeftOut": "{element} не імпортовано.",
@@ -991,7 +1002,7 @@ export default {
 	"feature-board-import.dialog.notes.fileReplacedByLink":
 		"Файл не імпортовано. Натомість картка містить посилання на файл у джерелі. Термін дії посилання може закінчитися, тому вчасно збережіть файл.",
 	"feature-board-import.dialog.notes.freeArrangementLeftOut": "Вільне розташування карток не імпортовано.",
-	"feature-board-import.dialog.notes.h5pKeptAsFile": "Інтерактивний вміст (H5P) імпортовано лише як файл.",
+	"feature-board-import.dialog.notes.h5pKeptAsFile": "Інтерактивний елемент навчання (H5P) імпортовано лише як файл.",
 	"feature-board-import.dialog.notes.hiddenContentVisible":
 		"Прихований вміст джерела видимий усім на дошці, наприклад розв'язки або текст, що розгортається. Перевірте його перед публікацією дошки.",
 	"feature-board-import.dialog.notes.mapViewLeftOut":
@@ -1024,6 +1035,7 @@ export default {
 	"feature-board-import.job.detailsLabel": "Докладніше про невдалий імпорт: {title}",
 	"feature-board-import.job.hide": "Приховати",
 	"feature-board-import.job.hideFailed": "Не вдалося приховати повідомлення.",
+	"feature-board-import.job.incomplete": "Імпортовано неповністю",
 	"feature-board-import.job.menuLabel": "Меню імпорту: {title}",
 	"feature-board-import.job.progressLabel": "Перебіг імпорту: {title}",
 	"feature-board-import.job.startNew": "Почати новий імпорт",
@@ -1034,6 +1046,10 @@ export default {
 	"feature-board-import.job.titleFallback": "Імпорт із {source}",
 	"feature-board-import.notification.failed": "Не вдалося імпортувати: {title}",
 	"feature-board-import.notification.finished": "Імпорт завершено: {title}",
+	"feature-board-import.notification.finishedWithMissingContent": "Імпорт завершено: {title}. Деякий вміст відсутній.",
+	"feature-board-import.notification.summary.failed": "Не вдалося імпортувати: {n}",
+	"feature-board-import.notification.summary.finished": "Завершено імпортів: {n}",
+	"feature-board-import.notification.summary.missingContent": "Дошок, у яких відсутній вміст: {n}.",
 	"feature-board-import.report.availableUntil": "Звіт доступний до {date}.",
 	"feature-board-import.report.check.item": "{card}: {message}",
 	"feature-board-import.report.check.title": "Будь ласка, перевір",
@@ -1041,8 +1057,6 @@ export default {
 	"feature-board-import.report.filter.all": "Усі ({count})",
 	"feature-board-import.report.filter.label": "Фільтрувати список",
 	"feature-board-import.report.filter.missing": "Відсутнє ({count})",
-	"feature-board-import.report.footer":
-		"Звіт містить назви розділів і карток. Тому його бачить лише особа, яка виконала імпорт.",
 	"feature-board-import.report.general.title": "Для всієї дошки",
 	"feature-board-import.report.meta": "Імпортовано з {source} {date} о {time}.",
 	"feature-board-import.report.noRows": "Немає карток із відмінностями. Усі картки ({count}) імпортовано.",
@@ -1050,10 +1064,9 @@ export default {
 	"feature-board-import.report.openBoard": "Відкрити дошку",
 	"feature-board-import.report.openOriginal": "Переглянути оригінал у {source}",
 	"feature-board-import.report.result.adjusted": "Змінено",
-	"feature-board-import.report.result.complete": "Усе є",
+	"feature-board-import.report.result.complete": "Повністю",
 	"feature-board-import.report.result.missing": "Відсутнє",
 	"feature-board-import.report.show": "Показати звіт про імпорт",
-	"feature-board-import.report.showResult": "Переглянути результат",
 	"feature-board-import.report.summary.adjusted.text": "Нічого не бракує.",
 	"feature-board-import.report.summary.adjusted.title": "Деякий вміст виглядає інакше.",
 	"feature-board-import.report.summary.complete.text": "Перевіряти нічого не потрібно.",
@@ -1613,8 +1626,8 @@ export default {
 		"Реєстраційний лист не було надіслано, оскільки реєстрація вже відбулася",
 	"pages.administration.sendMail.error":
 		"Не вдалося надіслати посилання на реєстрацію | Не вдалося надіслати посилання на реєстрацію",
-	"pages.administration.sendMail.success":
-		"Посилання на реєстрацію успішно надіслано | Посилання на реєстрацію успішно надіслано",
+	"pages.administration.sendMail.summary":
+		"Запрошень на реєстрацію в черзі: {queued}. Заблокованих одержувачів: {blocked}.",
 	"pages.administration.students.consent.cancel.modal": "Завершити реєстрацію",
 	"pages.administration.students.consent.cancel.modal.download.continue": "Роздрукувати дані для входу",
 	"pages.administration.students.consent.cancel.modal.title": "Дійсно завершити реєстрацію?",

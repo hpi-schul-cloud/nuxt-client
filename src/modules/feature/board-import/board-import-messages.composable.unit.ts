@@ -1,7 +1,7 @@
 import { useBoardImportMessages } from "./board-import-messages.composable";
 import { boardImportJobResponseFactory, mountComposable } from "@@/tests/test-utils";
 import { createTestingI18n } from "@@/tests/test-utils/setup";
-import { BoardImportJobFailureReason, BoardImportNoteType } from "@api-board-import";
+import { BoardImportJobFailureReason, BoardImportNoteType, BoardImportSourceCheckStatus } from "@api-board-import";
 
 describe("useBoardImportMessages", () => {
 	const setup = () =>
@@ -16,7 +16,7 @@ describe("useBoardImportMessages", () => {
 								"feature-board-import.dialog.fileTooLarge": "too large {maxSize}",
 								"feature-board-import.dialog.notes.elementLeftOut": "{element} / {section} / {card}",
 								"feature-board-import.dialog.notes.elementSimplified": "{element} simplified / {section} / {card}",
-								"feature-board-import.dialog.notes.element.h5p": "Interactive content (H5P)",
+								"feature-board-import.dialog.notes.element.h5p": "Interactive learning element (H5P)",
 								"feature-board-import.dialog.notes.element.location": "Location",
 								"feature-board-import.dialog.notes.element.other": "other element {kind}",
 								"feature-board-import.dialog.notes.fileReplacedByLink": "link / {section} / {card}",
@@ -47,6 +47,7 @@ describe("useBoardImportMessages", () => {
 				BoardImportJobFailureReason.SOURCE_FILE_NOT_READABLE,
 				"feature-board-import.dialog.failure.sourceFileNotReadable",
 			],
+			[BoardImportJobFailureReason.SOURCE_LINK_NOT_A_BOARD, "feature-board-import.dialog.failure.sourceLinkNotABoard"],
 		])("should return the text of the reason %s that the user can understand", (reason, expectedKey) => {
 			const { getFailureMessage } = setup();
 
@@ -129,6 +130,36 @@ describe("useBoardImportMessages", () => {
 			const message = getErrorMessage(errorType);
 
 			expect(message).toBeUndefined();
+		});
+	});
+
+	describe("getCheckStatusError", () => {
+		it.each([
+			[BoardImportSourceCheckStatus.LINK_NOT_A_BOARD, "feature-board-import.dialog.check.linkNotABoard", "link"],
+			[BoardImportSourceCheckStatus.BOARD_NOT_SHARED, "feature-board-import.dialog.check.boardNotShared", "link"],
+			[
+				BoardImportSourceCheckStatus.BOARD_TYPE_NOT_SUPPORTED,
+				"feature-board-import.dialog.check.boardTypeNotSupported",
+				"link",
+			],
+		])("should return the text and the field of the status %s", (status, expectedKey, expectedField) => {
+			const { getCheckStatusError } = setup();
+
+			const error = getCheckStatusError(status, "Padlet");
+
+			expect(error).toEqual({ field: expectedField, message: expectedKey });
+		});
+
+		it.each([
+			[BoardImportSourceCheckStatus.READABLE],
+			[BoardImportSourceCheckStatus.FILE_REQUIRED],
+			[BoardImportSourceCheckStatus.NOT_CHECKED],
+		])("should return nothing for the status %s", (status) => {
+			const { getCheckStatusError } = setup();
+
+			const error = getCheckStatusError(status, "Padlet");
+
+			expect(error).toBeUndefined();
 		});
 	});
 
@@ -312,7 +343,7 @@ describe("useBoardImportMessages", () => {
 				cardTitle: "Card",
 			});
 
-			expect(message).toBe("Interactive content (H5P) / Section / Card");
+			expect(message).toBe("Interactive learning element (H5P) / Section / Card");
 		});
 
 		it("should use the texts of the element type when an element that is not a file has the kind h5p", () => {

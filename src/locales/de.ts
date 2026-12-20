@@ -926,6 +926,15 @@ export default {
 	"feature-autoLogout.warning.remainingTime": "weniger als einer Minute | einer Minute | {remainingTime} Minuten",
 	"feature-autoLogout.warning":
 		"Achtung: Du wirst in {0} automatisch ausgeloggt. Verlängere jetzt deine Sitzung auf zwei Stunden.",
+	"feature-board-import.dialog.check.boardNotShared":
+		"Der Bereich ist über diesen Link nicht erreichbar. Prüfe die Freigabe in {source}.",
+	"feature-board-import.dialog.check.boardTypeNotSupported": "Diese Art von Bereich kann nicht importiert werden.",
+	"feature-board-import.dialog.check.cards": "keine Karte | 1 Karte | {count} Karten",
+	"feature-board-import.dialog.check.checking": "Wird geprüft …",
+	"feature-board-import.dialog.check.linkNotABoard": "Dieser Link führt zu keinem Bereich in {source}.",
+	"feature-board-import.dialog.check.notChecked":
+		"Der Bereich konnte gerade nicht geprüft werden. Du kannst den Import trotzdem starten.",
+	"feature-board-import.dialog.check.sections": "kein Abschnitt | 1 Abschnitt | {count} Abschnitte",
 	"feature-board-import.dialog.closeHint":
 		"Du kannst dieses Fenster schließen. Der Import läuft im Hintergrund weiter. Den Fortschritt siehst du auf der Kachel auf dieser Seite.",
 	"feature-board-import.dialog.edumapsLinkNotice":
@@ -939,6 +948,8 @@ export default {
 		"Der Import ist fehlgeschlagen: Diese Art von Bereich wird nicht unterstützt.",
 	"feature-board-import.dialog.failure.sourceFileNotReadable":
 		"Der Import ist fehlgeschlagen: Eine Datei des Bereichs konnte nicht geladen werden.",
+	"feature-board-import.dialog.failure.sourceLinkNotABoard":
+		"Der Import ist fehlgeschlagen: Der Link führt zu keinem Bereich.",
 	"feature-board-import.dialog.failure.sourceNotReadable":
 		"Der Import ist fehlgeschlagen: Der Bereich konnte nicht gelesen werden.",
 	"feature-board-import.dialog.failure.sourceTooLarge": "Der Import ist fehlgeschlagen: Der Bereich ist zu groß.",
@@ -956,35 +967,36 @@ export default {
 	"feature-board-import.dialog.fileTooLarge": "Die Datei ist zu groß. Die maximale Größe ist {maxSize}.",
 	"feature-board-import.dialog.fileUnreadable": "Die Datei konnte nicht gelesen werden.",
 	"feature-board-import.dialog.goodToKnow.background":
-		"Der Import läuft im Hintergrund weiter, auch wenn du das Fenster schließt. Den Bereich siehst du dann, wenn du die Seite neu lädst.",
+		"Der Import läuft im Hintergrund weiter, auch wenn du das Fenster schließt. Der Bereich erscheint danach, ohne dass du die Seite neu lädst.",
+	"feature-board-import.dialog.goodToKnow.draft": "Der Bereich wird als Entwurf angelegt.",
 	"feature-board-import.dialog.goodToKnow.duration":
 		"Der Import dauert meist bis zu 3 Minuten, bei hoher Auslastung bis zu 15 Minuten.",
 	"feature-board-import.dialog.goodToKnow.limits":
-		"Nicht alles lässt sich übernehmen, zum Beispiel Kommentare. Was fehlt, zeigt dieses Fenster nach dem Import in den Importhinweisen.",
+		"Nicht alles lässt sich übernehmen, zum Beispiel Kommentare. Was fehlt, steht im Importbericht.",
 	"feature-board-import.dialog.goodToKnow.original": "Dein Original bleibt unverändert.",
 	"feature-board-import.dialog.goodToKnow.title": "Gut zu wissen",
-	"feature-board-import.dialog.help.edumaps.step1":
-		"Öffne deinen Bereich in Edumaps und wechsle in den Bearbeitungsmodus.",
-	"feature-board-import.dialog.help.edumaps.step2": "Öffne das Menü des Bereichs und wähle „Exportieren“.",
-	"feature-board-import.dialog.help.edumaps.step3": "Exportiere den Bereich als JSON-Datei und speichere die Datei.",
+	"feature-board-import.dialog.help.edumaps.step1": "Öffne deine Map in Edumaps im Bearbeitungsmodus.",
+	"feature-board-import.dialog.help.edumaps.step2":
+		"Öffne oben rechts das Menü mit den drei Punkten und wähle „Exportieren“.",
+	"feature-board-import.dialog.help.edumaps.step3": "Wähle „Edumaps-Datei (json)“ und speichere die Datei.",
 	"feature-board-import.dialog.help.edumaps.step4": "Lege die Datei hier ab oder wähle sie mit „Datei auswählen“ aus.",
-	"feature-board-import.dialog.help.exportTitle": "So exportierst du deinen Bereich in {source}",
-	"feature-board-import.dialog.help.padlet.step1": "Öffne dein Padlet.",
-	"feature-board-import.dialog.help.padlet.step2": "Wähle „Teilen“.",
+	"feature-board-import.dialog.help.exportTitle": "So exportierst du deinen Bereich aus {source}",
+	"feature-board-import.dialog.help.padlet.step1": "Öffne dein Padlet und wähle oben „Teilen“.",
+	"feature-board-import.dialog.help.padlet.step2": "Stelle die Besucherberechtigungen mindestens auf „Leser“.",
 	"feature-board-import.dialog.help.padlet.step3":
-		"Stelle die Sichtbarkeit so ein, dass jede Person mit dem Link das Padlet sehen kann. Ein Passwort darf nicht gesetzt sein.",
+		"Schalte „Passwort erforderlich“ und „Anmeldung für Besucher erforderlich“ aus.",
 	"feature-board-import.dialog.help.padlet.step4": "Kopiere den Link und füge ihn hier ein.",
 	"feature-board-import.dialog.help.shareTitle": "So gibst du einen Bereich in {source} frei",
-	"feature-board-import.dialog.help.taskcards.step1": "Öffne deinen Bereich in TaskCards.",
-	"feature-board-import.dialog.help.taskcards.step2": "Wähle „Teilen“.",
+	"feature-board-import.dialog.help.taskcards.step1":
+		"Öffne deine Pinnwand in TaskCards und wähle oben rechts „Berechtigungen“ (Symbol mit Schlüssel).",
+	"feature-board-import.dialog.help.taskcards.step2": "Lege mit „+“ eine neue Berechtigung an und gib ihr einen Namen.",
 	"feature-board-import.dialog.help.taskcards.step3":
-		"Erlaube den Lesezugriff über einen Link. Ein Passwort darf nicht gesetzt sein.",
-	"feature-board-import.dialog.help.taskcards.step4": "Kopiere den Link und füge ihn hier ein.",
+		"Lass das Passwort leer, wähle bei den Rechten „Lesen“ und speichere.",
+	"feature-board-import.dialog.help.taskcards.step4":
+		"Kopiere den Link der Berechtigung mit dem Symbol „Teilen“ und füge ihn hier ein.",
 	"feature-board-import.dialog.jobLimitReached":
 		"Es laufen bereits zu viele deiner Importe. Warte, bis ein Import beendet ist.",
 	"feature-board-import.dialog.link": "Freigabelink",
-	"feature-board-import.dialog.linkOfOtherSource":
-		"Dieser Link gehört zu {source}. Wähle {source} als Quelle oder füge einen anderen Link ein.",
 	"feature-board-import.dialog.linkRejected.invalid":
 		"Der Link ist ungültig. Verwende den https-Freigabelink des Bereichs.",
 	"feature-board-import.dialog.linkRejected.sourceDisabled": "Der Import aus dieser Quelle ist zurzeit ausgeschaltet.",
@@ -1000,7 +1012,7 @@ export default {
 		"Ein Verweis auf eine andere Karte wurde als Text ohne Link übernommen.",
 	"feature-board-import.dialog.notes.connectionsLeftOut":
 		"Pfeile und Beschriftungen zwischen den Karten wurden nicht übernommen.",
-	"feature-board-import.dialog.notes.element.h5p": "Interaktiver Inhalt (H5P)",
+	"feature-board-import.dialog.notes.element.h5p": "Interaktives Lernelement (H5P)",
 	"feature-board-import.dialog.notes.element.location": "Ort",
 	"feature-board-import.dialog.notes.element.other": "Inhalt ({kind})",
 	"feature-board-import.dialog.notes.elementLeftOut": "{element} nicht übernommen.",
@@ -1008,11 +1020,11 @@ export default {
 	"feature-board-import.dialog.notes.fileReplacedByLink":
 		"Datei nicht übernommen. Die Karte enthält stattdessen einen Link auf die Datei in der Quelle. Der Link kann ablaufen, bitte die Datei rechtzeitig sichern.",
 	"feature-board-import.dialog.notes.freeArrangementLeftOut": "Die freie Anordnung der Karten wurde nicht übernommen.",
-	"feature-board-import.dialog.notes.h5pKeptAsFile": "Interaktiver Inhalt (H5P) nur als Datei übernommen.",
+	"feature-board-import.dialog.notes.h5pKeptAsFile": "Interaktives Lernelement (H5P) nur als Datei übernommen.",
 	"feature-board-import.dialog.notes.hiddenContentVisible":
 		"Verdeckte Inhalte der Quelle sind im Bereich für alle sichtbar, zum Beispiel Lösungen oder aufklappbarer Text. Prüfe sie, bevor du den Bereich veröffentlichst.",
 	"feature-board-import.dialog.notes.mapViewLeftOut":
-		"Die Kartenansicht wurde nicht übernommen. Karten mit einem Ort beginnen mit den Koordinaten als Link auf OpenStreetMap.",
+		"Die Ansicht als Landkarte wurde nicht übernommen. Karten mit einem Ort beginnen mit den Koordinaten als Link auf OpenStreetMap.",
 	"feature-board-import.dialog.notes.other": "Anderer Importhinweis ({type})",
 	"feature-board-import.dialog.notes.qrCodeSimplified":
 		"QR-Code als Link oder Text übernommen. Er lässt sich im Bereich nicht mehr scannen.",
@@ -1043,16 +1055,23 @@ export default {
 	"feature-board-import.job.detailsLabel": "Details zum fehlgeschlagenen Import: {title}",
 	"feature-board-import.job.hide": "Ausblenden",
 	"feature-board-import.job.hideFailed": "Die Meldung konnte nicht ausgeblendet werden.",
+	"feature-board-import.job.incomplete": "Unvollständig importiert",
 	"feature-board-import.job.menuLabel": "Menü für den Import: {title}",
 	"feature-board-import.job.progressLabel": "Fortschritt des Imports: {title}",
 	"feature-board-import.job.startNew": "Neuen Import starten",
 	"feature-board-import.job.startNewLabel": "Neuen Import starten für: {title}",
 	"feature-board-import.job.status.failed": "Import fehlgeschlagen",
 	"feature-board-import.job.status.running": "Wird importiert",
-	"feature-board-import.job.status.waiting": "Wartet auf Start",
+	"feature-board-import.job.status.waiting": "Wartet auf den Start",
 	"feature-board-import.job.titleFallback": "Import aus {source}",
 	"feature-board-import.notification.failed": "Import fehlgeschlagen: {title}",
 	"feature-board-import.notification.finished": "Import abgeschlossen: {title}",
+	"feature-board-import.notification.finishedWithMissingContent":
+		"Import abgeschlossen: {title}. Einige Inhalte fehlen.",
+	"feature-board-import.notification.summary.failed": "1 Import fehlgeschlagen | {n} Importe fehlgeschlagen",
+	"feature-board-import.notification.summary.finished": "1 Import abgeschlossen | {n} Importe abgeschlossen",
+	"feature-board-import.notification.summary.missingContent":
+		"In 1 Bereich fehlen Inhalte. | In {n} Bereichen fehlen Inhalte.",
 	"feature-board-import.report.availableUntil": "Der Bericht ist bis zum {date} verfügbar.",
 	"feature-board-import.report.check.item": "{card}: {message}",
 	"feature-board-import.report.check.title": "Bitte prüfen",
@@ -1060,8 +1079,6 @@ export default {
 	"feature-board-import.report.filter.all": "Alle ({count})",
 	"feature-board-import.report.filter.label": "Liste filtern",
 	"feature-board-import.report.filter.missing": "Fehlt ({count})",
-	"feature-board-import.report.footer":
-		"Der Bericht enthält Titel von Abschnitten und Karten. Deshalb sieht ihn nur die Person, die importiert hat.",
 	"feature-board-import.report.general.title": "Für den ganzen Bereich",
 	"feature-board-import.report.meta": "Aus {source} importiert am {date} um {time} Uhr.",
 	"feature-board-import.report.noRows": "Es gibt keine abweichenden Karten. Alle {count} Karten wurden übernommen.",
@@ -1069,10 +1086,9 @@ export default {
 	"feature-board-import.report.openBoard": "Bereich öffnen",
 	"feature-board-import.report.openOriginal": "Original in {source} ansehen",
 	"feature-board-import.report.result.adjusted": "Angepasst",
-	"feature-board-import.report.result.complete": "Alles da",
+	"feature-board-import.report.result.complete": "Vollständig",
 	"feature-board-import.report.result.missing": "Fehlt",
 	"feature-board-import.report.show": "Importbericht anzeigen",
-	"feature-board-import.report.showResult": "Ergebnis ansehen",
 	"feature-board-import.report.summary.adjusted.text": "Es fehlt nichts.",
 	"feature-board-import.report.summary.adjusted.title": "Einige Inhalte sehen anders aus.",
 	"feature-board-import.report.summary.complete.text": "Es gibt nichts zu prüfen.",
@@ -1636,7 +1652,8 @@ export default {
 	"pages.administration.sendMail.alreadyRegistered":
 		"Die Registrierungsmail wurde nicht versendet, weil bereits eine Registrierung erfolgt ist",
 	"pages.administration.sendMail.error": "Registrierungslink(s) konnte(n) nicht erfolgreich verschickt werden",
-	"pages.administration.sendMail.success": "Registrierungslink(s) erfolgreich verschickt",
+	"pages.administration.sendMail.summary":
+		"Registrierungseinladungen zum Versand vorgemerkt: {queued}. Blockierte Empfänger:innen: {blocked}.",
 	"pages.administration.students.consent.cancel.modal": "Registrierung beenden",
 	"pages.administration.students.consent.cancel.modal.download.continue": "Zugangsdaten drucken",
 	"pages.administration.students.consent.cancel.modal.title": "Registrierung wirklich beenden?",

@@ -108,9 +108,10 @@ describe("CourseRoomDetails.page.vue", () => {
 			isLocked: boolean;
 			isSynchronized: boolean;
 			isArchived: boolean;
+			routeId: string;
 		}>
 	) => {
-		const { permissionData, roleName, isLocked, isSynchronized, isArchived } = {
+		const { permissionData, roleName, isLocked, isSynchronized, isArchived, routeId } = {
 			permissionData: mockPermissionsCourseTeacher,
 			roleName: ImportUserResponseRoleNames.TEACHER,
 			isLocked: false,
@@ -149,7 +150,7 @@ describe("CourseRoomDetails.page.vue", () => {
 
 		vi.spyOn(window, "matchMedia").mockReturnValue(mock<MediaQueryList>());
 
-		router.setParams({ id: singleColumnBoard.roomId });
+		router.setParams({ id: routeId ?? singleColumnBoard.roomId });
 
 		const wrapper = shallowMount(CourseRoomDetailsPage, {
 			global: {
@@ -288,7 +289,7 @@ describe("CourseRoomDetails.page.vue", () => {
 
 				it("should open the import dialog for the course", async () => {
 					createTestEnvStore({ FEATURE_BOARD_IMPORT_ENABLED: true });
-					const { wrapper } = setup({ permissionData: [Permission.COURSE_EDIT] });
+					const { wrapper } = setup({ permissionData: [Permission.COURSE_EDIT], routeId: "route-course-id" });
 					await flushPromises();
 
 					getImportAction(wrapper)?.clickHandler?.();
@@ -298,18 +299,18 @@ describe("CourseRoomDetails.page.vue", () => {
 					expect(dialog.props()).toMatchObject({
 						modelValue: true,
 						targetType: BoardImportTargetType.COURSE,
-						targetId: useCourseRoomDetailsStore().roomData.roomId,
+						targetId: "route-course-id",
 					});
 				});
 
 				it("should watch the import jobs of the course", async () => {
 					createTestEnvStore({ FEATURE_BOARD_IMPORT_ENABLED: true });
-					setup({ permissionData: [Permission.COURSE_EDIT] });
+					setup({ permissionData: [Permission.COURSE_EDIT], routeId: "route-course-id" });
 					await flushPromises();
 
 					expect(mockedPiniaStoreTyping(useBoardImportJobsStore).watchTarget).toHaveBeenCalledWith(
 						BoardImportTargetType.COURSE,
-						useCourseRoomDetailsStore().roomData.roomId
+						"route-course-id"
 					);
 				});
 
@@ -318,9 +319,9 @@ describe("CourseRoomDetails.page.vue", () => {
 					const { courseRoomDetailsStore } = setup({ permissionData: [Permission.COURSE_EDIT] });
 					await flushPromises();
 
-					mockedPiniaStoreTyping(useBoardImportJobsStore).onJobEnded.mock.calls[0][0](
-						boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FINISHED })
-					);
+					mockedPiniaStoreTyping(useBoardImportJobsStore).onJobsEnded.mock.calls[0][0]([
+						boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FINISHED }),
+					]);
 					await flushPromises();
 
 					// fetchContent is called once during initialization and once after the import

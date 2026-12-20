@@ -28,6 +28,10 @@ import type { BoardImportJobListResponse } from '../models';
 // @ts-ignore
 import type { BoardImportJobResponse } from '../models';
 // @ts-ignore
+import type { BoardImportSourceCheckResponse } from '../models';
+// @ts-ignore
+import type { BoardImportSourceInputBodyParams } from '../models';
+// @ts-ignore
 import type { BoardImportTargetType } from '../models';
 // @ts-ignore
 import type { CreateBoardImportJobBodyParams } from '../models';
@@ -134,7 +138,7 @@ export const BoardImportApiAxiosParamCreator = function (configuration?: Configu
         },
         /**
          * 
-         * @summary Hide a failed import job that the current user started. An open job above the maximum age of open jobs fails and is hidden. The list of jobs leaves out a hidden job. The job is not deleted.
+         * @summary Hide a failed import job that the current user started. An overdue open job fails and is hidden: a job that did not start is overdue above the maximum age of open jobs, a started job after its maximum duration. The list of jobs leaves out a hidden job. The job is not deleted.
          * @param {string} jobId The id of the import job.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -209,6 +213,45 @@ export const BoardImportApiAxiosParamCreator = function (configuration?: Configu
                 options: localVarRequestOptions,
             };
         },
+        /**
+         * 
+         * @summary Check before the start of an import if the source of a share link or of an export file is readable. The check creates no import job.
+         * @param {BoardImportSourceInputBodyParams} boardImportSourceInputBodyParams 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        boardImportSourceCheckControllerCheckSource: async (boardImportSourceInputBodyParams: BoardImportSourceInputBodyParams, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'boardImportSourceInputBodyParams' is not null or undefined
+            assertParamExists('boardImportSourceCheckControllerCheckSource', 'boardImportSourceInputBodyParams', boardImportSourceInputBodyParams)
+            const localVarPath = `/board-import/source-check`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(boardImportSourceInputBodyParams, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
     }
 };
 
@@ -249,7 +292,7 @@ export const BoardImportApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
-         * @summary Hide a failed import job that the current user started. An open job above the maximum age of open jobs fails and is hidden. The list of jobs leaves out a hidden job. The job is not deleted.
+         * @summary Hide a failed import job that the current user started. An overdue open job fails and is hidden: a job that did not start is overdue above the maximum age of open jobs, a started job after its maximum duration. The list of jobs leaves out a hidden job. The job is not deleted.
          * @param {string} jobId The id of the import job.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -271,6 +314,19 @@ export const BoardImportApiFp = function(configuration?: Configuration) {
             const localVarAxiosArgs = await localVarAxiosParamCreator.boardImportControllerStartImport(createBoardImportJobBodyParams, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['BoardImportApi.boardImportControllerStartImport']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary Check before the start of an import if the source of a share link or of an export file is readable. The check creates no import job.
+         * @param {BoardImportSourceInputBodyParams} boardImportSourceInputBodyParams 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async boardImportSourceCheckControllerCheckSource(boardImportSourceInputBodyParams: BoardImportSourceInputBodyParams, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<BoardImportSourceCheckResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.boardImportSourceCheckControllerCheckSource(boardImportSourceInputBodyParams, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['BoardImportApi.boardImportSourceCheckControllerCheckSource']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
     }
@@ -307,7 +363,7 @@ export const BoardImportApiFactory = function (configuration?: Configuration, ba
         },
         /**
          * 
-         * @summary Hide a failed import job that the current user started. An open job above the maximum age of open jobs fails and is hidden. The list of jobs leaves out a hidden job. The job is not deleted.
+         * @summary Hide a failed import job that the current user started. An overdue open job fails and is hidden: a job that did not start is overdue above the maximum age of open jobs, a started job after its maximum duration. The list of jobs leaves out a hidden job. The job is not deleted.
          * @param {string} jobId The id of the import job.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -324,6 +380,16 @@ export const BoardImportApiFactory = function (configuration?: Configuration, ba
          */
         boardImportControllerStartImport(createBoardImportJobBodyParams: CreateBoardImportJobBodyParams, options?: RawAxiosRequestConfig): AxiosPromise<BoardImportJobResponse> {
             return localVarFp.boardImportControllerStartImport(createBoardImportJobBodyParams, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary Check before the start of an import if the source of a share link or of an export file is readable. The check creates no import job.
+         * @param {BoardImportSourceInputBodyParams} boardImportSourceInputBodyParams 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        boardImportSourceCheckControllerCheckSource(boardImportSourceInputBodyParams: BoardImportSourceInputBodyParams, options?: RawAxiosRequestConfig): AxiosPromise<BoardImportSourceCheckResponse> {
+            return localVarFp.boardImportSourceCheckControllerCheckSource(boardImportSourceInputBodyParams, options).then((request) => request(axios, basePath));
         },
     };
 };
@@ -355,7 +421,7 @@ export interface BoardImportApiInterface {
 
     /**
      * 
-     * @summary Hide a failed import job that the current user started. An open job above the maximum age of open jobs fails and is hidden. The list of jobs leaves out a hidden job. The job is not deleted.
+     * @summary Hide a failed import job that the current user started. An overdue open job fails and is hidden: a job that did not start is overdue above the maximum age of open jobs, a started job after its maximum duration. The list of jobs leaves out a hidden job. The job is not deleted.
      * @param {string} jobId The id of the import job.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -370,6 +436,15 @@ export interface BoardImportApiInterface {
      * @throws {RequiredError}
      */
     boardImportControllerStartImport(createBoardImportJobBodyParams: CreateBoardImportJobBodyParams, options?: RawAxiosRequestConfig): AxiosPromise<BoardImportJobResponse>;
+
+    /**
+     * 
+     * @summary Check before the start of an import if the source of a share link or of an export file is readable. The check creates no import job.
+     * @param {BoardImportSourceInputBodyParams} boardImportSourceInputBodyParams 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    boardImportSourceCheckControllerCheckSource(boardImportSourceInputBodyParams: BoardImportSourceInputBodyParams, options?: RawAxiosRequestConfig): AxiosPromise<BoardImportSourceCheckResponse>;
 
 }
 
@@ -404,7 +479,7 @@ export class BoardImportApi extends BaseAPI implements BoardImportApiInterface {
 
     /**
      * 
-     * @summary Hide a failed import job that the current user started. An open job above the maximum age of open jobs fails and is hidden. The list of jobs leaves out a hidden job. The job is not deleted.
+     * @summary Hide a failed import job that the current user started. An overdue open job fails and is hidden: a job that did not start is overdue above the maximum age of open jobs, a started job after its maximum duration. The list of jobs leaves out a hidden job. The job is not deleted.
      * @param {string} jobId The id of the import job.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -422,6 +497,17 @@ export class BoardImportApi extends BaseAPI implements BoardImportApiInterface {
      */
     public boardImportControllerStartImport(createBoardImportJobBodyParams: CreateBoardImportJobBodyParams, options?: RawAxiosRequestConfig) {
         return BoardImportApiFp(this.configuration).boardImportControllerStartImport(createBoardImportJobBodyParams, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Check before the start of an import if the source of a share link or of an export file is readable. The check creates no import job.
+     * @param {BoardImportSourceInputBodyParams} boardImportSourceInputBodyParams 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public boardImportSourceCheckControllerCheckSource(boardImportSourceInputBodyParams: BoardImportSourceInputBodyParams, options?: RawAxiosRequestConfig) {
+        return BoardImportApiFp(this.configuration).boardImportSourceCheckControllerCheckSource(boardImportSourceInputBodyParams, options).then((request) => request(this.axios, this.basePath));
     }
 }
 

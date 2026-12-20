@@ -31,6 +31,7 @@
 							}"
 							:aria-label="t('pages.room.cards.aria', boardLayoutAriaLabel(item.content.layout))"
 							:has-import-report="importReportBoardIds.includes(item.content.columnBoardId)"
+							:is-import-incomplete="importIncompleteBoardIds.includes(item.content.columnBoardId)"
 							@move-element="moveByKeyboard"
 							@on-drag="isDragging = !isDragging"
 							@tab-pressed="isDragging = false"
@@ -208,6 +209,7 @@ const {
 	tileJobs: importTileJobs,
 	tileBoardIds: importTileBoardIds,
 	reportBoardIds: importReportBoardIds,
+	incompleteBoardIds: importIncompleteBoardIds,
 } = storeToRefs(boardImportJobsStore);
 
 // The board of an import that still runs or that failed shows as the tile of the import. The element stays in the
