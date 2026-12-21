@@ -26,14 +26,10 @@
 		</RouterLink>
 
 		<div v-if="isImportIncomplete" class="px-4">
-			<WarningChip
-				role="button"
-				:aria-label="importIncompleteLabel"
+			<BoardImportIncompleteChip
 				:data-testid="`board-grid-item-import-incomplete-${index}`"
 				@click="onImportIncompleteClick"
-			>
-				{{ t("feature-board-import.job.incomplete") }}
-			</WarningChip>
+			/>
 		</div>
 
 		<KebabMenu v-if="hasAnyAllowedOperation" class="board-grid-item-menu" :data-testid="`board-dot-menu-${index}`">
@@ -48,7 +44,7 @@
 			<KebabMenuAction
 				v-if="hasImportReport"
 				:icon="mdiFileDocumentOutline"
-				data-test-id="kebab-menu-action-import-report"
+				data-testid="kebab-menu-action-import-report"
 				@click="boardImportJobsStore.showReportOfBoard(board.id)"
 			>
 				{{ t("feature-board-import.report.show") }}
@@ -79,7 +75,6 @@ import { RoomBoardItem } from "@/types/room/Room";
 import { RoomBoardItemResponse } from "@api-server";
 import { useBoardImportJobsStore } from "@data-board-import";
 import { mdiFileDocumentOutline, mdiViewAgendaOutline, mdiViewDashboardOutline } from "@icons/material";
-import { WarningChip } from "@ui-chip";
 import {
 	KebabMenu,
 	KebabMenuAction,
@@ -88,6 +83,7 @@ import {
 	KebabMenuActionPublish,
 	KebabMenuActionRevert,
 } from "@ui-kebab-menu";
+import { BoardImportIncompleteChip } from "@ui-room-details";
 import { computed, PropType } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -109,9 +105,6 @@ const boardImportJobsStore = useBoardImportJobsStore();
 // The store has only the jobs of the current user, so only the user that imported the board has a report.
 const hasImportReport = computed(() => boardImportJobsStore.reportBoardIds.includes(props.board.id));
 const isImportIncomplete = computed(() => boardImportJobsStore.incompleteBoardIds.includes(props.board.id));
-const importIncompleteLabel = computed(
-	() => `${t("feature-board-import.job.incomplete")}: ${t("feature-board-import.report.show")}`
-);
 
 // The grid prevents the default of the click that ends a drag.
 // VChip also prevents the default of Enter and Space and emits them as click.

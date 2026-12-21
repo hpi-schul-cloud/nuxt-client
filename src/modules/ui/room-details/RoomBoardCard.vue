@@ -36,14 +36,10 @@
 			</h2>
 			<!-- The card opens the board on a click and has its own keys, so the events of the chip stay here. -->
 			<span v-if="isImportIncomplete" @click.stop @keydown.stop>
-				<WarningChip
-					role="button"
-					:aria-label="importIncompleteLabel"
+				<BoardImportIncompleteChip
 					:data-testid="`board-card-import-incomplete-${boardCardIndex}`"
 					@click="onImportIncompleteClick"
-				>
-					{{ t("feature-board-import.job.incomplete") }}
-				</WarningChip>
+				/>
 			</span>
 		</VCardText>
 		<VCardActions v-if="isDraft && userRole === Roles.TEACHER" data-testid="board-card-actions">
@@ -63,6 +59,7 @@
 </template>
 
 <script setup lang="ts">
+import BoardImportIncompleteChip from "./BoardImportIncompleteChip.vue";
 import RoomDotMenu from "./RoomDotMenu.vue";
 import { BoardLayout, ImportUserResponseRoleNames as Roles } from "@api-server";
 import { useEnvConfig } from "@data-env";
@@ -76,7 +73,6 @@ import {
 	mdiViewAgendaOutline,
 	mdiViewDashboardOutline,
 } from "@icons/material";
-import { WarningChip } from "@ui-chip";
 import { computed, PropType, toRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
@@ -124,10 +120,6 @@ const cardTitle = computed(() => {
 });
 
 const isDraft = computed(() => !props.columnBoardItem.published);
-
-const importIncompleteLabel = computed(
-	() => `${t("feature-board-import.job.incomplete")}: ${t("feature-board-import.report.show")}`
-);
 
 const isListBoard = computed(() => props.columnBoardItem.layout === BoardLayout.LIST);
 

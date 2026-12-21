@@ -77,7 +77,7 @@
 			v-if="canImportBoard"
 			v-model="isBoardImportDialogOpen"
 			:target-type="BoardImportTargetType.COURSE"
-			:target-id="roomData.roomId"
+			:target-id="courseId"
 		/>
 		<BoardImportFailureDialog v-if="canImportBoard" />
 		<BoardImportReportDialog v-if="canImportBoard" />

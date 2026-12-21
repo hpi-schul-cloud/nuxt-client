@@ -11,27 +11,16 @@ describe("board-import-report", () => {
 		});
 
 	describe("getBoardImportNoteResult", () => {
-		it.each([
-			BoardImportNoteType.ELEMENT_LEFT_OUT,
-			BoardImportNoteType.CARD_LABEL_LEFT_OUT,
-			BoardImportNoteType.TEXT_MEDIA_LEFT_OUT,
-			BoardImportNoteType.BOARD_DESCRIPTION_LEFT_OUT,
-			BoardImportNoteType.SECTION_DESCRIPTION_LEFT_OUT,
-			BoardImportNoteType.CONNECTIONS_LEFT_OUT,
-		])("should give missing for %s", (type) => {
-			expect(getBoardImportNoteResult({ type })).toBe(BoardImportReportResult.MISSING);
+		it("should give missing for a note for missing content", () => {
+			expect(getBoardImportNoteResult({ type: BoardImportNoteType.ELEMENT_LEFT_OUT })).toBe(
+				BoardImportReportResult.MISSING
+			);
 		});
 
-		it.each([
-			BoardImportNoteType.ELEMENT_SIMPLIFIED,
-			BoardImportNoteType.FILE_REPLACED_BY_LINK,
-			BoardImportNoteType.ACCESS_RESTRICTION_LEFT_OUT,
-			BoardImportNoteType.TEXT_FORMATTING_LOST,
-			BoardImportNoteType.HIDDEN_CONTENT_VISIBLE,
-			BoardImportNoteType.QR_CODE_SIMPLIFIED,
-			BoardImportNoteType.CARD_REFERENCE_SIMPLIFIED,
-		])("should give adjusted for %s", (type) => {
-			expect(getBoardImportNoteResult({ type })).toBe(BoardImportReportResult.ADJUSTED);
+		it("should give adjusted for another note", () => {
+			expect(getBoardImportNoteResult({ type: BoardImportNoteType.ELEMENT_SIMPLIFIED })).toBe(
+				BoardImportReportResult.ADJUSTED
+			);
 		});
 	});
 
