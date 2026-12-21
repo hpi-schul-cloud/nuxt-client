@@ -79,6 +79,7 @@ export const useTasks = (
 		execute: executeFinished,
 		loadingState: finishedTasksLoadingState,
 		error: errorFinished,
+		isRunning: isFinishedTasksRunning,
 	} = useSafeAxiosTask();
 
 	// === Raw Data ===
@@ -88,10 +89,13 @@ export const useTasks = (
 	const finishedTasks = ref<TaskResponse[]>([]);
 	const finishedPage = ref(0);
 	const finishedTotal = ref<number | undefined>(undefined);
+	const finishedTasksLoadMoreCompleted = ref(0);
 
 	const hasMoreFinishedTasks = computed(
 		() => finishedTotal.value !== undefined && finishedTasks.value.length < finishedTotal.value
 	);
+
+	const canLoadMoreFinishedTasks = computed(() => finishedTotal.value === undefined || hasMoreFinishedTasks.value);
 
 	const range = ref(options.range);
 
@@ -132,7 +136,7 @@ export const useTasks = (
 	};
 
 	const fetchFinishedTasks = async () => {
-		const limit = PAGE_SIZE * Math.max(finishedPage.value, 1);
+		const limit = PAGE_SIZE * (finishedPage.value + 1);
 
 		const { success, result } = await executeFinished(
 			() => tasksApi.taskControllerFindAllFinished(0, limit),
@@ -145,9 +149,12 @@ export const useTasks = (
 			finishedTasks.value = result.data.data;
 			finishedTotal.value = result.data.total;
 		}
+		finishedTasksLoadMoreCompleted.value++;
 	};
 
 	const loadMoreFinishedTasks = async () => {
+		if (isFinishedTasksRunning.value) return;
+
 		const isUninitialized = finishedTotal.value === undefined;
 
 		if (!isUninitialized && !hasMoreFinishedTasks.value) return;
@@ -164,10 +171,12 @@ export const useTasks = (
 		);
 
 		if (success && result) {
-			finishedTasks.value = isUninitialized ? result.data.data : [...finishedTasks.value, ...result.data.data];
-			finishedTotal.value = result.data.total;
+			const page = result.data.data;
+			finishedTasks.value = isUninitialized ? page : [...finishedTasks.value, ...page];
 			finishedPage.value = nextPage;
+			finishedTotal.value = page.length < PAGE_SIZE ? finishedTasks.value.length : result.data.total;
 		}
+		finishedTasksLoadMoreCompleted.value++;
 	};
 
 	if (options.fetchImmediate !== false) {
@@ -197,6 +206,8 @@ export const useTasks = (
 		// Finished Tasks
 		finishedTasks,
 		hasMoreFinishedTasks,
+		canLoadMoreFinishedTasks,
+		finishedTasksLoadMoreCompleted,
 
 		// Range Filter
 		range,

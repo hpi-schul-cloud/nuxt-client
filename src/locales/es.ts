@@ -39,6 +39,7 @@ export default {
 	"common.actions.delete": "Eliminar",
 	"common.actions.moveToTrash": "Mover a la papelera",
 	"common.actions.restore": "Restaurar",
+	"common.actions.retry": "Reintentar",
 	"common.actions.undo": "Deshacer",
 	"common.actions.discard": "Descartar",
 	"common.actions.download": "Descargar",
