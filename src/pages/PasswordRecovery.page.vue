@@ -16,7 +16,10 @@
 						<li>{{ t("pages.recovery.changedEmail") }}</li>
 					</ul>
 				</template>
-				<p v-else-if="token !== undefined && !tokenChecked" role="status">{{ t("pages.recovery.checking") }}</p>
+				<output v-else-if="token !== undefined && !tokenChecked" class="d-flex align-center ga-3">
+					<VProgressCircular indeterminate color="primary" :size="24" aria-hidden="true" />
+					{{ t("pages.recovery.checking") }}
+				</output>
 				<template v-else-if="tokenChecked && tokenCheckFailed">
 					<ErrorAlert class="mb-4">{{ t("pages.recovery.genericError") }}</ErrorAlert>
 					<VBtn color="primary" variant="flat" to="/pwrecovery">
