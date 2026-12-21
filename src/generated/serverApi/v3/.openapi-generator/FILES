@@ -13,6 +13,7 @@ api/board-column-api.ts
 api/board-element-api.ts
 api/board-error-report-api.ts
 api/collaborative-text-editor-api.ts
+api/consent-api.ts
 api/course-info-api.ts
 api/course-rooms-api.ts
 api/courses-api.ts
@@ -116,9 +117,11 @@ models/component-internal-props-impl.ts
 models/component-lernstore-props-impl.ts
 models/component-text-props-impl.ts
 models/config-response.ts
+models/consent-document-response.ts
 models/consent-request-body.ts
 models/consent-response.ts
 models/consent-session-response.ts
+models/consent-type.ts
 models/consents-response.ts
 models/content-element-type.ts
 models/context-external-tool-body-params.ts
@@ -218,6 +221,7 @@ models/import-user-list-response.ts
 models/import-user-response.ts
 models/index.ts
 models/language-type.ts
+models/latest-consent-document-response.ts
 models/launch-request-method.ts
 models/launch-type.ts
 models/layout-body-params.ts
