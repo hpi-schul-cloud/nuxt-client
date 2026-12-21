@@ -13,6 +13,7 @@ export default {
 	"common.actions.delete": "Видалити",
 	"common.actions.moveToTrash": "Перемістити до кошика",
 	"common.actions.restore": "Відновити",
+	"common.actions.retry": "Повторити",
 	"common.actions.undo": "Скасувати",
 	"common.actions.discard": "Відкинути",
 	"common.actions.download": "Завантажити",

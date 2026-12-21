@@ -6,7 +6,10 @@
 			</li>
 		</TransitionGroup>
 
-		<div v-if="hasPagination" v-intersect="loadMore" aria-hidden="true" />
+		<div v-if="hasPagination" :key="paginationRequestCompleted" v-intersect="loadMore" aria-hidden="true" />
+		<VBtn v-if="hasPagination && hasLoadMoreError" class="my-4" variant="text" @click="emit('load-more-tasks')">
+			{{ t("common.actions.retry") }}
+		</VBtn>
 		<div v-if="showSpinner" class="d-flex justify-center my-10">
 			<VProgressCircular indeterminate />
 		</div>
@@ -29,15 +32,17 @@ const props = withDefaults(
 		tasks: TaskResponse[];
 		hasPagination?: boolean;
 		isLoadingMoreItems?: boolean;
+		hasLoadMoreError?: boolean;
+		paginationRequestCompleted?: number;
 	}>(),
-	{ hasPagination: false, isLoadingMoreItems: false }
+	{ hasPagination: false, isLoadingMoreItems: false, hasLoadMoreError: false, paginationRequestCompleted: 0 }
 );
 const { t } = useI18n();
 const emit = defineEmits<{ "load-more-tasks": [] }>();
 
 const showSpinner = computed(() => props.hasPagination && props.isLoadingMoreItems);
 const loadMore = (isIntersecting: boolean) => {
-	if (isIntersecting) emit("load-more-tasks");
+	if (isIntersecting && !props.isLoadingMoreItems && !props.hasLoadMoreError) emit("load-more-tasks");
 };
 </script>
 <style lang="scss" scoped>
