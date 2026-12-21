@@ -45,6 +45,14 @@ describe("LinkContentElementDisplay", () => {
 		expect(wrapper.text()).toEqual(hostname);
 	});
 
+	it("should display an internationalized hostname in readable form", () => {
+		const { wrapper } = setup({
+			props: { url: "https://www.xn--schwierige-schler-g3b.net/sevo/" },
+		});
+
+		expect(wrapper.text()).toEqual("www.schwierige-schüler.net");
+	});
+
 	it("should display a title", async () => {
 		const title = "Die Sendung mit der Maus";
 		const { wrapper } = setup({
