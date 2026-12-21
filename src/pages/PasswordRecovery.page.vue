@@ -88,6 +88,7 @@
 
 <script setup lang="ts">
 import { $axios } from "@/utils/api";
+import { PasswordRecoveryApiFactory } from "@api-server";
 import { ErrorAlert } from "@ui-alert";
 import { DefaultWireframe } from "@ui-layout";
 import { isAxiosError } from "axios";
@@ -96,6 +97,7 @@ import { useI18n } from "vue-i18n";
 
 const props = defineProps<{ token?: string }>();
 const { t } = useI18n();
+const recoveryApi = PasswordRecoveryApiFactory(undefined, "/v3", $axios);
 const confirmation = ref<HTMLElement>();
 let generation = 0;
 const username = ref("");
@@ -116,7 +118,7 @@ const requestRecovery = async () => {
 	loading.value = true;
 	error.value = "";
 	try {
-		await $axios.post("/v3/password-recovery", { username: username.value });
+		await recoveryApi.passwordRecoveryControllerRequestRecovery({ username: username.value });
 		if (current !== generation) return;
 		complete.value = true;
 		await nextTick();
@@ -130,6 +132,8 @@ const requestRecovery = async () => {
 };
 
 const resetPassword = async () => {
+	const token = props.token;
+	if (!token) return;
 	const current = generation;
 	error.value = "";
 	if (!passwordPattern.test(password.value)) {
@@ -142,7 +146,7 @@ const resetPassword = async () => {
 	}
 	loading.value = true;
 	try {
-		await $axios.post("/v3/password-recovery/reset", { token: props.token, password: password.value });
+		await recoveryApi.passwordRecoveryControllerResetPassword({ token, password: password.value });
 		if (current !== generation) return;
 		window.location.assign("/login");
 	} catch (failure) {
@@ -183,7 +187,7 @@ watch(
 			return;
 		}
 		try {
-			const result = await $axios.post<{ valid: boolean }>("/v3/password-recovery/validate", { token });
+			const result = await recoveryApi.passwordRecoveryControllerValidateToken({ token });
 			if (generation === current) tokenValid.value = result.data.valid;
 		} catch {
 			if (generation === current) tokenCheckFailed.value = true;
