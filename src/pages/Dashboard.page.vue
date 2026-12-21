@@ -19,7 +19,7 @@
 				<RenderHTML :html="inMaintenanceOrMigrationText" />
 			</WarningAlert>
 
-			<FormerMembershipsBanner v-if="isTeacher" class="mt-4" />
+			<FormerMembershipsBanner v-if="isTeacher && isSchoolMaterialTransferEnabled" class="mt-4" />
 
 			<SvsLoading :loading-state="newsLoadingState">
 				<h2 class="mb-4">{{ t("pages.news.title") }}</h2>
@@ -94,4 +94,5 @@ const inMaintenanceOrMigrationText = computed(() => {
 const { news: latestNews, newsLoadingState } = useNewsList(NEWS_LIMIT);
 
 const isDbc = computed(() => useEnvConfig().value.SC_THEME === SchulcloudTheme.DEFAULT);
+const isSchoolMaterialTransferEnabled = computed(() => useEnvConfig().value.FEATURE_SCHOOL_MATERIAL_TRANSFER_ENABLED);
 </script>
