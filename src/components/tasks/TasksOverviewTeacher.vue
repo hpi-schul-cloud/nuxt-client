@@ -21,7 +21,9 @@
 					:value="TaskTab.FINISHED"
 					:tasks="finishedTasks"
 					:is-loading-more-items="isLoadingFinishedTasks"
-					has-pagination
+					:has-pagination="canLoadMoreFinishedTasks"
+					:has-load-more-error="Boolean(errorFinished)"
+					:pagination-request-completed="finishedTasksLoadMoreCompleted"
 					@load-more-tasks="loadMoreFinishedTasks"
 					@copy-task="onCopyTask"
 					@share-task="onShareTask"
@@ -65,8 +67,17 @@ const activeTab = computed({
 	},
 });
 
-const { drafts, openForTeacher, finishedTasksLoadingState, fetchTasks, loadMoreFinishedTasks, finishedTasks } =
-	useTasksOfOverview();
+const {
+	drafts,
+	openForTeacher,
+	finishedTasksLoadingState,
+	fetchTasks,
+	loadMoreFinishedTasks,
+	finishedTasks,
+	canLoadMoreFinishedTasks,
+	errorFinished,
+	finishedTasksLoadMoreCompleted,
+} = useTasksOfOverview();
 
 const isLoadingFinishedTasks = computed(
 	() => finishedTasksLoadingState.value === "loading" || finishedTasksLoadingState.value === "extLoading"
