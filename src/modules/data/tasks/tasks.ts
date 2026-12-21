@@ -149,6 +149,7 @@ export const useTasks = (
 			finishedTasks.value = result.data.data;
 			finishedTotal.value = result.data.total;
 		}
+		finishedTasksLoadMoreCompleted.value++;
 	};
 
 	const loadMoreFinishedTasks = async () => {

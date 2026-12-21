@@ -106,6 +106,41 @@ describe("useTasks", () => {
 			expect(finishedTasks.value).toHaveLength(1);
 		});
 
+		it("should signal completion after a refresh commits finished tasks", async () => {
+			type FinishedTasksResponse = Awaited<ReturnType<TaskApiInterface["taskControllerFindAllFinished"]>>;
+			let resolveRequest!: (value: FinishedTasksResponse) => void;
+			taskApiMock.taskControllerFindAllFinished.mockImplementation(
+				() =>
+					new Promise<FinishedTasksResponse>((resolve) => {
+						resolveRequest = resolve;
+					})
+			);
+
+			const {
+				fetchFinishedTasks,
+				loadMoreFinishedTasks,
+				finishedTasks,
+				hasMoreFinishedTasks,
+				finishedTasksLoadMoreCompleted,
+			} = useTasks({ fetchImmediate: false });
+			const refresh = fetchFinishedTasks();
+
+			await loadMoreFinishedTasks();
+			expect(taskApiMock.taskControllerFindAllFinished).toHaveBeenCalledTimes(1);
+			expect(finishedTasksLoadMoreCompleted.value).toBe(0);
+
+			resolveRequest(
+				mockApiResponse<TaskListResponse>({
+					data: { data: [tasks.fullyGraded], total: 2, skip: 0, limit: 10 },
+				})
+			);
+			await refresh;
+
+			expect(finishedTasks.value).toEqual([tasks.fullyGraded]);
+			expect(hasMoreFinishedTasks.value).toBe(true);
+			expect(finishedTasksLoadMoreCompleted.value).toBe(1);
+		});
+
 		it("should refresh all previously loaded pages", async () => {
 			const firstPage = Array.from({ length: 10 }, (_, i) => taskResponseFactory.build({ id: `finished-${i}` }));
 			const secondPage = Array.from({ length: 10 }, (_, i) => taskResponseFactory.build({ id: `finished-${i + 10}` }));

@@ -124,6 +124,7 @@ describe("TasksOverviewList", () => {
 			expect(wrapper.emitted("load-more-tasks")).toBeUndefined();
 
 			await wrapper.setProps({ paginationRequestCompleted: 1 });
+			triggerIntersection(true);
 			expect(wrapper.emitted("load-more-tasks")).toHaveLength(1);
 
 			await wrapper.setProps({ isLoadingMoreItems: true });
@@ -137,8 +138,7 @@ describe("TasksOverviewList", () => {
 			await retryButton.trigger("click");
 			expect(wrapper.emitted("load-more-tasks")).toHaveLength(2);
 
-			await wrapper.setProps({ hasLoadMoreError: false });
-			triggerIntersection(false);
+			await wrapper.setProps({ hasLoadMoreError: false, paginationRequestCompleted: 3 });
 			triggerIntersection(true);
 			expect(wrapper.emitted("load-more-tasks")).toHaveLength(3);
 		});
@@ -150,7 +150,22 @@ describe("TasksOverviewList", () => {
 			expect(wrapper.emitted("load-more-tasks")).toHaveLength(1);
 
 			await wrapper.setProps({ paginationRequestCompleted: 1 });
+			expect(wrapper.emitted("load-more-tasks")).toHaveLength(1);
+
+			triggerIntersection(true);
 			expect(wrapper.emitted("load-more-tasks")).toHaveLength(2);
+		});
+
+		it("should not continue pagination when the sentinel moves out of view", async () => {
+			const wrapper = setup({ tasks: [taskResponseFactory.build()], hasPagination: true });
+
+			triggerIntersection(true);
+			expect(wrapper.emitted("load-more-tasks")).toHaveLength(1);
+
+			await wrapper.setProps({ paginationRequestCompleted: 1 });
+			triggerIntersection(false);
+
+			expect(wrapper.emitted("load-more-tasks")).toHaveLength(1);
 		});
 
 		it("should show spinner when loading more items", () => {
