@@ -12,8 +12,8 @@ api/board-card-api.ts
 api/board-column-api.ts
 api/board-element-api.ts
 api/board-error-report-api.ts
-api/collaborative-storage-api.ts
 api/collaborative-text-editor-api.ts
+api/consent-api.ts
 api/course-info-api.ts
 api/course-rooms-api.ts
 api/courses-api.ts
@@ -33,6 +33,7 @@ api/news-api.ts
 api/oauth-api.ts
 api/oauth2-api.ts
 api/pseudonym-api.ts
+api/pseudonym-username-api.ts
 api/registration-api.ts
 api/release-api.ts
 api/room-api.ts
@@ -46,7 +47,6 @@ api/share-token-api.ts
 api/submission-api.ts
 api/systems-api.ts
 api/task-api.ts
-api/team-api.ts
 api/tool-api.ts
 api/user-api.ts
 api/user-import-api.ts
@@ -100,6 +100,8 @@ models/class-info-response.ts
 models/class-info-search-list-response.ts
 models/class-response.ts
 models/class-sort-query-type.ts
+models/collaborative-text-editor-content-body.ts
+models/collaborative-text-editor-element-content-body.ts
 models/collaborative-text-editor-element-response.ts
 models/collaborative-text-editor-parent-type.ts
 models/collaborative-text-editor-response.ts
@@ -115,9 +117,11 @@ models/component-internal-props-impl.ts
 models/component-lernstore-props-impl.ts
 models/component-text-props-impl.ts
 models/config-response.ts
+models/consent-document-response.ts
 models/consent-request-body.ts
 models/consent-response.ts
 models/consent-session-response.ts
+models/consent-type.ts
 models/consents-response.ts
 models/content-element-type.ts
 models/context-external-tool-body-params.ts
@@ -216,8 +220,8 @@ models/helpdesk-wish-create-params.ts
 models/import-user-list-response.ts
 models/import-user-response.ts
 models/index.ts
-models/instance-feature.ts
 models/language-type.ts
+models/latest-consent-document-response.ts
 models/launch-request-method.ts
 models/launch-type.ts
 models/layout-body-params.ts
@@ -398,14 +402,11 @@ models/successful-response.ts
 models/system-for-ldap-login-response.ts
 models/system-type.ts
 models/target-info-response.ts
-models/target-user-id-params.ts
 models/task-copy-api-params.ts
 models/task-list-response.ts
 models/task-response.ts
 models/task-status-response.ts
 models/teacher-permission-params.ts
-models/team-create-room-response.ts
-models/team-permissions-body.ts
 models/timestamps-response.ts
 models/timezone.ts
 models/token-endpoint-auth-method.ts
@@ -425,6 +426,7 @@ models/update-preferences-body-params.ts
 models/update-room-body-params.ts
 models/update-room-invitation-link-body-params.ts
 models/update-runtime-config-value-body-params.ts
+models/update-visibility-body-params.ts
 models/user-consent-response.ts
 models/user-info-response.ts
 models/user-list-response.ts

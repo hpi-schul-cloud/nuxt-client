@@ -10,7 +10,7 @@ import { createPermissionGuard } from "@/router/guards/permission.guard";
 import { HttpStatusCode } from "@/types/enum/http-status-code.enum";
 import { isEnum, isMongoId, isOfficialSchoolNumber, REGEX_ID, REGEX_INVITATION_TOKEN } from "@/utils/validation";
 import { H5PContentParentType } from "@api-h5p";
-import { Permission, ToolContextType } from "@api-server";
+import { ConsentType, Permission, ToolContextType } from "@api-server";
 import { useAppStore } from "@data-app";
 import { useEnvConfig } from "@data-env";
 import { isDefined } from "@vueuse/core";
@@ -126,6 +126,39 @@ export const routes: Readonly<RouteRecordRaw>[] = [
 		}),
 	},
 	{
+		path: "/administration/classes/create",
+		component: () => import("@/pages/administration/ClassCreate.page.vue"),
+		name: "administration-classes-create",
+		beforeEnter: createPermissionGuard([Permission.CLASS_CREATE]),
+	},
+	{
+		path: `/administration/classes/:classId(${REGEX_ID})/edit`,
+		component: () => import("@/pages/administration/ClassEdit.page.vue"),
+		name: "administration-classes-edit",
+		beforeEnter: createPermissionGuard([Permission.CLASS_EDIT]),
+		props: (to: RouteLocationNormalized) => ({
+			classId: to.params.classId,
+		}),
+	},
+	{
+		path: `/administration/classes/:classId(${REGEX_ID})/createSuccessor`,
+		component: () => import("@/pages/administration/ClassCreateSuccessor.page.vue"),
+		name: "administration-classes-create-successor",
+		beforeEnter: createPermissionGuard([Permission.CLASS_CREATE]),
+		props: (to: RouteLocationNormalized) => ({
+			classId: to.params.classId,
+		}),
+	},
+	{
+		path: `/administration/classes/:classId(${REGEX_ID})/manage`,
+		component: () => import("@/pages/administration/ClassManage.page.vue"),
+		name: "administration-classes-manage",
+		beforeEnter: createPermissionGuard([Permission.CLASS_EDIT]),
+		props: (to: RouteLocationNormalized) => ({
+			classId: to.params.classId,
+		}),
+	},
+	{
 		path: `/administration/groups/classes/:groupId(${REGEX_ID})`,
 		name: "administration-groups-classes-members",
 		component: async () => (await import("@page-class-members")).ClassMembersPage,
@@ -133,6 +166,11 @@ export const routes: Readonly<RouteRecordRaw>[] = [
 		props: (to: RouteLocationNormalized) => ({
 			groupId: to.params.groupId,
 		}),
+	},
+	{
+		path: "/account",
+		component: () => import("@/pages/account/Account.page.vue"),
+		name: "account",
 	},
 	{
 		path: "/dashboard",
@@ -235,6 +273,24 @@ export const routes: Readonly<RouteRecordRaw>[] = [
 		path: "/imprint",
 		component: () => import("@/pages/Imprint.page.vue"),
 		name: "imprint",
+		meta: {
+			isPublic: true,
+		},
+	},
+	{
+		path: "/termsofuse",
+		component: () => import("@/pages/ConsentDocument.page.vue"),
+		name: "terms-of-use",
+		props: { consentType: ConsentType.TERMS_OF_USE },
+		meta: {
+			isPublic: true,
+		},
+	},
+	{
+		path: "/privacypolicy",
+		component: () => import("@/pages/ConsentDocument.page.vue"),
+		name: "privacy-policy",
+		props: { consentType: ConsentType.PRIVACY },
 		meta: {
 			isPublic: true,
 		},

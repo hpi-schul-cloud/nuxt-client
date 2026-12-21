@@ -72,7 +72,6 @@ export default {
 	"common.labels.complete.lastName": "Vollständiger Nachname",
 	"common.labels.consent": "Einverständnis",
 	"common.labels.course": "Kurs",
-	"common.labels.team": "Team",
 	"common.labels.createAt": "Erstellt:",
 	"common.labels.createdAt": "Erstellungsdatum",
 	"common.labels.date": "Datum",
@@ -355,7 +354,7 @@ export default {
 	"components.administration.adminMigrationSection.oauthMigrationFinished.textComplete.secondParagraph":
 		"Die Wartefrist ist abgelaufen. Migration wurde am {finishDate} um {finishTime} Uhr endgültig beendet!",
 	"components.administration.adminMigrationSection.showOutdatedUsers.description":
-		"Veraltete Accounts der Schüler:innen und Lehrkräfte werden bei der Zuordnung der Nutzer zu Klassen, Kursen und Teams in den entsprechenden Auswahllisten angezeigt.",
+		"Veraltete Accounts der Schüler:innen und Lehrkräfte werden bei der Zuordnung zu Klassen und Kursen in den entsprechenden Auswahllisten angezeigt.",
 	"components.administration.adminMigrationSection.showOutdatedUsers.label": "Veraltete Nutzer-Accounts anzeigen",
 	"components.administration.adminMigrationSection.startWarningCard.agree": "Starten",
 	"components.administration.adminMigrationSection.startWarningCard.disagree": "Abbrechen",
@@ -927,6 +926,182 @@ export default {
 	"feature-autoLogout.warning.remainingTime": "weniger als einer Minute | einer Minute | {remainingTime} Minuten",
 	"feature-autoLogout.warning":
 		"Achtung: Du wirst in {0} automatisch ausgeloggt. Verlängere jetzt deine Sitzung auf zwei Stunden.",
+	"feature-board-import.dialog.check.boardNotShared":
+		"Der Bereich ist über diesen Link nicht erreichbar. Prüfe die Freigabe in {source}.",
+	"feature-board-import.dialog.check.boardTypeNotSupported": "Diese Art von Bereich kann nicht importiert werden.",
+	"feature-board-import.dialog.check.cards": "keine Karte | 1 Karte | {count} Karten",
+	"feature-board-import.dialog.check.checking": "Wird geprüft …",
+	"feature-board-import.dialog.check.linkNotABoard": "Dieser Link führt zu keinem Bereich in {source}.",
+	"feature-board-import.dialog.check.notChecked":
+		"Der Bereich konnte gerade nicht geprüft werden. Du kannst den Import trotzdem starten.",
+	"feature-board-import.dialog.check.sections": "kein Abschnitt | 1 Abschnitt | {count} Abschnitte",
+	"feature-board-import.dialog.closeHint":
+		"Du kannst dieses Fenster schließen. Der Import läuft im Hintergrund weiter. Den Fortschritt siehst du auf der Kachel auf dieser Seite.",
+	"feature-board-import.dialog.edumapsLinkNotice":
+		"Bereiche aus Edumaps importierst du über eine Exportdatei, nicht über einen Link.",
+	"feature-board-import.dialog.error": "Der Import konnte nicht gestartet oder der Status nicht abgefragt werden.",
+	"feature-board-import.dialog.failure.forbidden":
+		"Der Import ist fehlgeschlagen: Du darfst in diesem Raum oder Kurs keinen Bereich anlegen.",
+	"feature-board-import.dialog.failure.maxDuration": "Der Import ist fehlgeschlagen: Er hat zu lange gedauert.",
+	"feature-board-import.dialog.failure.other": "Der Import ist fehlgeschlagen (Grund: {reason}).",
+	"feature-board-import.dialog.failure.sourceBoardTypeNotSupported":
+		"Der Import ist fehlgeschlagen: Diese Art von Bereich wird nicht unterstützt.",
+	"feature-board-import.dialog.failure.sourceFileNotReadable":
+		"Der Import ist fehlgeschlagen: Eine Datei des Bereichs konnte nicht geladen werden.",
+	"feature-board-import.dialog.failure.sourceLinkNotABoard":
+		"Der Import ist fehlgeschlagen: Der Link führt zu keinem Bereich.",
+	"feature-board-import.dialog.failure.sourceNotReadable":
+		"Der Import ist fehlgeschlagen: Der Bereich konnte nicht gelesen werden.",
+	"feature-board-import.dialog.failure.sourceTooLarge": "Der Import ist fehlgeschlagen: Der Bereich ist zu groß.",
+	"feature-board-import.dialog.failure.unknown": "Der Import ist fehlgeschlagen.",
+	"feature-board-import.dialog.file": "Exportdatei von Edumaps",
+	"feature-board-import.dialog.fileArea.drop": "Exportdatei hier ablegen",
+	"feature-board-import.dialog.fileArea.hint": "JSON-Datei, höchstens {maxSize}",
+	"feature-board-import.dialog.fileArea.removeFile": "Datei {name} entfernen",
+	"feature-board-import.dialog.fileArea.select": "Datei auswählen",
+	"feature-board-import.dialog.fileRejected.formatVersionNotSupported":
+		"Die Datei ist ein Export einer Edumaps-Version, die nicht unterstützt wird.",
+	"feature-board-import.dialog.fileRejected.mapTitleMissing": "Die Datei enthält keine Map mit einem Titel.",
+	"feature-board-import.dialog.fileRejected.notJson":
+		"Die Datei ist keine JSON-Datei. Wähle die Exportdatei von Edumaps aus.",
+	"feature-board-import.dialog.fileTooLarge": "Die Datei ist zu groß. Die maximale Größe ist {maxSize}.",
+	"feature-board-import.dialog.fileUnreadable": "Die Datei konnte nicht gelesen werden.",
+	"feature-board-import.dialog.goodToKnow.background":
+		"Der Import läuft im Hintergrund weiter, auch wenn du das Fenster schließt. Der Bereich erscheint danach, ohne dass du die Seite neu lädst.",
+	"feature-board-import.dialog.goodToKnow.draft": "Der Bereich wird als Entwurf angelegt.",
+	"feature-board-import.dialog.goodToKnow.duration":
+		"Der Import dauert meist bis zu 3 Minuten, bei hoher Auslastung bis zu 15 Minuten.",
+	"feature-board-import.dialog.goodToKnow.limits":
+		"Nicht alles lässt sich übernehmen, zum Beispiel Kommentare. Was fehlt, steht im Importbericht.",
+	"feature-board-import.dialog.goodToKnow.original": "Dein Original bleibt unverändert.",
+	"feature-board-import.dialog.goodToKnow.title": "Gut zu wissen",
+	"feature-board-import.dialog.help.edumaps.step1": "Öffne deine Map in Edumaps im Bearbeitungsmodus.",
+	"feature-board-import.dialog.help.edumaps.step2":
+		"Öffne oben rechts das Menü mit den drei Punkten und wähle „Exportieren“.",
+	"feature-board-import.dialog.help.edumaps.step3": "Wähle „Edumaps-Datei (json)“ und speichere die Datei.",
+	"feature-board-import.dialog.help.edumaps.step4": "Lege die Datei hier ab oder wähle sie mit „Datei auswählen“ aus.",
+	"feature-board-import.dialog.help.exportTitle": "So exportierst du deinen Bereich aus {source}",
+	"feature-board-import.dialog.help.padlet.step1": "Öffne dein Padlet und wähle oben „Teilen“.",
+	"feature-board-import.dialog.help.padlet.step2": "Stelle die Besucherberechtigungen mindestens auf „Leser“.",
+	"feature-board-import.dialog.help.padlet.step3":
+		"Schalte „Passwort erforderlich“ und „Anmeldung für Besucher erforderlich“ aus.",
+	"feature-board-import.dialog.help.padlet.step4": "Kopiere den Link und füge ihn hier ein.",
+	"feature-board-import.dialog.help.shareTitle": "So gibst du einen Bereich in {source} frei",
+	"feature-board-import.dialog.help.taskcards.step1":
+		"Öffne deine Pinnwand in TaskCards und wähle oben rechts „Berechtigungen“ (Symbol mit Schlüssel).",
+	"feature-board-import.dialog.help.taskcards.step2": "Lege mit „+“ eine neue Berechtigung an und gib ihr einen Namen.",
+	"feature-board-import.dialog.help.taskcards.step3":
+		"Lass das Passwort leer, wähle bei den Rechten „Lesen“ und speichere.",
+	"feature-board-import.dialog.help.taskcards.step4":
+		"Kopiere den Link der Berechtigung mit dem Symbol „Teilen“ und füge ihn hier ein.",
+	"feature-board-import.dialog.jobLimitReached":
+		"Es laufen bereits zu viele deiner Importe. Warte, bis ein Import beendet ist.",
+	"feature-board-import.dialog.link": "Freigabelink",
+	"feature-board-import.dialog.linkRejected.invalid":
+		"Der Link ist ungültig. Verwende den https-Freigabelink des Bereichs.",
+	"feature-board-import.dialog.linkRejected.sourceDisabled": "Der Import aus dieser Quelle ist zurzeit ausgeschaltet.",
+	"feature-board-import.dialog.linkRejected.sourceUnknown": "Der Link führt zu keiner unterstützten Quelle.",
+	"feature-board-import.dialog.notes.boardDescriptionLeftOut": "Die Beschreibung des Bereichs wurde nicht übernommen.",
+	"feature-board-import.dialog.notes.boardTitleReplaced":
+		'Der Titel des Bereichs war nach dem Import leer und wurde durch "Import" ersetzt.',
+	"feature-board-import.dialog.notes.boardTitleShortened": "Der Titel des Bereichs wurde gekürzt.",
+	"feature-board-import.dialog.notes.cardAccessRestrictionLeftOut":
+		"Die Karte oder ihr Inhalt war in der Quelle nicht für alle Lesenden sichtbar. Prüfe sie, bevor du den Bereich veröffentlichst.",
+	"feature-board-import.dialog.notes.cardLabelLeftOut": "Das Etikett der Karte wurde nicht übernommen.",
+	"feature-board-import.dialog.notes.cardReferenceSimplified":
+		"Ein Verweis auf eine andere Karte wurde als Text ohne Link übernommen.",
+	"feature-board-import.dialog.notes.connectionsLeftOut":
+		"Pfeile und Beschriftungen zwischen den Karten wurden nicht übernommen.",
+	"feature-board-import.dialog.notes.element.h5p": "Interaktives Lernelement (H5P)",
+	"feature-board-import.dialog.notes.element.location": "Ort",
+	"feature-board-import.dialog.notes.element.other": "Inhalt ({kind})",
+	"feature-board-import.dialog.notes.elementLeftOut": "{element} nicht übernommen.",
+	"feature-board-import.dialog.notes.elementSimplified": "{element} vereinfacht übernommen.",
+	"feature-board-import.dialog.notes.fileReplacedByLink":
+		"Datei nicht übernommen. Die Karte enthält stattdessen einen Link auf die Datei in der Quelle. Der Link kann ablaufen, bitte die Datei rechtzeitig sichern.",
+	"feature-board-import.dialog.notes.freeArrangementLeftOut": "Die freie Anordnung der Karten wurde nicht übernommen.",
+	"feature-board-import.dialog.notes.h5pKeptAsFile": "Interaktives Lernelement (H5P) nur als Datei übernommen.",
+	"feature-board-import.dialog.notes.hiddenContentVisible":
+		"Verdeckte Inhalte der Quelle sind im Bereich für alle sichtbar, zum Beispiel Lösungen oder aufklappbarer Text. Prüfe sie, bevor du den Bereich veröffentlichst.",
+	"feature-board-import.dialog.notes.mapViewLeftOut":
+		"Die Ansicht als Landkarte wurde nicht übernommen. Karten mit einem Ort beginnen mit den Koordinaten als Link auf OpenStreetMap.",
+	"feature-board-import.dialog.notes.other": "Anderer Importhinweis ({type})",
+	"feature-board-import.dialog.notes.qrCodeSimplified":
+		"QR-Code als Link oder Text übernommen. Er lässt sich im Bereich nicht mehr scannen.",
+	"feature-board-import.dialog.notes.sectionAccessRestrictionLeftOut":
+		"Der Abschnitt war in der Quelle nicht für alle Lesenden sichtbar. Prüfe ihn, bevor du den Bereich veröffentlichst (Abschnitt: {section})",
+	"feature-board-import.dialog.notes.sectionDescriptionLeftOut":
+		"Die Beschreibung des Abschnitts wurde nicht übernommen (Abschnitt: {section})",
+	"feature-board-import.dialog.notes.sourceLayoutNotKnown":
+		"Die Darstellung in der Quelle ist nicht bekannt. Die Anordnung der Karten kann von der Quelle abweichen.",
+	"feature-board-import.dialog.notes.textFormattingLost":
+		"Die Darstellung wurde an einigen Stellen vereinfacht, zum Beispiel Farben, Textformatierung oder eingeklappte Karten.",
+	"feature-board-import.dialog.notes.textMediaLeftOut":
+		"Ein Bild oder ein eingebetteter Inhalt im Text wurde nicht übernommen.",
+	"feature-board-import.dialog.notes.withoutTitle": "ohne Titel",
+	"feature-board-import.dialog.source.detected": "Quelle erkannt: {source}",
+	"feature-board-import.dialog.source.label": "Aus welcher Anwendung kommt dein Bereich?",
+	"feature-board-import.dialog.start": "Import starten",
+	"feature-board-import.dialog.startAnother": "Weiteren Import starten",
+	"feature-board-import.dialog.status.finished": "Der Import ist abgeschlossen.",
+	"feature-board-import.dialog.status.running": "Dein Import läuft.",
+	"feature-board-import.dialog.status.waiting": "Dein Import wartet auf den Start.",
+	"feature-board-import.failureDialog.incompleteBoard":
+		"Inhalte, die der Import schon übernommen hat, bleiben als unvollständiger Bereich stehen. Du siehst diesen Bereich, wenn du die Meldung ausblendest. Dann kannst du ihn löschen.",
+	"feature-board-import.failureDialog.original": "Dein Original ist unverändert.",
+	"feature-board-import.failureDialog.title": "Import fehlgeschlagen: {title}",
+	"feature-board-import.job.cardCount": "{imported} von {total} Karten",
+	"feature-board-import.job.details": "Details",
+	"feature-board-import.job.detailsLabel": "Details zum fehlgeschlagenen Import: {title}",
+	"feature-board-import.job.hide": "Ausblenden",
+	"feature-board-import.job.hideFailed": "Die Meldung konnte nicht ausgeblendet werden.",
+	"feature-board-import.job.incomplete": "Unvollständig importiert",
+	"feature-board-import.job.menuLabel": "Menü für den Import: {title}",
+	"feature-board-import.job.progressLabel": "Fortschritt des Imports: {title}",
+	"feature-board-import.job.startNew": "Neuen Import starten",
+	"feature-board-import.job.startNewLabel": "Neuen Import starten für: {title}",
+	"feature-board-import.job.status.failed": "Import fehlgeschlagen",
+	"feature-board-import.job.status.running": "Wird importiert",
+	"feature-board-import.job.status.waiting": "Wartet auf den Start",
+	"feature-board-import.job.titleFallback": "Import aus {source}",
+	"feature-board-import.notification.failed": "Import fehlgeschlagen: {title}",
+	"feature-board-import.notification.finished": "Import abgeschlossen: {title}",
+	"feature-board-import.notification.finishedWithMissingContent":
+		"Import abgeschlossen: {title}. Einige Inhalte fehlen.",
+	"feature-board-import.notification.summary.failed": "1 Import fehlgeschlagen | {n} Importe fehlgeschlagen",
+	"feature-board-import.notification.summary.finished": "1 Import abgeschlossen | {n} Importe abgeschlossen",
+	"feature-board-import.notification.summary.missingContent":
+		"In 1 Bereich fehlen Inhalte. | In {n} Bereichen fehlen Inhalte.",
+	"feature-board-import.report.availableUntil": "Der Bericht ist bis zum {date} verfügbar.",
+	"feature-board-import.report.check.item": "{card}: {message}",
+	"feature-board-import.report.check.title": "Bitte prüfen",
+	"feature-board-import.report.filter.adjusted": "Angepasst ({count})",
+	"feature-board-import.report.filter.all": "Alle ({count})",
+	"feature-board-import.report.filter.label": "Liste filtern",
+	"feature-board-import.report.filter.missing": "Fehlt ({count})",
+	"feature-board-import.report.general.title": "Für den ganzen Bereich",
+	"feature-board-import.report.meta": "Aus {source} importiert am {date} um {time} Uhr.",
+	"feature-board-import.report.noRows": "Es gibt keine abweichenden Karten. Alle {count} Karten wurden übernommen.",
+	"feature-board-import.report.onlyYou": "Nur du siehst diesen Bericht.",
+	"feature-board-import.report.openBoard": "Bereich öffnen",
+	"feature-board-import.report.openOriginal": "Original in {source} ansehen",
+	"feature-board-import.report.result.adjusted": "Angepasst",
+	"feature-board-import.report.result.complete": "Vollständig",
+	"feature-board-import.report.result.missing": "Fehlt",
+	"feature-board-import.report.show": "Importbericht anzeigen",
+	"feature-board-import.report.summary.adjusted.text": "Es fehlt nichts.",
+	"feature-board-import.report.summary.adjusted.title": "Einige Inhalte sehen anders aus.",
+	"feature-board-import.report.summary.complete.text": "Es gibt nichts zu prüfen.",
+	"feature-board-import.report.summary.complete.title": "Alles wurde übernommen.",
+	"feature-board-import.report.summary.missing.text": "Die Liste unten zeigt, wo.",
+	"feature-board-import.report.summary.missing.title": "Einige Inhalte sehen anders aus oder fehlen.",
+	"feature-board-import.report.table.card": "Karte",
+	"feature-board-import.report.table.note": "Hinweis",
+	"feature-board-import.report.table.result": "Ergebnis",
+	"feature-board-import.report.table.section": "Abschnitt",
+	"feature-board-import.report.table.title": "Betroffene Karten",
+	"feature-board-import.report.title": "Importbericht: {title}",
+	"feature-board-import.title": "Bereich importieren",
 	"feature-loggedout.title": "Sitzung abgelaufen",
 	"feature-loggedout.message": "Die Sitzung ist aus Sicherheitsgründen abgelaufen.",
 	"feature-loggedout.button": "Erneut anmelden",
@@ -1010,7 +1185,6 @@ export default {
 	"global.sidebar.item.system": "System",
 	"global.sidebar.item.tasks": "Aufgaben",
 	"global.sidebar.item.teacher": "Lernbegleitende",
-	"global.sidebar.item.teams": "Teams",
 	"global.sidebar.item.training": "Fortbildungen",
 	"global.sidebar.item.licenses": "Lizenzen",
 	"global.skipLink.mainContent": "Zum Hauptinhalt wechseln",
@@ -1042,6 +1216,40 @@ export default {
 		'Die Schule befindet sich im Modus der Benutzermigration. Um die Migration der Benutzer durchzuführen, besuchen Sie bitte <a href="/administration/migration/">diese Seite</a>.',
 	"loggedin.text.schoolInMigrationMode":
 		'Die Schule kann Benutzerkonten von Schulportal importieren. Um die Migration der Benutzer durchzuführen, besuchen Sie bitte <a href="/administration/migration/">diese Seite</a>.',
+	"pages.account.title": "Dein Account",
+	"pages.account.profile.ssoNotice":
+		"Deine Nutzerdaten werden automatisch von einem Identitätsmanagement (IDM) synchronisiert. Änderungen daran können nur in dem Ausgangssystem erfolgen (z. B. Schulserver oder Schulportal), das den Daten im IDM zugrunde liegt. Bitte wende dich an den lokalen Admin deiner Schule, um Änderungen an deinen Nutzerdaten vorzunehmen.",
+	"pages.account.profile.email": "E-Mail-Adresse",
+	"pages.account.profile.saveButton": "Accounteinstellungen speichern",
+	"pages.account.password.headline": "Passwort ändern",
+	"pages.account.password.currentPassword": "Aktuelles Passwort",
+	"pages.account.password.currentPasswordHint": "Zum Speichern von Änderungen benötigt",
+	"pages.account.password.newPassword": "Neues Passwort",
+	"pages.account.password.confirmPassword": "Neues Passwort wiederholen",
+	"pages.account.password.instructions.rules":
+		"Mindestens 8 Zeichen mit Groß- und Kleinbuchstaben, darunter mindestens eine Zahl und ein Sonderzeichen.",
+	"pages.account.password.instructions.specialCharacters":
+		"Erlaubte Sonderzeichen sind: ! § $ % & / ( ) = ? \\ ; : , . # + * ~ -",
+	"pages.account.password.errors.currentRequired": "Bitte gib dein aktuelles Passwort ein.",
+	"pages.account.password.errors.mismatch": "Die Passwörter stimmen nicht überein.",
+	"pages.account.visibility.headline": "Räume",
+	"pages.account.visibility.subheadline": "Sichtbarkeit für Einladungen in Räume",
+	"pages.account.visibility.hint":
+		"Lernbegleitende anderer Schulen können dich über den zentralen Verzeichnisdienst der {themeTitle} bequem einem schulübergreifenden Raum hinzufügen. Dein Name ist dabei deiner Schule zugeordnet und in der Verzeichnisstruktur unter „Name deines Bundeslandes » Name deiner Schule » dein Name“ aufrufbar.",
+	"pages.account.visibility.checkboxLabel": "Sichtbarkeit im zentralen Verzeichnis aktivieren",
+	"pages.account.visibility.saveButton": "Einstellungen für Räume speichern",
+	"pages.account.thirdParty.headline": "Drittanbieter-Logins",
+	"pages.account.thirdParty.empty": "Keine Drittanbieter genutzt",
+	"pages.account.thirdParty.loadError": "Deine Drittanbieter-Logins konnten nicht geladen werden.",
+	"pages.account.thirdParty.revoke": "Zugriff widerrufen",
+	"pages.account.thirdParty.revokeLabel": "Zugriff für {clientName} widerrufen",
+	"pages.account.thirdParty.dialogText": "Möchtest du den Zugriff für „{clientName}“ wirklich widerrufen?",
+	"pages.account.notifications.success": "Änderungen erfolgreich gespeichert.",
+	"pages.account.notifications.visibilitySuccess": "Einstellungen für Räume erfolgreich gespeichert.",
+	"pages.account.notifications.revokeSuccess": "Zugriff erfolgreich widerrufen.",
+	"pages.account.notifications.revokeError": "Fehler beim Widerrufen des Zugriffs.",
+	"pages.account.notifications.loadError": "Deine Accountdaten konnten nicht geladen werden. Bitte lade die Seite neu.",
+	"pages.account.notifications.error": "Fehler beim Speichern der Änderungen.",
 	"pages.dashboard.title": "Übersicht",
 	"pages.dashboard.empty.news": "Bisher gibt es keine News.",
 	"pages.dashboard.new.features": "Es gibt neue Features in der {instanceTitle}.",
@@ -1077,6 +1285,30 @@ export default {
 	"pages.administration.classes.deleteDialog.content": 'Möchten Sie wirklich die Klasse "{itemName}" löschen?',
 	"pages.administration.classes.deleteDialog.title": "Klasse löschen?",
 	"pages.administration.classes.edit": "Klasse bearbeiten",
+	"pages.administration.classes.new.title": "Klasse hinzufügen",
+	"pages.administration.classes.form.schoolYear": "Schuljahr",
+	"pages.administration.classes.form.chooseSchoolYear": "Schuljahr auswählen",
+	"pages.administration.classes.form.teachers": "Lernbegleitende",
+	"pages.administration.classes.form.selectTeacher": "Lernbegleitende auswählen",
+	"pages.administration.classes.form.grade": "Jahrgangsstufe",
+	"pages.administration.classes.form.selectGrade": "Jahrgangsstufe auswählen",
+	"pages.administration.classes.form.classSuffix": "Klassenbezeichnung",
+	"pages.administration.classes.form.classSuffixPlaceholder": "z.B. a, b, c",
+	"pages.administration.classes.form.customName": "Freie Klassenbezeichnung",
+	"pages.administration.classes.form.customNamePlaceholder": "z.B. Froschklasse 3-4",
+	"pages.administration.classes.form.customNameHint":
+		"Du kannst jahrgangsunabhängige Klassen mit freier Bezeichnung erstellen. Diese Klassen können nicht vom Admin ‘versetzt’ werden, sondern müssen manuell aktualisiert werden.",
+	"pages.administration.classes.form.isCustom": "Jahrgangsunabhängige Klasse mit freier Bezeichnung",
+	"pages.administration.classes.form.modeStandard": "Klassenstufe (z.B. 5a)",
+	"pages.administration.classes.form.modeCustom": "Freie Bezeichnung",
+	"pages.administration.classes.form.teachersHint":
+		"Ordne mindestens eine lernbegleitende Person zu, damit diese die Klasse verwalten kann.",
+	"pages.administration.classes.form.sectionGeneral": "Allgemeine Angaben",
+	"pages.administration.classes.form.sectionTeachers": "Klassenleitung & Lernbegleitende",
+	"pages.administration.classes.form.keepYear": "Schuljahreszuordnung beibehalten",
+	"pages.administration.classes.form.moveToSchoolYear": "Klasse in Schuljahr {year} versetzen",
+	"pages.administration.classes.form.previewTitle": "Vorschau",
+	"pages.administration.classes.form.previewClassName": "Klassenname:",
 	"pages.administration.common.hint":
 		"Mit allen Änderungen und Einstellungen im Verwaltungsbereich wird bestätigt, dass diese durch einen weisungsberechtigten Schul-Admin mit Befugnis zu Anpassungen der Schule in der Cloud durchgeführt werden. Anpassungen durch den Schul-Admin gelten insofern als Weisung der Schule gegenüber dem Cloudbetreiber {institute_title}.",
 	"pages.administration.classes.index.add": "Klasse hinzufügen",
@@ -1087,6 +1319,39 @@ export default {
 	"pages.administration.common.label.archive": "Archiv",
 	"pages.administration.common.label.active": "Aktuell",
 	"pages.administration.classes.manage": "Klasse verwalten",
+	"pages.administration.classes.rename": "Klasse umbenennen",
+	"pages.administration.classes.manageTeachers": "Lernbegleitende",
+	"pages.administration.classes.manageTeachersPlaceholder": "Lernbegleitende auswählen",
+	"pages.administration.classes.manageStudents": "Schüler:innen",
+	"pages.administration.classes.manageStudentsPlaceholder": "Schüler:innen auswählen",
+	"pages.administration.classes.studentsNotInSystem": "Schüler:innen noch nicht im System?",
+	"pages.administration.classes.noConsentNecessary.n21.headline":
+		"Schüler:innen sind noch nicht in der Niedersächsischen Bildungscloud?",
+	"pages.administration.classes.noConsentNecessary.n21.firstParagraph":
+		"Eine Einverständniserklärung bei der Registrierung von Schüler:innen muss {0} eingeholt werden. Die Nutzung der Niedersächsischen Bildungscloud ist im niedersächsischen Schulgesetz (§ 31 Abs. 5 NSchG) geregelt.",
+	"pages.administration.classes.noConsentNecessary.brb.headline":
+		"Schüler:innen sind noch nicht in der Schul-Cloud Brandenburg?",
+	"pages.administration.classes.noConsentNecessary.brb.firstParagraph":
+		"Eine Einverständniserklärung bei der Registrierung von Schüler:innen muss {0} eingeholt werden. Die Nutzung der Schul-Cloud Brandenburg ist im brandenburgischen Schulgesetz (§ 65 Abs. 2 BbGSchulG) geregelt.",
+	"pages.administration.classes.inviteParentsViaLink":
+		"Laden Sie die Erziehungsberechtigten bzw. Schüler:innen über einen Registrierungslink ein.",
+	"pages.administration.classes.obtainConsent": "Einverständniserklärung einholen",
+	"pages.administration.classes.ldapLoginPresence":
+		"Schüler:innen melden sich im Beisein der Erziehungsberechtigten an.",
+	"pages.administration.classes.sendRegistrationLinks": "Registrierungslinks an Schüler-E-Mail-Adressen senden",
+	"pages.administration.classes.pleaseNote": "Bitte beachten",
+	"pages.administration.classes.noteAnalogueConsentTitle": "Analoge Einverständniserklärung",
+	"pages.administration.classes.noteAnalogueConsentText":
+		"Wenn Sie das Einverständnis in Papierform einholen möchten, können Sie die Schüler:innen in der Schüler:innenverwaltung freischalten und die Startpasswörter abrufen.",
+	"pages.administration.classes.noteUnder16Title": "Schüler:innen unter 16 Jahren",
+	"pages.administration.classes.noteUnder16Text":
+		"Bei Schüler:innen unter 16 Jahren wird während der Registrierung die Zustimmung eines Erziehungsberechtigten verlangt.",
+	"pages.administration.classes.noteOver16Title": "Schüler:innen ab 16 Jahren",
+	"pages.administration.classes.noteOver16Text":
+		"Schüler:innen ab 16 Jahren können den Registrierungslink direkt erhalten und sich selbstständig registrieren.",
+	"pages.administration.classes.notePasswordTitle": "Passwort ändern",
+	"pages.administration.classes.notePasswordText":
+		"Beim ersten Anmelden werden die Schüler:innen aufgefordert, ein eigenes Passwort festzulegen.",
 	"pages.administration.classes.header.sync": "Synchronisiert mit",
 	"pages.administration.courses.delete": "Kurs löschen",
 	"pages.administration.courses.deleteDialog.content": 'Möchten Sie wirklich diesen Kurs "{itemName}" löschen?',
@@ -1318,7 +1583,7 @@ export default {
 	"pages.administration.school.index.privacySettings.labels.videoConference": "Videokonferenzen aktivieren",
 	"pages.administration.school.index.privacySettings.labels.aiTutor": "KI-Tutor an Schule aktivieren",
 	"pages.administration.school.index.privacySettings.longText.chatFunction":
-		"Sind Chats an deiner Schule aktiviert, können Team-Admins im jeweiligen Team die Chatfunktion gezielt freischalten.",
+		"Sind Chats an deiner Schule aktiviert, können Lehrkräfte die Chatfunktion in ihren Kursen gezielt freischalten.",
 	"pages.administration.school.index.privacySettings.longText.configurabilityInfoText":
 		"Dies ist eine instanzweite, nicht editierbare Einstellung, die die Sichtbarkeit von Schüler:innen für Lehrkräfte steuert.",
 	"pages.administration.school.index.privacySettings.longText.studentVisibility":
@@ -1328,7 +1593,7 @@ export default {
 	"pages.administration.school.index.privacySettings.longText.studentVisibilityNiedersachsen":
 		"Wenn diese Option nicht aktiviert ist, können die Lehrkräfte ausschließlich die Klassen sowie deren Schülerinnen und Schüler sehen, in denen sie Mitglied sind.",
 	"pages.administration.school.index.privacySettings.longText.videoConference":
-		"Sind Videokonferenzen an deiner Schule aktiviert, können Lehrkräfte in Räumen, Kursen und Teams Videokonferenzen für alle Kursteilnehmer:innen starten. In Räumen und Kursen können Videokonferenzen als Element zu Bereichen (einspaltig und mehrspaltig) hinzugefügt werden, in Kursen sind Videokonferenzen unter 'Tools' nutzbar und in Teams innerhalb der Termin-Funktion.",
+		"Sind Videokonferenzen an deiner Schule aktiviert, können Lehrkräfte in Räumen und Kursen Videokonferenzen starten. Sie können als Element zu Bereichen hinzugefügt werden und sind in Kursen auch unter Tools nutzbar.",
 	"pages.administration.school.index.privacySettings.longText.aiTutor":
 		"Ist der KI-Tutor an deiner Schule aktiviert, können Lehrkräfte in ihren Bereichen den KI-Tutor hinzufügen.",
 	"pages.administration.school.index.privacySettings": "Datenschutzeinstellungen",
@@ -1387,7 +1652,8 @@ export default {
 	"pages.administration.sendMail.alreadyRegistered":
 		"Die Registrierungsmail wurde nicht versendet, weil bereits eine Registrierung erfolgt ist",
 	"pages.administration.sendMail.error": "Registrierungslink(s) konnte(n) nicht erfolgreich verschickt werden",
-	"pages.administration.sendMail.success": "Registrierungslink(s) erfolgreich verschickt",
+	"pages.administration.sendMail.summary":
+		"Registrierungseinladungen zum Versand vorgemerkt: {queued}. Blockierte Empfänger:innen: {blocked}.",
 	"pages.administration.students.consent.cancel.modal": "Registrierung beenden",
 	"pages.administration.students.consent.cancel.modal.download.continue": "Zugangsdaten drucken",
 	"pages.administration.students.consent.cancel.modal.title": "Registrierung wirklich beenden?",
@@ -1531,6 +1797,9 @@ export default {
 	"pages.courseRoomDetails.fab.add.board": "Neuer Bereich",
 	"pages.courseRoomDetails.fab.add.lesson": "Neues Thema",
 	"pages.courseRoomDetails.fab.add.task": "Neue Aufgabe",
+	"pages.consentDocument.fileName.privacyThr": "Datenschutzhinweise der Schule",
+	"pages.consentDocument.loadError": "Das Dokument konnte nicht geladen werden.",
+	"pages.consentDocument.retry": "Erneut versuchen",
 	"pages.courseRooms.groupName": "Kurse",
 	"pages.courseRooms.headerSection.archived": "Archiv",
 	"pages.courseRooms.headerSection.menu.ariaLabel": "Kursmenü",
@@ -1563,7 +1832,6 @@ export default {
 	"pages.files.overview.favorites": "Favoriten",
 	"pages.files.overview.personalFiles": "Meine persönlichen Dateien",
 	"pages.files.overview.sharedFiles": "Mit mir geteilte Dateien",
-	"pages.files.overview.teamFiles": "Team-Dateien",
 	"pages.h5p.api.success.save": "Inhalt wurde erfolgreich gespeichert.",
 	"pages.impressum.title": "Impressum",
 	"pages.licenseList.title": "Open-Source-Lizenzliste",
@@ -1778,6 +2046,7 @@ export default {
 	"pages.roomDetails.ariaLabels.menu.action.edit": "Raum bearbeiten",
 	"pages.roomDetails.ariaLabels.menu.action.delete": "Raum löschen",
 	"pages.roomDetails.fab.add.board": "Bereich erstellen",
+	"pages.roomDetails.fab.add.newBoard": "Neuer Bereich",
 	"pages.roomDetails.archived.info":
 		"Dieser Raum ist archiviert und kann nur angesehen werden. Für Änderungen muss er zuerst wiederhergestellt werden.",
 	"pages.roomDetails.board.defaultName": "Raum-Bereich",
@@ -1786,9 +2055,7 @@ export default {
 	"pages.rooms.fab.title": "Raum erstellen",
 	"pages.rooms.infoAlert.welcome": "Willkommen in den neuen Räumen!",
 	"pages.rooms.infoAlert.welcome.collaboration":
-		"Räume werden zukünftig Funktionen aus Kursen und Teams vereinen, um mehr Möglichkeiten für das schulübergreifende Arbeiten zu bieten.",
-	"pages.rooms.infoAlert.welcome.teamsAndCourses":
-		"Räume werden weiter ausgebaut. Teams und Kurse bleiben bestehen, bis die Inhalte in Räume überführt werden können.",
+		"Räume ermöglichen es, Inhalte zu organisieren und schulübergreifend zusammenzuarbeiten.",
 	"pages.rooms.infoAlert.welcome.furtherInformation":
 		"Weitere Information gibt es auf unserer {helpLink}. Wir freuen uns über {feedbackLink} zum aktuellen Stand.", // tada
 	"pages.rooms.infoAlert.welcome.furtherInformation.help": "Hilfeseite",
@@ -2097,6 +2364,46 @@ export default {
 	"utils.adminFilter.placeholder.complete.name": "Nach vollständigem Vornamen filtern...",
 	"utils.adminFilter.placeholder.date.from": "Erstellt zwischen 02/02/2020",
 	"utils.adminFilter.placeholder.date.until": "... und 03/03/2020",
+	"feature.quickNav.group.courses": "Kurse",
+	"feature.quickNav.clear": "Suche zurücksetzen",
+	"feature.quickNav.all": "Alle Ergebnisse",
+	"feature.quickNav.filter": "Nach Typ filtern",
+	"feature.quickNav.retry": "Erneut versuchen",
+	"feature.quickNav.loading": "Ergebnisse werden geladen…",
+	"feature.quickNav.emptyHelp": "{hint}. Versuche es mit einem Namen oder wähle eine andere Kategorie.",
+	"feature.quickNav.dialog": "Schnellnavigation",
+	"feature.quickNav.placeholder.all": "Nach Räumen, Kursen oder Aufgaben suchen",
+	"feature.quickNav.triggerLabel": "Räume, Kurse, Aufgaben suchen",
+	"feature.quickNav.placeholder.rooms": "Nach Räumen suchen",
+	"feature.quickNav.placeholder.courses": "Nach Kursen suchen",
+	"feature.quickNav.placeholder.tasks": "Nach Aufgaben suchen",
+	"feature.quickNav.contentNotSearched.all": "Inhalte werden derzeit nicht durchsucht",
+	"feature.quickNav.contentNotSearched.rooms": "Inhalte von Räumen werden derzeit nicht durchsucht",
+	"feature.quickNav.contentNotSearched.courses": "Inhalte von Kursen werden derzeit nicht durchsucht",
+	"feature.quickNav.contentNotSearched.tasks": "Inhalte von Aufgaben werden derzeit nicht durchsucht",
+	"feature.quickNav.results": "Suchergebnisse",
+	"feature.quickNav.empty": "Nichts gefunden.",
+	"feature.quickNav.failedSources": "{sources} konnten nicht geladen werden. Die Ergebnisse sind unvollständig.",
+	"feature.quickNav.group.tasks": "Aufgaben",
+	"feature.quickNav.group.actions": "Aktionen",
+	"feature.quickNav.hint.move": "{keys} auswählen",
+	"feature.quickNav.hint.open": "{keys} öffnen",
+	"feature.quickNav.hint.close": "{keys} schließen",
+	"feature.quickNav.hint.back": "{keys} zurück",
+	"feature.quickNav.shortcut.ctrlK": "Strg+K",
+	"feature.quickNav.resultCount": "Treffer: {count}",
+	"feature.quickNav.group.recent": "Zuletzt geöffnet",
+	"feature.quickNav.recentPlaceholder": "Zuletzt geöffnete Räume, Kurse und Aufgaben erscheinen hier.",
+	"feature.quickNav.tip": "Tipp: Umlaute dürfen fehlen, und mit der Rücktaste verlässt du einen Filter.",
+	"feature.quickNav.group.upcoming": "Bald fällig",
+	"feature.quickNav.dueOn": "fällig {date}",
+	"feature.quickNav.clearRecent": "Leeren",
+	"feature.quickNav.clearRecentLabel": "Zuletzt geöffnet leeren",
+	"feature.quickNav.createRoomNamed": "Raum „{name}“ erstellen",
+	"feature.quickNav.showAll": "{category}: alle {count} anzeigen",
+	"feature.quickNav.resultCountOf": "{count} von {total} angezeigt",
+	"feature.quickNav.notLoaded": "nicht geladen",
+	"feature.quickNav.nothingFoundFor": "Nichts gefunden für „{query}“.",
 	"feature.media-shelf.title": "Medienregal",
 	"feature.media-shelf.emptyState": "Aktuell sind keine Medien zur Verwendung vorhanden",
 	"feature.media-shelf.createLine": "Abschnitt hinzufügen",

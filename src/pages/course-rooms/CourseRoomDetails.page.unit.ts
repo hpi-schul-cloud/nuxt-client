@@ -3,6 +3,7 @@ import CourseRoomLockedPage from "./CourseRoomLocked.page.vue";
 import CourseCommonCartridgeExportModal from "@/components/course-rooms/CourseCommonCartridgeExportModal.vue";
 import { ContentItemTypeEnum } from "@/types/enum/content-item-type.enum";
 import {
+	boardImportJobResponseFactory,
 	createTestAppStore,
 	createTestEnvStore,
 	mockComposable,
@@ -10,6 +11,7 @@ import {
 	singleColumnBoardResponseFactory,
 } from "@@/tests/test-utils";
 import { createTestingI18n, createTestingVuetify } from "@@/tests/test-utils/setup";
+import { BoardImportJobStatus, BoardImportTargetType } from "@api-board-import";
 import {
 	BoardElementResponse,
 	BoardElementResponseType as BoardTypes,
@@ -20,18 +22,20 @@ import {
 	Permission,
 	ShareTokenBodyParamsParentType,
 } from "@api-server";
+import { useBoardImportJobsStore } from "@data-board-import";
 import { useCourseRoomDetailsStore } from "@data-course-rooms";
+import { BoardImportDialog } from "@feature-board-import";
 import { useCopyFlow } from "@feature-copy";
 import { useShareFlow } from "@feature-share";
 import { createTestingPinia } from "@pinia/testing";
 import { DefaultWireframe } from "@ui-layout";
 import { RoomDotMenu, SelectBoardLayoutDialog } from "@ui-room-details";
-import { SpeedDialMenu } from "@ui-speed-dial-menu";
+import { FabAction, SpeedDialMenu } from "@ui-speed-dial-menu";
 import { flushPromises, shallowMount, VueWrapper } from "@vue/test-utils";
 import { setActivePinia } from "pinia";
 import { Mocked } from "vitest";
 import { mock } from "vitest-mock-extended";
-import { nextTick } from "vue";
+import { nextTick, reactive, ref } from "vue";
 import { createRouterMock, injectRouterMock, RouterMock } from "vue-router-mock";
 import { VBtn, VListItem } from "vuetify/components";
 import { TabItem } from "vuetify/lib/components/VTabs/VTabs.mjs";
@@ -39,6 +43,11 @@ import { TabItem } from "vuetify/lib/components/VTabs/VTabs.mjs";
 vi.mock("@data-common-cartridge");
 vi.mock("@feature-copy/copy-flow.composable");
 vi.mock("@feature-share/share-flow.composable");
+
+const mockRuntimeConfig = ref<Record<string, unknown>>({});
+vi.mock("@data-runtime-config", () => ({
+	useRuntimeConfigStore: () => reactive({ runtimeConfig: mockRuntimeConfig }),
+}));
 
 const boardElements: Array<BoardElementResponse> = [
 	{
@@ -77,6 +86,7 @@ describe("CourseRoomDetails.page.vue", () => {
 
 	beforeEach(() => {
 		setActivePinia(createTestingPinia({ stubActions: false }));
+		mockRuntimeConfig.value = {};
 		router = createRouterMock();
 		injectRouterMock(router);
 
@@ -98,9 +108,10 @@ describe("CourseRoomDetails.page.vue", () => {
 			isLocked: boolean;
 			isSynchronized: boolean;
 			isArchived: boolean;
+			routeId: string;
 		}>
 	) => {
-		const { permissionData, roleName, isLocked, isSynchronized, isArchived } = {
+		const { permissionData, roleName, isLocked, isSynchronized, isArchived, routeId } = {
 			permissionData: mockPermissionsCourseTeacher,
 			roleName: ImportUserResponseRoleNames.TEACHER,
 			isLocked: false,
@@ -139,7 +150,7 @@ describe("CourseRoomDetails.page.vue", () => {
 
 		vi.spyOn(window, "matchMedia").mockReturnValue(mock<MediaQueryList>());
 
-		router.setParams({ id: singleColumnBoard.roomId });
+		router.setParams({ id: routeId ?? singleColumnBoard.roomId });
 
 		const wrapper = shallowMount(CourseRoomDetailsPage, {
 			global: {
@@ -229,6 +240,92 @@ describe("CourseRoomDetails.page.vue", () => {
 					const addTaskActionButton = wrapper.find('[data-testid="fab_button_add_task"]');
 
 					expect(addTaskActionButton.exists()).toBe(true);
+				});
+			});
+		});
+
+		describe("'import board' button", () => {
+			const getImportAction = (wrapper: VueWrapper) => {
+				const fabItems = wrapper.findComponent(DefaultWireframe).props("fabItems") as FabAction[] | undefined;
+				const importAction = fabItems?.find((item) => item.dataTestId === "fab_button_import_board");
+
+				return importAction;
+			};
+
+			describe("when 'FEATURE_BOARD_IMPORT_ENABLED' is turned off", () => {
+				it("should not offer the import", async () => {
+					createTestEnvStore({ FEATURE_BOARD_IMPORT_ENABLED: false });
+					const { wrapper } = setup({ permissionData: [Permission.COURSE_EDIT] });
+					await flushPromises();
+
+					expect(getImportAction(wrapper)).toBeUndefined();
+					expect(wrapper.findComponent(BoardImportDialog).exists()).toBe(false);
+				});
+			});
+
+			describe("when 'FEATURE_BOARD_IMPORT_ENABLED' is turned on", () => {
+				it("should not offer the import when user does not have course edit permission", async () => {
+					createTestEnvStore({ FEATURE_BOARD_IMPORT_ENABLED: true });
+					const { wrapper } = setup({ permissionData: [Permission.HOMEWORK_CREATE] });
+					await flushPromises();
+
+					expect(getImportAction(wrapper)).toBeUndefined();
+					expect(wrapper.findComponent(BoardImportDialog).exists()).toBe(false);
+				});
+
+				it("should not offer the import when all sources are switched off", async () => {
+					createTestEnvStore({ FEATURE_BOARD_IMPORT_ENABLED: true });
+					mockRuntimeConfig.value = {
+						BOARD_IMPORT_EDUMAPS_ENABLED: false,
+						BOARD_IMPORT_TASKCARDS_ENABLED: false,
+						BOARD_IMPORT_PADLET_ENABLED: false,
+					};
+					const { wrapper } = setup({ permissionData: [Permission.COURSE_EDIT] });
+					await flushPromises();
+
+					expect(getImportAction(wrapper)).toBeUndefined();
+					expect(wrapper.findComponent(BoardImportDialog).exists()).toBe(false);
+				});
+
+				it("should open the import dialog for the course", async () => {
+					createTestEnvStore({ FEATURE_BOARD_IMPORT_ENABLED: true });
+					const { wrapper } = setup({ permissionData: [Permission.COURSE_EDIT], routeId: "route-course-id" });
+					await flushPromises();
+
+					getImportAction(wrapper)?.clickHandler?.();
+					await nextTick();
+
+					const dialog = wrapper.findComponent(BoardImportDialog);
+					expect(dialog.props()).toMatchObject({
+						modelValue: true,
+						targetType: BoardImportTargetType.COURSE,
+						targetId: "route-course-id",
+					});
+				});
+
+				it("should watch the import jobs of the course", async () => {
+					createTestEnvStore({ FEATURE_BOARD_IMPORT_ENABLED: true });
+					setup({ permissionData: [Permission.COURSE_EDIT], routeId: "route-course-id" });
+					await flushPromises();
+
+					expect(mockedPiniaStoreTyping(useBoardImportJobsStore).watchTarget).toHaveBeenCalledWith(
+						BoardImportTargetType.COURSE,
+						"route-course-id"
+					);
+				});
+
+				it("should reload the course content when an import ends", async () => {
+					createTestEnvStore({ FEATURE_BOARD_IMPORT_ENABLED: true });
+					const { courseRoomDetailsStore } = setup({ permissionData: [Permission.COURSE_EDIT] });
+					await flushPromises();
+
+					mockedPiniaStoreTyping(useBoardImportJobsStore).onJobsEnded.mock.calls[0][0]([
+						boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FINISHED }),
+					]);
+					await flushPromises();
+
+					// fetchContent is called once during initialization and once after the import
+					expect(courseRoomDetailsStore.fetchContent).toHaveBeenCalledTimes(2);
 				});
 			});
 		});

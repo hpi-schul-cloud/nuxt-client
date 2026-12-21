@@ -10,6 +10,8 @@ export const meResponseFactory = Factory.define<MeResponse>(({ sequence }) => ({
 		id: `user-${sequence}`,
 		firstName: `firstName${sequence}`,
 		lastName: `lastName${sequence}`,
+		email: `user${sequence}@example.com`,
+		discoverable: false,
 		customAvatarBackgroundColor: `customAvatarBackgroundColor${sequence}`,
 	},
 	school: {

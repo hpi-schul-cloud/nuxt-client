@@ -2,13 +2,23 @@ import { BoardLayout } from "@/types/board/Board";
 import { RoomBoardItem } from "@/types/room/Room";
 import { ShareTokenParentType } from "@/types/sharing/Token";
 import * as confirmDialogUtils from "@/utils/confirmation-dialog.utils";
-import { createTestAppStore, createTestRoomStore, mockComposable, mockedPiniaStoreTyping } from "@@/tests/test-utils";
+import {
+	boardImportJobResponseFactory,
+	createTestAppStore,
+	createTestEnvStore,
+	createTestRoomStore,
+	mockComposable,
+	mockedPiniaStoreTyping,
+} from "@@/tests/test-utils";
 import { roomBoardGridItemFactory, roomFactory } from "@@/tests/test-utils/factory/room";
 import { createTestingI18n, createTestingVuetify } from "@@/tests/test-utils/setup";
+import { BoardImportJobStatus, BoardImportTargetType } from "@api-board-import";
 import * as serverApi from "@api-server";
 import { CopyElementType, CopyStatusEnum } from "@api-server";
 import { useNotificationStore } from "@data-app";
+import { useBoardImportJobsStore } from "@data-board-import";
 import { RoomVariant, useRoomDetailsStore } from "@data-room";
+import { BoardImportDialog, BoardImportJobTile } from "@feature-board-import";
 import { useCopyFlow } from "@feature-copy";
 import { RoomBoardGrid, RoomMenu } from "@feature-room";
 import { useShareFlow } from "@feature-share";
@@ -20,12 +30,18 @@ import { LeaveRoomProhibitedDialog, SelectBoardLayoutDialog } from "@ui-room-det
 import { flushPromises, VueWrapper } from "@vue/test-utils";
 import { setActivePinia } from "pinia";
 import { Mocked } from "vitest";
+import { nextTick, reactive, ref } from "vue";
 import { createRouterMock, injectRouterMock } from "vue-router-mock";
 import { VBreadcrumbsItem, VBtn, VCard, VFab } from "vuetify/components";
 
 vi.mock("@feature-copy/copy-flow.composable");
 vi.mock("@feature-share/share-flow.composable");
 vi.mock("@data-room/Rooms.state");
+
+const mockRuntimeConfig = ref<Record<string, unknown>>({});
+vi.mock("@data-runtime-config", () => ({
+	useRuntimeConfigStore: () => reactive({ runtimeConfig: mockRuntimeConfig }),
+}));
 
 describe("@pages/RoomsDetails.page.vue", () => {
 	let useCopyFlowMock: Mocked<ReturnType<typeof useCopyFlow>>;
@@ -50,6 +66,9 @@ describe("@pages/RoomsDetails.page.vue", () => {
 			roomBoards: RoomBoardItem[];
 			allowedOperations: Partial<serverApi.RoomItemResponseAllowedOperations> | undefined;
 			isArchived: boolean;
+			isRoomArchiveEnabled: boolean;
+			isBoardImportEnabled: boolean;
+			runtimeConfig: Record<string, unknown>;
 		}>
 	) => {
 		const { roomBoards } = {
@@ -63,7 +82,10 @@ describe("@pages/RoomsDetails.page.vue", () => {
 		});
 
 		setActivePinia(createTestingPinia());
+		mockRuntimeConfig.value = options?.runtimeConfig ?? {};
+		createTestEnvStore({ FEATURE_ROOM_ARCHIVE_ENABLED: options?.isRoomArchiveEnabled ?? false });
 		const { roomStore } = createTestRoomStore();
+		createTestEnvStore({ FEATURE_BOARD_IMPORT_ENABLED: options?.isBoardImportEnabled ?? false });
 
 		useRoomDetailsStore().$patch({
 			isLoading: false,
@@ -129,8 +151,8 @@ describe("@pages/RoomsDetails.page.vue", () => {
 		});
 
 		describe("and the room is archived", () => {
-			it("should render an additional breadcrumb linking to the archived rooms list", () => {
-				const { wrapper, room } = setup({ isArchived: true });
+			it("should render an additional breadcrumb linking to the archived rooms list when the archive feature is enabled", () => {
+				const { wrapper, room } = setup({ isArchived: true, isRoomArchiveEnabled: true });
 
 				const breadcrumbs = wrapper.getComponent({ name: "Breadcrumbs" });
 				const breadcrumbItems = breadcrumbs.findAllComponents(VBreadcrumbsItem);
@@ -140,6 +162,17 @@ describe("@pages/RoomsDetails.page.vue", () => {
 				expect(breadcrumbItems[1].text()).toBe("pages.rooms.archived.title");
 				expect(breadcrumbItems[1].props("to")).toBe("/rooms/archive");
 				expect(breadcrumbItems[2].text()).toContain(room.name);
+			});
+
+			it("should not render the archived rooms breadcrumb when the archive feature is disabled", () => {
+				const { wrapper, room } = setup({ isArchived: true, isRoomArchiveEnabled: false });
+
+				const breadcrumbs = wrapper.getComponent({ name: "Breadcrumbs" });
+				const breadcrumbItems = breadcrumbs.findAllComponents(VBreadcrumbsItem);
+
+				expect(breadcrumbItems).toHaveLength(2);
+				expect(breadcrumbItems[0].text()).toBe("pages.rooms.title");
+				expect(breadcrumbItems[1].text()).toContain(room.name);
 			});
 
 			it("should render an archived chip next to the title", () => {
@@ -160,6 +193,16 @@ describe("@pages/RoomsDetails.page.vue", () => {
 		});
 
 		describe("and the room is not archived", () => {
+			it("should not render the archived rooms breadcrumb even when the archive feature is enabled", () => {
+				const { wrapper } = setup({ isArchived: false, isRoomArchiveEnabled: true });
+
+				const breadcrumbs = wrapper.getComponent({ name: "Breadcrumbs" });
+				const breadcrumbItems = breadcrumbs.findAllComponents(VBreadcrumbsItem);
+
+				expect(breadcrumbItems).toHaveLength(2);
+				expect(breadcrumbItems.map((item) => item.text())).not.toContain("pages.rooms.archived.title");
+			});
+
 			it("should not render an archived chip", () => {
 				const { wrapper } = setup({ isArchived: false });
 
@@ -460,6 +503,190 @@ describe("@pages/RoomsDetails.page.vue", () => {
 		});
 	});
 
+	describe("when user wants to import a board", () => {
+		const getFabItems = (wrapper: VueWrapper) => wrapper.getComponent(DefaultWireframe).props("fabItems") ?? [];
+
+		it("should not offer the import when the feature is disabled", () => {
+			const { wrapper } = setup({
+				allowedOperations: { accessRoom: true, editContent: true },
+				isBoardImportEnabled: false,
+			});
+
+			expect(getFabItems(wrapper)).toHaveLength(1);
+			expect(wrapper.findComponent(BoardImportDialog).exists()).toBe(false);
+		});
+
+		it("should not offer the import when all sources are switched off", () => {
+			const { wrapper } = setup({
+				allowedOperations: { accessRoom: true, editContent: true },
+				isBoardImportEnabled: true,
+				runtimeConfig: {
+					BOARD_IMPORT_EDUMAPS_ENABLED: false,
+					BOARD_IMPORT_TASKCARDS_ENABLED: false,
+					BOARD_IMPORT_PADLET_ENABLED: false,
+				},
+			});
+
+			expect(getFabItems(wrapper)).toHaveLength(1);
+			expect(wrapper.findComponent(BoardImportDialog).exists()).toBe(false);
+		});
+
+		it("should not offer the import when the user cannot edit the room content", () => {
+			const { wrapper } = setup({
+				allowedOperations: { accessRoom: true, editContent: false },
+				isBoardImportEnabled: true,
+			});
+
+			expect(getFabItems(wrapper)).toHaveLength(0);
+			expect(wrapper.findComponent(BoardImportDialog).exists()).toBe(false);
+		});
+
+		it("should open the import dialog for the room when the feature is enabled", async () => {
+			const { wrapper, room } = setup({
+				allowedOperations: { accessRoom: true, editContent: true },
+				isBoardImportEnabled: true,
+			});
+
+			const importAction = getFabItems(wrapper).find((item) => item.dataTestId === "import-board-button");
+			importAction?.clickHandler?.();
+			await flushPromises();
+
+			const dialog = wrapper.getComponent(BoardImportDialog);
+			expect(dialog.props()).toMatchObject({
+				modelValue: true,
+				targetType: BoardImportTargetType.ROOM,
+				targetId: room.id,
+			});
+		});
+
+		it("should not watch import jobs when the user cannot import", () => {
+			setup({
+				allowedOperations: { accessRoom: true, editContent: false },
+				isBoardImportEnabled: true,
+			});
+
+			expect(mockedPiniaStoreTyping(useBoardImportJobsStore).watchTarget).not.toHaveBeenCalled();
+		});
+	});
+
+	describe("when the user can import boards", () => {
+		const setupImport = (roomBoards: RoomBoardItem[] = []) => {
+			const result = setup({
+				roomBoards,
+				allowedOperations: { accessRoom: true, editContent: true, viewContent: true },
+				isBoardImportEnabled: true,
+			});
+			const boardImportJobsStore = mockedPiniaStoreTyping(useBoardImportJobsStore);
+
+			return { ...result, boardImportJobsStore };
+		};
+
+		it("should watch the import jobs of the room", () => {
+			const { boardImportJobsStore, room } = setupImport();
+
+			expect(boardImportJobsStore.watchTarget).toHaveBeenCalledWith(BoardImportTargetType.ROOM, room.id);
+		});
+
+		it("should show a tile for each import that is waiting, running or failed, and no empty state", async () => {
+			const { wrapper, boardImportJobsStore } = setupImport();
+
+			boardImportJobsStore.jobs = [
+				boardImportJobResponseFactory.build({ status: BoardImportJobStatus.WAITING }),
+				boardImportJobResponseFactory.build({ status: BoardImportJobStatus.RUNNING }),
+				boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FAILED }),
+				boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FINISHED }),
+			];
+			await nextTick();
+
+			expect(wrapper.findAllComponents(BoardImportJobTile)).toHaveLength(3);
+			expect(wrapper.findComponent(EmptyState).exists()).toBe(false);
+		});
+
+		it("should not show the board that a running import fills", async () => {
+			const [board, importingBoard] = roomBoardGridItemFactory.buildList(2, { isVisible: true });
+			const { wrapper, boardImportJobsStore } = setupImport([board, importingBoard]);
+
+			boardImportJobsStore.jobs = [
+				boardImportJobResponseFactory.build({ status: BoardImportJobStatus.RUNNING, boardId: importingBoard.id }),
+			];
+			await nextTick();
+
+			expect(wrapper.getComponent(RoomBoardGrid).props("boards")).toEqual([board]);
+		});
+
+		it("should show the tile of a failed import in place of the board that the import created", async () => {
+			const [board, incompleteBoard] = roomBoardGridItemFactory.buildList(2, { isVisible: true });
+			const { wrapper, boardImportJobsStore } = setupImport([board, incompleteBoard]);
+
+			boardImportJobsStore.jobs = [
+				boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FAILED, boardId: incompleteBoard.id }),
+			];
+			await nextTick();
+
+			expect(wrapper.getComponent(RoomBoardGrid).props("boards")).toEqual([board]);
+		});
+
+		it("should show the board of a failed import again when the import is hidden", async () => {
+			const [board, incompleteBoard] = roomBoardGridItemFactory.buildList(2, { isVisible: true });
+			const { wrapper, boardImportJobsStore } = setupImport([board, incompleteBoard]);
+			boardImportJobsStore.jobs = [
+				boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FAILED, boardId: incompleteBoard.id }),
+			];
+			await nextTick();
+
+			boardImportJobsStore.jobs = [];
+			await nextTick();
+
+			expect(wrapper.getComponent(RoomBoardGrid).props("boards")).toEqual([board, incompleteBoard]);
+			expect(wrapper.findAllComponents(BoardImportJobTile)).toHaveLength(0);
+		});
+
+		it("should reload only the boards when an import ends", async () => {
+			const { boardImportJobsStore, roomDetailsStore, room } = setupImport();
+			const boards = roomBoardGridItemFactory.buildList(2);
+			roomDetailsStore.fetchBoardsOfRoom.mockResolvedValueOnce({ boards, error: undefined });
+
+			boardImportJobsStore.onJobsEnded.mock.calls[0][0]([
+				boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FINISHED }),
+			]);
+			await flushPromises();
+
+			expect(roomDetailsStore.fetchBoardsOfRoom).toHaveBeenCalledWith(room.id);
+			expect(roomDetailsStore.fetchRoomAndBoards).not.toHaveBeenCalled();
+			expect(roomDetailsStore.roomBoards).toEqual(boards);
+		});
+
+		it("should not show the reloaded boards when the room changed during the reload", async () => {
+			const { wrapper, boardImportJobsStore, roomDetailsStore } = setupImport();
+			const boardsBefore = roomDetailsStore.roomBoards;
+			const reload = Promise.withResolvers<{ boards: RoomBoardItem[]; error: undefined }>();
+			roomDetailsStore.fetchBoardsOfRoom.mockReturnValueOnce(reload.promise);
+
+			boardImportJobsStore.onJobsEnded.mock.calls[0][0]([
+				boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FINISHED }),
+			]);
+			await wrapper.setProps({ room: roomFactory.build() });
+			reload.resolve({ boards: roomBoardGridItemFactory.buildList(2), error: undefined });
+			await flushPromises();
+
+			expect(roomDetailsStore.roomBoards).toBe(boardsBefore);
+		});
+
+		it("should keep the boards when the reload after an import fails", async () => {
+			const { boardImportJobsStore, roomDetailsStore } = setupImport();
+			const boardsBefore = roomDetailsStore.roomBoards;
+			roomDetailsStore.fetchBoardsOfRoom.mockResolvedValueOnce({ boards: undefined, error: new Error("failed") });
+			vi.mocked(useNotificationStore().notify).mockReturnValueOnce(vi.fn());
+
+			boardImportJobsStore.onJobsEnded.mock.calls[0][0]([
+				boardImportJobResponseFactory.build({ status: BoardImportJobStatus.FAILED }),
+			]);
+			await flushPromises();
+
+			expect(roomDetailsStore.roomBoards).toBe(boardsBefore);
+		});
+	});
+
 	describe("when user wants to create a board", () => {
 		describe("and user does not have permission to edit room content", () => {
 			it("should not render fa button", () => {
@@ -490,66 +717,76 @@ describe("@pages/RoomsDetails.page.vue", () => {
 			});
 		});
 
-		const openDialog = async (wrapper: VueWrapper) => {
-			const fab = wrapper.getComponent(VFab).getComponent(VBtn);
-			await fab.trigger("click");
-		};
+		describe.each([false, true])("and the board import feature flag is %s", (isBoardImportEnabled) => {
+			const openDialog = async (wrapper: VueWrapper) => {
+				const fab = wrapper.getComponent(VFab).getComponent(VBtn);
+				await fab.trigger("click");
+				if (isBoardImportEnabled) {
+					await wrapper.getComponent("[data-testid='create-board-button']").trigger("click");
+				}
+			};
 
-		it("should render fab button when user has edit permissions", () => {
-			const { wrapper } = setup({ allowedOperations: { accessRoom: true, editContent: true } });
+			it("should render fab button when user has edit permissions", () => {
+				const { wrapper } = setup({ allowedOperations: { accessRoom: true, editContent: true }, isBoardImportEnabled });
 
-			const wireframe = wrapper.getComponent(DefaultWireframe);
-			const fabItems = wireframe.props("fabItems");
+				const wireframe = wrapper.getComponent(DefaultWireframe);
+				const fabItemIds = wireframe.props("fabItems")?.map((item) => item.dataTestId);
 
-			expect(fabItems).toBeDefined();
-		});
-
-		it("should open dialog when fab button is clicked", async () => {
-			const { wrapper } = setup({ allowedOperations: { accessRoom: true, editContent: true } });
-			await openDialog(wrapper);
-
-			const dialog = wrapper.findComponent(SelectBoardLayoutDialog).findComponent(VCard);
-			expect(dialog.exists()).toBe(true);
-		});
-
-		describe("and user selects a multi-column layout", () => {
-			it("should create a board with multi-column layout", async () => {
-				const { wrapper, roomDetailsStore, room, router } = setup({
-					allowedOperations: { accessRoom: true, editContent: true },
-				});
-				const createdBoardId = "created-board-id";
-				roomDetailsStore.createBoard.mockResolvedValue(createdBoardId);
-				await openDialog(wrapper);
-
-				const selectLayoutDialog = wrapper.getComponent(SelectBoardLayoutDialog);
-				await selectLayoutDialog.vm.$emit("select", BoardLayout.COLUMNS);
-
-				expect(roomDetailsStore.createBoard).toHaveBeenCalledWith(
-					room.id,
-					serverApi.BoardLayout.COLUMNS,
-					"pages.roomDetails.board.defaultName"
-				);
-				expect(router.push).toHaveBeenCalledWith(`/boards/${createdBoardId}`);
+				const expectedIds = isBoardImportEnabled
+					? ["add-content-button", "create-board-button", "import-board-button"]
+					: ["add-content-button"];
+				expect(fabItemIds).toEqual(expectedIds);
 			});
-		});
 
-		describe("and user selects a single-column layout", () => {
-			it("should create a board with single-column layout", async () => {
-				const { wrapper, roomDetailsStore, room, router } = setup({
-					allowedOperations: { accessRoom: true, editContent: true },
-				});
-				const createdBoardId = "created-list-board-id";
-				roomDetailsStore.createBoard.mockResolvedValue(createdBoardId);
+			it("should open dialog when fab button is clicked", async () => {
+				const { wrapper } = setup({ allowedOperations: { accessRoom: true, editContent: true }, isBoardImportEnabled });
 				await openDialog(wrapper);
-				const selectLayoutDialog = wrapper.getComponent(SelectBoardLayoutDialog);
-				await selectLayoutDialog.vm.$emit("select", BoardLayout.LIST);
 
-				expect(roomDetailsStore.createBoard).toHaveBeenCalledWith(
-					room.id,
-					serverApi.BoardLayout.LIST,
-					"pages.roomDetails.board.defaultName"
-				);
-				expect(router.push).toHaveBeenCalledWith(`/boards/${createdBoardId}`);
+				const dialog = wrapper.findComponent(SelectBoardLayoutDialog).findComponent(VCard);
+				expect(dialog.exists()).toBe(true);
+			});
+
+			describe("and user selects a multi-column layout", () => {
+				it("should create a board with multi-column layout", async () => {
+					const { wrapper, roomDetailsStore, room, router } = setup({
+						allowedOperations: { accessRoom: true, editContent: true },
+						isBoardImportEnabled,
+					});
+					const createdBoardId = "created-board-id";
+					roomDetailsStore.createBoard.mockResolvedValue(createdBoardId);
+					await openDialog(wrapper);
+
+					const selectLayoutDialog = wrapper.getComponent(SelectBoardLayoutDialog);
+					await selectLayoutDialog.vm.$emit("select", BoardLayout.COLUMNS);
+
+					expect(roomDetailsStore.createBoard).toHaveBeenCalledWith(
+						room.id,
+						serverApi.BoardLayout.COLUMNS,
+						"pages.roomDetails.board.defaultName"
+					);
+					expect(router.push).toHaveBeenCalledWith(`/boards/${createdBoardId}`);
+				});
+			});
+
+			describe("and user selects a single-column layout", () => {
+				it("should create a board with single-column layout", async () => {
+					const { wrapper, roomDetailsStore, room, router } = setup({
+						allowedOperations: { accessRoom: true, editContent: true },
+						isBoardImportEnabled,
+					});
+					const createdBoardId = "created-list-board-id";
+					roomDetailsStore.createBoard.mockResolvedValue(createdBoardId);
+					await openDialog(wrapper);
+					const selectLayoutDialog = wrapper.getComponent(SelectBoardLayoutDialog);
+					await selectLayoutDialog.vm.$emit("select", BoardLayout.LIST);
+
+					expect(roomDetailsStore.createBoard).toHaveBeenCalledWith(
+						room.id,
+						serverApi.BoardLayout.LIST,
+						"pages.roomDetails.board.defaultName"
+					);
+					expect(router.push).toHaveBeenCalledWith(`/boards/${createdBoardId}`);
+				});
 			});
 		});
 	});

@@ -18,6 +18,11 @@ export interface MeUserResponse {
     'id': string;
     'firstName': string;
     'lastName': string;
+    'email': string;
+    /**
+     * Whether users of other schools can find this user.
+     */
+    'discoverable': boolean;
     'customAvatarBackgroundColor'?: string;
 }
 
