@@ -14,48 +14,12 @@
 
 
 
-/**
- * 
- * @export
- * @interface H5PEditorModelContentResponse
- */
 export interface H5PEditorModelContentResponse {
-    /**
-     * 
-     * @type {object}
-     * @memberof H5PEditorModelContentResponse
-     */
-    integration: object;
-    /**
-     * 
-     * @type {Array<string>}
-     * @memberof H5PEditorModelContentResponse
-     */
-    scripts: Array<string>;
-    /**
-     * 
-     * @type {Array<string>}
-     * @memberof H5PEditorModelContentResponse
-     */
-    styles: Array<string>;
-    /**
-     * 
-     * @type {string}
-     * @memberof H5PEditorModelContentResponse
-     */
-    library: string;
-    /**
-     * 
-     * @type {object}
-     * @memberof H5PEditorModelContentResponse
-     */
-    metadata: object;
-    /**
-     * 
-     * @type {object}
-     * @memberof H5PEditorModelContentResponse
-     */
-    params: object;
+    'integration': object;
+    'scripts': Array<string>;
+    'styles': Array<string>;
+    'library': string;
+    'metadata': object;
+    'params': object;
 }
-
 

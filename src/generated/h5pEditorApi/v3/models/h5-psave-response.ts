@@ -13,26 +13,12 @@
  */
 
 
-import { H5PContentMetadata } from './h5-pcontent-metadata';
+// May contain unused imports in some cases
+// @ts-ignore
+import type { H5PContentMetadata } from './h5-pcontent-metadata';
 
-/**
- * 
- * @export
- * @interface H5PSaveResponse
- */
 export interface H5PSaveResponse {
-    /**
-     * 
-     * @type {string}
-     * @memberof H5PSaveResponse
-     */
-    contentId: string;
-    /**
-     * 
-     * @type {H5PContentMetadata}
-     * @memberof H5PSaveResponse
-     */
-    metadata: H5PContentMetadata;
+    'contentId': string;
+    'metadata': H5PContentMetadata;
 }
-
 

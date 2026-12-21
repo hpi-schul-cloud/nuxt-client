@@ -33,7 +33,7 @@ const h5pEditorApi = H5pEditorApiFactory(undefined, "v3", $axios);
 
 const loadContent = async (id: string) => {
 	try {
-		const { data } = await h5pEditorApi.getPlayer(LanguageType.DE, id);
+		const { data } = await h5pEditorApi.getPlayer(id, LanguageType.DE);
 		return data;
 	} catch (err) {
 		emit("load-error", err as Error);

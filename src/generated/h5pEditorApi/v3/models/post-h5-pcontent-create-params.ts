@@ -13,38 +13,16 @@
  */
 
 
-import { H5PContentParentType } from './h5-pcontent-parent-type';
+// May contain unused imports in some cases
+// @ts-ignore
+import type { H5PContentParentType } from './h5-pcontent-parent-type';
 
-/**
- * 
- * @export
- * @interface PostH5PContentCreateParams
- */
 export interface PostH5PContentCreateParams {
-    /**
-     * 
-     * @type {H5PContentParentType}
-     * @memberof PostH5PContentCreateParams
-     */
-    parentType: H5PContentParentType;
-    /**
-     * 
-     * @type {string}
-     * @memberof PostH5PContentCreateParams
-     */
-    parentId: string;
-    /**
-     * 
-     * @type {object}
-     * @memberof PostH5PContentCreateParams
-     */
-    params: object;
-    /**
-     * 
-     * @type {string}
-     * @memberof PostH5PContentCreateParams
-     */
-    library: string;
+    'parentType': H5PContentParentType;
+    'parentId': string;
+    'params': object;
+    'library': string;
 }
+
 
 

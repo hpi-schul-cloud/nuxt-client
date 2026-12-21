@@ -13,27 +13,28 @@
  */
 
 
-import globalAxios, { AxiosInstance, AxiosPromise } from 'axios';
-import { Configuration } from '../configuration';
+import type { Configuration } from '../configuration';
+import type { AxiosPromise, AxiosInstance, RawAxiosRequestConfig } from 'axios';
+import globalAxios from 'axios';
 // Some imports not used depending on template conditions
 // @ts-ignore
-import { DUMMY_BASE_URL, assertParamExists, createRequestFunction, serializeDataIfNeeded, setBearerAuthToObject, setSearchParams, toPathString } from '../common';
+import { DUMMY_BASE_URL, assertParamExists, setApiKeyToObject, setBasicAuthToObject, setBearerAuthToObject, setOAuthToObject, setSearchParams, serializeDataIfNeeded, toPathString, createRequestFunction, replaceWithSerializableTypeIfNeeded } from '../common';
 // @ts-ignore
-import { BASE_PATH, BaseAPI, RequestArgs, RequiredError } from '../base';
+import { BASE_PATH, COLLECTION_FORMATS, type RequestArgs, BaseAPI, RequiredError, operationServerMap } from '../base';
 // @ts-ignore
+import type { ApiValidationError } from '../models';
 // @ts-ignore
-import { H5PEditorModelContentResponse } from '../models';
+import type { H5PEditorModelContentResponse } from '../models';
 // @ts-ignore
-import { H5PEditorModelResponse } from '../models';
+import type { H5PEditorModelResponse } from '../models';
 // @ts-ignore
-import { H5PSaveResponse } from '../models';
+import type { H5PSaveResponse } from '../models';
 // @ts-ignore
-import { LanguageType } from '../models';
+import type { LanguageType } from '../models';
 // @ts-ignore
-import { PostH5PContentCreateParams } from '../models';
+import type { PostH5PContentCreateParams } from '../models';
 /**
  * H5pEditorApi - axios parameter creator
- * @export
  */
 export const H5pEditorApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
@@ -43,7 +44,7 @@ export const H5pEditorApiAxiosParamCreator = function (configuration?: Configura
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        createH5pContent: async (postH5PContentCreateParams: PostH5PContentCreateParams, options: any = {}): Promise<RequestArgs> => {
+        createH5pContent: async (postH5PContentCreateParams: PostH5PContentCreateParams, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'postH5PContentCreateParams' is not null or undefined
             assertParamExists('createH5pContent', 'postH5PContentCreateParams', postH5PContentCreateParams)
             const localVarPath = `/h5p-editor/edit`;
@@ -62,11 +63,10 @@ export const H5pEditorApiAxiosParamCreator = function (configuration?: Configura
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
 
-            setSearchParams(localVarUrlObj, localVarQueryParameter, options.query);
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
             localVarRequestOptions.data = serializeDataIfNeeded(postH5PContentCreateParams, localVarRequestOptions, configuration)
@@ -78,19 +78,17 @@ export const H5pEditorApiAxiosParamCreator = function (configuration?: Configura
         },
         /**
          * 
-         * @param {LanguageType} language 
          * @param {string} contentId 
+         * @param {LanguageType} [language] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        deleteH5pContent: async (language: LanguageType, contentId: string, options: any = {}): Promise<RequestArgs> => {
-            // verify required parameter 'language' is not null or undefined
-            assertParamExists('deleteH5pContent', 'language', language)
+        deleteH5pContent: async (contentId: string, language?: LanguageType, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'contentId' is not null or undefined
             assertParamExists('deleteH5pContent', 'contentId', contentId)
             const localVarPath = `/h5p-editor/delete/{contentId}`
-                .replace(`{${"language"}}`, encodeURIComponent(String(language)))
-                .replace(`{${"contentId"}}`, encodeURIComponent(String(contentId)));
+                .replace('{language}', encodeURIComponent(String(language)))
+                .replace('{contentId}', encodeURIComponent(String(contentId)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -107,8 +105,7 @@ export const H5pEditorApiAxiosParamCreator = function (configuration?: Configura
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
 
-    
-            setSearchParams(localVarUrlObj, localVarQueryParameter, options.query);
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
 
@@ -123,11 +120,11 @@ export const H5pEditorApiAxiosParamCreator = function (configuration?: Configura
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        downloadH5pContent: async (contentId: string, options: any = {}): Promise<RequestArgs> => {
+        downloadH5pContent: async (contentId: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'contentId' is not null or undefined
             assertParamExists('downloadH5pContent', 'contentId', contentId)
             const localVarPath = `/h5p-editor/download/{contentId}`
-                .replace(`{${"contentId"}}`, encodeURIComponent(String(contentId)));
+                .replace('{contentId}', encodeURIComponent(String(contentId)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -144,8 +141,7 @@ export const H5pEditorApiAxiosParamCreator = function (configuration?: Configura
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
 
-    
-            setSearchParams(localVarUrlObj, localVarQueryParameter, options.query);
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
 
@@ -159,7 +155,7 @@ export const H5pEditorApiAxiosParamCreator = function (configuration?: Configura
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getAjax: async (options: any = {}): Promise<RequestArgs> => {
+        getAjax: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/h5p-editor/ajax`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -177,8 +173,7 @@ export const H5pEditorApiAxiosParamCreator = function (configuration?: Configura
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
 
-    
-            setSearchParams(localVarUrlObj, localVarQueryParameter, options.query);
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
 
@@ -194,14 +189,14 @@ export const H5pEditorApiAxiosParamCreator = function (configuration?: Configura
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getContentFile: async (id: string, filename: Array<string>, options: any = {}): Promise<RequestArgs> => {
+        getContentFile: async (id: string, filename: Array<string>, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('getContentFile', 'id', id)
             // verify required parameter 'filename' is not null or undefined
             assertParamExists('getContentFile', 'filename', filename)
             const localVarPath = `/h5p-editor/content/{id}/{filename}`
-                .replace(`{${"id"}}`, encodeURIComponent(String(id)))
-                .replace(`{${"filename"}}`, encodeURIComponent(String(filename)));
+                .replace('{id}', encodeURIComponent(String(id)))
+                .replace('{filename}', encodeURIComponent(String(filename)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -218,8 +213,7 @@ export const H5pEditorApiAxiosParamCreator = function (configuration?: Configura
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
 
-    
-            setSearchParams(localVarUrlObj, localVarQueryParameter, options.query);
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
 
@@ -234,11 +228,11 @@ export const H5pEditorApiAxiosParamCreator = function (configuration?: Configura
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getContentParameters: async (id: string, options: any = {}): Promise<RequestArgs> => {
+        getContentParameters: async (id: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('getContentParameters', 'id', id)
             const localVarPath = `/h5p-editor/params/{id}`
-                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+                .replace('{id}', encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -255,8 +249,7 @@ export const H5pEditorApiAxiosParamCreator = function (configuration?: Configura
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
 
-    
-            setSearchParams(localVarUrlObj, localVarQueryParameter, options.query);
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
 
@@ -273,7 +266,7 @@ export const H5pEditorApiAxiosParamCreator = function (configuration?: Configura
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getContentUserData: async (contentId: string, dataType: string, subContentId: string, options: any = {}): Promise<RequestArgs> => {
+        getContentUserData: async (contentId: string, dataType: string, subContentId: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'contentId' is not null or undefined
             assertParamExists('getContentUserData', 'contentId', contentId)
             // verify required parameter 'dataType' is not null or undefined
@@ -281,9 +274,9 @@ export const H5pEditorApiAxiosParamCreator = function (configuration?: Configura
             // verify required parameter 'subContentId' is not null or undefined
             assertParamExists('getContentUserData', 'subContentId', subContentId)
             const localVarPath = `/h5p-editor/contentUserData/{contentId}/{dataType}/{subContentId}`
-                .replace(`{${"contentId"}}`, encodeURIComponent(String(contentId)))
-                .replace(`{${"dataType"}}`, encodeURIComponent(String(dataType)))
-                .replace(`{${"subContentId"}}`, encodeURIComponent(String(subContentId)));
+                .replace('{contentId}', encodeURIComponent(String(contentId)))
+                .replace('{dataType}', encodeURIComponent(String(dataType)))
+                .replace('{subContentId}', encodeURIComponent(String(subContentId)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -300,8 +293,7 @@ export const H5pEditorApiAxiosParamCreator = function (configuration?: Configura
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
 
-    
-            setSearchParams(localVarUrlObj, localVarQueryParameter, options.query);
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
 
@@ -317,14 +309,14 @@ export const H5pEditorApiAxiosParamCreator = function (configuration?: Configura
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getH5PEditor: async (contentId: string, language: LanguageType, options: any = {}): Promise<RequestArgs> => {
+        getH5PEditor: async (contentId: string, language: LanguageType, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'contentId' is not null or undefined
             assertParamExists('getH5PEditor', 'contentId', contentId)
             // verify required parameter 'language' is not null or undefined
             assertParamExists('getH5PEditor', 'language', language)
             const localVarPath = `/h5p-editor/edit/{contentId}/{language}`
-                .replace(`{${"contentId"}}`, encodeURIComponent(String(contentId)))
-                .replace(`{${"language"}}`, encodeURIComponent(String(language)));
+                .replace('{contentId}', encodeURIComponent(String(contentId)))
+                .replace('{language}', encodeURIComponent(String(language)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -340,9 +332,9 @@ export const H5pEditorApiAxiosParamCreator = function (configuration?: Configura
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
+            localVarHeaderParameter['Accept'] = 'application/json';
 
-    
-            setSearchParams(localVarUrlObj, localVarQueryParameter, options.query);
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
 
@@ -358,14 +350,14 @@ export const H5pEditorApiAxiosParamCreator = function (configuration?: Configura
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getLibraryFile: async (ubername: string, file: Array<string>, options: any = {}): Promise<RequestArgs> => {
+        getLibraryFile: async (ubername: string, file: Array<string>, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'ubername' is not null or undefined
             assertParamExists('getLibraryFile', 'ubername', ubername)
             // verify required parameter 'file' is not null or undefined
             assertParamExists('getLibraryFile', 'file', file)
             const localVarPath = `/h5p-editor/libraries/{ubername}/{file}`
-                .replace(`{${"ubername"}}`, encodeURIComponent(String(ubername)))
-                .replace(`{${"file"}}`, encodeURIComponent(String(file)));
+                .replace('{ubername}', encodeURIComponent(String(ubername)))
+                .replace('{file}', encodeURIComponent(String(file)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -382,8 +374,7 @@ export const H5pEditorApiAxiosParamCreator = function (configuration?: Configura
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
 
-    
-            setSearchParams(localVarUrlObj, localVarQueryParameter, options.query);
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
 
@@ -398,11 +389,11 @@ export const H5pEditorApiAxiosParamCreator = function (configuration?: Configura
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getNewH5PEditor: async (language: LanguageType, options: any = {}): Promise<RequestArgs> => {
+        getNewH5PEditor: async (language: LanguageType, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'language' is not null or undefined
             assertParamExists('getNewH5PEditor', 'language', language)
             const localVarPath = `/h5p-editor/edit/{language}`
-                .replace(`{${"language"}}`, encodeURIComponent(String(language)));
+                .replace('{language}', encodeURIComponent(String(language)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -418,9 +409,9 @@ export const H5pEditorApiAxiosParamCreator = function (configuration?: Configura
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
+            localVarHeaderParameter['Accept'] = 'application/json';
 
-    
-            setSearchParams(localVarUrlObj, localVarQueryParameter, options.query);
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
 
@@ -432,19 +423,17 @@ export const H5pEditorApiAxiosParamCreator = function (configuration?: Configura
         /**
          * 
          * @summary Return dummy HTML for testing
-         * @param {LanguageType} language 
          * @param {string} contentId 
+         * @param {LanguageType} [language] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getPlayer: async (language: LanguageType, contentId: string, options: any = {}): Promise<RequestArgs> => {
-            // verify required parameter 'language' is not null or undefined
-            assertParamExists('getPlayer', 'language', language)
+        getPlayer: async (contentId: string, language?: LanguageType, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'contentId' is not null or undefined
             assertParamExists('getPlayer', 'contentId', contentId)
             const localVarPath = `/h5p-editor/play/{contentId}`
-                .replace(`{${"language"}}`, encodeURIComponent(String(language)))
-                .replace(`{${"contentId"}}`, encodeURIComponent(String(contentId)));
+                .replace('{language}', encodeURIComponent(String(language)))
+                .replace('{contentId}', encodeURIComponent(String(contentId)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -460,9 +449,9 @@ export const H5pEditorApiAxiosParamCreator = function (configuration?: Configura
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
+            localVarHeaderParameter['Accept'] = 'application/json';
 
-    
-            setSearchParams(localVarUrlObj, localVarQueryParameter, options.query);
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
 
@@ -476,7 +465,7 @@ export const H5pEditorApiAxiosParamCreator = function (configuration?: Configura
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getTemporaryFile: async (options: any = {}): Promise<RequestArgs> => {
+        getTemporaryFile: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/h5p-editor/temp-files/{file}`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -494,8 +483,7 @@ export const H5pEditorApiAxiosParamCreator = function (configuration?: Configura
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
 
-    
-            setSearchParams(localVarUrlObj, localVarQueryParameter, options.query);
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
 
@@ -509,7 +497,7 @@ export const H5pEditorApiAxiosParamCreator = function (configuration?: Configura
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        postAjax: async (options: any = {}): Promise<RequestArgs> => {
+        postAjax: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/h5p-editor/ajax`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -527,8 +515,7 @@ export const H5pEditorApiAxiosParamCreator = function (configuration?: Configura
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
 
-    
-            setSearchParams(localVarUrlObj, localVarQueryParameter, options.query);
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
 
@@ -545,7 +532,7 @@ export const H5pEditorApiAxiosParamCreator = function (configuration?: Configura
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        postContentUserData: async (contentId: string, dataType: string, subContentId: string, options: any = {}): Promise<RequestArgs> => {
+        postContentUserData: async (contentId: string, dataType: string, subContentId: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'contentId' is not null or undefined
             assertParamExists('postContentUserData', 'contentId', contentId)
             // verify required parameter 'dataType' is not null or undefined
@@ -553,9 +540,9 @@ export const H5pEditorApiAxiosParamCreator = function (configuration?: Configura
             // verify required parameter 'subContentId' is not null or undefined
             assertParamExists('postContentUserData', 'subContentId', subContentId)
             const localVarPath = `/h5p-editor/contentUserData/{contentId}/{dataType}/{subContentId}`
-                .replace(`{${"contentId"}}`, encodeURIComponent(String(contentId)))
-                .replace(`{${"dataType"}}`, encodeURIComponent(String(dataType)))
-                .replace(`{${"subContentId"}}`, encodeURIComponent(String(subContentId)));
+                .replace('{contentId}', encodeURIComponent(String(contentId)))
+                .replace('{dataType}', encodeURIComponent(String(dataType)))
+                .replace('{subContentId}', encodeURIComponent(String(subContentId)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -572,8 +559,7 @@ export const H5pEditorApiAxiosParamCreator = function (configuration?: Configura
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
 
-    
-            setSearchParams(localVarUrlObj, localVarQueryParameter, options.query);
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
 
@@ -589,13 +575,13 @@ export const H5pEditorApiAxiosParamCreator = function (configuration?: Configura
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        saveH5pContent: async (contentId: string, postH5PContentCreateParams: PostH5PContentCreateParams, options: any = {}): Promise<RequestArgs> => {
+        saveH5pContent: async (contentId: string, postH5PContentCreateParams: PostH5PContentCreateParams, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'contentId' is not null or undefined
             assertParamExists('saveH5pContent', 'contentId', contentId)
             // verify required parameter 'postH5PContentCreateParams' is not null or undefined
             assertParamExists('saveH5pContent', 'postH5PContentCreateParams', postH5PContentCreateParams)
             const localVarPath = `/h5p-editor/edit/{contentId}`
-                .replace(`{${"contentId"}}`, encodeURIComponent(String(contentId)));
+                .replace('{contentId}', encodeURIComponent(String(contentId)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -611,11 +597,10 @@ export const H5pEditorApiAxiosParamCreator = function (configuration?: Configura
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-
-    
             localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
 
-            setSearchParams(localVarUrlObj, localVarQueryParameter, options.query);
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
             localVarRequestOptions.data = serializeDataIfNeeded(postH5PContentCreateParams, localVarRequestOptions, configuration)
@@ -630,7 +615,6 @@ export const H5pEditorApiAxiosParamCreator = function (configuration?: Configura
 
 /**
  * H5pEditorApi - functional programming interface
- * @export
  */
 export const H5pEditorApiFp = function(configuration?: Configuration) {
     const localVarAxiosParamCreator = H5pEditorApiAxiosParamCreator(configuration)
@@ -641,39 +625,47 @@ export const H5pEditorApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async createH5pContent(postH5PContentCreateParams: PostH5PContentCreateParams, options?: any): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<H5PSaveResponse>> {
+        async createH5pContent(postH5PContentCreateParams: PostH5PContentCreateParams, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<H5PSaveResponse>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.createH5pContent(postH5PContentCreateParams, options);
-            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
-        },
-        /**
-         * 
-         * @param {LanguageType} language 
-         * @param {string} contentId 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        async deleteH5pContent(language: LanguageType, contentId: string, options?: any): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.deleteH5pContent(language, contentId, options);
-            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['H5pEditorApi.createH5pContent']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
          * @param {string} contentId 
+         * @param {LanguageType} [language] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async downloadH5pContent(contentId: string, options?: any): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async deleteH5pContent(contentId: string, language?: LanguageType, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.deleteH5pContent(contentId, language, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['H5pEditorApi.deleteH5pContent']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @param {string} contentId 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async downloadH5pContent(contentId: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.downloadH5pContent(contentId, options);
-            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['H5pEditorApi.downloadH5pContent']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async getAjax(options?: any): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async getAjax(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.getAjax(options);
-            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['H5pEditorApi.getAjax']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -682,9 +674,11 @@ export const H5pEditorApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async getContentFile(id: string, filename: Array<string>, options?: any): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async getContentFile(id: string, filename: Array<string>, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.getContentFile(id, filename, options);
-            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['H5pEditorApi.getContentFile']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -692,9 +686,11 @@ export const H5pEditorApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async getContentParameters(id: string, options?: any): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async getContentParameters(id: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.getContentParameters(id, options);
-            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['H5pEditorApi.getContentParameters']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -704,9 +700,11 @@ export const H5pEditorApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async getContentUserData(contentId: string, dataType: string, subContentId: string, options?: any): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async getContentUserData(contentId: string, dataType: string, subContentId: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.getContentUserData(contentId, dataType, subContentId, options);
-            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['H5pEditorApi.getContentUserData']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -715,9 +713,11 @@ export const H5pEditorApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async getH5PEditor(contentId: string, language: LanguageType, options?: any): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<H5PEditorModelContentResponse>> {
+        async getH5PEditor(contentId: string, language: LanguageType, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<H5PEditorModelContentResponse>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.getH5PEditor(contentId, language, options);
-            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['H5pEditorApi.getH5PEditor']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -726,9 +726,11 @@ export const H5pEditorApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async getLibraryFile(ubername: string, file: Array<string>, options?: any): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async getLibraryFile(ubername: string, file: Array<string>, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.getLibraryFile(ubername, file, options);
-            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['H5pEditorApi.getLibraryFile']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -736,39 +738,47 @@ export const H5pEditorApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async getNewH5PEditor(language: LanguageType, options?: any): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<H5PEditorModelResponse>> {
+        async getNewH5PEditor(language: LanguageType, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<H5PEditorModelResponse>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.getNewH5PEditor(language, options);
-            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['H5pEditorApi.getNewH5PEditor']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
          * @summary Return dummy HTML for testing
-         * @param {LanguageType} language 
          * @param {string} contentId 
+         * @param {LanguageType} [language] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async getPlayer(language: LanguageType, contentId: string, options?: any): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.getPlayer(language, contentId, options);
-            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+        async getPlayer(contentId: string, language?: LanguageType, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getPlayer(contentId, language, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['H5pEditorApi.getPlayer']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async getTemporaryFile(options?: any): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async getTemporaryFile(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.getTemporaryFile(options);
-            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['H5pEditorApi.getTemporaryFile']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async postAjax(options?: any): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async postAjax(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.postAjax(options);
-            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['H5pEditorApi.postAjax']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -778,9 +788,11 @@ export const H5pEditorApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async postContentUserData(contentId: string, dataType: string, subContentId: string, options?: any): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async postContentUserData(contentId: string, dataType: string, subContentId: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.postContentUserData(contentId, dataType, subContentId, options);
-            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['H5pEditorApi.postContentUserData']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
@@ -789,16 +801,17 @@ export const H5pEditorApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async saveH5pContent(contentId: string, postH5PContentCreateParams: PostH5PContentCreateParams, options?: any): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<H5PSaveResponse>> {
+        async saveH5pContent(contentId: string, postH5PContentCreateParams: PostH5PContentCreateParams, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<H5PSaveResponse>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.saveH5pContent(contentId, postH5PContentCreateParams, options);
-            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['H5pEditorApi.saveH5pContent']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
     }
 };
 
 /**
  * H5pEditorApi - factory interface
- * @export
  */
 export const H5pEditorApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
     const localVarFp = H5pEditorApiFp(configuration)
@@ -809,18 +822,18 @@ export const H5pEditorApiFactory = function (configuration?: Configuration, base
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        createH5pContent(postH5PContentCreateParams: PostH5PContentCreateParams, options?: any): AxiosPromise<H5PSaveResponse> {
+        createH5pContent(postH5PContentCreateParams: PostH5PContentCreateParams, options?: RawAxiosRequestConfig): AxiosPromise<H5PSaveResponse> {
             return localVarFp.createH5pContent(postH5PContentCreateParams, options).then((request) => request(axios, basePath));
         },
         /**
          * 
-         * @param {LanguageType} language 
          * @param {string} contentId 
+         * @param {LanguageType} [language] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        deleteH5pContent(language: LanguageType, contentId: string, options?: any): AxiosPromise<void> {
-            return localVarFp.deleteH5pContent(language, contentId, options).then((request) => request(axios, basePath));
+        deleteH5pContent(contentId: string, language?: LanguageType, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.deleteH5pContent(contentId, language, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -828,7 +841,7 @@ export const H5pEditorApiFactory = function (configuration?: Configuration, base
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        downloadH5pContent(contentId: string, options?: any): AxiosPromise<void> {
+        downloadH5pContent(contentId: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.downloadH5pContent(contentId, options).then((request) => request(axios, basePath));
         },
         /**
@@ -836,7 +849,7 @@ export const H5pEditorApiFactory = function (configuration?: Configuration, base
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getAjax(options?: any): AxiosPromise<void> {
+        getAjax(options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.getAjax(options).then((request) => request(axios, basePath));
         },
         /**
@@ -846,7 +859,7 @@ export const H5pEditorApiFactory = function (configuration?: Configuration, base
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getContentFile(id: string, filename: Array<string>, options?: any): AxiosPromise<void> {
+        getContentFile(id: string, filename: Array<string>, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.getContentFile(id, filename, options).then((request) => request(axios, basePath));
         },
         /**
@@ -855,7 +868,7 @@ export const H5pEditorApiFactory = function (configuration?: Configuration, base
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getContentParameters(id: string, options?: any): AxiosPromise<void> {
+        getContentParameters(id: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.getContentParameters(id, options).then((request) => request(axios, basePath));
         },
         /**
@@ -866,7 +879,7 @@ export const H5pEditorApiFactory = function (configuration?: Configuration, base
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getContentUserData(contentId: string, dataType: string, subContentId: string, options?: any): AxiosPromise<void> {
+        getContentUserData(contentId: string, dataType: string, subContentId: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.getContentUserData(contentId, dataType, subContentId, options).then((request) => request(axios, basePath));
         },
         /**
@@ -876,7 +889,7 @@ export const H5pEditorApiFactory = function (configuration?: Configuration, base
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getH5PEditor(contentId: string, language: LanguageType, options?: any): AxiosPromise<H5PEditorModelContentResponse> {
+        getH5PEditor(contentId: string, language: LanguageType, options?: RawAxiosRequestConfig): AxiosPromise<H5PEditorModelContentResponse> {
             return localVarFp.getH5PEditor(contentId, language, options).then((request) => request(axios, basePath));
         },
         /**
@@ -886,7 +899,7 @@ export const H5pEditorApiFactory = function (configuration?: Configuration, base
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getLibraryFile(ubername: string, file: Array<string>, options?: any): AxiosPromise<void> {
+        getLibraryFile(ubername: string, file: Array<string>, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.getLibraryFile(ubername, file, options).then((request) => request(axios, basePath));
         },
         /**
@@ -895,26 +908,26 @@ export const H5pEditorApiFactory = function (configuration?: Configuration, base
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getNewH5PEditor(language: LanguageType, options?: any): AxiosPromise<H5PEditorModelResponse> {
+        getNewH5PEditor(language: LanguageType, options?: RawAxiosRequestConfig): AxiosPromise<H5PEditorModelResponse> {
             return localVarFp.getNewH5PEditor(language, options).then((request) => request(axios, basePath));
         },
         /**
          * 
          * @summary Return dummy HTML for testing
-         * @param {LanguageType} language 
          * @param {string} contentId 
+         * @param {LanguageType} [language] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getPlayer(language: LanguageType, contentId: string, options?: any): AxiosPromise<void> {
-            return localVarFp.getPlayer(language, contentId, options).then((request) => request(axios, basePath));
+        getPlayer(contentId: string, language?: LanguageType, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.getPlayer(contentId, language, options).then((request) => request(axios, basePath));
         },
         /**
          * 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getTemporaryFile(options?: any): AxiosPromise<void> {
+        getTemporaryFile(options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.getTemporaryFile(options).then((request) => request(axios, basePath));
         },
         /**
@@ -922,7 +935,7 @@ export const H5pEditorApiFactory = function (configuration?: Configuration, base
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        postAjax(options?: any): AxiosPromise<void> {
+        postAjax(options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.postAjax(options).then((request) => request(axios, basePath));
         },
         /**
@@ -933,7 +946,7 @@ export const H5pEditorApiFactory = function (configuration?: Configuration, base
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        postContentUserData(contentId: string, dataType: string, subContentId: string, options?: any): AxiosPromise<void> {
+        postContentUserData(contentId: string, dataType: string, subContentId: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.postContentUserData(contentId, dataType, subContentId, options).then((request) => request(axios, basePath));
         },
         /**
@@ -943,7 +956,7 @@ export const H5pEditorApiFactory = function (configuration?: Configuration, base
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        saveH5pContent(contentId: string, postH5PContentCreateParams: PostH5PContentCreateParams, options?: any): AxiosPromise<H5PSaveResponse> {
+        saveH5pContent(contentId: string, postH5PContentCreateParams: PostH5PContentCreateParams, options?: RawAxiosRequestConfig): AxiosPromise<H5PSaveResponse> {
             return localVarFp.saveH5pContent(contentId, postH5PContentCreateParams, options).then((request) => request(axios, basePath));
         },
     };
@@ -951,8 +964,6 @@ export const H5pEditorApiFactory = function (configuration?: Configuration, base
 
 /**
  * H5pEditorApi - interface
- * @export
- * @interface H5pEditorApi
  */
 export interface H5pEditorApiInterface {
     /**
@@ -960,36 +971,32 @@ export interface H5pEditorApiInterface {
      * @param {PostH5PContentCreateParams} postH5PContentCreateParams 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof H5pEditorApiInterface
      */
-    createH5pContent(postH5PContentCreateParams: PostH5PContentCreateParams, options?: any): AxiosPromise<H5PSaveResponse>;
-
-    /**
-     * 
-     * @param {LanguageType} language 
-     * @param {string} contentId 
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     * @memberof H5pEditorApiInterface
-     */
-    deleteH5pContent(language: LanguageType, contentId: string, options?: any): AxiosPromise<void>;
+    createH5pContent(postH5PContentCreateParams: PostH5PContentCreateParams, options?: RawAxiosRequestConfig): AxiosPromise<H5PSaveResponse>;
 
     /**
      * 
      * @param {string} contentId 
+     * @param {LanguageType} [language] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof H5pEditorApiInterface
      */
-    downloadH5pContent(contentId: string, options?: any): AxiosPromise<void>;
+    deleteH5pContent(contentId: string, language?: LanguageType, options?: RawAxiosRequestConfig): AxiosPromise<void>;
+
+    /**
+     * 
+     * @param {string} contentId 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    downloadH5pContent(contentId: string, options?: RawAxiosRequestConfig): AxiosPromise<void>;
 
     /**
      * 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof H5pEditorApiInterface
      */
-    getAjax(options?: any): AxiosPromise<void>;
+    getAjax(options?: RawAxiosRequestConfig): AxiosPromise<void>;
 
     /**
      * 
@@ -997,18 +1004,16 @@ export interface H5pEditorApiInterface {
      * @param {Array<string>} filename Wildcard path for file
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof H5pEditorApiInterface
      */
-    getContentFile(id: string, filename: Array<string>, options?: any): AxiosPromise<void>;
+    getContentFile(id: string, filename: Array<string>, options?: RawAxiosRequestConfig): AxiosPromise<void>;
 
     /**
      * 
      * @param {string} id 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof H5pEditorApiInterface
      */
-    getContentParameters(id: string, options?: any): AxiosPromise<void>;
+    getContentParameters(id: string, options?: RawAxiosRequestConfig): AxiosPromise<void>;
 
     /**
      * 
@@ -1017,9 +1022,8 @@ export interface H5pEditorApiInterface {
      * @param {string} subContentId 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof H5pEditorApiInterface
      */
-    getContentUserData(contentId: string, dataType: string, subContentId: string, options?: any): AxiosPromise<void>;
+    getContentUserData(contentId: string, dataType: string, subContentId: string, options?: RawAxiosRequestConfig): AxiosPromise<void>;
 
     /**
      * 
@@ -1027,9 +1031,8 @@ export interface H5pEditorApiInterface {
      * @param {LanguageType} language 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof H5pEditorApiInterface
      */
-    getH5PEditor(contentId: string, language: LanguageType, options?: any): AxiosPromise<H5PEditorModelContentResponse>;
+    getH5PEditor(contentId: string, language: LanguageType, options?: RawAxiosRequestConfig): AxiosPromise<H5PEditorModelContentResponse>;
 
     /**
      * 
@@ -1037,45 +1040,40 @@ export interface H5pEditorApiInterface {
      * @param {Array<string>} file Wildcard path for file
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof H5pEditorApiInterface
      */
-    getLibraryFile(ubername: string, file: Array<string>, options?: any): AxiosPromise<void>;
+    getLibraryFile(ubername: string, file: Array<string>, options?: RawAxiosRequestConfig): AxiosPromise<void>;
 
     /**
      * 
      * @param {LanguageType} language 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof H5pEditorApiInterface
      */
-    getNewH5PEditor(language: LanguageType, options?: any): AxiosPromise<H5PEditorModelResponse>;
+    getNewH5PEditor(language: LanguageType, options?: RawAxiosRequestConfig): AxiosPromise<H5PEditorModelResponse>;
 
     /**
      * 
      * @summary Return dummy HTML for testing
-     * @param {LanguageType} language 
      * @param {string} contentId 
+     * @param {LanguageType} [language] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof H5pEditorApiInterface
      */
-    getPlayer(language: LanguageType, contentId: string, options?: any): AxiosPromise<void>;
+    getPlayer(contentId: string, language?: LanguageType, options?: RawAxiosRequestConfig): AxiosPromise<void>;
 
     /**
      * 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof H5pEditorApiInterface
      */
-    getTemporaryFile(options?: any): AxiosPromise<void>;
+    getTemporaryFile(options?: RawAxiosRequestConfig): AxiosPromise<void>;
 
     /**
      * 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof H5pEditorApiInterface
      */
-    postAjax(options?: any): AxiosPromise<void>;
+    postAjax(options?: RawAxiosRequestConfig): AxiosPromise<void>;
 
     /**
      * 
@@ -1084,9 +1082,8 @@ export interface H5pEditorApiInterface {
      * @param {string} subContentId 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof H5pEditorApiInterface
      */
-    postContentUserData(contentId: string, dataType: string, subContentId: string, options?: any): AxiosPromise<void>;
+    postContentUserData(contentId: string, dataType: string, subContentId: string, options?: RawAxiosRequestConfig): AxiosPromise<void>;
 
     /**
      * 
@@ -1094,17 +1091,13 @@ export interface H5pEditorApiInterface {
      * @param {PostH5PContentCreateParams} postH5PContentCreateParams 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof H5pEditorApiInterface
      */
-    saveH5pContent(contentId: string, postH5PContentCreateParams: PostH5PContentCreateParams, options?: any): AxiosPromise<H5PSaveResponse>;
+    saveH5pContent(contentId: string, postH5PContentCreateParams: PostH5PContentCreateParams, options?: RawAxiosRequestConfig): AxiosPromise<H5PSaveResponse>;
 
 }
 
 /**
  * H5pEditorApi - object-oriented interface
- * @export
- * @class H5pEditorApi
- * @extends {BaseAPI}
  */
 export class H5pEditorApi extends BaseAPI implements H5pEditorApiInterface {
     /**
@@ -1112,22 +1105,20 @@ export class H5pEditorApi extends BaseAPI implements H5pEditorApiInterface {
      * @param {PostH5PContentCreateParams} postH5PContentCreateParams 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof H5pEditorApi
      */
-    public createH5pContent(postH5PContentCreateParams: PostH5PContentCreateParams, options?: any) {
+    public createH5pContent(postH5PContentCreateParams: PostH5PContentCreateParams, options?: RawAxiosRequestConfig) {
         return H5pEditorApiFp(this.configuration).createH5pContent(postH5PContentCreateParams, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
      * 
-     * @param {LanguageType} language 
      * @param {string} contentId 
+     * @param {LanguageType} [language] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof H5pEditorApi
      */
-    public deleteH5pContent(language: LanguageType, contentId: string, options?: any) {
-        return H5pEditorApiFp(this.configuration).deleteH5pContent(language, contentId, options).then((request) => request(this.axios, this.basePath));
+    public deleteH5pContent(contentId: string, language?: LanguageType, options?: RawAxiosRequestConfig) {
+        return H5pEditorApiFp(this.configuration).deleteH5pContent(contentId, language, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -1135,9 +1126,8 @@ export class H5pEditorApi extends BaseAPI implements H5pEditorApiInterface {
      * @param {string} contentId 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof H5pEditorApi
      */
-    public downloadH5pContent(contentId: string, options?: any) {
+    public downloadH5pContent(contentId: string, options?: RawAxiosRequestConfig) {
         return H5pEditorApiFp(this.configuration).downloadH5pContent(contentId, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -1145,9 +1135,8 @@ export class H5pEditorApi extends BaseAPI implements H5pEditorApiInterface {
      * 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof H5pEditorApi
      */
-    public getAjax(options?: any) {
+    public getAjax(options?: RawAxiosRequestConfig) {
         return H5pEditorApiFp(this.configuration).getAjax(options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -1157,9 +1146,8 @@ export class H5pEditorApi extends BaseAPI implements H5pEditorApiInterface {
      * @param {Array<string>} filename Wildcard path for file
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof H5pEditorApi
      */
-    public getContentFile(id: string, filename: Array<string>, options?: any) {
+    public getContentFile(id: string, filename: Array<string>, options?: RawAxiosRequestConfig) {
         return H5pEditorApiFp(this.configuration).getContentFile(id, filename, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -1168,9 +1156,8 @@ export class H5pEditorApi extends BaseAPI implements H5pEditorApiInterface {
      * @param {string} id 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof H5pEditorApi
      */
-    public getContentParameters(id: string, options?: any) {
+    public getContentParameters(id: string, options?: RawAxiosRequestConfig) {
         return H5pEditorApiFp(this.configuration).getContentParameters(id, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -1181,9 +1168,8 @@ export class H5pEditorApi extends BaseAPI implements H5pEditorApiInterface {
      * @param {string} subContentId 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof H5pEditorApi
      */
-    public getContentUserData(contentId: string, dataType: string, subContentId: string, options?: any) {
+    public getContentUserData(contentId: string, dataType: string, subContentId: string, options?: RawAxiosRequestConfig) {
         return H5pEditorApiFp(this.configuration).getContentUserData(contentId, dataType, subContentId, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -1193,9 +1179,8 @@ export class H5pEditorApi extends BaseAPI implements H5pEditorApiInterface {
      * @param {LanguageType} language 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof H5pEditorApi
      */
-    public getH5PEditor(contentId: string, language: LanguageType, options?: any) {
+    public getH5PEditor(contentId: string, language: LanguageType, options?: RawAxiosRequestConfig) {
         return H5pEditorApiFp(this.configuration).getH5PEditor(contentId, language, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -1205,9 +1190,8 @@ export class H5pEditorApi extends BaseAPI implements H5pEditorApiInterface {
      * @param {Array<string>} file Wildcard path for file
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof H5pEditorApi
      */
-    public getLibraryFile(ubername: string, file: Array<string>, options?: any) {
+    public getLibraryFile(ubername: string, file: Array<string>, options?: RawAxiosRequestConfig) {
         return H5pEditorApiFp(this.configuration).getLibraryFile(ubername, file, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -1216,32 +1200,29 @@ export class H5pEditorApi extends BaseAPI implements H5pEditorApiInterface {
      * @param {LanguageType} language 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof H5pEditorApi
      */
-    public getNewH5PEditor(language: LanguageType, options?: any) {
+    public getNewH5PEditor(language: LanguageType, options?: RawAxiosRequestConfig) {
         return H5pEditorApiFp(this.configuration).getNewH5PEditor(language, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
      * 
      * @summary Return dummy HTML for testing
-     * @param {LanguageType} language 
      * @param {string} contentId 
+     * @param {LanguageType} [language] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof H5pEditorApi
      */
-    public getPlayer(language: LanguageType, contentId: string, options?: any) {
-        return H5pEditorApiFp(this.configuration).getPlayer(language, contentId, options).then((request) => request(this.axios, this.basePath));
+    public getPlayer(contentId: string, language?: LanguageType, options?: RawAxiosRequestConfig) {
+        return H5pEditorApiFp(this.configuration).getPlayer(contentId, language, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
      * 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof H5pEditorApi
      */
-    public getTemporaryFile(options?: any) {
+    public getTemporaryFile(options?: RawAxiosRequestConfig) {
         return H5pEditorApiFp(this.configuration).getTemporaryFile(options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -1249,9 +1230,8 @@ export class H5pEditorApi extends BaseAPI implements H5pEditorApiInterface {
      * 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof H5pEditorApi
      */
-    public postAjax(options?: any) {
+    public postAjax(options?: RawAxiosRequestConfig) {
         return H5pEditorApiFp(this.configuration).postAjax(options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -1262,9 +1242,8 @@ export class H5pEditorApi extends BaseAPI implements H5pEditorApiInterface {
      * @param {string} subContentId 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof H5pEditorApi
      */
-    public postContentUserData(contentId: string, dataType: string, subContentId: string, options?: any) {
+    public postContentUserData(contentId: string, dataType: string, subContentId: string, options?: RawAxiosRequestConfig) {
         return H5pEditorApiFp(this.configuration).postContentUserData(contentId, dataType, subContentId, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -1274,9 +1253,9 @@ export class H5pEditorApi extends BaseAPI implements H5pEditorApiInterface {
      * @param {PostH5PContentCreateParams} postH5PContentCreateParams 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
-     * @memberof H5pEditorApi
      */
-    public saveH5pContent(contentId: string, postH5PContentCreateParams: PostH5PContentCreateParams, options?: any) {
+    public saveH5pContent(contentId: string, postH5PContentCreateParams: PostH5PContentCreateParams, options?: RawAxiosRequestConfig) {
         return H5pEditorApiFp(this.configuration).saveH5pContent(contentId, postH5PContentCreateParams, options).then((request) => request(this.axios, this.basePath));
     }
 }
+

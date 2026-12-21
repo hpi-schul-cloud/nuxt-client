@@ -29,7 +29,7 @@
 		"@braintree/sanitize-url": "^7.1.2",
 		"@ckeditor/ckeditor5-vue": "^7.4.2",
 		"@hpi-schul-cloud/ckeditor": "^3.1.0",
-		"@lumieducation/h5p-webcomponents": "^10.0.4",
+		"@lumieducation/h5p-webcomponents": "^11.0.15",
 		"@types/lodash-es": "^4.17.12",
 		"@vueuse/components": "^14.4.0",
 		"@vueuse/core": "^14.4.0",
