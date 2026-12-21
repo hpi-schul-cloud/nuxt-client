@@ -14,6 +14,7 @@ import { useI18n } from "vue-i18n";
 const dispatchHandlers: Array<(action: Action) => void> = [];
 let isInitialConnection = true;
 let instance: Socket | null = null;
+let disposeConnectionErrorHandling: (() => void) | undefined;
 let timeoutFn: ReturnType<typeof useTimeoutFn>;
 const connected = ref(false);
 
@@ -32,6 +33,7 @@ export const useSocketConnection = (dispatch: (action: Action) => void) => {
 	let cancelSocketReconnectionFn = (): void => undefined;
 
 	const getConnectedSocket = () => {
+		if (boardStore.isHttpBoard) return null;
 		if (instance === null) {
 			instance = io(useEnvConfig().value.BOARD_COLLABORATION_URI, {
 				path: "/board-collaboration",
@@ -71,8 +73,9 @@ export const useSocketConnection = (dispatch: (action: Action) => void) => {
 				}, 1000);
 			});
 
-			const { getState, cancelSocketReconnection: cancelReconnection } = useConnectionErrorHandling(instance);
+			const { getState, cancelSocketReconnection: cancelReconnection, dispose } = useConnectionErrorHandling(instance);
 			cancelSocketReconnectionFn = cancelReconnection;
+			disposeConnectionErrorHandling = dispose;
 
 			logger.log("Connection state:", getState.value);
 		}
@@ -107,6 +110,8 @@ export const useSocketConnection = (dispatch: (action: Action) => void) => {
 	};
 
 	const disconnectSocket = () => {
+		disposeConnectionErrorHandling?.();
+		disposeConnectionErrorHandling = undefined;
 		if (instance?.connected) {
 			instance.disconnect();
 		}

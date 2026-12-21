@@ -1,3 +1,4 @@
+import { useBoardStore } from "./Board.store";
 import { CreateCardSuccessPayload } from "./boardActions/boardActionPayload.types";
 import { useBoardFocusHandler } from "./BoardFocusHandler.composable";
 import {
@@ -6,6 +7,7 @@ import {
 	DeleteCardSuccessPayload,
 	DeleteElementSuccessPayload,
 	DuplicateCardSuccessPayload,
+	FetchCardRequestPayload,
 	FetchCardSuccessPayload,
 	MoveElementSuccessPayload,
 	UpdateCardColorSuccessPayload,
@@ -19,6 +21,7 @@ import { useSharedEditMode } from "./edit-mode.composable";
 import { FileRecordParent } from "@/types/file/File";
 import { CardResponse, ContentElementType, CopyStatusEnum, PreferredToolResponse, ToolContextType } from "@api-server";
 import { notifyError, notifyInfo } from "@data-app";
+import { useEnvConfig } from "@data-env";
 import { CollaboraFileType, useFileStorageApi } from "@data-file";
 import { useSharedFileSelect, useSharedLastCreatedElement } from "@util-board";
 import { useErrorHandler, useFailedFilesNotifier } from "@util-error-handling";
@@ -42,7 +45,16 @@ export const useCardStore = defineStore("cardStore", () => {
 	const { generateErrorText } = useErrorHandler();
 	const { notifyFailedFiles } = useFailedFilesNotifier();
 
-	const fetchCardRequest = socketApi.fetchCardRequest;
+	const fetchCardRequest = async (payload: FetchCardRequestPayload) => {
+		if (useEnvConfig().value.FEATURE_BOARD_READ_ONLY_POLLING_ENABLED) {
+			const boardStore = useBoardStore();
+			if (boardStore.isHttpBoard) {
+				boardStore.requestPolledCards(payload.cardIds);
+				return;
+			}
+		}
+		await socketApi.fetchCardRequest(payload);
+	};
 
 	const fetchCardSuccess = (payload: FetchCardSuccessPayload) => {
 		for (const card of payload.cards) {

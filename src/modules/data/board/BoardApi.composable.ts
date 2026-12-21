@@ -7,6 +7,7 @@ import {
 	BoardCardApiFactory,
 	BoardElementApiFactory,
 	BoardResponse,
+	CardResponse,
 	ContentElementType,
 	CourseRoomsApiFactory,
 	CreateContentElementBodyParams,
@@ -30,7 +31,7 @@ import {
 	VideoConferenceElementContentBody,
 	VideoConferenceElementResponse,
 } from "@api-server";
-import { AxiosPromise } from "axios";
+import { AxiosPromise, RawAxiosRequestConfig } from "axios";
 
 export const useBoardApi = () => {
 	const boardApi = BoardApiFactory(undefined, "/v3", $axios);
@@ -40,10 +41,21 @@ export const useBoardApi = () => {
 	const roomApi = RoomApiFactory(undefined, "/v3", $axios);
 	const courseRoomApi = CourseRoomsApiFactory(undefined, "/v3", $axios);
 
+	const fetchBoardSnapshot = async (id: string, options?: RawAxiosRequestConfig): Promise<BoardResponse> => {
+		const response = options
+			? await boardApi.boardControllerGetBoardSkeleton(id, options)
+			: await boardApi.boardControllerGetBoardSkeleton(id);
+		return response.data;
+	};
+
+	const fetchCardsSnapshot = async (ids: string[], options: RawAxiosRequestConfig): Promise<CardResponse[]> => {
+		const response = await cardsApi.cardControllerGetCards(ids, options);
+		return response.data.data;
+	};
+
 	const fetchBoardCall = async (id: string): Promise<BoardResponse> => {
 		try {
-			const response = await boardApi.boardControllerGetBoardSkeleton(id);
-			return response.data;
+			return await fetchBoardSnapshot(id);
 		} catch (error) {
 			const responseError = mapAxiosErrorToResponseError(error);
 
@@ -197,6 +209,8 @@ export const useBoardApi = () => {
 
 	return {
 		fetchBoardCall,
+		fetchBoardSnapshot,
+		fetchCardsSnapshot,
 		createElementCall,
 		updateElementCall,
 		getContextInfo,

@@ -81,6 +81,7 @@ vi.mock("./socket-error-handler", () => ({
 	useConnectionErrorHandling: vi.fn(() => ({
 		getState: { value: "connected" },
 		cancelSocketReconnection: cancelSocketReconnectionMock,
+		dispose: vi.fn(),
 	})),
 }));
 
@@ -134,6 +135,17 @@ describe("socket.ts", () => {
 		resetSocketStateForTesting();
 		mockIsJwtExpired.value = false;
 		visibilityChangeListeners.length = 0;
+	});
+
+	it("does not create a Socket.IO connection in HTTP polling mode", () => {
+		const store = useBoardStore();
+		store.isHttpBoard = true;
+		const { getConnectedSocket, emitOnSocket } = useSocketConnection(dispatchMock);
+
+		expect(getConnectedSocket()).toBeNull();
+		emitOnSocket("fetch-card-request", { cardIds: ["card"] });
+
+		expect(mockSocketIOClient.io).not.toHaveBeenCalled();
 	});
 
 	const getEventCallbacks = (eventName: string): Fn[] => {

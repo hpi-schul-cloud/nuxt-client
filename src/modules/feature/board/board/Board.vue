@@ -202,7 +202,8 @@ const showLoadingDialog = ref(false);
 const isEditSettingsDialogOpen = ref(false);
 const router = useRouter();
 
-watch(board, async () => {
+watch(board, async (current, previous) => {
+	if (!current || (boardStore.isHttpBoard && current.id === previous?.id)) return;
 	await createPageInformation(props.boardId);
 });
 

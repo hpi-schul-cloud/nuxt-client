@@ -20,7 +20,7 @@ export const useBoardInactivity = (maxInactivityTime: number = connectionOptions
 	const visibility = ref(useDocumentVisibility());
 
 	watch(visibility, async (current, previous) => {
-		if (!(boardStore.board && cardStore.cards)) return;
+		if (boardStore.isHttpBoard || !(boardStore.board && cardStore.cards)) return;
 		if (timeoutFn.isPending) timeoutFn.stop();
 
 		if (current === "visible" && previous === "hidden") {
