@@ -48,6 +48,8 @@ const vueRoutes = [
 	`^/dashboard/?$`,
 	`^/imprint/?$`,
 	`^/licenses/?$`,
+	`^/privacypolicy/?$`,
+	`^/termsofuse/?$`,
 	`^/migration/?$`,
 	`^/migration/success/?$`,
 	`^/migration/error/?$`,

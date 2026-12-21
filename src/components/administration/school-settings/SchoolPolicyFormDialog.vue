@@ -13,6 +13,7 @@
 					{{ t("pages.administration.school.index.schoolPolicy.longText.willReplaceAndSendConsent") }}
 				</WarningAlert>
 				<VFileInput
+					ref="fileInput"
 					v-model="file"
 					class="input-file mb-2 truncate-file-input"
 					data-testid="input-file"
@@ -25,6 +26,8 @@
 					"
 					:persistent-hint="true"
 					:rules="[rules.required, rules.mustBePdf, rules.maxSize]"
+					validate-on="submit"
+					@update:model-value="validateSelectedFile"
 				/>
 			</VForm>
 		</template>
@@ -32,6 +35,7 @@
 </template>
 
 <script setup lang="ts">
+import { useFileSelectionValidation } from "./file-selection-validation.composable";
 import { nowUtcIso } from "@/utils/date-time.utils";
 import { toBase64 } from "@/utils/fileHelper";
 import { isValidOrFocusFirstInvalidInput } from "@/utils/validation";
@@ -55,6 +59,7 @@ const { t } = useI18n();
 
 const policyForm = useTemplateRef("policyForm");
 const file: Ref<File | null> = ref(null);
+const { validateSelectedFile } = useFileSelectionValidation("fileInput");
 const { schoolDetails } = useSchoolStoreRefs();
 
 const maxFileUploadSizeInKb = 4194304;
