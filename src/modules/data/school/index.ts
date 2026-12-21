@@ -1,3 +1,4 @@
+export { useConsentDocument } from "./consentDocument.composable";
 export { useSchoolPrivacyPolicy } from "./schoolPrivacyPolicy.composable";
 export { useSchoolTermsOfUse } from "./schoolTermsOfUse.composable";
 export {

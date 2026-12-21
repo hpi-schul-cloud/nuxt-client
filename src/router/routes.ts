@@ -10,7 +10,7 @@ import { createPermissionGuard } from "@/router/guards/permission.guard";
 import { HttpStatusCode } from "@/types/enum/http-status-code.enum";
 import { isEnum, isMongoId, isOfficialSchoolNumber, REGEX_ID, REGEX_INVITATION_TOKEN } from "@/utils/validation";
 import { H5PContentParentType } from "@api-h5p";
-import { Permission, ToolContextType } from "@api-server";
+import { ConsentType, Permission, ToolContextType } from "@api-server";
 import { useAppStore } from "@data-app";
 import { useEnvConfig } from "@data-env";
 import { isDefined } from "@vueuse/core";
@@ -273,6 +273,24 @@ export const routes: Readonly<RouteRecordRaw>[] = [
 		path: "/imprint",
 		component: () => import("@/pages/Imprint.page.vue"),
 		name: "imprint",
+		meta: {
+			isPublic: true,
+		},
+	},
+	{
+		path: "/termsofuse",
+		component: () => import("@/pages/ConsentDocument.page.vue"),
+		name: "terms-of-use",
+		props: { consentType: ConsentType.TERMS_OF_USE },
+		meta: {
+			isPublic: true,
+		},
+	},
+	{
+		path: "/privacypolicy",
+		component: () => import("@/pages/ConsentDocument.page.vue"),
+		name: "privacy-policy",
+		props: { consentType: ConsentType.PRIVACY },
 		meta: {
 			isPublic: true,
 		},
