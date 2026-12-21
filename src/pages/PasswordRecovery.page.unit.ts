@@ -31,7 +31,7 @@ describe("PasswordRecoveryPage", () => {
 	});
 
 	it("requests recovery and shows a generic confirmation", async () => {
-		vi.mocked($axios.post).mockResolvedValue({ data: {} } as never);
+		vi.mocked($axios.post).mockResolvedValue({ data: {} });
 		const wrapper = mountPage();
 
 		await wrapper.get('[data-testid="username"] input').setValue("user@example.org");
@@ -53,7 +53,7 @@ describe("PasswordRecoveryPage", () => {
 	});
 
 	it("shows an invalid-link message for an expired token", async () => {
-		vi.mocked($axios.get).mockResolvedValue({ data: { valid: false } } as never);
+		vi.mocked($axios.get).mockResolvedValue({ data: { valid: false } });
 		const wrapper = mountPage("expired-token");
 		await flushPromises();
 
@@ -70,7 +70,7 @@ describe("PasswordRecoveryPage", () => {
 	});
 
 	it("shows password validation and mismatch errors without submitting", async () => {
-		vi.mocked($axios.get).mockResolvedValue({ data: { valid: true } } as never);
+		vi.mocked($axios.get).mockResolvedValue({ data: { valid: true } });
 		const wrapper = mountPage("valid-token");
 		await flushPromises();
 
@@ -90,7 +90,7 @@ describe("PasswordRecoveryPage", () => {
 	});
 
 	it("shows a generic invalid-link message when reset rejects a valid token", async () => {
-		vi.mocked($axios.get).mockResolvedValue({ data: { valid: true } } as never);
+		vi.mocked($axios.get).mockResolvedValue({ data: { valid: true } });
 		vi.mocked($axios.post).mockRejectedValue({ isAxiosError: true, response: { status: 400 } });
 		const wrapper = mountPage("used-token");
 		await flushPromises();
