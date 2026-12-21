@@ -153,6 +153,34 @@ describe("useTasks", () => {
 			expect(taskApiMock.taskControllerFindAllFinished).toHaveBeenCalled();
 		});
 
+		it("should signal completion after committing the finished task page", async () => {
+			type FinishedTasksResponse = Awaited<ReturnType<TaskApiInterface["taskControllerFindAllFinished"]>>;
+			let resolveRequest!: (value: FinishedTasksResponse) => void;
+			taskApiMock.taskControllerFindAllFinished.mockImplementation(
+				() =>
+					new Promise<FinishedTasksResponse>((resolve) => {
+						resolveRequest = resolve;
+					})
+			);
+
+			const { loadMoreFinishedTasks, finishedTasks, finishedTasksLoadMoreCompleted } = useTasks({
+				fetchImmediate: false,
+			});
+			const request = loadMoreFinishedTasks();
+
+			expect(finishedTasksLoadMoreCompleted.value).toBe(0);
+
+			resolveRequest(
+				mockApiResponse<TaskListResponse>({
+					data: { data: [tasks.fullyGraded], total: 1, skip: 0, limit: 10 },
+				})
+			);
+			await request;
+
+			expect(finishedTasks.value).toEqual([tasks.fullyGraded]);
+			expect(finishedTasksLoadMoreCompleted.value).toBe(1);
+		});
+
 		it("should not fetch when no more tasks available", async () => {
 			setupFinishedApiResponse([tasks.fullyGraded], 1);
 

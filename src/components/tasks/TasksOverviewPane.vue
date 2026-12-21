@@ -64,6 +64,7 @@
 				:is-loading-more-items="isLoadingMoreItems"
 				:has-pagination="hasPagination"
 				:has-load-more-error="hasLoadMoreError"
+				:pagination-request-completed="paginationRequestCompleted"
 				@load-more-tasks="$emit('load-more-tasks')"
 			>
 				<template #default="{ task }">
@@ -100,6 +101,7 @@ const props = defineProps<{
 	hasPagination?: boolean;
 	isLoadingMoreItems?: boolean;
 	hasLoadMoreError?: boolean;
+	paginationRequestCompleted?: number;
 }>();
 
 const { t } = useI18n();

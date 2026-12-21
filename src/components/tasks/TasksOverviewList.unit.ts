@@ -47,9 +47,16 @@ describe("TasksOverviewList", () => {
 			hasPagination?: boolean;
 			isLoadingMoreItems?: boolean;
 			hasLoadMoreError?: boolean;
+			paginationRequestCompleted?: number;
 		} = {}
 	) => {
-		const { tasks = [], hasPagination = false, isLoadingMoreItems = false, hasLoadMoreError = false } = props;
+		const {
+			tasks = [],
+			hasPagination = false,
+			isLoadingMoreItems = false,
+			hasLoadMoreError = false,
+			paginationRequestCompleted = 0,
+		} = props;
 
 		return mount(TasksOverviewList, {
 			global: {
@@ -60,6 +67,7 @@ describe("TasksOverviewList", () => {
 				hasPagination,
 				isLoadingMoreItems,
 				hasLoadMoreError,
+				paginationRequestCompleted,
 			},
 		});
 	};
@@ -113,12 +121,15 @@ describe("TasksOverviewList", () => {
 			expect(wrapper.emitted("load-more-tasks")).toBeUndefined();
 
 			await wrapper.setProps({ isLoadingMoreItems: false });
+			expect(wrapper.emitted("load-more-tasks")).toBeUndefined();
+
+			await wrapper.setProps({ paginationRequestCompleted: 1 });
 			expect(wrapper.emitted("load-more-tasks")).toHaveLength(1);
 
 			await wrapper.setProps({ isLoadingMoreItems: true });
 			triggerIntersection(false);
 			triggerIntersection(true);
-			await wrapper.setProps({ isLoadingMoreItems: false, hasLoadMoreError: true });
+			await wrapper.setProps({ isLoadingMoreItems: false, hasLoadMoreError: true, paginationRequestCompleted: 2 });
 			expect(wrapper.emitted("load-more-tasks")).toHaveLength(1);
 
 			const retryButton = wrapper.findComponent(VBtn);
@@ -130,6 +141,16 @@ describe("TasksOverviewList", () => {
 			triggerIntersection(false);
 			triggerIntersection(true);
 			expect(wrapper.emitted("load-more-tasks")).toHaveLength(3);
+		});
+
+		it("should continue pagination after a fast request without spinner transitions", async () => {
+			const wrapper = setup({ tasks: [taskResponseFactory.build()], hasPagination: true });
+
+			triggerIntersection(true);
+			expect(wrapper.emitted("load-more-tasks")).toHaveLength(1);
+
+			await wrapper.setProps({ paginationRequestCompleted: 1 });
+			expect(wrapper.emitted("load-more-tasks")).toHaveLength(2);
 		});
 
 		it("should show spinner when loading more items", () => {

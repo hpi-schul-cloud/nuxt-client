@@ -89,6 +89,7 @@ export const useTasks = (
 	const finishedTasks = ref<TaskResponse[]>([]);
 	const finishedPage = ref(0);
 	const finishedTotal = ref<number | undefined>(undefined);
+	const finishedTasksLoadMoreCompleted = ref(0);
 
 	const hasMoreFinishedTasks = computed(
 		() => finishedTotal.value !== undefined && finishedTasks.value.length < finishedTotal.value
@@ -174,6 +175,7 @@ export const useTasks = (
 			finishedPage.value = nextPage;
 			finishedTotal.value = page.length < PAGE_SIZE ? finishedTasks.value.length : result.data.total;
 		}
+		finishedTasksLoadMoreCompleted.value++;
 	};
 
 	if (options.fetchImmediate !== false) {
@@ -204,6 +206,7 @@ export const useTasks = (
 		finishedTasks,
 		hasMoreFinishedTasks,
 		canLoadMoreFinishedTasks,
+		finishedTasksLoadMoreCompleted,
 
 		// Range Filter
 		range,

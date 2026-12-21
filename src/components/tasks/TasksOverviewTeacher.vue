@@ -23,6 +23,7 @@
 					:is-loading-more-items="isLoadingFinishedTasks"
 					:has-pagination="canLoadMoreFinishedTasks"
 					:has-load-more-error="Boolean(errorFinished)"
+					:pagination-request-completed="finishedTasksLoadMoreCompleted"
 					@load-more-tasks="loadMoreFinishedTasks"
 					@copy-task="onCopyTask"
 					@share-task="onShareTask"
@@ -75,6 +76,7 @@ const {
 	finishedTasks,
 	canLoadMoreFinishedTasks,
 	errorFinished,
+	finishedTasksLoadMoreCompleted,
 } = useTasksOfOverview();
 
 const isLoadingFinishedTasks = computed(

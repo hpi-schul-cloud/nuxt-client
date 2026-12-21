@@ -33,8 +33,9 @@ const props = withDefaults(
 		hasPagination?: boolean;
 		isLoadingMoreItems?: boolean;
 		hasLoadMoreError?: boolean;
+		paginationRequestCompleted?: number;
 	}>(),
-	{ hasPagination: false, isLoadingMoreItems: false, hasLoadMoreError: false }
+	{ hasPagination: false, isLoadingMoreItems: false, hasLoadMoreError: false, paginationRequestCompleted: 0 }
 );
 const { t } = useI18n();
 const emit = defineEmits<{ "load-more-tasks": [] }>();
@@ -47,9 +48,9 @@ const loadMore = (isIntersecting: boolean) => {
 };
 
 watch(
-	() => [props.isLoadingMoreItems, props.hasPagination, props.hasLoadMoreError] as const,
-	([isLoading, hasPagination, hasError], [wasLoading]) => {
-		if (wasLoading && !isLoading && hasPagination && !hasError && sentinelIsIntersecting.value) {
+	() => props.paginationRequestCompleted,
+	() => {
+		if (props.hasPagination && !props.hasLoadMoreError && sentinelIsIntersecting.value) {
 			emit("load-more-tasks");
 		}
 	},

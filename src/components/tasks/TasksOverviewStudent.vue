@@ -19,6 +19,7 @@
 					:is-loading-more-items="isLoadingFinishedTasks"
 					:has-pagination="canLoadMoreFinishedTasks"
 					:has-load-more-error="Boolean(errorFinished)"
+					:pagination-request-completed="finishedTasksLoadMoreCompleted"
 					@load-more-tasks="loadMoreFinishedTasks"
 				/>
 			</VWindow>
@@ -68,6 +69,7 @@ const {
 	submittedForStudent,
 	canLoadMoreFinishedTasks,
 	errorFinished,
+	finishedTasksLoadMoreCompleted,
 } = useTasksOfOverview();
 
 const isLoadingFinishedTasks = computed(
