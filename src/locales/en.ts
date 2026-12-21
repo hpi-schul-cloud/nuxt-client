@@ -22,7 +22,8 @@ export default {
 	"pages.recovery.backToLogin": "Back to login",
 	"pages.recovery.credentialsDoNotMatch": "The passwords do not match.",
 	"pages.recovery.credentialRequirements":
-		"At least 8 characters with upper and lower case, including at least one number and one special character. Allowed special characters: ! § $ % & / ( ) = ? \\ ; : , . # + * ~ -",
+		"8–255 characters, without leading or trailing whitespace, with upper and lower case, including at least one number and one special character. Allowed special characters: ! § $ % & / ( ) = ? \\ ; : , . # + * ~ - _ < > '",
+	"pages.recovery.checking": "Checking your link…",
 	"pages.recovery.genericError": "Something went wrong. Please try again.",
 	"common.action.publish": "Publish",
 	"common.actions.add": "Add",
@@ -1215,8 +1216,8 @@ export default {
 	"pages.account.password.headline": "Change password",
 	"pages.account.password.currentPassword": "Current password",
 	"pages.account.password.currentPasswordHint": "Required to save changes",
-	"pages.account.password.newCredential": "New password",
-	"pages.account.password.confirmCredential": "Repeat new password",
+	"pages.account.password.newPassword": "New password",
+	"pages.account.password.confirmPassword": "Repeat new password",
 	"pages.account.password.instructions.rules":
 		"At least 8 characters with upper and lower case, including at least one number and one special character.",
 	"pages.account.password.instructions.specialCharacters":

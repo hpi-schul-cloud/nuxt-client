@@ -1,3 +1,8 @@
+map $request_uri $frontend_referrer_policy {
+    default same-origin;
+    ~^/pwrecovery(?:/|\?|$) no-referrer;
+}
+
 server {
     listen 4000;
     server_name  localhost;
@@ -78,7 +83,7 @@ server {
         index  index.html index.htm;
         add_header Content-Security-Policy "${csp}";
         add_header X-Content-Type-Options nosniff;
-        add_header Referrer-Policy 'same-origin';
+        add_header Referrer-Policy $frontend_referrer_policy;
         add_header X-XSS-Protection '1; mode=block';
         add_header X-Frame-Options 'SAMEORIGIN';
         add_header Permissions-Policy 'fullscreen=(*), sync-xhr=(*), geolocation=(self), midi=(self), microphone=(self), camera=(self), magnetometer=(self), gyroscope=(self), payment=()';

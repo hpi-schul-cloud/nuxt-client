@@ -1,6 +1,6 @@
 import PasswordRecoveryPage from "./PasswordRecovery.page.vue";
-import { createTestingI18n, createTestingVuetify } from "@@/tests/test-utils/setup";
 import { $axios } from "@/utils/api";
+import { createTestingI18n, createTestingVuetify } from "@@/tests/test-utils/setup";
 import { flushPromises, mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createRouterMock, injectRouterMock } from "vue-router-mock";
@@ -53,16 +53,29 @@ describe("PasswordRecoveryPage", () => {
 	});
 
 	it("shows an invalid-link message for an expired token", async () => {
-		vi.mocked($axios.get).mockResolvedValue({ data: { valid: false } });
+		vi.mocked($axios.post).mockResolvedValue({ data: { valid: false } });
 		const wrapper = mountPage("expired-token");
 		await flushPromises();
 
-		expect($axios.get).toHaveBeenCalledWith("/v3/password-recovery/expired-token");
+		expect($axios.post).toHaveBeenCalledWith("/v3/password-recovery/validate", { token: "expired-token" });
 		expect(wrapper.text()).toContain("pages.recovery.invalidLink");
 	});
 
+	it("ignores a pending validation when navigation replaces the token with a malformed one", async () => {
+		const pending = Promise.withResolvers<{ data: { valid: boolean } }>();
+		vi.mocked($axios.post).mockReturnValueOnce(pending.promise);
+		const wrapper = mountPage("old-token");
+		expect(wrapper.text()).toContain("pages.recovery.checking");
+		await wrapper.setProps({ token: "invalid.token" });
+		pending.resolve({ data: { valid: true } });
+		await flushPromises();
+
+		expect(wrapper.text()).toContain("pages.recovery.invalidLink");
+		expect($axios.post).toHaveBeenCalledTimes(1);
+	});
+
 	it("shows a generic message when token validation fails", async () => {
-		vi.mocked($axios.get).mockRejectedValue(new Error("unavailable"));
+		vi.mocked($axios.post).mockRejectedValue(new Error("unavailable"));
 		const wrapper = mountPage("token");
 		await flushPromises();
 
@@ -70,7 +83,7 @@ describe("PasswordRecoveryPage", () => {
 	});
 
 	it("shows password validation and mismatch errors without submitting", async () => {
-		vi.mocked($axios.get).mockResolvedValue({ data: { valid: true } });
+		vi.mocked($axios.post).mockResolvedValueOnce({ data: { valid: true } });
 		const wrapper = mountPage("valid-token");
 		await flushPromises();
 
@@ -79,18 +92,18 @@ describe("PasswordRecoveryPage", () => {
 		await wrapper.get("form").trigger("submit");
 		await flushPromises();
 		expect(wrapper.text()).toContain("pages.recovery.credentialRequirements");
-		expect($axios.post).not.toHaveBeenCalled();
+		expect($axios.post).toHaveBeenCalledTimes(1);
 
 		await wrapper.get('[data-testid="password"] input').setValue("StrongPass1!");
 		await wrapper.get('[data-testid="password-confirmation"] input').setValue("DifferentPass1!");
 		await wrapper.get("form").trigger("submit");
 		await flushPromises();
 		expect(wrapper.text()).toContain("pages.recovery.credentialsDoNotMatch");
-		expect($axios.post).not.toHaveBeenCalled();
+		expect($axios.post).toHaveBeenCalledTimes(1);
 	});
 
 	it("shows a generic invalid-link message when reset rejects a valid token", async () => {
-		vi.mocked($axios.get).mockResolvedValue({ data: { valid: true } });
+		vi.mocked($axios.post).mockResolvedValueOnce({ data: { valid: true } });
 		vi.mocked($axios.post).mockRejectedValue({ isAxiosError: true, response: { status: 400 } });
 		const wrapper = mountPage("used-token");
 		await flushPromises();

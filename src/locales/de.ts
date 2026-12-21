@@ -23,7 +23,8 @@ export default {
 	"pages.recovery.backToLogin": "Zurück zur Anmeldung",
 	"pages.recovery.credentialsDoNotMatch": "Die Passwörter stimmen nicht überein.",
 	"pages.recovery.credentialRequirements":
-		"Mindestens 8 Zeichen mit Groß- und Kleinbuchstaben, einer Zahl und einem Sonderzeichen. Erlaubte Sonderzeichen: ! § $ % & / ( ) = ? \\ ; : , . # + * ~ -",
+		"8–255 Zeichen ohne Leerraum am Anfang oder Ende, mit Groß- und Kleinbuchstaben, einer Zahl und einem Sonderzeichen. Erlaubte Sonderzeichen: ! § $ % & / ( ) = ? \\ ; : , . # + * ~ - _ < > '",
+	"pages.recovery.checking": "Link wird geprüft…",
 	"pages.recovery.genericError": "Es ist ein Fehler aufgetreten. Bitte versuche es erneut.",
 	"common.action.publish": "Veröffentlichen",
 	"common.actions.add": "Hinzufügen",
@@ -1251,8 +1252,8 @@ export default {
 	"pages.account.password.headline": "Passwort ändern",
 	"pages.account.password.currentPassword": "Aktuelles Passwort",
 	"pages.account.password.currentPasswordHint": "Zum Speichern von Änderungen benötigt",
-	"pages.account.password.newCredential": "Neues Passwort",
-	"pages.account.password.confirmCredential": "Neues Passwort wiederholen",
+	"pages.account.password.newPassword": "Neues Passwort",
+	"pages.account.password.confirmPassword": "Neues Passwort wiederholen",
 	"pages.account.password.instructions.rules":
 		"Mindestens 8 Zeichen mit Groß- und Kleinbuchstaben, darunter mindestens eine Zahl und ein Sonderzeichen.",
 	"pages.account.password.instructions.specialCharacters":

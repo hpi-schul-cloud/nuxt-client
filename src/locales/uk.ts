@@ -22,7 +22,8 @@ export default {
 	"pages.recovery.backToLogin": "Повернутися до входу",
 	"pages.recovery.credentialsDoNotMatch": "Паролі не збігаються.",
 	"pages.recovery.credentialRequirements":
-		"Щонайменше 8 символів, великі й малі літери, цифра та спеціальний символ. Дозволені спеціальні символи: ! § $ % & / ( ) = ? \\ ; : , . # + * ~ -",
+		"Від 8 до 255 символів без пробілів на початку чи в кінці, великі й малі літери, цифра та спеціальний символ. Дозволені спеціальні символи: ! § $ % & / ( ) = ? \\ ; : , . # + * ~ - _ < > '",
+	"pages.recovery.checking": "Перевіряємо посилання…",
 	"pages.recovery.genericError": "Сталася помилка. Спробуйте ще раз.",
 	"common.action.publish": "Опублікувати",
 	"common.actions.add": "Додати",
@@ -1230,8 +1231,8 @@ export default {
 	"pages.account.password.headline": "Змінити пароль",
 	"pages.account.password.currentPassword": "Поточний пароль",
 	"pages.account.password.currentPasswordHint": "Потрібен для збереження змін",
-	"pages.account.password.newCredential": "Новий пароль",
-	"pages.account.password.confirmCredential": "Повторіть новий пароль",
+	"pages.account.password.newPassword": "Новий пароль",
+	"pages.account.password.confirmPassword": "Повторіть новий пароль",
 	"pages.account.password.instructions.rules":
 		"Принаймні 8 символів у верхньому та нижньому регістрі, у тому числі принаймні одну цифру та один спеціальний символ.",
 	"pages.account.password.instructions.specialCharacters":

@@ -23,7 +23,8 @@ export default {
 	"pages.recovery.backToLogin": "Volver al inicio de sesión",
 	"pages.recovery.credentialsDoNotMatch": "Las contraseñas no coinciden.",
 	"pages.recovery.credentialRequirements":
-		"Al menos 8 caracteres con mayúsculas y minúsculas, un número y un carácter especial. Caracteres especiales permitidos: ! § $ % & / ( ) = ? \\ ; : , . # + * ~ -",
+		"De 8 a 255 caracteres sin espacios al principio ni al final, con mayúsculas y minúsculas, un número y un carácter especial. Caracteres especiales permitidos: ! § $ % & / ( ) = ? \\ ; : , . # + * ~ - _ < > '",
+	"pages.recovery.checking": "Comprobando el enlace…",
 	"pages.recovery.genericError": "Se produjo un error. Inténtalo de nuevo.",
 	"common.action.publish": "Publicar",
 	"common.actions.add": "Añadir",
@@ -1247,8 +1248,8 @@ export default {
 	"pages.account.password.headline": "Cambiar contraseña",
 	"pages.account.password.currentPassword": "Contraseña actual",
 	"pages.account.password.currentPasswordHint": "Necesaria para guardar los cambios",
-	"pages.account.password.newCredential": "Nueva contraseña",
-	"pages.account.password.confirmCredential": "Repetir nueva contraseña",
+	"pages.account.password.newPassword": "Nueva contraseña",
+	"pages.account.password.confirmPassword": "Repetir nueva contraseña",
 	"pages.account.password.instructions.rules":
 		"Al menos 8 caracteres con mayúsculas y minúsculas, incluyendo al menos un número y un carácter especial.",
 	"pages.account.password.instructions.specialCharacters":

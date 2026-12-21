@@ -3,9 +3,11 @@
 		<VCard class="recovery-card" rounded="lg" variant="outlined">
 			<VCardText class="pa-6 pa-sm-8">
 				<template v-if="complete">
-					<VAlert class="mb-6" role="status" type="success" variant="tonal">
-						{{ t("pages.recovery.requestConfirmation") }}
-					</VAlert>
+					<div ref="confirmation" tabindex="-1">
+						<VAlert class="mb-6" role="status" type="success" variant="tonal">
+							{{ t("pages.recovery.requestConfirmation") }}
+						</VAlert>
+					</div>
 					<h2 class="text-h6 mb-3">{{ t("pages.recovery.troubleshootingTitle") }}</h2>
 					<ul class="recovery-guidance">
 						<li>{{ t("pages.recovery.correctLogin") }}</li>
@@ -14,13 +16,14 @@
 						<li>{{ t("pages.recovery.changedEmail") }}</li>
 					</ul>
 				</template>
-				<template v-else-if="token && tokenChecked && tokenCheckFailed">
+				<p v-else-if="token !== undefined && !tokenChecked" role="status">{{ t("pages.recovery.checking") }}</p>
+				<template v-else-if="tokenChecked && tokenCheckFailed">
 					<ErrorAlert class="mb-4">{{ t("pages.recovery.genericError") }}</ErrorAlert>
 					<VBtn color="primary" variant="flat" to="/pwrecovery">
 						{{ t("pages.recovery.requestAnother") }}
 					</VBtn>
 				</template>
-				<template v-else-if="token && tokenChecked && !tokenValid">
+				<template v-else-if="tokenChecked && !tokenValid">
 					<VAlert class="mb-6" type="warning" variant="tonal">
 						{{ t("pages.recovery.invalidLink") }}
 					</VAlert>
@@ -85,11 +88,13 @@ import { $axios } from "@/utils/api";
 import { ErrorAlert } from "@ui-alert";
 import { DefaultWireframe } from "@ui-layout";
 import { isAxiosError } from "axios";
-import { onMounted, ref } from "vue";
+import { nextTick, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 const props = defineProps<{ token?: string }>();
 const { t } = useI18n();
+const confirmation = ref<HTMLElement>();
+let generation = 0;
 const username = ref("");
 const password = ref("");
 const passwordConfirmation = ref("");
@@ -104,19 +109,25 @@ const passwordPattern = /^(?=.*[A-Z])(?=.*\d)(?=.*[a-z])(?=.*[-_!<>§$%&/()=?\\;
 const validatePassword = (value: string) => passwordPattern.test(value) || t("pages.recovery.credentialRequirements");
 
 const requestRecovery = async () => {
+	const current = generation;
 	loading.value = true;
 	error.value = "";
 	try {
 		await $axios.post("/v3/password-recovery", { username: username.value });
+		if (current !== generation) return;
 		complete.value = true;
+		await nextTick();
+		confirmation.value?.focus();
 	} catch {
+		if (current !== generation) return;
 		error.value = t("pages.recovery.genericError");
 	} finally {
-		loading.value = false;
+		if (current === generation) loading.value = false;
 	}
 };
 
 const resetPassword = async () => {
+	const current = generation;
 	error.value = "";
 	if (!passwordPattern.test(password.value)) {
 		error.value = t("pages.recovery.credentialRequirements");
@@ -129,8 +140,10 @@ const resetPassword = async () => {
 	loading.value = true;
 	try {
 		await $axios.post("/v3/password-recovery/reset", { token: props.token, password: password.value });
+		if (current !== generation) return;
 		window.location.assign("/login");
 	} catch (failure) {
+		if (current !== generation) return;
 		if (isAxiosError(failure) && failure.response?.status === 400) {
 			tokenValid.value = false;
 			error.value = t("pages.recovery.invalidLink");
@@ -138,21 +151,45 @@ const resetPassword = async () => {
 			error.value = t("pages.recovery.genericError");
 		}
 	} finally {
-		loading.value = false;
+		if (current === generation) loading.value = false;
 	}
 };
 
-onMounted(async () => {
-	if (!props.token) return;
-	try {
-		const result = await $axios.get<{ valid: boolean }>(`/v3/password-recovery/${encodeURIComponent(props.token)}`);
-		tokenValid.value = result.data.valid;
-	} catch {
-		tokenCheckFailed.value = true;
-	} finally {
-		tokenChecked.value = true;
-	}
-});
+watch(
+	() => props.token,
+	async (token, _, onCleanup) => {
+		const current = ++generation;
+		onCleanup(() => {
+			generation++;
+		});
+		complete.value = false;
+		loading.value = false;
+		tokenValid.value = false;
+		tokenChecked.value = false;
+		tokenCheckFailed.value = false;
+		username.value = "";
+		password.value = "";
+		passwordConfirmation.value = "";
+		error.value = "";
+		if (token === undefined) return;
+		if (window.location.hash) {
+			window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+		}
+		if (!/^[A-Za-z0-9_-]+$/.test(token)) {
+			tokenChecked.value = true;
+			return;
+		}
+		try {
+			const result = await $axios.post<{ valid: boolean }>("/v3/password-recovery/validate", { token });
+			if (generation === current) tokenValid.value = result.data.valid;
+		} catch {
+			if (generation === current) tokenCheckFailed.value = true;
+		} finally {
+			if (generation === current) tokenChecked.value = true;
+		}
+	},
+	{ immediate: true }
+);
 </script>
 
 <style lang="scss" scoped>
