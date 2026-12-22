@@ -155,6 +155,8 @@ export * from './h5p-content-body';
 export * from './h5p-element-content';
 export * from './h5p-element-content-body';
 export * from './h5p-element-response';
+export * from './help-document-list-response';
+export * from './help-document-section-response';
 export * from './helpdesk-problem-create-params';
 export * from './helpdesk-wish-create-params';
 export * from './import-user-list-response';

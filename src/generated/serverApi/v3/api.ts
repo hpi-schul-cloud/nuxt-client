@@ -33,6 +33,7 @@ export * from './api/courses-api';
 export * from './api/dashboard-api';
 export * from './api/deletion-request-api';
 export * from './api/group-api';
+export * from './api/help-api';
 export * from './api/helpdesk-api';
 export * from './api/lesson-api';
 export * from './api/me-api';
