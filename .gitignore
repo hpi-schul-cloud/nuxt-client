@@ -18,6 +18,7 @@ yarn-error.log*
 # Build Files
 dist
 version.js
+/public/help/
 
 # Runtime data
 .env
