@@ -2,6 +2,7 @@ import DashboardPage from "./Dashboard.page.vue";
 import { initializeAxios } from "@/utils/api";
 import {
 	createTestAppStore,
+	createTestEnvStore,
 	mockApi,
 	mockApiResponse,
 	mockAxiosInstance,
@@ -19,7 +20,7 @@ import {
 	RoleName,
 	RuntimeConfigApiInterface,
 } from "@api-server";
-import { DashboardTasks } from "@feature-dashboard";
+import { DashboardTasks, FormerMembershipsBanner } from "@feature-dashboard";
 import { createTestingPinia } from "@pinia/testing";
 import { flushPromises } from "@vue/test-utils";
 import { AxiosInstance } from "axios";
@@ -54,7 +55,9 @@ describe("DashboardPage", () => {
 		permissions?: Permission[];
 		schoolInMaintenance?: boolean;
 		schoolInMigration?: boolean;
+		schoolMaterialTransferEnabled?: boolean;
 	}) => {
+		createTestEnvStore({ FEATURE_SCHOOL_MATERIAL_TRANSFER_ENABLED: options?.schoolMaterialTransferEnabled ?? false });
 		createTestAppStore({
 			me: {
 				roles: options?.roleName ? [{ id: options.roleName, name: options.roleName }] : [],
@@ -86,7 +89,10 @@ describe("DashboardPage", () => {
 		);
 
 		const wrapper = mount(DashboardPage, {
-			global: { plugins: [createTestingVuetify(), createTestingI18n()], stubs: ["DashboardTasks"] },
+			global: {
+				plugins: [createTestingVuetify(), createTestingI18n()],
+				stubs: ["DashboardTasks", "FormerMembershipsBanner"],
+			},
 		});
 
 		return { wrapper };
@@ -116,6 +122,29 @@ describe("DashboardPage", () => {
 			expect(newsCards).toHaveLength(news.length);
 			expect(wrapper.find("[data-testid='news-section']").exists()).toBe(true);
 			expect(wrapper.find("[data-testid='show-all-news']").exists()).toBe(true);
+		});
+	});
+
+	describe("former memberships banner", () => {
+		it("shows the banner for teachers when the school material transfer feature is enabled", async () => {
+			const { wrapper } = setup({ roleName: RoleName.TEACHER, schoolMaterialTransferEnabled: true });
+			await flushPromises();
+
+			expect(wrapper.findComponent(FormerMembershipsBanner).exists()).toBe(true);
+		});
+
+		it("does not show the banner for teachers when the school material transfer feature is disabled", async () => {
+			const { wrapper } = setup({ roleName: RoleName.TEACHER, schoolMaterialTransferEnabled: false });
+			await flushPromises();
+
+			expect(wrapper.findComponent(FormerMembershipsBanner).exists()).toBe(false);
+		});
+
+		it("does not show the banner for students", async () => {
+			const { wrapper } = setup({ roleName: RoleName.STUDENT, schoolMaterialTransferEnabled: true });
+			await flushPromises();
+
+			expect(wrapper.findComponent(FormerMembershipsBanner).exists()).toBe(false);
 		});
 	});
 

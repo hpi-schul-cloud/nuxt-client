@@ -2406,4 +2406,35 @@ export default {
 	"pages.folder.dropZone.emptyState.orText": "or",
 	"pages.folder.dropZone.emptyState.browse": "browse your files",
 	"pages.folder.error.404": "Folder not found",
+	"formerMemberships.banner.title": "Transfer materials from former schools",
+	"formerMemberships.banner.description":
+		"You have {courseCount} course(s) and {roomCount} room(s) at your former school. Would you like to transfer them to your new school?",
+	"formerMemberships.banner.showDetails": "Show details",
+	"formerMemberships.banner.hideDetails": "Hide details",
+	"formerMemberships.actions.transfer": "Transfer content",
+	"formerMemberships.actions.transferAll": "Transfer all",
+	"formerMemberships.actions.discard": "Discard",
+	"formerMemberships.actions.transferItem": "Transfer “{name}”",
+	"formerMemberships.actions.discardItem": "Discard “{name}”",
+	"formerMemberships.confirmation.discard.title": "Discard “{name}”?",
+	"formerMemberships.confirmation.discard.message":
+		"The offer to transfer it will be removed. The original stays at your former school, but you can no longer transfer it afterwards.",
+	"formerMemberships.confirmation.transferAll.title": "Transfer all materials?",
+	"formerMemberships.confirmation.transferAll.message":
+		"All listed courses and rooms will be copied to your new school. The originals stay at your former school.",
+	"formerMemberships.list.slowTransferHint":
+		"This is taking a little longer. If a file could not be copied, we try again.",
+	"formerMemberships.incomplete.title": "“{name}” was transferred, but these files could not be copied:",
+	"formerMemberships.incomplete.hint": "Please contact the administration of your former school to get the files.",
+	"formerMemberships.types.course": "Course",
+	"formerMemberships.types.room": "Room",
+	"formerMemberships.notifications.fetchError": "Could not load former memberships.",
+	"formerMemberships.notifications.transferSuccess": "“{name}” was successfully transferred to your school.",
+	"formerMemberships.notifications.transferAllSuccess": "All materials were successfully transferred to your school.",
+	"formerMemberships.notifications.transferAllError": "Error transferring materials.",
+	"formerMemberships.notifications.transferAllPartialError":
+		"{transferred} transferred, {count} could not be transferred. Please try again for these.",
+	"formerMemberships.notifications.discardSuccess": "“{name}” was discarded.",
+	"formerMemberships.notifications.transferError": "Error transferring “{name}”.",
+	"formerMemberships.notifications.discardError": "Error discarding “{name}”.",
 };

@@ -2428,4 +2428,35 @@ export default {
 	"pages.folder.dropZone.emptyState.orText": "або",
 	"pages.folder.dropZone.emptyState.browse": "оглянути файли",
 	"pages.folder.error.404": "Папку не знайдено",
+	"formerMemberships.banner.title": "Перенести матеріали з попередніх шкіл",
+	"formerMemberships.banner.description":
+		"У вас є {courseCount} курс(ів) та {roomCount} кімнат(и) у вашій попередній школі. Бажаєте перенести їх до нової школи?",
+	"formerMemberships.banner.showDetails": "Показати деталі",
+	"formerMemberships.banner.hideDetails": "Приховати деталі",
+	"formerMemberships.actions.transfer": "Перенести вміст",
+	"formerMemberships.actions.transferAll": "Перенести все",
+	"formerMemberships.actions.discard": "Відхилити",
+	"formerMemberships.actions.transferItem": "Перенести “{name}”",
+	"formerMemberships.actions.discardItem": "Відхилити “{name}”",
+	"formerMemberships.confirmation.discard.title": "Відхилити “{name}”?",
+	"formerMemberships.confirmation.discard.message":
+		"Пропозицію перенесення буде видалено. Оригінал залишається у вашій попередній школі, але перенести його пізніше буде неможливо.",
+	"formerMemberships.confirmation.transferAll.title": "Перенести всі матеріали?",
+	"formerMemberships.confirmation.transferAll.message":
+		"Усі перелічені курси та кімнати буде скопійовано до вашої нової школи. Оригінали залишаються у вашій попередній школі.",
+	"formerMemberships.list.slowTransferHint":
+		"Це триває трохи довше. Якщо файл не вдалося скопіювати, ми спробуємо ще раз.",
+	"formerMemberships.incomplete.title": "“{name}” перенесено, але ці файли не вдалося скопіювати:",
+	"formerMemberships.incomplete.hint": "Зверніться до адміністрації вашої попередньої школи, щоб отримати файли.",
+	"formerMemberships.types.course": "Курс",
+	"formerMemberships.types.room": "Кімната",
+	"formerMemberships.notifications.fetchError": "Не вдалося завантажити попередні членства.",
+	"formerMemberships.notifications.transferSuccess": "“{name}” успішно перенесено до вашої школи.",
+	"formerMemberships.notifications.transferAllSuccess": "Усі матеріали успішно перенесено до вашої школи.",
+	"formerMemberships.notifications.transferAllError": "Помилка перенесення матеріалів.",
+	"formerMemberships.notifications.transferAllPartialError":
+		"{transferred} перенесено, {count} не вдалося перенести. Спробуйте ще раз для них.",
+	"formerMemberships.notifications.discardSuccess": "“{name}” відхилено.",
+	"formerMemberships.notifications.transferError": "Помилка перенесення “{name}”.",
+	"formerMemberships.notifications.discardError": "Помилка відхилення “{name}”.",
 };
