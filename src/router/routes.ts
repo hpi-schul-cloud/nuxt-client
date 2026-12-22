@@ -18,6 +18,29 @@ import { RouteLocationNormalized, RouteRecordRaw } from "vue-router";
 
 export const routes: Readonly<RouteRecordRaw>[] = [
 	{
+		path: "/help",
+		component: () => import("@/pages/help/Help.page.vue"),
+		name: "help",
+	},
+	{
+		path: "/help/articles",
+		redirect: { name: "help" },
+		name: "help-articles-legacy",
+	},
+	{
+		path: `/help/articles/:articleId(\\d+)`,
+		component: () => import("@/pages/help/HelpArticle.page.vue"),
+		name: "help-article",
+		props: (route: RouteLocationNormalized) => ({
+			articleId: route.params.articleId,
+		}),
+	},
+	{
+		path: `/help/confluence/:articleId(\\d+)`,
+		redirect: (to) => ({ name: "help-article", params: { articleId: to.params.articleId } }),
+		name: "help-confluence-legacy",
+	},
+	{
 		path: "/administration/ldap/activate",
 		component: () => import("@/pages/administration/LDAPActivate.page.vue"),
 		name: "administration-ldap-activate",

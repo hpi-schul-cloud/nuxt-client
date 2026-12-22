@@ -11,7 +11,7 @@
 			</p>
 			<p>
 				<i18n-t keypath="components.administration.externalToolsSection.description.secondParagraph" scope="global">
-					<a href="https://docs.dbildungscloud.de/x/uoKqDg" target="_blank" rel="noopener"
+					<a href="/help/articles/246055610"
 						>{{ t("components.administration.externalToolsSection.description.secondParagraph.link") }}
 					</a>
 				</i18n-t>

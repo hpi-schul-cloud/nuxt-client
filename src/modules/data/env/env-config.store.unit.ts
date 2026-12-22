@@ -144,9 +144,9 @@ describe("useEnvStore", () => {
 		});
 
 		it("should keep optional config values that are part of the defaults", async () => {
-			await setup(true, { MIGRATION_WIZARD_DOCUMENTATION_LINK: "https://docs.example.org" });
+			await setup(true, { ROOM_MEMBER_INFO_URL: "/help/articles/123407337" });
 
-			expect(useEnvStore().env.MIGRATION_WIZARD_DOCUMENTATION_LINK).toBe("https://docs.example.org");
+			expect(useEnvStore().env.ROOM_MEMBER_INFO_URL).toBe("/help/articles/123407337");
 		});
 
 		it("should request, process and provide env file data.", async () => {

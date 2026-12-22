@@ -12,7 +12,7 @@
 			{{ t("pages.tool.description.secondParagraph") }}
 		</p>
 		<i18n-t keypath="pages.tool.description.moreInformation" scope="global" tag="p">
-			<a href="https://docs.dbildungscloud.de/pages/viewpage.action?pageId=246055610" target="_blank" rel="noopener">
+			<a href="/help/articles/246055610">
 				{{ t("pages.tool.description.moreInformation.link") }}
 			</a>
 		</i18n-t>

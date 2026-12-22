@@ -6,7 +6,7 @@
 type Props = {
 	component?: string;
 	html: string;
-	config?: "richText" | "richTextNoLinks";
+	config?: "richText" | "richTextNoLinks" | "helpArticle";
 };
 
 withDefaults(defineProps<Props>(), {

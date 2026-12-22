@@ -8,9 +8,7 @@
 				<i18n-t keypath="pages.rooms.infoAlert.welcome.furtherInformation" scope="global">
 					<template #helpLink>
 						<a
-							href="https://docs.dbildungscloud.de/x/6gthFg"
-							target="_blank"
-							rel="noopener"
+							href="/help/articles/381583517"
 							data-testid="rooms-help-link"
 							:aria-label="helpAriaLabel"
 						>
@@ -36,7 +34,7 @@ import { useI18n } from "vue-i18n";
 const { t } = useI18n();
 
 const helpAriaLabel = computed(
-	() => `${t("pages.rooms.infoAlert.welcome.furtherInformation.help")}, ${t("common.ariaLabel.newTab")}`
+	() => t("pages.rooms.infoAlert.welcome.furtherInformation.help")
 );
 
 const feedbackAriaLabel = computed(

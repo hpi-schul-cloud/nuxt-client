@@ -31,6 +31,21 @@ const RICH_TEXT_TAGS = [
 
 const RICH_TEXT_ATTRS = ["class", "href", "name", "target", "style", "rel"];
 
+const HELP_ARTICLE_TAGS = [
+	...RICH_TEXT_TAGS,
+	"h1",
+	"h2",
+	"h3",
+	"h6",
+	"div",
+	"aside",
+	"details",
+	"summary",
+	"img",
+];
+
+const HELP_ARTICLE_ATTRS = [...RICH_TEXT_ATTRS, "src", "alt", "width", "height", "colspan", "rowspan", "align"];
+
 export default {
 	richText: {
 		ALLOWED_TAGS: RICH_TEXT_TAGS,
@@ -41,5 +56,9 @@ export default {
 	richTextNoLinks: {
 		ALLOWED_TAGS: RICH_TEXT_TAGS.filter((t) => t !== "a"),
 		ALLOWED_ATTR: RICH_TEXT_ATTRS,
+	},
+	helpArticle: {
+		ALLOWED_TAGS: HELP_ARTICLE_TAGS,
+		ALLOWED_ATTR: HELP_ARTICLE_ATTRS,
 	},
 };

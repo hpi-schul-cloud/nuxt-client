@@ -32,7 +32,7 @@
 							<v-icon color="rgba(var(--v-theme-error))" :icon="mdiAlert" />
 							{{ $t("pages.administration.students.infobox.LDAP.paragraph-3") }}
 							{{ $t("pages.administration.students.infobox.LDAP.paragraph-4") }}
-							<a href="https://docs.dbildungscloud.de/pages/viewpage.action?pageId=36700189" target="_blank">
+							<a href="/help/articles/36700189">
 								{{ $t("pages.administration.students.infobox.LDAP.helpsection") }}.
 							</a>
 						</p>
