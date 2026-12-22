@@ -2413,13 +2413,26 @@ export default {
 	"formerMemberships.actions.transfer": "Transfer content",
 	"formerMemberships.actions.transferAll": "Transfer all",
 	"formerMemberships.actions.discard": "Discard",
+	"formerMemberships.actions.transferItem": "Transfer “{name}”",
+	"formerMemberships.actions.discardItem": "Discard “{name}”",
+	"formerMemberships.confirmation.discard.title": "Discard “{name}”?",
+	"formerMemberships.confirmation.discard.message":
+		"The offer to transfer it will be removed. The original stays at your former school, but you can no longer transfer it afterwards.",
+	"formerMemberships.confirmation.transferAll.title": "Transfer all materials?",
+	"formerMemberships.confirmation.transferAll.message":
+		"All listed courses and rooms will be copied to your new school. The originals stay at your former school.",
+	"formerMemberships.list.slowTransferHint":
+		"This is taking a little longer. If a file could not be copied, we try again.",
+	"formerMemberships.incomplete.title": "“{name}” was transferred, but these files could not be copied:",
+	"formerMemberships.incomplete.hint": "Please contact the administration of your former school to get the files.",
 	"formerMemberships.types.course": "Course",
 	"formerMemberships.types.room": "Room",
 	"formerMemberships.notifications.fetchError": "Could not load former memberships.",
 	"formerMemberships.notifications.transferSuccess": "“{name}” was successfully transferred to your school.",
 	"formerMemberships.notifications.transferAllSuccess": "All materials were successfully transferred to your school.",
 	"formerMemberships.notifications.transferAllError": "Error transferring materials.",
-	"formerMemberships.notifications.transferAllPartialError": "{count} material(s) could not be transferred.",
+	"formerMemberships.notifications.transferAllPartialError":
+		"{transferred} transferred, {count} could not be transferred. Please try again for these.",
 	"formerMemberships.notifications.discardSuccess": "“{name}” was discarded.",
 	"formerMemberships.notifications.transferError": "Error transferring “{name}”.",
 	"formerMemberships.notifications.discardError": "Error discarding “{name}”.",

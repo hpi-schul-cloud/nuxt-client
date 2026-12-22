@@ -2478,13 +2478,27 @@ export default {
 	"formerMemberships.actions.transfer": "Transferir contenido",
 	"formerMemberships.actions.transferAll": "Transferir todo",
 	"formerMemberships.actions.discard": "Descartar",
+	"formerMemberships.actions.transferItem": "Transferir “{name}”",
+	"formerMemberships.actions.discardItem": "Descartar “{name}”",
+	"formerMemberships.confirmation.discard.title": "¿Descartar “{name}”?",
+	"formerMemberships.confirmation.discard.message":
+		"La oferta de transferencia se eliminará. El original permanece en su escuela anterior, pero ya no podrá transferirlo.",
+	"formerMemberships.confirmation.transferAll.title": "¿Transferir todos los materiales?",
+	"formerMemberships.confirmation.transferAll.message":
+		"Todos los cursos y salas de la lista se copiarán a su nueva escuela. Los originales permanecen en su escuela anterior.",
+	"formerMemberships.list.slowTransferHint":
+		"Esto está tardando un poco más. Si no se pudo copiar un archivo, lo intentamos de nuevo.",
+	"formerMemberships.incomplete.title": "“{name}” se ha transferido, pero estos archivos no se pudieron copiar:",
+	"formerMemberships.incomplete.hint":
+		"Póngase en contacto con la administración de su escuela anterior para obtener los archivos.",
 	"formerMemberships.types.course": "Curso",
 	"formerMemberships.types.room": "Sala",
 	"formerMemberships.notifications.fetchError": "No se pudieron cargar las membresías anteriores.",
 	"formerMemberships.notifications.transferSuccess": "“{name}” se ha transferido con éxito a su escuela.",
 	"formerMemberships.notifications.transferAllSuccess": "Todos los materiales se transfirieron con éxito a su escuela.",
 	"formerMemberships.notifications.transferAllError": "Error al transferir materiales.",
-	"formerMemberships.notifications.transferAllPartialError": "No se pudieron transferir {count} material(es).",
+	"formerMemberships.notifications.transferAllPartialError":
+		"{transferred} transferidos, {count} no se pudieron transferir. Inténtelo de nuevo para estos.",
 	"formerMemberships.notifications.discardSuccess": "“{name}” fue descartado.",
 	"formerMemberships.notifications.transferError": "Error al transferir “{name}”.",
 	"formerMemberships.notifications.discardError": "Error al descartar “{name}”.",

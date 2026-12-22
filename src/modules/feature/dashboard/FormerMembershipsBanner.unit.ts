@@ -1,16 +1,30 @@
 import FormerMembershipsBanner from "./FormerMembershipsBanner.vue";
 import FormerMembershipsList from "./FormerMembershipsList.vue";
+import * as confirmDialogUtils from "@/utils/confirmation-dialog.utils";
 import { createTestingI18n, createTestingVuetify } from "@@/tests/test-utils/setup";
+import { FormerMembershipType } from "@api-server";
 import { useFormerMembershipStore } from "@data-app";
 import { createTestingPinia } from "@pinia/testing";
-import { mount } from "@vue/test-utils";
+import { flushPromises, mount } from "@vue/test-utils";
 import { setActivePinia } from "pinia";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 describe("FormerMembershipsBanner", () => {
 	const mockItems = [
-		{ type: "course" as const, refId: "c-1", name: "Mathe 10", schoolId: "s-1", schoolName: "Alte Schule" },
-		{ type: "room" as const, refId: "r-1", name: "Lehrerzimmer", schoolId: "s-1", schoolName: "Alte Schule" },
+		{
+			type: FormerMembershipType.COURSE,
+			refId: "c-1",
+			name: "Mathe 10",
+			schoolId: "s-1",
+			schoolName: "Alte Schule",
+		},
+		{
+			type: FormerMembershipType.ROOM,
+			refId: "r-1",
+			name: "Projektraum",
+			schoolId: "s-1",
+			schoolName: "Alte Schule",
+		},
 	];
 
 	beforeEach(() => {
@@ -64,10 +78,25 @@ describe("FormerMembershipsBanner", () => {
 			results: [],
 		});
 
+		vi.spyOn(confirmDialogUtils, "askConfirmation").mockResolvedValue(true);
+
 		const btn = wrapper.find("[data-testid='transfer-all-btn']");
 		await btn.trigger("click");
+		await flushPromises();
 
 		expect(transferAllSpy).toHaveBeenCalled();
+	});
+
+	it("does not transfer when the confirmation was cancelled", async () => {
+		const { wrapper, store } = setup();
+		const transferAllSpy = vi.spyOn(store, "transferAllMemberships").mockResolvedValue(undefined);
+		vi.spyOn(confirmDialogUtils, "askConfirmation").mockResolvedValue(false);
+
+		const btn = wrapper.find("[data-testid='transfer-all-btn']");
+		await btn.trigger("click");
+		await flushPromises();
+
+		expect(transferAllSpy).not.toHaveBeenCalled();
 	});
 
 	it("toggles details list when clicking toggle details button", async () => {
@@ -92,5 +121,35 @@ describe("FormerMembershipsBanner", () => {
 		await closeBtn.trigger("click");
 
 		expect(dismissSpy).toHaveBeenCalled();
+	});
+
+	describe("when a transfer could not copy all files", () => {
+		const incompleteTransfer = {
+			type: FormerMembershipType.COURSE,
+			refId: "c-9",
+			name: "Biologie 9g",
+			failedFiles: ["arbeitsblatt.pdf"],
+		};
+
+		it("shows the transferred item with the files that could not be copied", () => {
+			const { wrapper, store } = setup();
+			store.incompleteTransfers = [incompleteTransfer];
+
+			return wrapper.vm.$nextTick().then(() => {
+				const notice = wrapper.find("[data-testid='former-membership-incomplete-transfer']");
+				expect(notice.exists()).toBe(true);
+				expect(notice.find("[data-testid='former-membership-failed-files']").text()).toContain("arbeitsblatt.pdf");
+			});
+		});
+
+		it("keeps the banner with the notice when no former memberships are left", async () => {
+			const { wrapper, store } = setup([]);
+			store.incompleteTransfers = [incompleteTransfer];
+			await wrapper.vm.$nextTick();
+
+			expect(wrapper.find("[data-testid='former-memberships-banner']").exists()).toBe(true);
+			expect(wrapper.find("[data-testid='former-membership-incomplete-transfer']").exists()).toBe(true);
+			expect(wrapper.find("[data-testid='transfer-all-btn']").exists()).toBe(false);
+		});
 	});
 });

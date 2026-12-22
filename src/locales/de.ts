@@ -2471,6 +2471,19 @@ export default {
 	"formerMemberships.actions.transfer": "Inhalte übernehmen",
 	"formerMemberships.actions.transferAll": "Alle übernehmen",
 	"formerMemberships.actions.discard": "Verwerfen",
+	"formerMemberships.actions.transferItem": "„{name}“ übernehmen",
+	"formerMemberships.actions.discardItem": "„{name}“ verwerfen",
+	"formerMemberships.confirmation.discard.title": "„{name}“ verwerfen?",
+	"formerMemberships.confirmation.discard.message":
+		"Das Angebot zur Übernahme wird entfernt. Das Original bleibt an Ihrer früheren Schule erhalten, Sie können es danach aber nicht mehr übernehmen.",
+	"formerMemberships.confirmation.transferAll.title": "Alle Materialien übernehmen?",
+	"formerMemberships.confirmation.transferAll.message":
+		"Alle aufgelisteten Kurse und Räume werden in Ihre neue Schule kopiert. Die Originale bleiben an Ihrer früheren Schule erhalten.",
+	"formerMemberships.list.slowTransferHint":
+		"Das dauert etwas länger. Wenn eine Datei nicht kopiert werden konnte, versuchen wir es erneut.",
+	"formerMemberships.incomplete.title": "„{name}“ wurde übernommen, aber diese Dateien konnten nicht kopiert werden:",
+	"formerMemberships.incomplete.hint":
+		"Bitte wenden Sie sich an die Administration Ihrer früheren Schule, um die Dateien zu erhalten.",
 	"formerMemberships.types.course": "Kurs",
 	"formerMemberships.types.room": "Raum",
 	"formerMemberships.notifications.fetchError": "Frühere Mitgliedschaften konnten nicht geladen werden.",
@@ -2478,7 +2491,8 @@ export default {
 	"formerMemberships.notifications.transferAllSuccess":
 		"Alle Materialien wurden erfolgreich in Ihre Schule übernommen.",
 	"formerMemberships.notifications.transferAllError": "Fehler beim Übernehmen der Materialien.",
-	"formerMemberships.notifications.transferAllPartialError": "{count} Material(ien) konnten nicht übernommen werden.",
+	"formerMemberships.notifications.transferAllPartialError":
+		"{transferred} übernommen, {count} konnten nicht übernommen werden. Bitte versuchen Sie es für diese erneut.",
 	"formerMemberships.notifications.discardSuccess": "„{name}“ wurde verworfen.",
 	"formerMemberships.notifications.transferError": "Fehler beim Übernehmen von „{name}“.",
 	"formerMemberships.notifications.discardError": "Fehler beim Verwerfen von „{name}“.",

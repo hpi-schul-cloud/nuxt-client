@@ -2,50 +2,66 @@ import { notifyError, notifySuccess } from "./notification-store";
 import { useSafeAxiosTask } from "@/composables/async-tasks.composable";
 import { useI18nGlobal } from "@/plugins/i18n";
 import { $axios } from "@/utils/api";
+import { FormerMembershipApiFactory, FormerMembershipListItemResponse, FormerMembershipType } from "@api-server";
 import { defineStore, storeToRefs } from "pinia";
 import { computed, ref } from "vue";
 
-export type FormerMembershipType = "course" | "room";
+export type FormerMembershipItem = FormerMembershipListItemResponse;
 
-export interface FormerMembershipItem {
+export interface IncompleteTransfer {
 	type: FormerMembershipType;
 	refId: string;
 	name: string;
-	schoolId: string;
-	schoolName?: string;
+	failedFiles: string[];
 }
 
-export interface TransferFormerMembershipResponse {
-	success: boolean;
-	type: FormerMembershipType;
-	refId: string;
-	newRefId?: string;
-	error?: string;
-}
+/** After this time a running transfer is shown as taking longer, e.g. because a file copy is tried again. */
+export const SLOW_TRANSFER_HINT_MS = 5000;
 
-export interface TransferAllFormerMembershipsResponse {
-	total: number;
-	transferred: number;
-	failed: number;
-	results: TransferFormerMembershipResponse[];
-}
+const getItemKey = (type: FormerMembershipType, refId: string) => `${type}-${refId}`;
 
 export const useFormerMembershipStore = defineStore("formerMembershipStore", () => {
 	const { t } = useI18nGlobal();
+	const formerMembershipApi = FormerMembershipApiFactory(undefined, "/v3", $axios);
 	const items = ref<FormerMembershipItem[]>([]);
 	const isDismissed = ref(false);
-	const transferringIds = ref<Set<string>>(new Set());
+	const processingKeys = ref<Set<string>>(new Set());
+	const slowKeys = ref<Set<string>>(new Set());
+	const incompleteTransfers = ref<IncompleteTransfer[]>([]);
 
 	const { execute: executeFetch, isRunning: isLoading } = useSafeAxiosTask();
-	const { execute: executeAction, isRunning: isProcessing } = useSafeAxiosTask();
+	// the actions of the items can run at the same time, their state is tracked per item in processingKeys
+	const { execute: executeItemAction } = useSafeAxiosTask();
+	const { execute: executeTransferAll, isRunning: isTransferAllRunning } = useSafeAxiosTask();
 
+	const isProcessing = computed(() => isTransferAllRunning.value || processingKeys.value.size > 0);
 	const hasFormerMemberships = computed(() => items.value.length > 0);
-	const courseCount = computed(() => items.value.filter((i) => i.type === "course").length);
-	const roomCount = computed(() => items.value.filter((i) => i.type === "room").length);
+	const hasIncompleteTransfers = computed(() => incompleteTransfers.value.length > 0);
+	const courseCount = computed(() => items.value.filter((i) => i.type === FormerMembershipType.COURSE).length);
+	const roomCount = computed(() => items.value.filter((i) => i.type === FormerMembershipType.ROOM).length);
+
+	const isItemProcessing = (type: FormerMembershipType, refId: string) =>
+		processingKeys.value.has(getItemKey(type, refId));
+
+	const isItemSlow = (type: FormerMembershipType, refId: string) => slowKeys.value.has(getItemKey(type, refId));
+
+	const addIncompleteTransfer = (type: FormerMembershipType, refId: string, name: string, failedFiles: string[]) => {
+		incompleteTransfers.value = [...incompleteTransfers.value, { type, refId, name, failedFiles }];
+	};
+
+	const dismissIncompleteTransfer = (type: FormerMembershipType, refId: string) => {
+		incompleteTransfers.value = incompleteTransfers.value.filter(
+			(transfer) => !(transfer.type === type && transfer.refId === refId)
+		);
+	};
+
+	const removeItem = (type: FormerMembershipType, refId: string) => {
+		items.value = items.value.filter((item) => !(item.type === type && item.refId === refId));
+	};
 
 	const fetchFormerMemberships = async () => {
 		const { result } = await executeFetch(
-			() => $axios.get<FormerMembershipItem[]>("/v3/users/me/former-memberships"),
+			() => formerMembershipApi.formerMembershipControllerList(),
 			t("formerMemberships.notifications.fetchError")
 		);
 		if (result?.data) {
@@ -55,40 +71,56 @@ export const useFormerMembershipStore = defineStore("formerMembershipStore", () 
 	};
 
 	const transferMembership = async (type: FormerMembershipType, refId: string, name: string) => {
-		transferringIds.value.add(refId);
+		const key = getItemKey(type, refId);
+		processingKeys.value.add(key);
+		const slowTimer = setTimeout(() => slowKeys.value.add(key), SLOW_TRANSFER_HINT_MS);
 		try {
-			const { result, error } = await executeAction(
-				() =>
-					$axios.post<TransferFormerMembershipResponse>(`/v3/users/me/former-memberships/${type}/${refId}/transfer`),
+			const { result } = await executeItemAction(
+				() => formerMembershipApi.formerMembershipControllerTransfer(type, refId),
 				t("formerMemberships.notifications.transferError", { name })
 			);
 			if (result?.data?.success) {
-				items.value = items.value.filter((item) => !(item.type === type && item.refId === refId));
-				notifySuccess(t("formerMemberships.notifications.transferSuccess", { name }));
+				removeItem(type, refId);
+				const failedFiles = result.data.failedFiles ?? [];
+				if (failedFiles.length > 0) {
+					addIncompleteTransfer(type, refId, name, failedFiles);
+				} else {
+					notifySuccess(t("formerMemberships.notifications.transferSuccess", { name }));
+				}
 				return true;
-			} else if (error) {
-				return false;
 			}
 			return false;
 		} finally {
-			transferringIds.value.delete(refId);
+			clearTimeout(slowTimer);
+			slowKeys.value.delete(key);
+			processingKeys.value.delete(key);
 		}
 	};
 
 	const transferAllMemberships = async () => {
-		const { result } = await executeAction(
-			() => $axios.post<TransferAllFormerMembershipsResponse>("/v3/users/me/former-memberships/transfer-all"),
+		const { result } = await executeTransferAll(
+			() => formerMembershipApi.formerMembershipControllerTransferAll(),
 			t("formerMemberships.notifications.transferAllError")
 		);
 		if (result?.data) {
 			const res = result.data;
-			const successfulIds = new Set(res.results.filter((r) => r.success).map((r) => `${r.type}-${r.refId}`));
-			items.value = items.value.filter((item) => !successfulIds.has(`${item.type}-${item.refId}`));
-			if (res.transferred > 0) {
-				notifySuccess(t("formerMemberships.notifications.transferAllSuccess"));
-			}
+			const successfulResults = res.results.filter((r) => r.success);
+			const incompleteResults = successfulResults.filter((r) => (r.failedFiles ?? []).length > 0);
+			incompleteResults.forEach((r) => {
+				const name = items.value.find((item) => item.type === r.type && item.refId === r.refId)?.name ?? "";
+				addIncompleteTransfer(r.type, r.refId, name, r.failedFiles ?? []);
+			});
+			const successfulKeys = new Set(successfulResults.map((r) => getItemKey(r.type, r.refId)));
+			items.value = items.value.filter((item) => !successfulKeys.has(getItemKey(item.type, item.refId)));
 			if (res.failed > 0) {
-				notifyError(t("formerMemberships.notifications.transferAllPartialError", { count: res.failed }));
+				notifyError(
+					t("formerMemberships.notifications.transferAllPartialError", {
+						count: res.failed,
+						transferred: res.transferred,
+					})
+				);
+			} else if (res.transferred > 0 && incompleteResults.length === 0) {
+				notifySuccess(t("formerMemberships.notifications.transferAllSuccess"));
 			}
 			return res;
 		}
@@ -96,20 +128,21 @@ export const useFormerMembershipStore = defineStore("formerMembershipStore", () 
 	};
 
 	const discardMembership = async (type: FormerMembershipType, refId: string, name: string) => {
-		transferringIds.value.add(refId);
+		const key = getItemKey(type, refId);
+		processingKeys.value.add(key);
 		try {
-			const { success } = await executeAction(
-				() => $axios.delete(`/v3/users/me/former-memberships/${type}/${refId}`),
+			const { success } = await executeItemAction(
+				() => formerMembershipApi.formerMembershipControllerDiscard(type, refId),
 				t("formerMemberships.notifications.discardError", { name })
 			);
 			if (success) {
-				items.value = items.value.filter((item) => !(item.type === type && item.refId === refId));
+				removeItem(type, refId);
 				notifySuccess(t("formerMemberships.notifications.discardSuccess", { name }));
 				return true;
 			}
 			return false;
 		} finally {
-			transferringIds.value.delete(refId);
+			processingKeys.value.delete(key);
 		}
 	};
 
@@ -121,8 +154,13 @@ export const useFormerMembershipStore = defineStore("formerMembershipStore", () 
 		items,
 		isLoading,
 		isProcessing,
+		isTransferAllRunning,
 		isDismissed,
-		transferringIds,
+		isItemProcessing,
+		isItemSlow,
+		incompleteTransfers,
+		hasIncompleteTransfers,
+		dismissIncompleteTransfer,
 		hasFormerMemberships,
 		courseCount,
 		roomCount,

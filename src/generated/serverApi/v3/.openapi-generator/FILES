@@ -19,6 +19,7 @@ api/course-rooms-api.ts
 api/courses-api.ts
 api/dashboard-api.ts
 api/deletion-request-api.ts
+api/former-membership-api.ts
 api/group-api.ts
 api/helpdesk-api.ts
 api/lesson-api.ts
@@ -207,6 +208,8 @@ models/file-folder-element-response.ts
 models/file-storage-type.ts
 models/forbidden-operation-error.ts
 models/force-migration-params.ts
+models/former-membership-list-item-response.ts
+models/former-membership-type.ts
 models/get-meta-tag-data-body.ts
 models/group-list-response.ts
 models/group-response.ts
@@ -416,6 +419,8 @@ models/tool-context-types-list-response.ts
 models/tool-launch-request-response.ts
 models/tool-reference-list-response.ts
 models/tool-reference-response.ts
+models/transfer-all-former-memberships-response.ts
+models/transfer-former-membership-response.ts
 models/update-board-title-params.ts
 models/update-element-content-body-params-data.ts
 models/update-element-content-body-params.ts
