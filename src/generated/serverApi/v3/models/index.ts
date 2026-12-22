@@ -14,6 +14,7 @@ export * from './authorization-many-references-body-params';
 export * from './authorized-by-reference-response';
 export * from './authorized-response';
 export * from './basic-tool-config-params';
+export * from './board-collaboration-ticket-response';
 export * from './board-column-board-response';
 export * from './board-context-response';
 export * from './board-element-response';

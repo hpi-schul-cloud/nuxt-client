@@ -24,6 +24,8 @@ import { BASE_PATH, COLLECTION_FORMATS, type RequestArgs, BaseAPI, RequiredError
 // @ts-ignore
 import type { ApiValidationError } from '../models';
 // @ts-ignore
+import type { BoardCollaborationTicketResponse } from '../models';
+// @ts-ignore
 import type { BoardContextResponse } from '../models';
 // @ts-ignore
 import type { BoardResponse } from '../models';
@@ -48,6 +50,40 @@ import type { VisibilityBodyParams } from '../models';
  */
 export const BoardApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
+        /**
+         * 
+         * @summary Create a short-lived, single-use ticket for the board collaboration websocket.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        boardCollaborationTicketControllerCreateTicket: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/board-collaboration-tickets`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
         /**
          * 
          * @summary Create a board copy.
@@ -460,6 +496,18 @@ export const BoardApiFp = function(configuration?: Configuration) {
     return {
         /**
          * 
+         * @summary Create a short-lived, single-use ticket for the board collaboration websocket.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async boardCollaborationTicketControllerCreateTicket(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<BoardCollaborationTicketResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.boardCollaborationTicketControllerCreateTicket(options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['BoardApi.boardCollaborationTicketControllerCreateTicket']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
          * @summary Create a board copy.
          * @param {string} boardId The id of the board.
          * @param {*} [options] Override http request option.
@@ -603,6 +651,15 @@ export const BoardApiFactory = function (configuration?: Configuration, basePath
     return {
         /**
          * 
+         * @summary Create a short-lived, single-use ticket for the board collaboration websocket.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        boardCollaborationTicketControllerCreateTicket(options?: RawAxiosRequestConfig): AxiosPromise<BoardCollaborationTicketResponse> {
+            return localVarFp.boardCollaborationTicketControllerCreateTicket(options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
          * @summary Create a board copy.
          * @param {string} boardId The id of the board.
          * @param {*} [options] Override http request option.
@@ -714,6 +771,14 @@ export const BoardApiFactory = function (configuration?: Configuration, basePath
 export interface BoardApiInterface {
     /**
      * 
+     * @summary Create a short-lived, single-use ticket for the board collaboration websocket.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    boardCollaborationTicketControllerCreateTicket(options?: RawAxiosRequestConfig): AxiosPromise<BoardCollaborationTicketResponse>;
+
+    /**
+     * 
      * @summary Create a board copy.
      * @param {string} boardId The id of the board.
      * @param {*} [options] Override http request option.
@@ -812,6 +877,16 @@ export interface BoardApiInterface {
  * BoardApi - object-oriented interface
  */
 export class BoardApi extends BaseAPI implements BoardApiInterface {
+    /**
+     * 
+     * @summary Create a short-lived, single-use ticket for the board collaboration websocket.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public boardCollaborationTicketControllerCreateTicket(options?: RawAxiosRequestConfig) {
+        return BoardApiFp(this.configuration).boardCollaborationTicketControllerCreateTicket(options).then((request) => request(this.axios, this.basePath));
+    }
+
     /**
      * 
      * @summary Create a board copy.
