@@ -1,4 +1,30 @@
 export default {
+	"pages.recovery.title": "Відновлення пароля",
+	"pages.recovery.requestIntro":
+		"Введіть адресу електронної пошти або ім’я користувача, щоб отримати посилання для скидання пароля.",
+	"pages.recovery.requestConfirmation":
+		"Якщо до вашого облікового запису прив’язана адреса електронної пошти, незабаром ви отримаєте повідомлення. Якщо лист не надійшов, перевірте таке:",
+	"pages.recovery.troubleshootingTitle": "Не отримали листа?",
+	"pages.recovery.correctLogin": "Чи правильно ви ввели адресу електронної пошти або ім’я користувача?",
+	"pages.recovery.completeRegistration":
+		"Чи завершили ви реєстрацію? Відновити пароль можна лише після завершення реєстрації. Посилання для реєстрації можна отримати у вчителя або адміністратора школи. Зверніться до них, якщо ви ще не отримали посилання.",
+	"pages.recovery.externalCredentials":
+		"Якщо ваші дані для входу керуються поза Хмарою, зверніться до відповідної системи (наприклад, IServ або Schulportal) чи до своєї школи.",
+	"pages.recovery.changedEmail":
+		"Ви змінювали адресу електронної пошти у Хмарі або її змінювали для вас? Продовжуйте використовувати попередню адресу для входу.",
+	"pages.recovery.username": "Адреса електронної пошти або ім’я користувача",
+	"pages.recovery.requestSubmit": "Запросити посилання",
+	"pages.recovery.newCredential": "Новий пароль",
+	"pages.recovery.confirmCredential": "Підтвердити новий пароль",
+	"pages.recovery.submitNewCredential": "Зберегти новий пароль",
+	"pages.recovery.invalidLink": "Це посилання недійсне, прострочене або вже використане. Запросіть нове посилання.",
+	"pages.recovery.requestAnother": "Запросити нове посилання",
+	"pages.recovery.backToLogin": "Повернутися до входу",
+	"pages.recovery.credentialsDoNotMatch": "Паролі не збігаються.",
+	"pages.recovery.credentialRequirements":
+		"Від 8 до 255 символів без пробілів на початку чи в кінці, великі й малі літери, цифра та спеціальний символ. Дозволені спеціальні символи: ! § $ % & / ( ) = ? \\ ; : , . # + * ~ - _ < > '",
+	"pages.recovery.checking": "Перевіряємо посилання…",
+	"pages.recovery.genericError": "Сталася помилка. Спробуйте ще раз.",
 	"common.action.publish": "Опублікувати",
 	"common.actions.add": "Додати",
 	"common.actions.back": "Назад",

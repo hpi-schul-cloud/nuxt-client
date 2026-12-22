@@ -1,4 +1,31 @@
 export default {
+	"pages.recovery.title": "Recuperación de contraseña",
+	"pages.recovery.requestIntro":
+		"Introduce tu dirección de correo electrónico o tu nombre de usuario para solicitar un enlace para restablecer la contraseña.",
+	"pages.recovery.requestConfirmation":
+		"Si hay una dirección de correo electrónico asociada a tu cuenta, recibirás un mensaje en breve. Si no llega, comprueba lo siguiente:",
+	"pages.recovery.troubleshootingTitle": "¿No has recibido ningún correo?",
+	"pages.recovery.correctLogin":
+		"¿Has introducido la dirección de correo electrónico o el nombre de usuario correctos?",
+	"pages.recovery.completeRegistration":
+		"¿Has completado el registro? La recuperación de contraseña solo funciona cuando el registro se ha completado. Un profesor o administrador de tu escuela puede proporcionarte el enlace de registro. Ponte en contacto con ellos si no lo has recibido.",
+	"pages.recovery.externalCredentials":
+		"Si tus datos de acceso se gestionan fuera de la Cloud, ponte en contacto con ese sistema (por ejemplo, IServ o Schulportal) o con tu escuela.",
+	"pages.recovery.changedEmail":
+		"¿Has cambiado tu dirección de correo electrónico en la Cloud o alguien la ha cambiado por ti? Sigue utilizando tu dirección de correo anterior para iniciar sesión.",
+	"pages.recovery.username": "Dirección de correo electrónico o nombre de usuario",
+	"pages.recovery.requestSubmit": "Solicitar enlace",
+	"pages.recovery.newCredential": "Nueva contraseña",
+	"pages.recovery.confirmCredential": "Confirmar nueva contraseña",
+	"pages.recovery.submitNewCredential": "Guardar nueva contraseña",
+	"pages.recovery.invalidLink": "Este enlace no es válido, ha caducado o ya se ha utilizado. Solicita un enlace nuevo.",
+	"pages.recovery.requestAnother": "Solicitar un enlace nuevo",
+	"pages.recovery.backToLogin": "Volver al inicio de sesión",
+	"pages.recovery.credentialsDoNotMatch": "Las contraseñas no coinciden.",
+	"pages.recovery.credentialRequirements":
+		"De 8 a 255 caracteres sin espacios al principio ni al final, con mayúsculas y minúsculas, un número y un carácter especial. Caracteres especiales permitidos: ! § $ % & / ( ) = ? \\ ; : , . # + * ~ - _ < > '",
+	"pages.recovery.checking": "Comprobando el enlace…",
+	"pages.recovery.genericError": "Se produjo un error. Inténtalo de nuevo.",
 	"common.action.publish": "Publicar",
 	"common.actions.add": "Añadir",
 	"common.actions.back": "Atrás",

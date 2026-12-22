@@ -13,6 +13,7 @@ const vueRoutes = [
 	`^/collabora/spreadsheet.xlsx$`,
 	`^/_nuxt/*`,
 	`^/runtime.config.json`,
+	`^/pwrecovery(?:/[^/?#]+)?/?$`,
 	`^/administration/?$`,
 	`^/administration/students/?$`,
 	`^/administration/students/new/?$`,
