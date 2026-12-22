@@ -18,6 +18,6 @@ describe("password recovery routing", () => {
 		expect(isVueClient(resolved.path)).toBe(true);
 		expect(resolved.name).toBe("password-recovery");
 		if (typeof route.props !== "function") throw new Error("Recovery route must map props");
-		expect(route.props(resolved)).toEqual({ token });
+		expect(route.props({ ...resolved, name: "password-recovery" })).toEqual({ token });
 	});
 });

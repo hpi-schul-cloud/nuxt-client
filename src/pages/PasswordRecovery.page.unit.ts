@@ -1,4 +1,5 @@
 import PasswordRecoveryPage from "./PasswordRecovery.page.vue";
+import { routes } from "@/router/routes";
 import { mockApi, mockApiResponse } from "@@/tests/test-utils";
 import { createTestingI18n, createTestingVuetify } from "@@/tests/test-utils/setup";
 import * as serverApi from "@api-server";
@@ -6,6 +7,7 @@ import { type PasswordRecoveryApiInterface } from "@api-server";
 import { flushPromises, mount } from "@vue/test-utils";
 import { type Mocked } from "vitest";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { createMemoryHistory, createRouter, RouterView } from "vue-router";
 import { createRouterMock, injectRouterMock } from "vue-router-mock";
 
 vi.mock("@api-server");
@@ -44,6 +46,31 @@ describe("PasswordRecoveryPage", () => {
 			username: "user@example.org",
 		});
 		expect(wrapper.text()).toContain("pages.recovery.requestConfirmation");
+	});
+
+	it("retains a fragment token after Vue Router clears the hash", async () => {
+		recoveryApi.passwordRecoveryControllerValidateToken.mockResolvedValue(mockApiResponse({ data: { valid: true } }));
+		const recoveryRoute = routes.find((route) => route.name === "password-recovery")!;
+		const router = createRouter({
+			history: createMemoryHistory(),
+			routes: [{ ...recoveryRoute, component: PasswordRecoveryPage }],
+		});
+		await router.push("/pwrecovery#token=fragment-token");
+		await router.isReady();
+		const wrapper = mount(RouterView, {
+			global: {
+				plugins: [router, createTestingVuetify(), createTestingI18n()],
+				stubs: {
+					DefaultWireframe: { template: "<div><slot /></div>" },
+					ErrorAlert: { template: "<div><slot /></div>" },
+				},
+			},
+		});
+		await flushPromises();
+		expect(router.currentRoute.value.hash).toBe("");
+		expect(recoveryApi.passwordRecoveryControllerValidateToken).toHaveBeenCalledWith({ token: "fragment-token" });
+		expect(wrapper.find('[data-testid="password"] input').exists()).toBe(true);
+		wrapper.unmount();
 	});
 
 	it.each(["", "   "])("rejects a blank username %j", async (username) => {
