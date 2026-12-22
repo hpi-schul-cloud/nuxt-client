@@ -34,8 +34,8 @@ import { useCardStore } from "./Card.store";
 import { DeleteCardSuccessPayload, DuplicateCardSuccessPayload } from "./cardActions/cardActionPayload.types";
 import { useSharedEditMode } from "./edit-mode.composable";
 import { Board } from "@/types/board/Board";
-import { BACKGROUND_REQUEST_HEADER } from "@/utils/background-request";
 import { HttpStatusCode } from "@/types/enum/http-status-code.enum";
+import { BACKGROUND_REQUEST_HEADER } from "@/utils/background-request";
 import {
 	CardResponse,
 	CardSkeletonResponse,

@@ -3,7 +3,7 @@ import { mountComposable } from "@@/tests/test-utils/mountComposable";
 import { ContentElementType, RichTextElementResponse } from "@api-server";
 import { createTestingPinia } from "@pinia/testing";
 import { setActivePinia } from "pinia";
-import { reactive, nextTick } from "vue";
+import { nextTick, reactive } from "vue";
 import { createRouterMock, injectRouterMock } from "vue-router-mock";
 
 vi.mock("@util-board/InlineEditInteractionHandler.composable");
