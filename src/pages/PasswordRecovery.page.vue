@@ -1,5 +1,6 @@
 <template>
 	<DefaultWireframe :headline="t('pages.recovery.title')" max-width="short">
+		<output class="d-sr-only">{{ announcement }}</output>
 		<VCard class="recovery-card" rounded="lg" variant="outlined">
 			<VCardText class="pa-6 pa-sm-8">
 				<template v-if="complete">
@@ -16,13 +17,16 @@
 						<li>{{ t("pages.recovery.changedEmail") }}</li>
 					</ul>
 				</template>
-				<output v-else-if="token !== undefined && !tokenChecked" class="d-flex align-center ga-3">
+				<div v-else-if="token !== undefined && !tokenChecked" class="d-flex align-center ga-3">
 					<VProgressCircular indeterminate color="primary" :size="24" aria-hidden="true" />
 					{{ t("pages.recovery.checking") }}
-				</output>
+				</div>
 				<template v-else-if="tokenChecked && tokenCheckFailed">
 					<ErrorAlert class="mb-4">{{ t("pages.recovery.genericError") }}</ErrorAlert>
-					<VBtn color="primary" variant="flat" to="/pwrecovery">
+					<VBtn color="primary" variant="flat" class="mr-3" @click="checkToken">
+						{{ t("common.actions.retry") }}
+					</VBtn>
+					<VBtn color="primary" variant="flat" @click="requestAnother">
 						{{ t("pages.recovery.requestAnother") }}
 					</VBtn>
 				</template>
@@ -30,7 +34,7 @@
 					<VAlert class="mb-6" type="warning" variant="tonal">
 						{{ t("pages.recovery.invalidLink") }}
 					</VAlert>
-					<VBtn color="primary" variant="flat" to="/pwrecovery">
+					<VBtn color="primary" variant="flat" @click="requestAnother">
 						{{ t("pages.recovery.requestAnother") }}
 					</VBtn>
 				</template>
@@ -92,11 +96,17 @@ import { PasswordRecoveryApiFactory } from "@api-server";
 import { ErrorAlert } from "@ui-alert";
 import { DefaultWireframe } from "@ui-layout";
 import { isAxiosError } from "axios";
-import { nextTick, ref, watch } from "vue";
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
+import { useRouter } from "vue-router";
 
 const props = defineProps<{ token?: string }>();
 const { t } = useI18n();
+const router = useRouter();
+const token = ref<string>();
+const announcement = ref("");
+const mounted = ref(false);
+let clearingFragment = false;
 const recoveryApi = PasswordRecoveryApiFactory(undefined, "/v3", $axios);
 const confirmation = ref<HTMLElement>();
 let generation = 0;
@@ -114,11 +124,17 @@ const passwordPattern = /^(?=.*[A-Z])(?=.*\d)(?=.*[a-z])(?=.*[-_!<>§$%&/()=?\\;
 const validatePassword = (value: string) => passwordPattern.test(value) || t("pages.recovery.credentialRequirements");
 
 const requestRecovery = async () => {
+	if (loading.value) return;
+	const trimmedUsername = username.value.trim();
+	if (!trimmedUsername) {
+		error.value = t("common.validation.required");
+		return;
+	}
 	const current = generation;
 	loading.value = true;
 	error.value = "";
 	try {
-		await recoveryApi.passwordRecoveryControllerRequestRecovery({ username: username.value });
+		await recoveryApi.passwordRecoveryControllerRequestRecovery({ username: trimmedUsername });
 		if (current !== generation) return;
 		complete.value = true;
 		await nextTick();
@@ -132,8 +148,8 @@ const requestRecovery = async () => {
 };
 
 const resetPassword = async () => {
-	const token = props.token;
-	if (!token) return;
+	const resetToken = token.value;
+	if (loading.value || !resetToken) return;
 	const current = generation;
 	error.value = "";
 	if (!passwordPattern.test(password.value)) {
@@ -146,7 +162,7 @@ const resetPassword = async () => {
 	}
 	loading.value = true;
 	try {
-		await recoveryApi.passwordRecoveryControllerResetPassword({ token, password: password.value });
+		await recoveryApi.passwordRecoveryControllerResetPassword({ token: resetToken, password: password.value });
 		if (current !== generation) return;
 		window.location.assign("/login");
 	} catch (failure) {
@@ -162,41 +178,77 @@ const resetPassword = async () => {
 	}
 };
 
+const checkToken = async () => {
+	const current = ++generation;
+	const recoveryToken = token.value;
+	tokenChecked.value = false;
+	tokenValid.value = false;
+	tokenCheckFailed.value = false;
+	announcement.value = "";
+	if (recoveryToken === undefined) return;
+	await nextTick();
+	if (current !== generation) return;
+	if (mounted.value) announcement.value = t("pages.recovery.checking");
+	if (!/^[A-Za-z0-9_-]+$/.test(recoveryToken)) {
+		tokenChecked.value = true;
+		announcement.value = "";
+		return;
+	}
+	try {
+		const result = await recoveryApi.passwordRecoveryControllerValidateToken({ token: recoveryToken });
+		if (generation === current) tokenValid.value = result.data.valid;
+	} catch {
+		if (generation === current) tokenCheckFailed.value = true;
+	} finally {
+		if (generation === current) {
+			tokenChecked.value = true;
+			announcement.value = "";
+		}
+	}
+};
+
+const resetForm = () => {
+	generation++;
+	complete.value = false;
+	loading.value = false;
+	username.value = "";
+	password.value = "";
+	passwordConfirmation.value = "";
+	error.value = "";
+};
+
+const requestAnother = async () => {
+	resetForm();
+	token.value = undefined;
+	await checkToken();
+	await router.replace("/pwrecovery");
+};
+
 watch(
 	() => props.token,
-	async (token, _, onCleanup) => {
-		const current = ++generation;
-		onCleanup(() => {
-			generation++;
-		});
-		complete.value = false;
-		loading.value = false;
-		tokenValid.value = false;
-		tokenChecked.value = false;
-		tokenCheckFailed.value = false;
-		username.value = "";
-		password.value = "";
-		passwordConfirmation.value = "";
-		error.value = "";
-		if (token === undefined) return;
-		if (window.location.hash) {
-			window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+	async (routeToken) => {
+		if (clearingFragment && routeToken === undefined) return;
+		resetForm();
+		token.value = routeToken;
+		const current = generation;
+		if (router.currentRoute.value.hash) {
+			clearingFragment = true;
+			await router.replace({ hash: "" });
+			clearingFragment = false;
 		}
-		if (!/^[A-Za-z0-9_-]+$/.test(token)) {
-			tokenChecked.value = true;
-			return;
-		}
-		try {
-			const result = await recoveryApi.passwordRecoveryControllerValidateToken({ token });
-			if (generation === current) tokenValid.value = result.data.valid;
-		} catch {
-			if (generation === current) tokenCheckFailed.value = true;
-		} finally {
-			if (generation === current) tokenChecked.value = true;
-		}
+		if (current === generation) await checkToken();
 	},
 	{ immediate: true }
 );
+
+onBeforeUnmount(() => {
+	generation++;
+});
+
+onMounted(() => {
+	mounted.value = true;
+	if (token.value !== undefined && !tokenChecked.value) announcement.value = t("pages.recovery.checking");
+});
 </script>
 
 <style lang="scss" scoped>

@@ -46,10 +46,68 @@ describe("PasswordRecoveryPage", () => {
 		expect(wrapper.text()).toContain("pages.recovery.requestConfirmation");
 	});
 
+	it.each(["", "   "])("rejects a blank username %j", async (username) => {
+		const wrapper = mountPage();
+		await wrapper.get('[data-testid="username"] input').setValue(username);
+		await wrapper.get("form").trigger("submit");
+		expect(recoveryApi.passwordRecoveryControllerRequestRecovery).not.toHaveBeenCalled();
+		expect(wrapper.text()).toContain("common.validation.required");
+	});
+
+	it("prevents duplicate recovery submissions while pending", async () => {
+		const pending =
+			Promise.withResolvers<
+				Awaited<ReturnType<PasswordRecoveryApiInterface["passwordRecoveryControllerRequestRecovery"]>>
+			>();
+		recoveryApi.passwordRecoveryControllerRequestRecovery.mockReturnValue(pending.promise);
+		const wrapper = mountPage();
+		await wrapper.get('[data-testid="username"] input').setValue(" User@example.org ");
+		await wrapper.get("form").trigger("submit");
+		await wrapper.get("form").trigger("submit");
+		expect(recoveryApi.passwordRecoveryControllerRequestRecovery).toHaveBeenCalledExactlyOnceWith({
+			username: "User@example.org",
+		});
+		pending.resolve(mockApiResponse({ data: undefined }));
+		await flushPromises();
+	});
+
+	it("prevents duplicate resets while pending", async () => {
+		recoveryApi.passwordRecoveryControllerValidateToken.mockResolvedValue(mockApiResponse({ data: { valid: true } }));
+		const pending =
+			Promise.withResolvers<
+				Awaited<ReturnType<PasswordRecoveryApiInterface["passwordRecoveryControllerResetPassword"]>>
+			>();
+		recoveryApi.passwordRecoveryControllerResetPassword.mockReturnValue(pending.promise);
+		const wrapper = mountPage("token");
+		await flushPromises();
+		await wrapper.get('[data-testid="password"] input').setValue("StrongPass1!");
+		await wrapper.get('[data-testid="password-confirmation"] input').setValue("StrongPass1!");
+		await wrapper.get("form").trigger("submit");
+		await wrapper.get("form").trigger("submit");
+		expect(recoveryApi.passwordRecoveryControllerResetPassword).toHaveBeenCalledTimes(1);
+		pending.reject(new Error("unavailable"));
+		await flushPromises();
+	});
+
+	it("retries validation using the token retained in memory", async () => {
+		recoveryApi.passwordRecoveryControllerValidateToken
+			.mockRejectedValueOnce(new Error("unavailable"))
+			.mockResolvedValueOnce(mockApiResponse({ data: { valid: true } }));
+		const wrapper = mountPage("retry-token");
+		await flushPromises();
+		const retry = wrapper.findAll("button").find((button) => button.text() === "common.actions.retry");
+		expect(retry).toBeDefined();
+		await retry!.trigger("click");
+		await flushPromises();
+		expect(recoveryApi.passwordRecoveryControllerValidateToken).toHaveBeenNthCalledWith(2, { token: "retry-token" });
+		expect(wrapper.find('[data-testid="password"] input').exists()).toBe(true);
+	});
+
 	it("shows a generic message when requesting recovery fails", async () => {
 		recoveryApi.passwordRecoveryControllerRequestRecovery.mockRejectedValue(new Error("unavailable"));
 		const wrapper = mountPage();
 
+		await wrapper.get('[data-testid="username"] input').setValue("user@example.org");
 		await wrapper.get("form").trigger("submit");
 		await flushPromises();
 
@@ -72,6 +130,7 @@ describe("PasswordRecoveryPage", () => {
 			>();
 		recoveryApi.passwordRecoveryControllerValidateToken.mockReturnValueOnce(pending.promise);
 		const wrapper = mountPage("old-token");
+		await flushPromises();
 		expect(wrapper.text()).toContain("pages.recovery.checking");
 		await wrapper.setProps({ token: "invalid.token" });
 		pending.resolve(mockApiResponse({ data: { valid: true } }));
