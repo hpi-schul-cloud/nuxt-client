@@ -174,7 +174,10 @@ describe("BoardStore", () => {
 		const setupPolling = () => {
 			const context = setup({ createBoard: false });
 			boardStore = context.boardStore;
-			createTestEnvStore({ FEATURE_BOARD_READ_ONLY_POLLING_ENABLED: true });
+			createTestEnvStore({
+				FEATURE_BOARD_READ_ONLY_POLLING_ENABLED: true,
+				BOARD_READER_REFRESH_INTERVAL_MS: 5000,
+			});
 			const snapshot = { ...context.board, isVisible: true };
 			const api = vi.mocked(mockedUseBoardApi());
 			api.fetchBoardSnapshot.mockResolvedValue(snapshot);
@@ -208,6 +211,19 @@ describe("BoardStore", () => {
 			expect(cardStore.cards[card.id]).toEqual(updatedCard);
 			expect(mockedBoardSocketApi.fetchBoardRequest).not.toHaveBeenCalled();
 			expect(mockedUseCardSocketApi().fetchCardRequest).not.toHaveBeenCalled();
+		});
+
+		it("uses the configured reader interval", async () => {
+			const { snapshot, api } = setupPolling();
+			createTestEnvStore({
+				FEATURE_BOARD_READ_ONLY_POLLING_ENABLED: true,
+				BOARD_READER_REFRESH_INTERVAL_MS: 15000,
+			});
+			await boardStore.fetchBoardRequest({ boardId: snapshot.id });
+			await vi.advanceTimersByTimeAsync(14500);
+			expect(api.fetchBoardSnapshot).toHaveBeenCalledTimes(1);
+			await vi.advanceTimersByTimeAsync(1000);
+			expect(api.fetchBoardSnapshot).toHaveBeenCalledTimes(2);
 		});
 
 		it("switches to WebSocket when editing is granted and returns to polling when revoked", async () => {

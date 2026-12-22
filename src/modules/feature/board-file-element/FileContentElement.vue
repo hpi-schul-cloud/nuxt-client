@@ -157,11 +157,15 @@ const cardVariant = computed(() => {
 	return isUploadingInViewMode || isEditMode ? "outlined" : "text";
 });
 
-watch(element, async () => {
-	isLoadingFileRecord.value = true;
-	await tryFetchFiles(element.value.id, FileRecordParentType.BOARDNODES);
-	isLoadingFileRecord.value = false;
-});
+watch(
+	element,
+	async () => {
+		isLoadingFileRecord.value = true;
+		await tryFetchFiles(element.value.id, FileRecordParentType.BOARDNODES);
+		isLoadingFileRecord.value = false;
+	},
+	{ deep: true }
+);
 
 const handleBeforeUnload = (event: BeforeUnloadEvent) => {
 	if (fileWasPicked.value) {
