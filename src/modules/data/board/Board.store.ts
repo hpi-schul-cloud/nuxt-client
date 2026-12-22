@@ -589,7 +589,7 @@ export const useBoardStore = defineStore("boardStore", () => {
 		} finally {
 			scope.inFlight = false;
 			const interval = isHttpBoard.value
-				? Math.max(5000, useEnvConfig().value.BOARD_READER_REFRESH_INTERVAL_MS)
+				? useEnvConfig().value.BOARD_READER_REFRESH_INTERVAL_MS
 				: EDITOR_PERMISSION_REFRESH_INTERVAL;
 			const delay = Math.min(interval * 2 ** scope.failures, Math.max(interval, 60000));
 			scheduleRefresh(scope, scope.refreshSoon && scope.failures === 0 ? 30 : delay + Math.random() * 500);
