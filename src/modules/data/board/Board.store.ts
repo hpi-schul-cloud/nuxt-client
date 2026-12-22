@@ -28,13 +28,16 @@ import {
 	UpdateReaderCanEditSuccessPayload,
 } from "./boardActions/boardActionPayload.types";
 import { useBoardSocketApi } from "./boardActions/boardSocketApi.composable";
+import { useBoardApi } from "./BoardApi.composable";
 import { useBoardFocusHandler } from "./BoardFocusHandler.composable";
 import { useCardStore } from "./Card.store";
 import { DeleteCardSuccessPayload, DuplicateCardSuccessPayload } from "./cardActions/cardActionPayload.types";
 import { useSharedEditMode } from "./edit-mode.composable";
 import { Board } from "@/types/board/Board";
 import { HttpStatusCode } from "@/types/enum/http-status-code.enum";
+import { BACKGROUND_REQUEST_HEADER } from "@/utils/background-request";
 import {
+	CardResponse,
 	CardSkeletonResponse,
 	ColumnFullResponse,
 	ColumnResponse,
@@ -42,10 +45,32 @@ import {
 	CopyStatusEnum,
 } from "@api-server";
 import { notifyError, notifyInfo, notifySuccess, useAppStore, useNotificationStore } from "@data-app";
+import { useEnvConfig } from "@data-env";
 import { useErrorHandler, useFailedFilesNotifier } from "@util-error-handling";
+import { isAxiosError } from "axios";
+import { chunk, isEqual } from "lodash-es";
 import { defineStore } from "pinia";
 import { computed, nextTick, ref } from "vue";
 import { useRouter } from "vue-router";
+
+const EDITOR_PERMISSION_REFRESH_INTERVAL = 30000;
+
+// These operations correspond to the server's content editing and board management rules.
+const canEditBoard = ({ allowedOperations }: Board) =>
+	allowedOperations?.updateElement ||
+	allowedOperations?.updateBoardLayout ||
+	allowedOperations?.updateReadersCanEditSetting;
+
+type BoardRefreshScope = {
+	boardId: string;
+	controller: AbortController;
+	requestedCards: Set<string>;
+	timer?: ReturnType<typeof setTimeout>;
+	inFlight: boolean;
+	refreshSoon: boolean;
+	failures: number;
+	reloadCardsOnSocketJoin: boolean;
+};
 
 export const useBoardStore = defineStore("boardStore", () => {
 	const cardStore = useCardStore();
@@ -55,7 +80,11 @@ export const useBoardStore = defineStore("boardStore", () => {
 	const roomId = ref<string | undefined>(undefined);
 
 	const socketApi = useBoardSocketApi();
-	const isConnected = computed(() => socketApi.connected.value);
+	const isHttpBoard = ref(false);
+	const httpConnected = ref(false);
+	const isConnected = computed(() => (isHttpBoard.value ? httpConnected.value : socketApi.connected.value));
+	let refreshScope: BoardRefreshScope | undefined;
+	const pollingEnabled = () => useEnvConfig().value.FEATURE_BOARD_READ_ONLY_POLLING_ENABLED;
 
 	const { setEditModeId } = useSharedEditMode();
 	const router = useRouter();
@@ -289,7 +318,11 @@ export const useBoardStore = defineStore("boardStore", () => {
 		const { isOwnAction, readersCanEdit } = payload;
 
 		board.value.readersCanEdit = readersCanEdit;
-		if (!isOwnAction) socketApi.fetchBoardRequest({ boardId: board.value.id });
+		if (refreshScope) {
+			scheduleRefresh(refreshScope, 0);
+		} else if (!isOwnAction) {
+			socketApi.fetchBoardRequest({ boardId: board.value.id });
+		}
 	};
 
 	const updateBoardLayoutRequest = async (payload: UpdateBoardLayoutRequestPayload): Promise<void> => {
@@ -411,19 +444,211 @@ export const useBoardStore = defineStore("boardStore", () => {
 		}
 	};
 
+	const stopRefresh = () => {
+		if (refreshScope) {
+			clearTimeout(refreshScope.timer);
+			refreshScope.controller.abort();
+			refreshScope = undefined;
+			document.removeEventListener("visibilitychange", onVisibilityChange);
+			cardStore.disconnectSocketRequest();
+		}
+		isHttpBoard.value = false;
+		httpConnected.value = false;
+	};
+
 	const disconnectSocketRequest = () => {
+		stopRefresh();
 		socketApi.disconnectSocketRequest();
 	};
 
 	const cancelSocketReconnection = () => {
+		stopRefresh();
 		socketApi.cancelSocketReconnection();
 	};
 
+	const scheduleRefresh = (scope: BoardRefreshScope, delay: number) => {
+		if (refreshScope !== scope || (isHttpBoard.value && document.visibilityState === "hidden")) return;
+		if (scope.inFlight) {
+			scope.refreshSoon = true;
+			return;
+		}
+
+		clearTimeout(scope.timer);
+		scope.timer = setTimeout(() => refreshBoard(scope), delay);
+	};
+
+	const onVisibilityChange = () => {
+		if (!refreshScope) return;
+		if (document.visibilityState === "visible") {
+			scheduleRefresh(refreshScope, 0);
+		} else if (isHttpBoard.value) {
+			clearTimeout(refreshScope.timer);
+		}
+	};
+
+	const requestPolledCards = (cardIds: string[]) => {
+		if (!refreshScope || !isHttpBoard.value) return;
+		const scope = refreshScope;
+		const newIds = cardIds.filter((id) => !scope.requestedCards.has(id));
+		if (newIds.length === 0) return;
+		newIds.forEach((id) => scope.requestedCards.add(id));
+		scheduleRefresh(scope, 30);
+	};
+
+	const enterPolling = (snapshot: Board) => {
+		if (!isHttpBoard.value) {
+			isHttpBoard.value = true;
+			setEditModeId(undefined);
+			cardStore.disconnectSocketRequest();
+			socketApi.disconnectSocketRequest();
+		}
+		if (!isEqual(board.value, snapshot)) setBoard(snapshot);
+		setLoading(false);
+	};
+
+	const refreshCards = async (scope: BoardRefreshScope, snapshot: Board) => {
+		const currentIds = new Set(snapshot.columns.flatMap((column) => column.cards.map((card) => card.cardId)));
+		const requestedIds = new Set([...scope.requestedCards, ...Object.keys(cardStore.cards)]);
+		const cardIds = [...requestedIds].filter((id) => currentIds.has(id));
+		for (const id of requestedIds) {
+			if (!currentIds.has(id)) {
+				scope.requestedCards.delete(id);
+				delete cardStore.cards[id];
+			}
+		}
+
+		const cards: CardResponse[] = [];
+		for (const ids of chunk(cardIds, 50)) {
+			const batch = await useBoardApi().fetchCardsSnapshot(ids, {
+				signal: scope.controller.signal,
+				timeout: 10000,
+				headers: { [BACKGROUND_REQUEST_HEADER]: "true" },
+			});
+			if (refreshScope !== scope || !isHttpBoard.value) return;
+			cards.push(...batch);
+		}
+
+		const receivedIds = new Set(cards.map((card) => card.id));
+		for (const id of requestedIds) {
+			if (!receivedIds.has(id)) delete cardStore.cards[id];
+		}
+		cardStore.fetchCardSuccess({
+			cards: cards.filter((card) => !isEqual(cardStore.cards[card.id], card)),
+			isOwnAction: false,
+		});
+	};
+
+	const applyBoardSnapshot = async (scope: BoardRefreshScope, snapshot: Board) => {
+		if (!canEditBoard(snapshot)) {
+			enterPolling(snapshot);
+			await refreshCards(scope, snapshot);
+			if (refreshScope === scope) httpConnected.value = true;
+			return;
+		}
+		if (isHttpBoard.value) {
+			isHttpBoard.value = false;
+			scope.reloadCardsOnSocketJoin = true;
+			socketApi.fetchBoardRequest({ boardId: scope.boardId });
+		} else if (board.value?.id === scope.boardId) {
+			board.value.allowedOperations = snapshot.allowedOperations;
+		}
+	};
+
+	const refreshBoard = async (scope: BoardRefreshScope, initialRequest = false) => {
+		if (refreshScope !== scope || scope.inFlight) return;
+		scope.inFlight = true;
+		scope.refreshSoon = false;
+		try {
+			const snapshot = await useBoardApi().fetchBoardSnapshot(scope.boardId, {
+				signal: scope.controller.signal,
+				timeout: 10000,
+				headers: initialRequest ? undefined : { [BACKGROUND_REQUEST_HEADER]: "true" },
+			});
+			if (refreshScope !== scope) return;
+
+			await applyBoardSnapshot(scope, snapshot);
+			scope.failures = 0;
+		} catch (error) {
+			if (refreshScope !== scope) return;
+			const status = isAxiosError(error) ? error.response?.status : undefined;
+			if (
+				status === HttpStatusCode.Unauthorized ||
+				status === HttpStatusCode.Forbidden ||
+				status === HttpStatusCode.NotFound
+			) {
+				disconnectSocketRequest();
+				setBoard(undefined);
+				cardStore.resetState();
+				setEditModeId(undefined);
+				setLoading(false);
+				useAppStore().handleApplicationError(status);
+				return;
+			}
+			httpConnected.value = false;
+			scope.failures++;
+		} finally {
+			scope.inFlight = false;
+			const interval = isHttpBoard.value
+				? useEnvConfig().value.BOARD_READER_REFRESH_INTERVAL_MS
+				: EDITOR_PERMISSION_REFRESH_INTERVAL;
+			const delay = Math.min(interval * 2 ** scope.failures, Math.max(interval, 60000));
+			scheduleRefresh(scope, scope.refreshSoon && scope.failures === 0 ? 30 : delay + Math.random() * 500);
+		}
+	};
+
 	const fetchBoardRequest = async (payload: FetchBoardRequestPayload) => {
-		await socketApi.fetchBoardRequest(payload);
+		if (!pollingEnabled()) {
+			await socketApi.fetchBoardRequest(payload);
+			return;
+		}
+		if (refreshScope?.boardId === payload.boardId) {
+			scheduleRefresh(refreshScope, 0);
+			return;
+		}
+
+		disconnectSocketRequest();
+		setBoard(undefined);
+		cardStore.resetState();
+		setEditModeId(undefined);
+		setLoading(true);
+		isHttpBoard.value = true;
+		const scope: BoardRefreshScope = {
+			boardId: payload.boardId,
+			controller: new AbortController(),
+			requestedCards: new Set(),
+			inFlight: false,
+			refreshSoon: false,
+			failures: 0,
+			reloadCardsOnSocketJoin: false,
+		};
+		refreshScope = scope;
+		document.addEventListener("visibilitychange", onVisibilityChange);
+		await refreshBoard(scope, true);
+	};
+
+	const reloadCardsAfterSocketJoin = (scope: BoardRefreshScope, payload: FetchBoardSuccessPayload) => {
+		scope.reloadCardsOnSocketJoin = false;
+		const ids = payload.columns.flatMap((column) => column.cards.map((card) => card.cardId));
+		const loadedIds = ids.filter((id) => scope.requestedCards.has(id) || cardStore.cards[id]);
+		const currentIds = new Set(ids);
+		for (const id of Object.keys(cardStore.cards)) {
+			if (!currentIds.has(id)) delete cardStore.cards[id];
+		}
+		if (loadedIds.length) cardStore.fetchCardRequest({ cardIds: loadedIds });
 	};
 
 	const fetchBoardSuccess = (payload: FetchBoardSuccessPayload) => {
+		if (refreshScope) {
+			if (payload.id !== refreshScope.boardId || isHttpBoard.value) return;
+			if (!canEditBoard(payload)) {
+				enterPolling(payload);
+				scheduleRefresh(refreshScope, 0);
+				return;
+			}
+			if (refreshScope.reloadCardsOnSocketJoin) {
+				reloadCardsAfterSocketJoin(refreshScope, payload);
+			}
+		}
 		setBoard(payload);
 		setLoading(false);
 	};
@@ -447,7 +672,11 @@ export const useBoardStore = defineStore("boardStore", () => {
 	const reloadBoard = async () => {
 		if (!board.value) return;
 
-		await socketApi.fetchBoardRequest({ boardId: board.value.id });
+		if (refreshScope && isHttpBoard.value) {
+			scheduleRefresh(refreshScope, 0);
+		} else {
+			await socketApi.fetchBoardRequest({ boardId: board.value.id });
+		}
 	};
 
 	const getPreviousCardId = (cardId: string): string | undefined => {
@@ -478,6 +707,8 @@ export const useBoardStore = defineStore("boardStore", () => {
 		cancelSocketReconnection,
 		isLoading,
 		isConnected,
+		isHttpBoard,
+		requestPolledCards,
 		getCardLocation,
 		getColumnIndex,
 		getColumnId,

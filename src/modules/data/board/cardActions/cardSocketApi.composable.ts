@@ -99,6 +99,7 @@ export const useCardSocketApi = () => {
 	const { emitOnSocket, disconnectSocket, emitWithAck } = useSocketConnection(dispatch);
 
 	const disconnectSocketRequest = () => {
+		cardIdsToFetch = [];
 		pendingDuplicateCardRequests.rejectAll("Socket disconnected before duplicate card request completed");
 		disconnectSocket();
 	};

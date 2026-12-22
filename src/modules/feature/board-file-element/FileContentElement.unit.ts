@@ -19,7 +19,7 @@ import { createTestingPinia } from "@pinia/testing";
 import { EmptyElement } from "@ui-board";
 import { flushPromises, shallowMount } from "@vue/test-utils";
 import { setActivePinia } from "pinia";
-import { computed, nextTick, ref } from "vue";
+import { computed, nextTick, reactive, ref } from "vue";
 import { createRouterMock, injectRouterMock } from "vue-router-mock";
 import { VCard } from "vuetify/components";
 
@@ -302,6 +302,32 @@ describe("FileContentElement", () => {
 					fileStorageApiMock,
 				};
 			};
+
+			it("refetches file metadata after a polling snapshot replaces the element", async () => {
+				const { wrapper, element, fileStorageApiMock } = setup();
+				fileStorageApiMock.getFileRecordsByParentId.mockReturnValue([]);
+				await flushPromises();
+				fileStorageApiMock.fetchFiles.mockClear();
+				await wrapper.setProps({
+					element: { ...element, content: { ...element.content, caption: "Upload complete" } },
+				});
+				await flushPromises();
+				expect(fileStorageApiMock.fetchFiles).toHaveBeenCalledTimes(1);
+				expect(fileStorageApiMock.fetchFiles.mock.calls[0][0]).toBe(element.id);
+			});
+
+			it("refetches file metadata after a socket update mutates the element", async () => {
+				const { wrapper, element, fileStorageApiMock } = setup();
+				fileStorageApiMock.getFileRecordsByParentId.mockReturnValue([]);
+				await flushPromises();
+				const updatedElement = reactive({ ...element });
+				await wrapper.setProps({ element: updatedElement });
+				await flushPromises();
+				fileStorageApiMock.fetchFiles.mockClear();
+				updatedElement.content.caption = "Upload complete";
+				await flushPromises();
+				expect(fileStorageApiMock.fetchFiles).toHaveBeenCalledTimes(1);
+			});
 
 			describe("when file is uploaded", () => {
 				it("should pass isOutlined prop to v-card", async () => {

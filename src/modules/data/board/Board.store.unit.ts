@@ -4,6 +4,7 @@ import {
 	UpdateBoardLayoutRequestPayload,
 } from "./boardActions/boardActionPayload.types";
 import { useBoardSocketApi } from "./boardActions/boardSocketApi.composable";
+import { useBoardApi } from "./BoardApi.composable";
 import { useBoardFocusHandler } from "./BoardFocusHandler.composable";
 import { useCardSocketApi } from "./cardActions/cardSocketApi.composable";
 import { useI18nGlobal } from "@/plugins/i18n";
@@ -31,11 +32,15 @@ import { useCardStore, useSharedEditMode, useSocketConnection } from "@data-boar
 import { createTestingPinia } from "@pinia/testing";
 import { useSharedFileSelect, useSharedLastCreatedElement } from "@util-board";
 import { useErrorHandler } from "@util-error-handling";
+import { AxiosError, type AxiosResponse } from "axios";
 import { setActivePinia } from "pinia";
 import { expect, Mocked } from "vitest";
 import { computed, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { createRouterMock, type RouterMock } from "vue-router-mock";
+
+vi.mock("./BoardApi.composable");
+const mockedUseBoardApi = vi.mocked(useBoardApi);
 
 vi.mock("./boardActions/boardSocketApi.composable");
 const mockedUseBoardSocketApi = vi.mocked(useBoardSocketApi);
@@ -80,6 +85,7 @@ describe("BoardStore", () => {
 		setActivePinia(createTestingPinia({ stubActions: false }));
 
 		mockedUseErrorHandler.mockReturnValue(mockComposable(useErrorHandler));
+		mockedUseBoardApi.mockReturnValue(mockComposable(useBoardApi));
 		mockedUseI18nGlobal.mockReturnValue({ t: (key: string) => key } as unknown as ReturnType<typeof useI18nGlobal>);
 
 		mockedUseSocketConnection.mockReturnValue(
@@ -149,6 +155,158 @@ describe("BoardStore", () => {
 
 		return { boardStore, board, firstColumn, secondColumn, cards, cardStore };
 	};
+
+	describe("permission-based HTTP polling", () => {
+		let boardStore: ReturnType<typeof useBoardStore>;
+
+		beforeEach(() => {
+			vi.useFakeTimers();
+			vi.spyOn(document, "visibilityState", "get").mockReturnValue("visible");
+		});
+
+		afterEach(() => {
+			boardStore?.disconnectSocketRequest();
+			createTestEnvStore({ FEATURE_BOARD_READ_ONLY_POLLING_ENABLED: false });
+			vi.useRealTimers();
+			vi.restoreAllMocks();
+		});
+
+		const setupPolling = () => {
+			const context = setup({ createBoard: false });
+			boardStore = context.boardStore;
+			createTestEnvStore({
+				FEATURE_BOARD_READ_ONLY_POLLING_ENABLED: true,
+				BOARD_READER_REFRESH_INTERVAL_MS: 5000,
+			});
+			const snapshot = { ...context.board, isVisible: true };
+			const api = vi.mocked(mockedUseBoardApi());
+			api.fetchBoardSnapshot.mockResolvedValue(snapshot);
+			api.fetchCardsSnapshot.mockResolvedValue([]);
+			return { ...context, snapshot, api };
+		};
+
+		it("loads the reader over HTTP and refreshes card content without opening a socket", async () => {
+			const { snapshot, api, cardStore, cards } = setupPolling();
+			const card = cardResponseFactory.build({ id: cards[0].cardId });
+			api.fetchCardsSnapshot.mockResolvedValue([card]);
+
+			await boardStore.fetchBoardRequest({ boardId: snapshot.id });
+			await cardStore.fetchCardRequest({ cardIds: [card.id] });
+			await vi.advanceTimersByTimeAsync(30);
+
+			expect(boardStore.isHttpBoard).toBe(true);
+			expect(boardStore.isConnected).toBe(true);
+			expect(cardStore.cards[card.id]).toEqual(card);
+			expect(api.fetchCardsSnapshot).toHaveBeenCalledWith(
+				[card.id],
+				expect.objectContaining({
+					headers: { "X-SC-Background-Request": "true" },
+				})
+			);
+
+			const updatedCard = { ...card, title: "Updated content" };
+			api.fetchCardsSnapshot.mockResolvedValue([updatedCard]);
+			await vi.advanceTimersByTimeAsync(5500);
+
+			expect(cardStore.cards[card.id]).toEqual(updatedCard);
+			expect(mockedBoardSocketApi.fetchBoardRequest).not.toHaveBeenCalled();
+			expect(mockedUseCardSocketApi().fetchCardRequest).not.toHaveBeenCalled();
+		});
+
+		it("uses the configured reader interval", async () => {
+			const { snapshot, api } = setupPolling();
+			createTestEnvStore({
+				FEATURE_BOARD_READ_ONLY_POLLING_ENABLED: true,
+				BOARD_READER_REFRESH_INTERVAL_MS: 15000,
+			});
+			await boardStore.fetchBoardRequest({ boardId: snapshot.id });
+			await vi.advanceTimersByTimeAsync(14500);
+			expect(api.fetchBoardSnapshot).toHaveBeenCalledTimes(1);
+			await vi.advanceTimersByTimeAsync(1000);
+			expect(api.fetchBoardSnapshot).toHaveBeenCalledTimes(2);
+		});
+
+		it("switches to WebSocket when editing is granted and returns to polling when revoked", async () => {
+			const { snapshot, api } = setupPolling();
+			await boardStore.fetchBoardRequest({ boardId: snapshot.id });
+			const editable = boardResponseFactory.build({ ...snapshot, allowedOperations: { updateElement: true } });
+			api.fetchBoardSnapshot.mockResolvedValue(editable);
+			await vi.advanceTimersByTimeAsync(5500);
+
+			expect(boardStore.isHttpBoard).toBe(false);
+			expect(mockedBoardSocketApi.fetchBoardRequest).toHaveBeenCalledWith({ boardId: snapshot.id });
+			boardStore.fetchBoardSuccess(editable);
+			api.fetchBoardSnapshot.mockResolvedValue(snapshot);
+			boardStore.updateReaderCanEditSuccess({ boardId: snapshot.id, readersCanEdit: false, isOwnAction: false });
+			await vi.advanceTimersByTimeAsync(1);
+
+			expect(boardStore.isHttpBoard).toBe(true);
+			expect(boardStore.board?.allowedOperations?.updateElement).toBe(false);
+			expect(mockedBoardSocketApi.disconnectSocketRequest).toHaveBeenCalled();
+		});
+
+		it("joins the socket immediately when the initial permissions allow editing", async () => {
+			const { snapshot, api } = setupPolling();
+			const editable = boardResponseFactory.build({ ...snapshot, allowedOperations: { updateElement: true } });
+			api.fetchBoardSnapshot.mockResolvedValue(editable);
+
+			await boardStore.fetchBoardRequest({ boardId: snapshot.id });
+
+			expect(boardStore.isHttpBoard).toBe(false);
+			expect(mockedBoardSocketApi.fetchBoardRequest).toHaveBeenCalledWith({ boardId: snapshot.id });
+			expect(api.fetchCardsSnapshot).not.toHaveBeenCalled();
+		});
+
+		it("ignores a refresh result after navigating to a different board", async () => {
+			const { snapshot, api } = setupPolling();
+			let resolveOldBoard: (board: typeof snapshot) => void = () => undefined;
+			api.fetchBoardSnapshot.mockReturnValueOnce(
+				new Promise((resolve) => {
+					resolveOldBoard = resolve;
+				})
+			);
+			const oldRequest = boardStore.fetchBoardRequest({ boardId: snapshot.id });
+			const newBoard = { ...snapshot, id: "another-board" };
+			api.fetchBoardSnapshot.mockResolvedValue(newBoard);
+
+			await boardStore.fetchBoardRequest({ boardId: newBoard.id });
+			resolveOldBoard(snapshot);
+			await oldRequest;
+
+			expect(boardStore.board?.id).toBe(newBoard.id);
+			expect(api.fetchBoardSnapshot.mock.calls[0][1]?.signal?.aborted).toBe(true);
+		});
+
+		it("pauses refreshes while hidden and resumes on visibility", async () => {
+			const { snapshot, api } = setupPolling();
+			await boardStore.fetchBoardRequest({ boardId: snapshot.id });
+			vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
+			document.dispatchEvent(new Event("visibilitychange"));
+			await vi.advanceTimersByTimeAsync(30000);
+			expect(api.fetchBoardSnapshot).toHaveBeenCalledTimes(1);
+
+			vi.spyOn(document, "visibilityState", "get").mockReturnValue("visible");
+			document.dispatchEvent(new Event("visibilitychange"));
+			await vi.advanceTimersByTimeAsync(1);
+			expect(api.fetchBoardSnapshot).toHaveBeenCalledTimes(2);
+		});
+
+		it("clears content and stops polling after access is revoked", async () => {
+			const { snapshot, api, cardStore } = setupPolling();
+			await boardStore.fetchBoardRequest({ boardId: snapshot.id });
+			api.fetchBoardSnapshot.mockRejectedValue(
+				new AxiosError("Forbidden", undefined, undefined, undefined, {
+					status: 403,
+				} as AxiosResponse)
+			);
+			await vi.advanceTimersByTimeAsync(5500);
+
+			expect(boardStore.board).toBeUndefined();
+			expect(cardStore.cards).toEqual({});
+			await vi.advanceTimersByTimeAsync(30000);
+			expect(api.fetchBoardSnapshot).toHaveBeenCalledTimes(2);
+		});
+	});
 
 	const focusSetup = (id: string) => {
 		const focusedId = ref<string | undefined>(id);

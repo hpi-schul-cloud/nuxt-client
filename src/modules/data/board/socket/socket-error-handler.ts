@@ -24,6 +24,7 @@ export const useConnectionErrorHandling = (socket: Socket) => {
 	let startTime = Date.now();
 	let timeoutHandle: NodeJS.Timeout | null = null;
 	let inFlightReport: Promise<void> | null = null;
+	let disposed = false;
 	let pendingReport: {
 		type: string;
 		message: string;
@@ -33,7 +34,7 @@ export const useConnectionErrorHandling = (socket: Socket) => {
 	} | null = null;
 
 	const log = (message: string) => {
-		logs.push(`[${Date.now() - startTime}ms]${message}`);
+		if (!disposed) logs.push(`[${Date.now() - startTime}ms]${message}`);
 	};
 
 	const clearScheduledReport = () => {
@@ -56,6 +57,7 @@ export const useConnectionErrorHandling = (socket: Socket) => {
 
 	// whenever this function is called the actual execution is delayed by X ms, if the function is called again within this delay, the previous call is canceled and the timer restarts
 	const reportBoardError = (type: string, message: string, retryCount: number, logSteps: string[]) => {
+		if (disposed) return;
 		clearScheduledReport();
 		timeoutHandle = setTimeout(() => {
 			void apiCall(type, message, retryCount, logSteps);
@@ -73,6 +75,7 @@ export const useConnectionErrorHandling = (socket: Socket) => {
 		steps: string[] = [],
 		reportRetries = 3
 	): Promise<void> => {
+		if (disposed) return;
 		const report = { type, message, retryCount, logSteps: steps, reportRetries };
 
 		if (inFlightReport) {
@@ -99,7 +102,7 @@ export const useConnectionErrorHandling = (socket: Socket) => {
 				await boardErrorReportApi.boardErrorReportControllerReportError(data);
 			} catch (err) {
 				logger.error(`Failed to report error (retries left ${reportRetries})`, err);
-				if (report.reportRetries <= 0) {
+				if (disposed || report.reportRetries <= 0) {
 					return;
 				}
 				clearScheduledReport();
@@ -168,13 +171,13 @@ export const useConnectionErrorHandling = (socket: Socket) => {
 
 	// send logs when the user leaves the page or changes the tab to hidden
 
-	useEventListener(document, "visibilitychange", () => {
+	const stopVisibilityListener = useEventListener(document, "visibilitychange", () => {
 		if (document.visibilityState === "hidden") {
 			reportLogs("tab_hidden");
 		}
 	});
 
-	useEventListener(globalThis, "beforeunload", () => {
+	const stopUnloadListener = useEventListener(globalThis, "beforeunload", () => {
 		reportLogs("page_unload");
 	});
 
@@ -185,6 +188,14 @@ export const useConnectionErrorHandling = (socket: Socket) => {
 		}
 	};
 
+	const dispose = () => {
+		disposed = true;
+		pendingReport = null;
+		resetLogs();
+		stopVisibilityListener();
+		stopUnloadListener();
+	};
+
 	// make state accessible for testing
 
 	const engine = socket.io.engine;
@@ -192,6 +203,7 @@ export const useConnectionErrorHandling = (socket: Socket) => {
 
 	return {
 		cancelSocketReconnection,
+		dispose,
 		getState,
 	};
 };

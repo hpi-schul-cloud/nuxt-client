@@ -556,6 +556,18 @@ describe("socket-error-handler", () => {
 		});
 	});
 
+	it("stops reporting pending reconnection errors after the connection is disposed", async () => {
+		const useConnectionErrorHandling = await importHandler();
+		const { dispose } = useConnectionErrorHandling(socket);
+		emitManagerEvent("reconnect_attempt", 1);
+
+		dispose();
+		await vi.advanceTimersByTimeAsync(8000);
+		document.dispatchEvent(new Event("visibilitychange"));
+
+		expect(boardErrorReportApiMock.boardErrorReportControllerReportError).not.toHaveBeenCalled();
+	});
+
 	describe("when cancelSocketReconnection is called", () => {
 		it("should report user canceled reconnect and close the socket", async () => {
 			const useConnectionErrorHandling = await importHandler();

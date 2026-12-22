@@ -226,11 +226,12 @@ export const useBoardSocketApi = () => {
 
 	const resetBoard = () => {
 		if (boardStore.board) {
-			boardStore.fetchBoardSuccess({
+			boardStore.setBoard({
 				...boardStore.board,
 				id: "temp",
 				columns: [],
 			});
+			boardStore.setLoading(false);
 		}
 	};
 
