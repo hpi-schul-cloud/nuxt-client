@@ -1,7 +1,7 @@
 import { useCardStore } from "./Card.store";
 import { AnyContentElement } from "@/types/board/ContentElement";
 import { watchDebounced } from "@vueuse/core";
-import { computed, ComputedRef, Ref, ref, toRef } from "vue";
+import { computed, ComputedRef, Ref, ref, toRef, watch } from "vue";
 
 export const useContentElementState = <T extends AnyContentElement>(
 	props: {
@@ -16,6 +16,17 @@ export const useContentElementState = <T extends AnyContentElement>(
 	const modelValue: Ref<T["content"]> = ref(_elementRef.value.content);
 
 	const computedElement: ComputedRef<T> = computed(() => _elementRef.value);
+
+	// HTTP polling replaces element objects with the latest server snapshot. Keep
+	// read-only rendering in sync with that snapshot without overwriting edits in
+	// progress.
+	watch(
+		() => _elementRef.value.content,
+		(content) => {
+			if (!props.isEditMode) modelValue.value = content;
+		},
+		{ deep: true }
+	);
 
 	watchDebounced<T["content"]>(
 		modelValue.value,

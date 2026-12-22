@@ -157,7 +157,7 @@ const cardVariant = computed(() => {
 	return isUploadingInViewMode || isEditMode ? "outlined" : "text";
 });
 
-watch(element.value, async () => {
+watch(element, async () => {
 	isLoadingFileRecord.value = true;
 	await tryFetchFiles(element.value.id, FileRecordParentType.BOARDNODES);
 	isLoadingFileRecord.value = false;
