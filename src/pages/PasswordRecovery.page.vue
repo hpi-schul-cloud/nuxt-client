@@ -17,7 +17,7 @@
 						<li>{{ t("pages.recovery.changedEmail") }}</li>
 					</ul>
 				</template>
-				<div v-else-if="token !== undefined && !tokenChecked" class="d-flex align-center ga-3">
+				<div v-else-if="activeToken !== undefined && !tokenChecked" class="d-flex align-center ga-3">
 					<VProgressCircular indeterminate color="primary" :size="24" aria-hidden="true" />
 					{{ t("pages.recovery.checking") }}
 				</div>
@@ -38,7 +38,7 @@
 						{{ t("pages.recovery.requestAnother") }}
 					</VBtn>
 				</template>
-				<VForm v-else-if="token && tokenValid" @submit.prevent="resetPassword">
+				<VForm v-else-if="activeToken && tokenValid" @submit.prevent="resetPassword">
 					<VTextField
 						v-model="password"
 						:label="t('pages.recovery.newCredential')"
@@ -67,7 +67,7 @@
 						{{ t("pages.recovery.submitNewCredential") }}
 					</VBtn>
 				</VForm>
-				<VForm v-else-if="!token" @submit.prevent="requestRecovery">
+				<VForm v-else-if="!activeToken" @submit.prevent="requestRecovery">
 					<p class="mb-4">{{ t("pages.recovery.requestIntro") }}</p>
 					<VTextField
 						v-model="username"
@@ -103,7 +103,7 @@ import { useRouter } from "vue-router";
 const props = defineProps<{ token?: string }>();
 const { t } = useI18n();
 const router = useRouter();
-const token = ref<string>();
+const activeToken = ref<string>();
 const announcement = ref("");
 const mounted = ref(false);
 let clearingFragment = false;
@@ -148,7 +148,7 @@ const requestRecovery = async () => {
 };
 
 const resetPassword = async () => {
-	const resetToken = token.value;
+	const resetToken = activeToken.value;
 	if (loading.value || !resetToken) return;
 	const current = generation;
 	error.value = "";
@@ -180,7 +180,7 @@ const resetPassword = async () => {
 
 const checkToken = async () => {
 	const current = ++generation;
-	const recoveryToken = token.value;
+	const recoveryToken = activeToken.value;
 	tokenChecked.value = false;
 	tokenValid.value = false;
 	tokenCheckFailed.value = false;
@@ -219,7 +219,7 @@ const resetForm = () => {
 
 const requestAnother = async () => {
 	resetForm();
-	token.value = undefined;
+	activeToken.value = undefined;
 	await checkToken();
 	await router.replace("/pwrecovery");
 };
@@ -229,7 +229,7 @@ watch(
 	async (routeToken) => {
 		if (clearingFragment && routeToken === undefined) return;
 		resetForm();
-		token.value = routeToken;
+		activeToken.value = routeToken;
 		const current = generation;
 		if (router.currentRoute.value.hash) {
 			clearingFragment = true;
@@ -247,7 +247,7 @@ onBeforeUnmount(() => {
 
 onMounted(() => {
 	mounted.value = true;
-	if (token.value !== undefined && !tokenChecked.value) announcement.value = t("pages.recovery.checking");
+	if (activeToken.value !== undefined && !tokenChecked.value) announcement.value = t("pages.recovery.checking");
 });
 </script>
 
